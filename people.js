@@ -1,14 +1,14 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import { CONFIG } from './config.js?v=20261219121928';
-import { rng } from './rng.js?v=20261219121928';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219121928';
-import * as CR from './career.js?v=20261219121928';
-import * as HK from './hooks.js?v=20261219121928';
-import * as REP from './rep.js?v=20261219121928';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219121928';
-import * as STAFF from './staff.js?v=20261219121928';
-import { genPlayer } from './gen.js?v=20261219121928';
+import { CONFIG } from './config.js?v=20261219123121';
+import { rng } from './rng.js?v=20261219123121';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219123121';
+import * as CR from './career.js?v=20261219123121';
+import * as HK from './hooks.js?v=20261219123121';
+import * as REP from './rep.js?v=20261219123121';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219123121';
+import * as STAFF from './staff.js?v=20261219123121';
+import { genPlayer } from './gen.js?v=20261219123121';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');

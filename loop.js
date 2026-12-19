@@ -1,17 +1,17 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import { CONFIG } from './config.js?v=20261219121928';
-import { weekTick, autoPick, squadOf } from './club.js?v=20261219121928';
-import { simMatch, summary } from './engine.js?v=20261219121928';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261219121928';
-import { advanceYear } from './world.js?v=20261219121928';
-import * as SC from './scout.js?v=20261219121928';
-import * as HK from './hooks.js?v=20261219121928';
-import { inSeasonDev } from './dev.js?v=20261219121928';
-import { marketWeek } from './market.js?v=20261219121928';
-import * as CR from './career.js?v=20261219121928';
-import * as REP from './rep.js?v=20261219121928';
-import * as PLAN from './plan.js?v=20261219121928';
-import * as PE from './people.js?v=20261219121928';
+import { CONFIG } from './config.js?v=20261219123121';
+import { weekTick, autoPick, squadOf } from './club.js?v=20261219123121';
+import { simMatch, summary } from './engine.js?v=20261219123121';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261219123121';
+import { advanceYear } from './world.js?v=20261219123121';
+import * as SC from './scout.js?v=20261219123121';
+import * as HK from './hooks.js?v=20261219123121';
+import { inSeasonDev } from './dev.js?v=20261219123121';
+import { marketWeek } from './market.js?v=20261219123121';
+import * as CR from './career.js?v=20261219123121';
+import * as REP from './rep.js?v=20261219123121';
+import * as PLAN from './plan.js?v=20261219123121';
+import * as PE from './people.js?v=20261219123121';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));

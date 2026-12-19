@@ -1,12 +1,12 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261219121928';
-import { compRound } from './season.js?v=20261219121928';
-import { squadOf, rating } from './club.js?v=20261219121928';
-import * as REP from './rep.js?v=20261219121928';
-import * as MK from './market.js?v=20261219121928';
-import { ensurePl } from './pers.js?v=20261219121928';
-import * as CR from './career.js?v=20261219121928';
-import { px } from './pers.js?v=20261219121928';
+import { CONFIG } from './config.js?v=20261219123121';
+import { compRound } from './season.js?v=20261219123121';
+import { squadOf, rating } from './club.js?v=20261219123121';
+import * as REP from './rep.js?v=20261219123121';
+import * as MK from './market.js?v=20261219123121';
+import { ensurePl } from './pers.js?v=20261219123121';
+import * as CR from './career.js?v=20261219123121';
+import { px } from './pers.js?v=20261219123121';
 
 // Local rivalries by club short name.
 export const DERBIES = [['Roosters', 'Dragons'], ['Roosters', 'Rabbitohs'], ['Rabbitohs', 'Bulldogs'], ['Eels', 'Panthers'],
@@ -47,8 +47,16 @@ export function comingUp(w) {
   return out.slice(0, 5);
 }
 
+// Career to date in this save for the squad: games and tries, best first.
+export function records(w) {
+  const sq = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'cup');
+  const tries = p => (p.career?.t || 0) + (p.ss?.y === w.season && !p.ss.banked ? p.ss.t : 0);
+  const top = f => sq.map(p => ({ name: p.name, v: f(p) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
+  return { games: top(p => careerGames(w, p)), tries: top(tries) };
+}
+
 // Games for the club so far in this save: banked seasons plus this season.
-export const careerGames = (w, p) => (p.career?.g || 0) + (p.ss?.y === w.season ? p.ss.g : 0);
+export const careerGames = (w, p) => (p.career?.g || 0) + (p.ss?.y === w.season && !p.ss.banked ? p.ss.g : 0);
 
 // Bank each player's season games once, at season end, so milestones keep counting.
 export function bankSeason(w) {
@@ -136,7 +144,7 @@ export function preview(w) {
   ];
 }
 
-export const simStops = w => ({ derby: true, back: true, ...(hkOf(w).s || {}) });
+export const simStops = w => ({ derby: true, back: true, scout: false, youth: false, milestone: false, ...(hkOf(w).s || {}) });
 export function toggleStop(w, k) { const h = hkOf(w), s = simStops(w); h.s = { ...s, [k]: !s[k] }; }
 
 // Chained story: a broken promise makes the press, and three rounds later the player may go public.

@@ -1,27 +1,27 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261219121928';
-import { buildWorld } from './world.js?v=20261219121928';
-import { resetIds } from './gen.js?v=20261219121928';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219121928';
-import * as SV from './save.js?v=20261219121928';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219121928';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219121928';
-import * as LOOP from './loop.js?v=20261219121928';
-import * as MK from './market.js?v=20261219121928';
-import * as CR from './career.js?v=20261219121928';
-import * as MU from './matchui.js?v=20261219121928';
-import * as HK from './hooks.js?v=20261219121928';
-import * as SC from './scout.js?v=20261219121928';
-import * as REP from './rep.js?v=20261219121928';
-import * as PLAN from './plan.js?v=20261219121928';
-import * as LU from './lifeui.js?v=20261219121928';
-import * as PLE from './people.js?v=20261219121928';
-import * as MED from './medical.js?v=20261219121928';
-import * as JOBS from './jobs.js?v=20261219121928';
-import * as STAFF from './staff.js?v=20261219121928';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261219121928';
-import * as MEDIA from './media.js?v=20261219121928';
-import { px as PX, noteMood, pers } from './pers.js?v=20261219121928';
+import { CONFIG, LABEL } from './config.js?v=20261219123121';
+import { buildWorld } from './world.js?v=20261219123121';
+import { resetIds } from './gen.js?v=20261219123121';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219123121';
+import * as SV from './save.js?v=20261219123121';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219123121';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219123121';
+import * as LOOP from './loop.js?v=20261219123121';
+import * as MK from './market.js?v=20261219123121';
+import * as CR from './career.js?v=20261219123121';
+import * as MU from './matchui.js?v=20261219123121';
+import * as HK from './hooks.js?v=20261219123121';
+import * as SC from './scout.js?v=20261219123121';
+import * as REP from './rep.js?v=20261219123121';
+import * as PLAN from './plan.js?v=20261219123121';
+import * as LU from './lifeui.js?v=20261219123121';
+import * as PLE from './people.js?v=20261219123121';
+import * as MED from './medical.js?v=20261219123121';
+import * as JOBS from './jobs.js?v=20261219123121';
+import * as STAFF from './staff.js?v=20261219123121';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261219123121';
+import * as MEDIA from './media.js?v=20261219123121';
+import { px as PX, noteMood, pers } from './pers.js?v=20261219123121';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -177,6 +177,7 @@ function comingCard() { const items = HK.comingUp(W); return items.length ? `<se
 function objCard() { const t = HK.objectiveText(W); return t ? `<section class="card"><h2>Objective</h2><p>${esc(t)}</p></section>` : ''; }
 function previewCard() { return `<section class="card"><h2>Next season</h2><ul class="news">${HK.preview(W).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`; }
 function legacyCard() { return `<section class="card"><h2>Legacy goals</h2><ul class="news">${HK.legacy(W).map(g => `<li>${g.done ? '<b class="good">Done.</b> ' : ''}${esc(g.t)}${g.prog && !g.done ? ` <span class="sub">${esc(g.prog)}</span>` : ''}</li>`).join('')}</ul></section>`; }
+function recordsCard() { const R = HK.records(W); const row = (xs, u) => xs.length ? `<ul class="news">${xs.map(x => `<li>${esc(x.name)} <span class="sub">${x.v} ${u}</span></li>`).join('')}</ul>` : '<p class="empty">Nothing yet in this save.</p>'; return `<section class="card"><h2>Records</h2><p class="sub">Your squad, career to date in this save.</p><h3>Games</h3>${row(R.games, 'games')}<h3>Tries</h3>${row(R.tries, 'tries')}</section>`; }
 function originCard() {
   if (W.phase !== 'season' || !W.userClub) return '';
   const g = club().gender, n = REP.nextOrigin(W, g); if (!n || n.round !== W.round) return '';
@@ -470,7 +471,7 @@ function simSheet() {
   const c = club(), cr = Math.max(0, compRound(W, c.comp)), last = CONFIG.season.rounds[c.comp];
   const rounds = []; for (let k = Math.max(cr + 1, 2); k <= last; k++) rounds.push(k);
   return `<div class="pc"><h1>Sim ahead</h1><p class="sub">Your matches are played as quick results with your current team and tactics. The sim stops early if a decision needs you, a rival bids for one of your players, a club offers you a job, or the board acts.</p>
-  <div class="chips" role="group" aria-label="Also stop when">${[['derby', 'A derby is next'], ['back', 'A key player is back from injury']].map(([k, l]) => `<button data-hook="${k}" aria-pressed="${HK.simStops(W)[k]}">${l}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Also stop when">${[['derby', 'A derby is next'], ['back', 'A key player is back from injury'], ['scout', 'A scout report is ready'], ['youth', 'A young player improves'], ['milestone', 'A milestone game is next']].map(([k, l]) => `<button data-hook="${k}" aria-pressed="${HK.simStops(W)[k]}">${l}</button>`).join('')}</div>
   <ul class="pick">${simTargets().map(([k, n, t]) => `<li><button data-simgo="${k}"><span class="grow"><b>${esc(n)}</b><span class="sub">${esc(t)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
   ${W.phase !== 'finals' && rounds.length ? `<h2 class="h2pad">Or stop before a round</h2><div class="chips roundchips" role="group" aria-label="Round">${rounds.map(k => `<button data-simgo="r${k}">${k}</button>`).join('')}</div>` : ''}
   ${W.phase === 'season' ? calendarBlock() : ''}</div>`;
@@ -497,10 +498,11 @@ function simAhead(k) {
     : W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && compRound(W, comp) >= rN);
   const bids = new Set(squadOf(W, c0).filter(p => p.offer).map(p => p.id)), out = []; let why = '', weeks = 0;
   const hurt = new Set(squadOf(W, c0).filter(p => p.injury).map(p => p.id));
+  let weekNews = [];
   for (let i = 0; i < 120; i++) {
     if (W.live) { why = 'You have a match in progress.'; break; }
     if (done() || W.phase === 'post') break;
-    weeks++;
+    weeks++; weekNews = [];
     if (W.phase === 'pre') {
       if (W.week >= CONFIG.season.preWeeks) LOOP.startSeason(W).news.forEach(news); else LOOP.preWeek(W).forEach(news);
     } else {
@@ -515,13 +517,16 @@ function simAhead(k) {
         out.push({ label, opp: res.opp, f: res.for, a: res.against, home: res.home });
         MEDIA.postGame(W, res, label);
       }
-      const r = LOOP.week(W, res); r.news.forEach(news);
+      const r = LOOP.week(W, res); r.news.forEach(news); weekNews = r.news;
       if (r.sacked) { W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` }; why = 'The board has made a decision about your job.'; break; }
     }
     const jw = JOBS.weekly(W); jw.news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
     if (jw.offer) { why = 'A club has offered you a job.'; break; }
     const stops = HK.simStops(W), healed = squadOf(W, c0).find(p => hurt.has(p.id) && !p.injury);
     if (stops.back && healed) { why = `${healed.name} is back from injury.`; break; }
+    if (stops.youth && weekNews.some(n => /Training has lifted/.test(n))) { why = 'A young player has improved.'; break; }
+    if (stops.scout && weekNews.some(n => /^Full report on/.test(n))) { why = 'A scout report has come in.'; break; }
+    if (stops.milestone && HK.comingUp(W).some(x => /is set to play his/.test(x))) { why = 'A milestone game is next.'; break; }
     const nf = W.phase === 'season' ? userFixture(W) : null;
     if (stops.derby && nf && HK.fixtureTag(W, nf)?.tag === 'Derby') { why = 'A derby is next.'; break; }
     if (PLE.pending(W).length) { why = 'A decision is waiting for you on Home.'; break; }
@@ -603,6 +608,7 @@ function viewHonours() {
   const nm = (x, unit) => x ? `${esc(x.name)} <span class="sub">${esc(W.clubs[x.club]?.short || '')}${unit ? ` · ${x.v} ${unit}` : ''}</span>` : '<span class="sub">Not awarded</span>';
   return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>Honours</h1><p class="sub">${esc(W.comps.find(c => c.id === compOf()).name)}. Awards go on average match rating.</p></header>
   ${legacyCard()}
+  ${recordsCard()}
   ${H.length ? H.map(h => `<section class="card"><h2>${h.season}</h2><dl class="kv"><div><dt>Premiers</dt><dd>${esc(W.clubs[h.premiers].name)}</dd></div><div><dt>Runners-up</dt><dd>${esc(W.clubs[h.runnerUp].name)}</dd></div><div><dt>Minor premiers</dt><dd>${esc(W.clubs[h.minor].name)}</dd></div><div><dt>Wooden spoon</dt><dd>${esc(W.clubs[h.spoon].name)}</dd></div><div><dt>Player of the year</dt><dd>${nm(h.poy)}</dd></div><div><dt>Rookie of the year</dt><dd>${nm(h.rookie)}</dd></div><div><dt>Top try scorer</dt><dd>${nm(h.tries, 'tries')}</dd></div><div><dt>Top point scorer</dt><dd>${nm(h.points, 'points')}</dd></div></dl></section>`).join('') : '<p class="empty">The first honours are decided on grand final day.</p>'}`;
 }
 function viewBrowse() {
