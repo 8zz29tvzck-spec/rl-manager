@@ -1,17 +1,18 @@
 // World: builds all competitions from DATA, and advances seasons.
-import { CONFIG } from './config.js?v=20261219092535';
-import * as STAFF from './staff.js?v=20261219092535';
-import { rng } from './rng.js?v=20261219092535';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219092535';
-import { developPlayer, retires } from './dev.js?v=20261219092535';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219092535';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219092535';
-import { offSeason } from './market.js?v=20261219092535';
-import { NRL } from './data/nrl.js?v=20261219092535';
-import { NRLW } from './data/nrlw.js?v=20261219092535';
-import { SL } from './data/sl.js?v=20261219092535';
-import { CH } from './data/ch.js?v=20261219092535';
-import { NSWC, QCUP } from './data/cups.js?v=20261219092535';
+import { CONFIG } from './config.js?v=20261219094803';
+import * as STAFF from './staff.js?v=20261219094803';
+import { rng } from './rng.js?v=20261219094803';
+import { OVERSEAS } from './data/overseas.js?v=20261219094803';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219094803';
+import { developPlayer, retires } from './dev.js?v=20261219094803';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219094803';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219094803';
+import { offSeason } from './market.js?v=20261219094803';
+import { NRL } from './data/nrl.js?v=20261219094803';
+import { NRLW } from './data/nrlw.js?v=20261219094803';
+import { SL } from './data/sl.js?v=20261219094803';
+import { CH } from './data/ch.js?v=20261219094803';
+import { NSWC, QCUP } from './data/cups.js?v=20261219094803';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -25,8 +26,18 @@ export function buildWorld(seed = 'rlm-1', { players = true } = {}) {
   for (const comp of DATA.comps) addComp(w, comp, r, players);
   if (players) squeeze(w);
   if (players) lift(w);
-  if (players) { assignWages(w); initCondition(w); for (const id in w.clubs) autoPick(w, id); ensureSeason(w); }
+  if (players) { assignWages(w); initCondition(w); for (const id in w.clubs) autoPick(w, id); ensureSeason(w); addOverseas(w, r); }
   return w;
+}
+// Players signed overseas: in the world, but outside every squad and the free-agent pool (see data/overseas.js).
+function addOverseas(w, r) {
+  const cr = r.fork('overseas');
+  for (const line of OVERSEAS.split('\n').filter(l => l.includes('|'))) {
+    const p = parseLine(cr, line, 'OVS', 'M');
+    p.contract = { ...p.contract, clubId: 'OVS', grade: 'top30', wage: 0 };
+    p.morale = 12; p.fitness = 95; p.injury = null; p.susp = null;
+    w.players[p.id] = p;
+  }
 }
 // Adds CONFIG.season.lift points to every player at the named clubs (used to correct a club's start-of-game rating).
 function lift(w) {
