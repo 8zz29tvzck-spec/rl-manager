@@ -18,6 +18,7 @@ import * as PLE from './people.js';
 import * as MED from './medical.js';
 import * as JOBS from './jobs.js';
 import * as MEDIA from './media.js';
+import { px as PX, noteMood, pers } from './pers.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,12 +119,13 @@ function viewStart() {
 }
 
 // ---------- home ----------
-const pending = () => squadOf(W, W.userClub).filter(p => p.contract.ends <= W.season && !p.next && p.contract.grade !== 'junior');
+const toldGo = p => PX(W, p).nore === W.season;
+const pending = () => squadOf(W, W.userClub).filter(p => p.contract.ends <= W.season && !p.next && p.contract.grade !== 'junior' && !toldGo(p));
 function attention() {
   const c = club(), cap = capInfo(W, c.id), sq = cap.squad;
   CR.ensureCareer(W);
   const inj = sq.filter(p => p.injury), exp = pending().filter(p => p.contract.grade !== 'cup');
-  const bids = sq.filter(p => p.offer), nxt = capNext(W, c.id);
+  const bids = sq.filter(p => p.offer && !toldGo(p)), nxt = capNext(W, c.id);
   const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
   return [
     ...PLE.pending(W).map(e => ({ cat: 'Decision', t: e.title, a: `data-event="${e.id}"` })),
@@ -132,9 +134,8 @@ function attention() {
     ...issues.slice(0, 3).map(t => [t, 'team', null, null, 'Team sheet']),
     cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club', null, null, 'Salary cap'] : null,
     nxt.room < 0 ? [`Next season you're ${money(-nxt.room)} over the cap.`, 'club', null, null, 'Salary cap'] : null,
-    exp.length ? [`${exp.length} contract${exp.length > 1 ? 's' : ''} end this season with no new deal.`, 'club', null, null, 'Contracts'] : null,
+    exp.length ? [`${exp.length} player${exp.length > 1 ? 's' : ''} off contract with no decision yet. Re-sign or tell them they're not staying.`, 'club', null, null, 'Contracts'] : null,
     ...MED.untreated(W, inj).map(p => [`${p.name} (${p.injury.type.toLowerCase()}, ${p.injury.weeks}w) needs a treatment plan.`, null, p.id, null, 'Medical']),
-    inj.length ? [`${inj.length} player${inj.length > 1 ? 's' : ''} injured.`, 'squad', null, null, 'Medical'] : null,
     ...JOBS.ensure(W).offers.map(o => [`${W.clubs[o.c].name} have offered you their head coach job.`, null, null, 'jobs', 'Job offer']),
     W.board.conf < 30 ? [`The board is ${CR.boardMood(W.board.conf).toLowerCase()}. Results need to improve.`, null, null, 'club', 'Board'] : null,
   ].filter(Boolean).map(x => x.cat ? x : ({ cat: x[4] || '', t: x[0], a: x[2] ? `data-player="${x[2]}"` : x[3] ? `data-gomore="${x[3]}"` : `data-tab="${x[1]}"` }));
@@ -619,6 +620,31 @@ function repLine(p) {
   const bits = [st ? `Origin: ${REP.teamName(st)}${REP.knownState(p) ? '' : ' (estimated)'}` : '', c?.o ? `${c.o} Origin game${c.o > 1 ? 's' : ''}` : '', c?.t ? `${c.t} Test${c.t > 1 ? 's' : ''}` : ''].filter(Boolean);
   return `<p class="sub repline">${esc(bits.join(' · '))}</p>`;
 }
+// Reasons for not offering a new deal: [label, what you say, base morale hit, board change, squad change if a leader]
+const LETGO = {
+  cap: ['Salary cap', 'We can\'t fit you under the cap next year.', -1, 1, -0.1],
+  plans: ['Not in our plans', 'You\'re not in our plans for next season.', -2.5, 0, -0.2],
+  form: ['Form', 'Your form hasn\'t been at the level we need.', -2, 0.5, -0.1],
+  youth: ['Making room for youth', 'We need the spot for young players coming through.', -1.5, 0.5, -0.2],
+  age: ['Age', 'We\'re moving on and building a younger squad.', -1.5, 0, -0.2],
+  attitude: ['Attitude', 'Your attitude and standards haven\'t been good enough.', -3, 1, 0.1],
+};
+function letgoSheet(p) {
+  const opts = Object.entries(LETGO).filter(([k]) => k !== 'age' || p.age >= 29);
+  return `<div class="pc"><p class="eyebrow">Contract</p><h1>Tell ${esc(p.name)} ${p.gender === 'F' ? 'she' : 'he'} won't be re-signed</h1>
+  <p>${esc(p.name)} is off contract at the end of ${W.season}. Give a reason. ${p.gender === 'F' ? 'She' : 'He'} stays until the season ends, but morale will drop, and other clubs can sign ${p.gender === 'F' ? 'her' : 'him'} for next year.</p>
+  <ul class="pick press">${opts.map(([k, [l, say, m, b, sq]]) => `<li><button data-letgoy="${k}"><span class="grow"><b>${esc(l)}: “${esc(say)}”</b><span class="sub">${m <= -2.5 ? 'Big morale hit' : m <= -2 ? 'Morale drops' : 'Small morale hit'}${b > 0 ? ', board approves' : ''}${p.tags.includes('LEAD') && sq < 0 ? ', the squad won\'t like losing a leader' : ''}.</span></span></button></li>`).join('')}</ul></div>`;
+}
+function letgo(p, k) {
+  const [l, say, m, b, sq] = LETGO[k], x = PX(W, p);
+  x.nore = W.season; x.noreWhy = k;
+  const hit = m * (k === 'attitude' || k === 'plans' ? 1 + (pers(p).amb - 10) / 20 : 1);
+  p.morale = Math.max(1, Math.round((p.morale + hit) * 10) / 10); noteMood(W, p, 'Told not re-signed', hit);
+  if (W.board) W.board.conf = Math.max(0, Math.min(100, W.board.conf + b));
+  if (p.tags.includes('LEAD')) squadOf(W, W.userClub).forEach(q => { if (q !== p) { q.morale = Math.max(1, Math.min(20, Math.round((q.morale + sq) * 10) / 10)); } });
+  news(`You told ${p.name} there's no new deal for ${W.season + 1}. Reason: ${l.toLowerCase()}.`);
+  MEDIA.contract(W, p, 'letgo', { why: l });
+}
 function treatCard(p) {
   const inj = p.injury, opts = MED.options(W, p);
   if (inj.tx) return `<section class="card"><h2>Treatment</h2><p><b>${esc(inj.type)}</b>, out ${inj.weeks} more week${inj.weeks > 1 ? 's' : ''}. Plan: ${esc(MED.TREAT[inj.tx][0].toLowerCase())}.</p></section>`;
@@ -655,7 +681,7 @@ function playerSheet(p) {
   ${!mine || p.contract.grade === 'junior' ? '' : `<section class="card"><h2>Contract</h2><dl class="kv"><div><dt>Wage</dt><dd>${money(p.contract.wage || 0)} a season</dd></div><div><dt>Ends</dt><dd>${p.contract.ends}</dd></div><div><dt>List</dt><dd>${({ top30: 'Top 30', dev: 'Development', cup: 'Reserve grade', junior: 'Junior' })[p.contract.grade] || ''}</dd></div><div><dt>Market value</dt><dd>${money(marketWage(p))}</dd></div></dl>
   ${p.offer ? `<div class="alert" role="status">${esc(W.clubs[p.offer.clubId].name)} have offered ${money(p.offer.wage)} a season from ${W.season + 1}. Match it by round ${p.offer.until - CONFIG.season.offset[club().comp]} or ${p.gender === 'F' ? 'she' : 'he'} leaves.</div>` : ''}
   ${p.next ? `<p class="${p.next.clubId === p.contract.clubId ? 'good' : 'bad'}">${p.next.clubId === p.contract.clubId ? `New deal agreed: ${money(p.next.wage)} a season until ${W.season + p.next.years}.` : `Leaving for ${esc(W.clubs[p.next.clubId].name)} when the season ends.`}</p>` : ''}
-  <div class="actions">${p.next ? '' : `<button class="btn" data-offer="${p.id}">${p.offer ? 'Match the offer' : p.contract.ends <= W.season ? 'Offer a new deal' : 'Extend contract'}</button>`}<button class="btn alt danger-text" data-release="${p.id}">Release</button></div></section>`}
+  <div class="actions">${p.next ? '' : `<button class="btn" data-offer="${p.id}">${p.offer ? 'Match the offer' : p.contract.ends <= W.season ? 'Offer a new deal' : 'Extend contract'}</button>`}${!p.next && p.contract.ends <= W.season && !toldGo(p) ? `<button class="btn alt" data-letgo="${p.id}">Won't re-sign</button>` : ''}<button class="btn alt danger-text" data-release="${p.id}">Release</button></div>${toldGo(p) && !p.next ? `<p class="sub">Told ${p.gender === 'F' ? 'she' : 'he'} won't be re-signed (${esc(LETGO[PX(W, p).noreWhy]?.[0].toLowerCase() || 'no reason given')}). ${p.gender === 'F' ? 'She' : 'He'} leaves at the end of the season.</p>` : ''}</section>`}
   ${mine && (club().sheet || []).slice(0, 17).includes(p.id) ? `<section class="card"><h2>Match instruction</h2>${seg3('instr', [['offload', 'Offload'], ['', 'Normal'], ['safe', 'Hold it']], (club().tac?.instr || {})[p.id] || '')}<p class="sub">Offloading creates line breaks but leads to more errors.</p></section>` : ''}
   ${p.ss && p.ss.y === W.season && p.ss.g ? `<section class="card"><h2>${W.season} season</h2><dl class="kv3"><div><dt>Games</dt><dd>${p.ss.g}</dd></div><div><dt>Tries</dt><dd>${p.ss.t}</dd></div><div><dt>Points</dt><dd>${p.ss.pts}</dd></div><div><dt>Tackles</dt><dd>${p.ss.tk}</dd></div><div><dt>Run metres</dt><dd>${p.ss.m}</dd></div><div><dt>Avg rating</dt><dd>${(p.ss.rs / p.ss.g).toFixed(1)}</dd></div></dl></section>` : ''}
   ${mids ? radar(mids) : ''}${!mine && v.attr ? '<p class="sub">Ranges are your scouts\' estimates.</p>' : ''}<div class="attrs">${groups}</div>
@@ -794,6 +820,7 @@ function overlay() {
   if (O.kind === 'round') return wrapSheet(roundSheet());
   if (O.kind === 'simto') return wrapSheet(simSheet());
   if (O.kind === 'iv') return wrapSheet(ivSheet());
+  if (O.kind === 'letgo') return wrapSheet(letgoSheet(W.players[O.id]));
   if (O.kind === 'simres') return wrapSheet(simResSheet());
   const body = O.kind === 'player' ? playerSheet(W.players[O.id]) : O.kind === 'offer' ? offerSheet(W.players[O.id]) : O.kind === 'slot' ? slotSheet(O.i)
     : O.kind === 'confirm' ? confirmSheet() : O.kind === 'export' ? exportSheet() : importSheet();
@@ -1093,6 +1120,8 @@ document.addEventListener('click', e => {
   }
   else if (d.inboxf) S.inboxF = d.inboxf;
   else if (d.iv) O = { kind: 'iv', id: +d.iv };
+  else if (d.letgo) O = { kind: 'letgo', id: d.letgo, back: O };
+  else if (d.letgoy) { const p = W.players[O.id]; letgo(p, d.letgoy); O = O.back || null; toast(`${p.name} knows ${p.gender === 'F' ? 'she' : 'he'}'s not staying.`); persist(); }
   else if (d.ivans) { const a = d.ivans === 'skip' ? (MEDIA.skip(W, O.id), null) : MEDIA.answer(W, O.id, d.ivans); O = null; toast(a ? 'Your answer is in the papers.' : 'You let that one go.'); persist(); }
   else if (d.simto) { O = { kind: 'simto' }; }
   else if (d.simgo) return simAhead(d.simgo);

@@ -136,6 +136,12 @@ export function contract(w, p, kind, extra = {}) {
         ['none', 'It\'s good business for the club.', 'No effect.', [], false]], pid: p.id });
   } else if (kind === 'bid') {
     add(w, { kind: 'contract', tag: 'bid' + p.id, topic: `${p.name}'s future`, title: `Media: ${p.name}'s future`, q: `${w.clubs[p.offer?.clubId]?.short || 'A rival'} have tabled an offer for ${p.name}. Will you match it?`, a: contractAnswers(p), pid: p.id });
+  } else if (kind === 'letgo') {
+    if (rating(p) < 12 && !r.chance(0.4)) return;
+    add(w, { kind: 'contract', tag: 'go' + p.id, topic: `${p.name}'s exit`, title: `Media: ${p.name} not re-signed`, q: `Word is ${p.name} won't be offered a new deal. Why let ${him(p)} go?`,
+      a: [['thanks', `${S(p)} has been great for us. We wish ${him(p)} well.`, `${p.name}'s morale recovers a little. Squad morale up slightly.`, [['mor', 0.8, p.id], ['sq', 0.1]]],
+        ['reason', `${extra.why || 'It'} was the deciding factor. It's a footy decision.`, 'Board confidence up slightly.', [['conf', 1]]],
+        ['none', 'That\'s between the club and the player.', 'No effect.', [], false]], pid: p.id });
   } else if (kind === 'running') {
     add(w, { kind: 'contract', tag: 'run' + p.id, topic: `${p.name}'s future`, title: `Media: ${p.name}'s contract`, q: `${p.name} is off contract at the end of the year. Is a new deal close?`, a: contractAnswers(p), pid: p.id });
   }
