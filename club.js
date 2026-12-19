@@ -1,8 +1,9 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { CONFIG } from './config.js?v=20261219082302';
-import { rng } from './rng.js?v=20261219082302';
-import { overall } from './gen.js?v=20261219082302';
-import { pers, noteMood } from './pers.js?v=20261219082302';
+import { CONFIG } from './config.js?v=20261219083506';
+import * as STAFF from './staff.js?v=20261219083506';
+import { rng } from './rng.js?v=20261219083506';
+import { overall } from './gen.js?v=20261219083506';
+import { pers, noteMood } from './pers.js?v=20261219083506';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -131,18 +132,21 @@ export function initCondition(w, only) {
 export function weekTick(w) {
   const r = rng(`${w.seed}|week|${w.season}|${w.week}`);
   const news = [];
+  const me = w.userClub, hc = me ? STAFF.healChance(w) : 0, fb = me ? STAFF.fitBonus(w) : 0, tm = me ? STAFF.trainInjMult(w) : 1, ml = me ? STAFF.moraleLift(w) : 0;
   const tr = w.pl?.train, im = tr ? CONFIG.life.focus[tr.focus][2].inj * CONFIG.life.intensity[tr.int][2].inj : 1; // this week's training load
   for (const p of Object.values(w.players)) {
     const club = w.clubs[p.contract.clubId]; if (!club) continue;
     if (p.injury) {
+      if (club.id === me && p.injury.weeks > 1 && r.chance(hc)) p.injury.weeks--; // medical staff
       if (--p.injury.weeks <= 0) { if (club.id === w.userClub) news.push(`${p.name} is back in full training after the ${p.injury.type.toLowerCase()}.`); p.injury = null; }
-    } else if (r.chance(CONFIG.trainingInjury * p.attr.injProne / 6 * (club.id === w.userClub ? im : 1))) {
+    } else if (r.chance(CONFIG.trainingInjury * p.attr.injProne / 6 * (club.id === w.userClub ? im * tm : 1))) {
       injure(r, p);
       if (club.id === w.userClub) news.push(`${p.name} picked up a ${p.injury.type.toLowerCase()} at training. Out for ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''}.`);
     }
     if (p.susp && --p.susp.weeks <= 0) p.susp = null;
-    if (!p.injury) p.fitness = Math.min(100, Math.round(p.fitness + CONFIG.fitnessRecover * p.attr.natFit / 12));
+    if (!p.injury) p.fitness = Math.min(100, Math.round(p.fitness + CONFIG.fitnessRecover * p.attr.natFit / 12 + (club.id === me ? fb : 0)));
     p.morale = Math.max(1, Math.min(20, p.morale + (CONFIG.morale.base - p.morale) * CONFIG.morale.drift * r.next()));
+    if (club.id === me && ml) p.morale = Math.max(1, Math.min(20, p.morale + (p.morale < CONFIG.morale.base ? ml : ml > 0 ? 0 : ml)));
     p.morale = Math.round(p.morale * 10) / 10;
   }
   w.week += 1;

@@ -1,16 +1,17 @@
 // World: builds all competitions from DATA, and advances seasons.
-import { CONFIG } from './config.js?v=20261219082302';
-import { rng } from './rng.js?v=20261219082302';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219082302';
-import { developPlayer, retires } from './dev.js?v=20261219082302';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219082302';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219082302';
-import { offSeason } from './market.js?v=20261219082302';
-import { NRL } from './data/nrl.js?v=20261219082302';
-import { NRLW } from './data/nrlw.js?v=20261219082302';
-import { SL } from './data/sl.js?v=20261219082302';
-import { CH } from './data/ch.js?v=20261219082302';
-import { NSWC, QCUP } from './data/cups.js?v=20261219082302';
+import { CONFIG } from './config.js?v=20261219083506';
+import * as STAFF from './staff.js?v=20261219083506';
+import { rng } from './rng.js?v=20261219083506';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219083506';
+import { developPlayer, retires } from './dev.js?v=20261219083506';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219083506';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219083506';
+import { offSeason } from './market.js?v=20261219083506';
+import { NRL } from './data/nrl.js?v=20261219083506';
+import { NRLW } from './data/nrlw.js?v=20261219083506';
+import { SL } from './data/sl.js?v=20261219083506';
+import { CH } from './data/ch.js?v=20261219083506';
+import { NSWC, QCUP } from './data/cups.js?v=20261219083506';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -97,7 +98,7 @@ export function advanceYear(w) {
     const ss = p.ss?.y === w.season ? p.ss : null;
     p.history.push({ season: w.season, clubId: p.contract.clubId, ca: Math.round(rating(p) * 10) / 10, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0 });
     p.ss = null; p.form = 10;
-    developPlayer(r, p);
+    developPlayer(r, p, w.userClub && p.contract.clubId === w.userClub ? STAFF.devMult(w, p) : 1);
     if (retires(r, p)) {
       yr.retired.push({ id: p.id, name: p.name, age: p.age, ca: rating(p), real: p.real });
       p.contract.clubId = 'RET';

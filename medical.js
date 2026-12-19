@@ -1,8 +1,9 @@
 // Injury treatment: you choose how each injury is handled. One plan per injury; the choice is stored on the injury (tx).
-import { rng } from './rng.js?v=20261219082302';
-import { money } from './club.js?v=20261219082302';
-import * as CR from './career.js?v=20261219082302';
-import { px } from './pers.js?v=20261219082302';
+import { rng } from './rng.js?v=20261219083506';
+import * as STAFF from './staff.js?v=20261219083506';
+import { money } from './club.js?v=20261219083506';
+import * as CR from './career.js?v=20261219083506';
+import { px } from './pers.js?v=20261219083506';
 
 const MUSCLE = /hamstring|calf|pectoral|aggravated/i, STRUCT = /knee|shoulder|arm|acl|pectoral/i, HEAD = /concussion/i;
 const SCALE = { M: 1, F: 0.4, SL: 0.7, CH: 0.35, QC: 0.3 }; // medical costs follow the size of the competition's budgets
@@ -36,6 +37,7 @@ export function treat(w, p, k) {
   else if (k === 'surgery') { inj.weeks = Math.max(2, Math.round(was * 0.65)); msg = `${p.name}'s surgery goes well.`; }
   else if (k === 'rush') { inj.weeks = Math.max(1, was - 1); px(w, p).pain = true; msg = `${p.name} will be rushed back.`; }
   else { p.injury = null; p.fitness = Math.max(40, p.fitness - 12); px(w, p).pain = true; return { ok: true, msg: `${p.name} gets the injection and is available this week.${c ? ` Cost ${money(c)}.` : ''}` }; }
+  if (k !== 'rest' && p.injury && inj.weeks < was) inj.weeks = Math.max(1, Math.round(inj.weeks * STAFF.treatBoost(w)));
   if (k !== 'rest' && p.injury) msg += ` Now expected back in ${inj.weeks} week${inj.weeks > 1 ? 's' : ''}${inj.weeks < was ? ` (was ${was})` : ''}.`;
   if (c) msg += ` Cost ${money(c)}.`;
   return { ok: true, msg };

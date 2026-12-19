@@ -1,7 +1,7 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261219082302';
-import { posWeights, overall } from './gen.js?v=20261219082302';
-import { pers } from './pers.js?v=20261219082302';
+import { CONFIG, ATTRS } from './config.js?v=20261219083506';
+import { posWeights, overall } from './gen.js?v=20261219083506';
+import { pers } from './pers.js?v=20261219083506';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
@@ -9,7 +9,7 @@ const MENT = Object.keys(CONFIG.groups.Mental);
 const clamp = v => Math.max(1, Math.min(20, v));
 const lookup = (table, age) => { let v = 0; for (const [a, x] of table) if (age >= a) v = x; return v; };
 
-export function developPlayer(r, p) {
+export function developPlayer(r, p, mult = 1) {
   const pos = p.pos[0], w = posWeights[pos];
   const ca = overall(p.attr, pos);
   // potential can move while young: busts and late bloomers
@@ -20,7 +20,7 @@ export function developPlayer(r, p) {
   if (p.age <= D.peakEnd) {
     const rate = p.age < 17 ? 0.35 : lookup(D.growth, p.age);
     let g = Math.max(-0.4, (p.pa - ca) * rate + r.normal(0, D.noise));
-    if (g > 0) g *= 1 + (pers(p).pro - 11.5) * 0.008; // professionals make the most of their talent
+    if (g > 0) g *= (1 + (pers(p).pro - 11.5) * 0.008) * mult; // professionals make the most of their talent; development staff help
     const avgW = ATTRS.reduce((s, a) => s + w[a], 0) / (ATTRS.length - 1);
     for (const a of ATTRS) {
       if (a === 'injProne') continue;

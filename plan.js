@@ -1,10 +1,11 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { CONFIG } from './config.js?v=20261219082302';
-import { rng } from './rng.js?v=20261219082302';
-import { squadOf, rating, autoPick, available } from './club.js?v=20261219082302';
-import { matchSeed } from './season.js?v=20261219082302';
-import * as PE from './pers.js?v=20261219082302';
+import { CONFIG } from './config.js?v=20261219083506';
+import * as STAFF from './staff.js?v=20261219083506';
+import { rng } from './rng.js?v=20261219083506';
+import { squadOf, rating, autoPick, available } from './club.js?v=20261219083506';
+import { matchSeed } from './season.js?v=20261219083506';
+import * as PE from './pers.js?v=20261219083506';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -19,8 +20,8 @@ export function setTraining(w, key, val) { const pl = ensure(w); if (key === 'fo
 // Level 0: form only. Level 1: any scout on the staff, so you see their attack, defence and tempo.
 // Level 2: a scout assigned to that club (or following your next opponent), so you see everything.
 export function reportLevel(w, oppId) {
-  if (!w.scouts?.length) return 0;
-  return w.scouts.some(s => s.as?.t === 'club' && s.as.v === oppId) ? 2 : 1;
+  const base = !w.scouts?.length ? 0 : w.scouts.some(s => s.as?.t === 'club' && s.as.v === oppId) ? 2 : 1;
+  return Math.min(2, base + STAFF.reportBonus(w));
 }
 // Scouts on "next opponent" duty follow the fixture list.
 export function followNext(w, oppId) {
@@ -77,13 +78,14 @@ export function preview(w, oppId, trial) {
   if (tr.focus === 'opponent' && lvl >= 1) add('Report on them', L.reportBonus);
   if (i.mod) add(`${INTENSITY[tr.int][0]} sessions`, i.mod);
   if (pl.lose) add('Charity day cost a session', -0.006);
+  { const sh = STAFF.sharp(w); if (Math.abs(sh) >= 0.0005) add(sh > 0 ? 'Assistant coach' : 'Weak assistant coaching', sh); }
   const c = w.clubs[w.userClub];
   const cur = sig(c.tac);
   const fam = pl.fam.sig === cur ? pl.fam.v : L.famStart;
   if (fam < 0.995) add(`New system, ${Math.round(fam * 100)}% learned`, -(1 - fam) * L.famPenalty);
   if (oppId && lvl >= 1 && !trial) {
     const k = counters(c.tac, w.clubs[oppId].tac, lvl);
-    if (k.hit.length) add(`Your set-up counters theirs (${k.hit.length})`, Math.min(L.counterCap, k.hit.length * L.counter));
+    if (k.hit.length) add(`Your set-up counters theirs (${k.hit.length})`, Math.min(L.counterCap, k.hit.length * L.counter) * STAFF.counterMult(w));
   }
   return { lines, mod: Math.max(-0.05, Math.min(0.06, mod)), fam };
 }
@@ -94,7 +96,7 @@ export function kickoff(w, oppId, trial) {
   const pl = ensure(w), c = w.clubs[w.userClub], cur = sig(c.tac);
   const f = FOCUS[pl.train.focus][2];
   if (pl.fam.sig !== cur) pl.fam = { sig: cur, v: pl.fam.sig ? L.famStart : 1 };
-  else pl.fam.v = Math.min(1, pl.fam.v + f.fam);
+  else pl.fam.v = Math.min(1, pl.fam.v + f.fam * STAFF.famBoost(w));
   const p = preview(w, oppId, trial); // after familiarity moved
   pl.mod = p.mod; pl.lose = false; pl.foc = ['attack', 'defence', 'kicking'].includes(pl.train.focus) ? pl.train.focus : '';
   trainPlayers(w);
@@ -104,7 +106,7 @@ export function kickoff(w, oppId, trial) {
 export function quietWeek(w) {
   const pl = ensure(w), c = w.clubs[w.userClub], cur = sig(c.tac);
   if (pl.fam.sig !== cur) pl.fam = { sig: cur, v: pl.fam.sig ? L.famStart : 1 };
-  else pl.fam.v = Math.min(1, pl.fam.v + FOCUS[pl.train.focus][2].fam);
+  else pl.fam.v = Math.min(1, pl.fam.v + FOCUS[pl.train.focus][2].fam * STAFF.famBoost(w));
   trainPlayers(w);
 }
 function trainPlayers(w) {

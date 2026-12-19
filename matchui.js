@@ -1,6 +1,6 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261219082302';
-import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261219082302';
+import { CONFIG } from './config.js?v=20261219083506';
+import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261219083506';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

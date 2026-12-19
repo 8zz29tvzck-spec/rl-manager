@@ -1,24 +1,25 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261219082302';
-import { buildWorld } from './world.js?v=20261219082302';
-import { resetIds } from './gen.js?v=20261219082302';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219082302';
-import * as SV from './save.js?v=20261219082302';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219082302';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219082302';
-import * as LOOP from './loop.js?v=20261219082302';
-import * as MK from './market.js?v=20261219082302';
-import * as CR from './career.js?v=20261219082302';
-import * as MU from './matchui.js?v=20261219082302';
-import * as SC from './scout.js?v=20261219082302';
-import * as REP from './rep.js?v=20261219082302';
-import * as PLAN from './plan.js?v=20261219082302';
-import * as LU from './lifeui.js?v=20261219082302';
-import * as PLE from './people.js?v=20261219082302';
-import * as MED from './medical.js?v=20261219082302';
-import * as JOBS from './jobs.js?v=20261219082302';
-import * as MEDIA from './media.js?v=20261219082302';
-import { px as PX, noteMood, pers } from './pers.js?v=20261219082302';
+import { CONFIG, LABEL } from './config.js?v=20261219083506';
+import { buildWorld } from './world.js?v=20261219083506';
+import { resetIds } from './gen.js?v=20261219083506';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219083506';
+import * as SV from './save.js?v=20261219083506';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219083506';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219083506';
+import * as LOOP from './loop.js?v=20261219083506';
+import * as MK from './market.js?v=20261219083506';
+import * as CR from './career.js?v=20261219083506';
+import * as MU from './matchui.js?v=20261219083506';
+import * as SC from './scout.js?v=20261219083506';
+import * as REP from './rep.js?v=20261219083506';
+import * as PLAN from './plan.js?v=20261219083506';
+import * as LU from './lifeui.js?v=20261219083506';
+import * as PLE from './people.js?v=20261219083506';
+import * as MED from './medical.js?v=20261219083506';
+import * as JOBS from './jobs.js?v=20261219083506';
+import * as STAFF from './staff.js?v=20261219083506';
+import * as MEDIA from './media.js?v=20261219083506';
+import { px as PX, noteMood, pers } from './pers.js?v=20261219083506';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -412,6 +413,22 @@ function viewInbox() {
   <section class="card"><h2>News${nNew ? ` <span class="tag new">${nNew} new</span>` : ''}</h2>${(W.inbox || []).length ? `<ul class="news">${W.inbox.map((n, i) => `<li class="${i < nNew ? 'unread' : ''}"><span class="sub">${esc(n.when)}</span>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="empty">No news yet.</p>'}</section>`;
 }
 
+// ---------- backroom staff ----------
+function viewStaff() {
+  const st = STAFF.ensure(W), fx = STAFF.effects(W), role = S.staffRole || 'med';
+  const lvl = a => a >= 17 ? 'Elite' : a >= 14 ? 'Very good' : a >= 11 ? 'Good' : a >= 8 ? 'Average' : 'Poor';
+  const meter = a => `<div class="meter" role="img" aria-label="${a} out of 20"><i style="width:${a * 5}%"></i></div>`;
+  const cands = st.pool.list.filter(x => x.role === role).sort((a, b) => b.a - a.a), cur = STAFF.head(W, role);
+  return `<header class="pagehead"><button class="link back" data-more="">‹ More</button><h1>Backroom staff</h1>
+   <p class="sub">One head of each department. Average staff change nothing; better ones help and poor ones hurt. Wages come from the bank balance, not the salary cap. Total ${money(STAFF.wages(W))} a season.</p></header>
+  <section class="card"><ul class="pick staff">${Object.entries(STAFF.ROLES).map(([k, [t, sh]]) => { const h = STAFF.head(W, k); return `<li><button data-staffrole="${k}" aria-current="${role === k}"><span class="grow"><span class="sub">${esc(t)}</span><b>${h ? esc(h.name) : 'Vacant'}</b>${h ? meter(h.a) : ''}<span class="sub">${esc(fx[k])}</span></span><span class="stv"><b>${h ? h.a : '–'}</b><span class="sub">${h ? lvl(h.a) : 'Empty'}</span></span></button></li>`; }).join('')}</ul></section>
+  <section class="card" id="staffhire"><h2>${esc(STAFF.ROLES[role][0])}</h2><p class="sub">${esc(STAFF.ROLES[role][2])}</p>
+   ${cur ? `<p>Now: <b>${esc(cur.name)}</b>, ${cur.a}/20, ${money(cur.wage)} a season. <button class="link" data-stafffire="${cur.id}">Let go (${money(Math.round(cur.wage / 2))} payout)</button></p>` : '<p class="warn">This post is empty, which is worse than having an average person in it.</p>'}
+   <h3 class="h2pad">Available this season</h3>
+   <ul class="pick jobs">${cands.length ? cands.map(x => `<li><span class="grow"><b>${esc(x.name)}</b><span class="sub">${x.a}/20 · ${lvl(x.a)} · ${money(x.wage)} a season</span></span><span class="jobbtns"><button class="btn alt" data-staffhire="${x.id}">Hire</button></span></li>`).join('') : '<li><span class="sub">Nobody else is available until next season.</span></li>'}</ul>
+   <p class="sub">Hiring replaces your current head of this department, who leaves with half a season's wage.</p></section>`;
+}
+
 // ---------- coaching jobs ----------
 function viewJobs() {
   const j = JOBS.ensure(W), me = JOBS.reputation(W), comps = W.comps.filter(cp => ['NRL', 'NRLW', 'SL', 'CH'].includes(cp.id));
@@ -501,6 +518,7 @@ function viewMore() {
   if (S.more === 'browse') return viewBrowse();
   if (S.more === 'club') return viewBoard();
   if (S.more === 'jobs') return viewJobs();
+  if (S.more === 'staff') return viewStaff();
   if (S.more === 'media') return viewMedia();
   if (S.more === 'honours') return viewHonours();
   if (S.more === 'comps') return viewComps();
@@ -512,7 +530,7 @@ function viewMore() {
    <p>${saveState.at ? `Saved ${ago < 1 ? 'just now' : ago + ' min ago'} ${saveState.where === 'cloud' ? 'to your Claude account, so it follows you between devices.' : IN_CLAUDE ? 'on this device only. Your Claude account wasn\'t reachable, so export a copy to be safe.' : 'in this browser. Export a copy to back it up or to carry it to another device or the Claude version.'}` : 'Your career saves automatically after every change.'}</p>
    <div class="actions"><button class="btn alt" data-more="export">Export save</button><button class="btn alt" data-more="import">Import save</button></div></section>
   <section class="card"><h2>Appearance</h2>${seg('theme', [['', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], t)}</section>
-  <section class="card"><h2>Your club</h2><ul class="todo"><li><button data-more="club">Board and finances<span aria-hidden="true">›</span></button></li><li><button data-more="jobs">Coaching jobs<span aria-hidden="true">›</span></button></li><li><button data-more="media">Headlines<span aria-hidden="true">›</span></button></li><li><button data-more="honours">Awards and honours<span aria-hidden="true">›</span></button></li></ul></section>
+  <section class="card"><h2>Your club</h2><ul class="todo"><li><button data-more="club">Board and finances<span aria-hidden="true">›</span></button></li><li><button data-more="staff">Backroom staff<span aria-hidden="true">›</span></button></li><li><button data-more="jobs">Coaching jobs<span aria-hidden="true">›</span></button></li><li><button data-more="media">Headlines<span aria-hidden="true">›</span></button></li><li><button data-more="honours">Awards and honours<span aria-hidden="true">›</span></button></li></ul></section>
   <section class="card"><h2>Explore</h2><ul class="todo"><li><button data-more="rep">State of Origin and Tests<span aria-hidden="true">›</span></button></li><li><button data-more="comps">Other competitions<span aria-hidden="true">›</span></button></li><li><button data-more="browse">Browse every club and player<span aria-hidden="true">›</span></button></li></ul></section>
   <section class="card"><h2>Testing tools</h2><p class="sub">These change your career and can't be undone.</p>
    <div class="actions"><button class="btn alt" data-act="skipseason">Sim to the ${W.season + 1} pre-season</button><button class="btn danger" data-act="newgame">Start a new career</button></div></section>`;
@@ -1119,6 +1137,9 @@ document.addEventListener('click', e => {
     ask(`Take the ${nc.name} job?`, `You leave ${club().name} straight away. ${nc.name}'s squad, salary cap, board and finances become yours, and your shortlist is cleared.`, 'Take the job', () => { takeJob(nc.id, true); render(); });
   }
   else if (d.inboxf) S.inboxF = d.inboxf;
+  else if (d.staffrole) { S.staffRole = d.staffrole; render(); document.getElementById('staffhire')?.scrollIntoView({ block: 'start' }); return; }
+  else if (d.staffhire) { const r = STAFF.hire(W, d.staffhire); if (r.ok) { if (r.pay) CR.payout(W, r.pay); news(r.msg); } toast(r.msg); persist(); }
+  else if (d.stafffire) { const x = STAFF.head(W, S.staffRole || 'med'); ask(`Let ${x.name} go?`, `The post stays empty until you hire someone, and an empty post is worse than an average one. Payout ${money(Math.round(x.wage / 2))}.`, 'Let go', () => { const r = STAFF.fire(W, d.stafffire); if (r.ok) { CR.payout(W, r.pay); news(r.msg); toast(r.msg); } persist(); render(); }, true); }
   else if (d.iv) O = { kind: 'iv', id: +d.iv };
   else if (d.letgo) O = { kind: 'letgo', id: d.letgo, back: O };
   else if (d.letgoy) { const p = W.players[O.id]; letgo(p, d.letgoy); O = O.back || null; toast(`${p.name} knows ${p.gender === 'F' ? 'she' : 'he'}'s not staying.`); persist(); }

@@ -1,9 +1,10 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { CONFIG } from './config.js?v=20261219082302';
-import { rng } from './rng.js?v=20261219082302';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261219082302';
-import { ladder, ladderOf, posIn } from './season.js?v=20261219082302';
-import { noteMood } from './pers.js?v=20261219082302';
+import { CONFIG } from './config.js?v=20261219083506';
+import * as STAFF from './staff.js?v=20261219083506';
+import { rng } from './rng.js?v=20261219083506';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261219083506';
+import { ladder, ladderOf, posIn } from './season.js?v=20261219083506';
+import { noteMood } from './pers.js?v=20261219083506';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -20,7 +21,7 @@ export function budget(w, id) {
   const scouts = id === w.userClub ? (w.scouts || []).reduce((s, sc) => s + sc.wage, 0) : 0;
   return {
     grant: m.grant, sponsor: Math.round(lerp(m.sponsor[0], m.sponsor[1], x)), merch: Math.round(lerp(m.merch[0], m.merch[1], x)),
-    crowd: Math.round(lerp(m.crowd[0], m.crowd[1], x)), ticket: m.ticket, staff: Array.isArray(m.staff) ? Math.round(lerp(m.staff[0], m.staff[1], x)) : m.staff, scouts,
+    crowd: Math.round(lerp(m.crowd[0], m.crowd[1], x)), ticket: m.ticket, staff: (Array.isArray(m.staff) ? Math.round(lerp(m.staff[0], m.staff[1], x)) : m.staff) + (id === w.userClub ? STAFF.wages(w) : 0), scouts,
   };
 }
 export function ensureCareer(w) {
