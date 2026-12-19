@@ -48,6 +48,7 @@ export const CONFIG = {
 
   // Development
   dev: {
+    inFrac: 0.14, offFrac: 0.6, tickEvery: 6, // growth share per in-season tick (every 6 rounds) and in the off-season (the boost); the total stays near one year's growth
     // yearly growth towards PA, as a share of the gap, by age
     growth: [[17, 0.35], [19, 0.32], [21, 0.28], [23, 0.22], [25, 0.15], [27, 0.08], [29, 0.02]],
     peakEnd: 29,

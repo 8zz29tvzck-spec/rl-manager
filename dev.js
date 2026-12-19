@@ -1,7 +1,9 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261219094803';
-import { posWeights, overall } from './gen.js?v=20261219094803';
-import { pers } from './pers.js?v=20261219094803';
+import { CONFIG, ATTRS } from './config.js?v=20261219121928';
+import { posWeights, overall } from './gen.js?v=20261219121928';
+import { rng } from './rng.js?v=20261219121928';
+import * as STAFF from './staff.js?v=20261219121928';
+import { pers } from './pers.js?v=20261219121928';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
@@ -9,24 +11,37 @@ const MENT = Object.keys(CONFIG.groups.Mental);
 const clamp = v => Math.max(1, Math.min(20, v));
 const lookup = (table, age) => { let v = 0; for (const [a, x] of table) if (age >= a) v = x; return v; };
 
-export function developPlayer(r, p, mult = 1) {
+// Growth for one step. frac is the share of a year's growth this step carries; in-season ticks and the off-season share one year.
+function grow(r, p, mult, frac, pot) {
   const pos = p.pos[0], w = posWeights[pos];
   const ca = overall(p.attr, pos);
-  // potential can move while young: busts and late bloomers
-  if (p.age < 22) {
+  // potential can move while young: busts and late bloomers (once a year, in the off-season)
+  if (pot && p.age < 22) {
     if (r.chance(D.paBust)) p.pa = Math.max(ca, p.pa - r.int(1, 3));
     else if (r.chance(D.paBoom)) p.pa = Math.min(20, p.pa + r.int(1, 2));
   }
   if (p.age <= D.peakEnd) {
     const rate = p.age < 17 ? 0.35 : lookup(D.growth, p.age);
-    let g = Math.max(-0.4, (p.pa - ca) * rate + r.normal(0, D.noise));
-    if (g > 0) g *= (1 + (pers(p).pro - 11.5) * 0.008) * mult; // professionals make the most of their talent; development staff help
+    let g = Math.max(-0.4, (p.pa - ca) * rate + r.normal(0, D.noise * Math.sqrt(frac)));
+    if (g > 0) g *= (1 + (pers(p).pro - 11.5) * 0.008) * mult * frac; // professionals make the most of their talent; development staff help
+    else g *= frac;
     const avgW = ATTRS.reduce((s, a) => s + w[a], 0) / (ATTRS.length - 1);
     for (const a of ATTRS) {
       if (a === 'injProne') continue;
       p.attr[a] = clamp(p.attr[a] + g * (w[a] / avgW) * (0.6 + r.next() * 0.8));
     }
-  } else {
+  }
+  for (const a of ATTRS) p.attr[a] = Math.round(p.attr[a] * 10) / 10;
+}
+
+// One in-season step: a share of the year's growth, so the squad visibly improves between rounds.
+export function seasonTick(r, p, mult = 1) { if (p.age <= D.peakEnd) grow(r, p, mult, D.inFrac, false); }
+
+// The off-season: the rest of the year's growth (the boost), then the decline, ageing and retirement step.
+export function developPlayer(r, p, mult = 1) {
+  const pos = p.pos[0], w = posWeights[pos];
+  grow(r, p, mult, D.offFrac, true);
+  if (p.age > D.peakEnd) {
     const loss = lookup(D.declinePhys, p.age);
     for (const a of PHYS) p.attr[a] = clamp(p.attr[a] - loss * (0.5 + r.next()));
     for (const a of MENT) p.attr[a] = clamp(p.attr[a] + D.declineMent * r.next());
@@ -46,4 +61,18 @@ export function retires(r, p) {
   const ca = overall(p.attr, p.pos[0]);
   const chance = R.base + R.perYear * (p.age - R.minAge) + (ca < 11 ? R.lowCaBonus : 0) + (ca > 15 ? R.starBonus : 0);
   return r.chance(Math.max(0, chance));
+}
+
+// In-season development: every few rounds, each player under the peak age takes a share of a year's growth.
+// Your young players who gain a whole rating point get a line in the news.
+export function inSeasonDev(w) {
+  const r = rng(`${w.seed}|indev|${w.season}|${w.round}`), news = [];
+  for (const p of Object.values(w.players)) {
+    if (p.contract.clubId === 'RET' || p.age > D.peakEnd) continue;
+    const mine = !!w.userClub && p.contract.clubId === w.userClub, before = Math.round(overall(p.attr, p.pos[0]));
+    seasonTick(r, p, mine ? STAFF.devMult(w, p) : 1);
+    const after = Math.round(overall(p.attr, p.pos[0]));
+    if (mine && p.age <= 23 && after > before) news.push(`Training has lifted ${p.name} to a rating of ${after}.`);
+  }
+  return news;
 }

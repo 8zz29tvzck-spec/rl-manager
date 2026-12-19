@@ -1,9 +1,9 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261219094803';
-import { rng, hash } from './rng.js?v=20261219094803';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261219094803';
-import { rating, squadOf, capInfo } from './club.js?v=20261219094803';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261219121928';
+import { rng, hash } from './rng.js?v=20261219121928';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261219121928';
+import { rating, squadOf, capInfo } from './club.js?v=20261219121928';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -235,5 +235,6 @@ export function promoteJunior(w, p) {
   if (dev < sz.dev) Object.assign(p.contract, { grade: 'dev', wage: f.devWage, ends: w.season + 2 });
   else if (cap.topCount < cap.topMax && cap.room >= f.minWage) Object.assign(p.contract, { grade: 'top30', wage: f.minWage, ends: w.season + 2 });
   else return { ok: false, msg: 'No room on the development or top lists.' };
+  p.academyGrad = true;
   return { ok: true, msg: `${p.name} moves up to the ${p.contract.grade === 'dev' ? 'development list' : `top ${cap.topMax}`}.` };
 }

@@ -1,11 +1,14 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import { CONFIG } from './config.js?v=20261219094803';
-import { rng } from './rng.js?v=20261219094803';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219094803';
-import * as CR from './career.js?v=20261219094803';
-import * as REP from './rep.js?v=20261219094803';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219094803';
+import { CONFIG } from './config.js?v=20261219121928';
+import { rng } from './rng.js?v=20261219121928';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219121928';
+import * as CR from './career.js?v=20261219121928';
+import * as HK from './hooks.js?v=20261219121928';
+import * as REP from './rep.js?v=20261219121928';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219121928';
+import * as STAFF from './staff.js?v=20261219121928';
+import { genPlayer } from './gen.js?v=20261219121928';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -106,7 +109,7 @@ export function afterMatch(w, m) {
     } else kept = p.next?.clubId === w.userClub || p.contract.ends > w.season;
     broke = !kept && pl.gp >= pr.by;
     if (kept) { mood(w, p, pr.kind === 'game' ? 1.5 : 1, 'Promise kept'); news.push(`You kept your promise to ${p.name}. ${cap1(he(p))} noticed.`); }
-    if (broke) { mood(w, p, -3, 'Promise broken'); px(w, p).unhappy = true; news.push(`You broke your promise to ${p.name}. ${cap1(he(p))} is not happy.`); }
+    if (broke) { mood(w, p, -3, 'Promise broken'); px(w, p).unhappy = true; news.push(`You broke your promise to ${p.name}. ${cap1(he(p))} is not happy.`); HK.queueChain(w, p); }
     if (kept || broke) pl.promises = pl.promises.filter(x => x !== pr);
   }
   // decisions left alone take their default outcome
@@ -171,12 +174,23 @@ const T = {
     return { pid: p.id, title: `${p.name} is racing the clock`, text: `${p.name} is injured, but the doctor says a pain-killing injection would get ${him(p)} on the field this week.`,
       choices: [['Inject and play', 'Plays next game. About one in three chance of aggravating it.'], ['Rest ' + him(p), cap1(he(p)) + ' recovers properly.']], def: 1 };
   },
+  find(w, r) {
+    // A local junior the youth scout has seen. Whether he is special is only known once he is signed and developed.
+    const uc = w.clubs[w.userClub], yq = STAFF.youthQuality(w), hiP = Math.min(0.6, Math.max(0.2, 0.35 + (yq - 10) * 0.02));
+    const high = r.chance(hiP);
+    const ca = high ? r.int(11, 13) : r.int(9, 11), pa = high ? r.int(17, 19) : r.int(11, 13), age = r.int(16, 17);
+    const p = genPlayer(r, { pos: r.pick(Object.keys(CONFIG.positions)), gender: uc.gender, region: uc.region, clubId: 'FA', ca, pa, age, kind: 'regen', season: w.season });
+    Object.assign(p, { morale: 12, fitness: 95, injury: null, susp: null }); p.contract = { clubId: 'FA', ends: w.season, grade: 'junior', wage: 0 };
+    w.players[p.id] = p;
+    return { pid: p.id, title: 'A highly rated junior', text: `Your youth scout has watched a ${age}-year-old at a local club. The report rates him highly, but one game is not enough to tell how far he will go.`,
+      choices: [['Offer an academy deal', 'He joins your academy on a junior contract.'], ['Pass', 'He signs with another club.']], def: 1 };
+  },
   community(w, r) {
     return { title: 'Charity day', text: 'A local charity has asked for the squad for a training day. It means good publicity and a sponsor donation, but a lost session.',
       choices: [['Send the squad', 'A donation, a board lift and a happy squad, but a flatter week.'], ['Send a few juniors', 'A smaller donation.'], ['Decline', 'Nothing changes.']], def: 2 };
   },
 };
-const WEIGHT = { judiciary: 3, incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5 };
+const WEIGHT = { judiciary: 3, incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
@@ -207,7 +221,7 @@ export function resolve(w, id, idx, auto) {
   pl.events = pl.events.filter(e => e !== ev);
   const r = rng(`${w.seed}|ev|${ev.id}|${idx}`), p = w.players[ev.pid], uc = w.clubs[w.userClub], B = w.board;
   const out = t => { pl.done.unshift({ title: ev.title, text: t, gp: pl.gp }); pl.done.length = Math.min(pl.done.length, 8); news.push(auto ? `You left "${ev.title}" too long. ${t}` : t); return { text: t, news }; };
-  if (ev.pid && (!p || p.contract.clubId !== w.userClub)) return out('It was overtaken by events.');
+  if (ev.pid && ev.kind !== 'find' && (!p || p.contract.clubId !== w.userClub)) return out('It was overtaken by events.');
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
     case 'judiciary':
@@ -238,6 +252,11 @@ export function resolve(w, id, idx, auto) {
     case 'inject':
       if (idx === 0) { p.injury = null; p.fitness = Math.max(40, p.fitness - 12); px(w, p).pain = true; return out(`${p.name} gets the injection and is cleared to play.`); }
       mood(w, p, 0.3, 'Rested'); return out(`${p.name} will sit it out and heal.`);
+    case 'find': {
+      const j = w.players[ev.pid]; if (!j) return out('He has already gone.');
+      if (idx === 0) { j.contract = { clubId: w.userClub, ends: w.season + 3, grade: 'junior', wage: 0 }; return out(`${j.name} signs a junior deal and joins the academy.`); }
+      return out(`You pass on ${j.name}. He signs with another club.`);
+    }
     case 'community':
       if (idx === 0) { CR.income(w, 60000); bd(2); pl.lose = true; for (const q of senior(w)) mood(w, q, 0.3, 'Charity day'); return out(`The squad has a great day and the sponsor donates ${money(60000)}. It costs a training session.`); }
       if (idx === 1) { CR.income(w, 20000); bd(0.5); return out('A few juniors do the honours and a small donation arrives.'); }
