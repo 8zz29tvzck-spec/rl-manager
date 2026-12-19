@@ -1,17 +1,17 @@
 // World: builds all competitions from DATA, and advances seasons.
-import { CONFIG } from './config.js?v=20261219083506';
-import * as STAFF from './staff.js?v=20261219083506';
-import { rng } from './rng.js?v=20261219083506';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219083506';
-import { developPlayer, retires } from './dev.js?v=20261219083506';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219083506';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219083506';
-import { offSeason } from './market.js?v=20261219083506';
-import { NRL } from './data/nrl.js?v=20261219083506';
-import { NRLW } from './data/nrlw.js?v=20261219083506';
-import { SL } from './data/sl.js?v=20261219083506';
-import { CH } from './data/ch.js?v=20261219083506';
-import { NSWC, QCUP } from './data/cups.js?v=20261219083506';
+import { CONFIG } from './config.js?v=20261219084424';
+import * as STAFF from './staff.js?v=20261219084424';
+import { rng } from './rng.js?v=20261219084424';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219084424';
+import { developPlayer, retires } from './dev.js?v=20261219084424';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219084424';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219084424';
+import { offSeason } from './market.js?v=20261219084424';
+import { NRL } from './data/nrl.js?v=20261219084424';
+import { NRLW } from './data/nrlw.js?v=20261219084424';
+import { SL } from './data/sl.js?v=20261219084424';
+import { CH } from './data/ch.js?v=20261219084424';
+import { NSWC, QCUP } from './data/cups.js?v=20261219084424';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);

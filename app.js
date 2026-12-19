@@ -1,25 +1,26 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261219083506';
-import { buildWorld } from './world.js?v=20261219083506';
-import { resetIds } from './gen.js?v=20261219083506';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219083506';
-import * as SV from './save.js?v=20261219083506';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219083506';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219083506';
-import * as LOOP from './loop.js?v=20261219083506';
-import * as MK from './market.js?v=20261219083506';
-import * as CR from './career.js?v=20261219083506';
-import * as MU from './matchui.js?v=20261219083506';
-import * as SC from './scout.js?v=20261219083506';
-import * as REP from './rep.js?v=20261219083506';
-import * as PLAN from './plan.js?v=20261219083506';
-import * as LU from './lifeui.js?v=20261219083506';
-import * as PLE from './people.js?v=20261219083506';
-import * as MED from './medical.js?v=20261219083506';
-import * as JOBS from './jobs.js?v=20261219083506';
-import * as STAFF from './staff.js?v=20261219083506';
-import * as MEDIA from './media.js?v=20261219083506';
-import { px as PX, noteMood, pers } from './pers.js?v=20261219083506';
+import { CONFIG, LABEL } from './config.js?v=20261219084424';
+import { buildWorld } from './world.js?v=20261219084424';
+import { resetIds } from './gen.js?v=20261219084424';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219084424';
+import * as SV from './save.js?v=20261219084424';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219084424';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219084424';
+import * as LOOP from './loop.js?v=20261219084424';
+import * as MK from './market.js?v=20261219084424';
+import * as CR from './career.js?v=20261219084424';
+import * as MU from './matchui.js?v=20261219084424';
+import * as SC from './scout.js?v=20261219084424';
+import * as REP from './rep.js?v=20261219084424';
+import * as PLAN from './plan.js?v=20261219084424';
+import * as LU from './lifeui.js?v=20261219084424';
+import * as PLE from './people.js?v=20261219084424';
+import * as MED from './medical.js?v=20261219084424';
+import * as JOBS from './jobs.js?v=20261219084424';
+import * as STAFF from './staff.js?v=20261219084424';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261219084424';
+import * as MEDIA from './media.js?v=20261219084424';
+import { px as PX, noteMood, pers } from './pers.js?v=20261219084424';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -535,6 +536,16 @@ function viewMore() {
   <section class="card"><h2>Testing tools</h2><p class="sub">These change your career and can't be undone.</p>
    <div class="actions"><button class="btn alt" data-act="skipseason">Sim to the ${W.season + 1} pre-season</button><button class="btn danger" data-act="newgame">Start a new career</button></div></section>`;
 }
+function clubProfileCard() {
+  const c = club(), P = PROFILE[c.id] || {}, vals = Object.values(PROFILE).map(x => x.bv).filter(Boolean).sort((a, b) => b - a);
+  const rank = P.bv ? vals.indexOf(P.bv) + 1 : null, w = wealth(c.id), h = history(c.id);
+  const money_ = w >= 1.15 ? 'Very wealthy' : w >= 1.03 ? 'Well off' : w > 0.97 ? 'Average' : w > 0.85 ? 'Tight' : 'Struggling';
+  const hist = P.pr != null ? `${P.pr} premiership${P.pr === 1 ? '' : 's'}, ${P.gfl} grand final loss${P.gfl === 1 ? '' : 'es'}, ${P.minor} minor premiership${P.minor === 1 ? '' : 's'}` : (P.bv ? 'Profile in progress' : 'Not yet researched');
+  return `<section class="card"><h2>Club profile</h2><dl class="kv">
+    <div><dt>Money</dt><dd>${money_}</dd></div><div><dt>Brand value</dt><dd>${P.bv ? `A$${P.bv}m${rank ? `, ${ord(rank)} of ${vals.length} listed` : ''}` : 'Not yet researched'}</dd></div>
+    <div><dt>History</dt><dd>${esc(hist)}</dd></div><div><dt>Membership</dt><dd>${P.members ? P.members.toLocaleString('en-AU') + ' paying members (2023)' : 'Not yet researched'}</dd></div></dl>
+    <p class="sub">Brand values from Brand Finance (2026), as reported by AAP. They shape sponsorship, merchandise, crowds and your starting bank balance${h > 1 ? '; history adds a little to crowds and sponsors' : ''}.</p></section>`;
+}
 function viewBoard() {
   CR.ensureCareer(W);
   const B = W.board, F = W.fin, y = F.y, b = CR.budget(W, W.userClub), c = club();
@@ -545,6 +556,7 @@ function viewBoard() {
   const tr = B.trend.slice(-20), w = 300, h = 60;
   const spark = tr.length > 1 ? `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Board confidence over the last ${tr.length} weeks, from ${tr[0]} to ${tr.at(-1)}"><line x1="0" x2="${w}" y1="${h - CONFIG.board.sackEnd / 100 * h}" y2="${h - CONFIG.board.sackEnd / 100 * h}" stroke="var(--line)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${tr.map((v, i) => `${(i / (tr.length - 1) * w).toFixed(1)},${(h - v / 100 * h).toFixed(1)}`).join(' ')}"/></svg>` : '';
   return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>Board and finances</h1></header>
+  ${clubProfileCard()}
   <section class="card"><h2>The board</h2><div class="capnum"><b>${Math.round(B.conf)}</b><span>confidence out of 100 · ${CR.boardMood(B.conf)}</span></div>
    ${spark}<p><b>Goal for ${B.season}: ${esc(B.goal)}.</b> They set it from your squad ranking (${ord(B.rank)} at the start of the season).</p>
    <p class="sub">Wins, especially upsets, lift confidence. So does sitting above the target on the ladder. Losses and debt lower it. Below ${CONFIG.board.sackEnd} at the season review, or below ${CONFIG.board.sackMid} mid-season, and you're out of a job.</p></section>

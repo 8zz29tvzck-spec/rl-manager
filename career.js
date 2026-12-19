@@ -1,10 +1,11 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { CONFIG } from './config.js?v=20261219083506';
-import * as STAFF from './staff.js?v=20261219083506';
-import { rng } from './rng.js?v=20261219083506';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261219083506';
-import { ladder, ladderOf, posIn } from './season.js?v=20261219083506';
-import { noteMood } from './pers.js?v=20261219083506';
+import { CONFIG } from './config.js?v=20261219084424';
+import * as STAFF from './staff.js?v=20261219084424';
+import { rng } from './rng.js?v=20261219084424';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261219084424';
+import { ladder, ladderOf, posIn } from './season.js?v=20261219084424';
+import { wealth, history } from './clubprofile.js?v=20261219084424';
+import { noteMood } from './pers.js?v=20261219084424';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -20,14 +21,14 @@ export function budget(w, id) {
   const c = w.clubs[id], m = MO[fkC(c)] || MO[c.gender], x = repX(c);
   const scouts = id === w.userClub ? (w.scouts || []).reduce((s, sc) => s + sc.wage, 0) : 0;
   return {
-    grant: m.grant, sponsor: Math.round(lerp(m.sponsor[0], m.sponsor[1], x)), merch: Math.round(lerp(m.merch[0], m.merch[1], x)),
-    crowd: Math.round(lerp(m.crowd[0], m.crowd[1], x)), ticket: m.ticket, staff: (Array.isArray(m.staff) ? Math.round(lerp(m.staff[0], m.staff[1], x)) : m.staff) + (id === w.userClub ? STAFF.wages(w) : 0), scouts,
+    grant: m.grant, sponsor: Math.round(lerp(m.sponsor[0], m.sponsor[1], x) * wealth(id) * history(id)), merch: Math.round(lerp(m.merch[0], m.merch[1], x) * wealth(id) * history(id)),
+    crowd: Math.round(lerp(m.crowd[0], m.crowd[1], x) * history(id)), ticket: m.ticket, staff: (Array.isArray(m.staff) ? Math.round(lerp(m.staff[0], m.staff[1], x)) : m.staff) + (id === w.userClub ? STAFF.wages(w) : 0), scouts,
   };
 }
 export function ensureCareer(w) {
   if (!w.userClub) return;
   const c = w.clubs[w.userClub], m = MO[fkC(c)] || MO[c.gender];
-  if (!w.fin || w.fin.club !== c.id) w.fin = { club: c.id, bal: Math.round(lerp(m.start[0], m.start[1], repX(c)) / 1e4) * 1e4, y: blankYear(w), hist: [] };
+  if (!w.fin || w.fin.club !== c.id) w.fin = { club: c.id, bal: Math.round(lerp(m.start[0], m.start[1], repX(c)) * wealth(c.id) / 1e4) * 1e4, y: blankYear(w), hist: [] };
   if (!w.board || w.board.club !== c.id) newBoard(w);
   w.media = w.media || []; w.honours = w.honours || [];
 }
