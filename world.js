@@ -1,17 +1,17 @@
 // World: builds all competitions from DATA, and advances seasons.
-import { CONFIG } from './config.js?v=20261219085233';
-import * as STAFF from './staff.js?v=20261219085233';
-import { rng } from './rng.js?v=20261219085233';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219085233';
-import { developPlayer, retires } from './dev.js?v=20261219085233';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219085233';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219085233';
-import { offSeason } from './market.js?v=20261219085233';
-import { NRL } from './data/nrl.js?v=20261219085233';
-import { NRLW } from './data/nrlw.js?v=20261219085233';
-import { SL } from './data/sl.js?v=20261219085233';
-import { CH } from './data/ch.js?v=20261219085233';
-import { NSWC, QCUP } from './data/cups.js?v=20261219085233';
+import { CONFIG } from './config.js?v=20261219090734';
+import * as STAFF from './staff.js?v=20261219090734';
+import { rng } from './rng.js?v=20261219090734';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261219090734';
+import { developPlayer, retires } from './dev.js?v=20261219090734';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261219090734';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261219090734';
+import { offSeason } from './market.js?v=20261219090734';
+import { NRL } from './data/nrl.js?v=20261219090734';
+import { NRLW } from './data/nrlw.js?v=20261219090734';
+import { SL } from './data/sl.js?v=20261219090734';
+import { CH } from './data/ch.js?v=20261219090734';
+import { NSWC, QCUP } from './data/cups.js?v=20261219090734';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -56,7 +56,8 @@ export function addComp(w, comp, r, players = true) {
 function squadFor(w, comp, c, cr) {
   {
     const g = comp.gender, fk = fkOfComp(comp), sz = CONFIG.squad[fk], club = w.clubs[c.id];
-    const real = (c.players || '').trim().split('\n').filter(l => l.includes('|')).map(l => parseLine(cr, l, c.id, g));
+    // Tag OVS = contracted to a club outside the game (e.g. PNG Chiefs, who enter the NRL in 2028). Left out of every squad and the free-agent pool.
+    const real = (c.players || '').trim().split('\n').filter(l => l.includes('|') && !(l.split('|')[6] || '').split(',').includes('OVS')).map(l => parseLine(cr, l, c.id, g));
     const fill = fillSquad(cr, club, real, sz.top + sz.dev, g, w.season);
     // Squads over the top-squad limit: the youngest, lowest-rated extras go on development deals (reserve grade in the UK).
     const top = [...real, ...fill].filter(p => p.contract.grade === 'top30');
