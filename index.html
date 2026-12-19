@@ -330,7 +330,7 @@ input[type=search],textarea{border-radius:var(--r)}
 .ev{border-left:4px solid var(--club)}
 
 /* ===== Landscape layer: desktop and tablet browsers. Side rail replaces the bottom tab bar, content gets wider, sheets open beside the rail. ===== */
-@media (min-width:900px){
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){
  :root{--rail:232px}
  body:not(.onboard){padding-left:var(--rail)}
  #top{position:fixed;left:0;top:0;width:var(--rail);min-height:0;padding:var(--s4);border-bottom:0;border-right:0;flex-wrap:wrap;align-items:flex-start;background:var(--card);box-shadow:inset 0 4px 0 var(--club)}
@@ -389,6 +389,125 @@ input[type=search],textarea{border-radius:var(--r)}
  :root{--rail:260px}
  main{max-width:1320px}
  #view[data-tab=start] .list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ===== Phone landscape (short screens): slim icon rail, one-line masthead, floating continue button, denser rows ===== */
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
+ :root{--rail:72px}
+ #top{padding:var(--s2);justify-content:center;box-shadow:inset 0 3px 0 var(--club)}
+ #top .grow{display:none}
+ #top .badge{width:40px;height:40px;font-size:12px}
+ nav#tabs{top:60px;padding:0}
+ nav#tabs button{flex-direction:column;justify-content:center;gap:2px;min-height:52px;padding:0;font-size:9px;letter-spacing:.02em;text-align:center}
+ nav#tabs svg{width:22px;height:22px}
+ nav#tabs button[aria-current=page]::before{top:6px;bottom:6px}
+ main{padding:var(--s3) var(--s5) 76px;gap:var(--s3)}
+ h1{font-size:26px}h2{font-size:18px;margin-bottom:var(--s1)}
+ .pagehead{gap:var(--s1)}
+ .hero,.pc .hero{margin:calc(-1 * var(--s3)) calc(-1 * var(--s5)) 0;padding:var(--s3) var(--s5);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--s5);border-bottom-width:4px}
+ .hero h1,.hero.sm h1{font-size:28px}
+ .hero>p,.hero>.eyebrow,.hero>.warn,.hero>div:not(.kpis){grid-column:1/-1}
+ .hero .kpis{margin:0;border-top:0;padding:0;grid-column:2;grid-row:1}
+ .hero .kpis b{font-size:24px}.hero .kpis span{font-size:10px;margin-top:2px}
+ .kpis>div+div{padding-left:var(--s3)}
+ .card{padding-top:var(--s2)}
+ .card.next{padding:var(--s3)}
+ #view[data-tab=home]{column-gap:var(--s5)}
+ #view[data-tab=home]>.card.attn{grid-column:auto}
+ .sticky-cta{left:auto;right:0;background:transparent;border:0;padding:var(--s2) var(--s4);pointer-events:none}
+ .sticky-cta .btn{pointer-events:auto;min-height:44px;font-size:15px;padding:0 var(--s5);width:auto;max-width:none;box-shadow:0 2px 4px #0003,0 8px 20px #0003}
+ .btn{min-height:44px}
+ .actions{margin-top:var(--s2)}
+ .seg button,.chips button{min-height:40px;padding:0 var(--s3);font-size:14px}
+ .seg.vtabs button{min-height:40px;font-size:14px}
+ .row{min-height:48px;padding:var(--s2) 0}
+ .todo button{min-height:44px}
+ td{padding:6px var(--s2)}
+ td .sub{display:inline;margin-left:var(--s2)}
+ .sheetlist button,.pick button{min-height:44px;padding-block:4px}
+ .sheetlist .gap{padding:var(--s2) 0 0}
+ .no{width:28px;height:28px;font-size:14px}
+ .depth{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+ .facts b{font-size:20px}.facts div{padding:var(--s2)}
+ .capnum b{font-size:36px}
+ .sheet .bar{min-height:0;padding:2px var(--s3)}
+ .pc{padding:var(--s3) var(--s5);gap:var(--s3)}
+ .pc .hero{margin:calc(-1 * var(--s3)) calc(-1 * var(--s5)) 0}
+ #toast{top:var(--s2)}
+ /* live match: everything on one screen */
+ .sheet.match{grid-template-columns:minmax(300px,42%) minmax(0,1fr)}
+ .sheet.match .mhead{padding:var(--s2) var(--s4)}
+ .sheet.match .mbody{padding:0 var(--s4) var(--s3)}
+ .sheet.match #m-tabs{top:0;padding-top:0}
+ .sheet.match .mtitle{font-size:15px}
+ .sbs{font-size:40px}.sbs span{font-size:26px}
+ .sbn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9ch}
+ .sbt .badge{width:32px;height:32px;font-size:11px}
+ .sbc{font-size:12px}
+ .strip{margin-top:var(--s1)}
+ .stripinfo{font-size:12px}
+ .sheet.match .seg.vtabs button{font-size:13px;padding:0 2px}
+ .sheet.match .mctl{padding:var(--s2) var(--s3);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2)}
+ .sheet.match .mctl .seg button{min-height:36px;font-size:13px}
+ .sheet.match .mctl .actions{margin-top:0}
+ .sheet.match .mctl .btn{min-height:40px;font-size:14px;padding:0 var(--s3)}
+ .feed li{padding-block:6px;font-size:14px;grid-template-columns:36px 1fr}
+ .srow{grid-template-columns:48px 1fr 48px}.stats{gap:var(--s2)}
+}
+/* ===== Phone portrait: tighter masthead and spacing so the key info sits higher ===== */
+@media (max-width:639px){
+ #top{min-height:48px;padding:6px var(--s4)}
+ #top .badge{width:34px;height:34px;font-size:11px}
+ #top b{font-size:17px}
+ th{top:51px}
+ main{padding-top:var(--s3);gap:var(--s4)}
+ .hero,.pc .hero{margin:calc(-1 * var(--s3)) calc(-1 * var(--s4)) 0;padding:var(--s4) var(--s4) var(--s3);border-bottom-width:4px}
+ .pc .hero{margin-top:calc(-1 * var(--s4))}
+ .hero h1{font-size:28px}.hero.sm h1{font-size:26px}
+ .kpis{margin-top:var(--s3);padding-top:var(--s2)}
+ .kpis b{font-size:26px}.kpis span{font-size:11px;margin-top:2px}
+ h1{font-size:28px}.intro h1{font-size:32px}
+ h2{font-size:19px;margin-bottom:var(--s1)}
+ .card{padding-top:var(--s2)}
+ .card.next{padding:var(--s3)}
+ .actions{margin-top:var(--s2)}
+ .row{min-height:52px;padding:var(--s2) 0}
+ td{padding:7px var(--s2)}
+ .sheetlist button,.pick button{min-height:48px;padding-block:4px}
+ .sheetlist .gap{padding:var(--s3) 0 0}
+ .seg button,.chips button{min-height:40px;padding:0 var(--s3);font-size:14px}
+ .seg.vtabs button{min-height:44px}
+ .todo button{min-height:44px}
+ nav#tabs button{min-height:52px}
+ .sticky-cta{bottom:calc(52px + env(safe-area-inset-bottom));padding:6px var(--s4)}
+ .sticky-cta .btn{min-height:46px;font-size:16px}
+ main{padding-bottom:130px}
+ .sheet .bar{padding:2px var(--s3)}
+ .mhead{top:49px;padding:var(--s2) var(--s4)}
+ .sbs{font-size:34px}.sbs span{font-size:24px}
+ .feed li{padding-block:6px}
+}
+
+/* Sim ahead button beside the main call to action; job list rows */
+.sticky-cta{display:flex;gap:var(--s2)}
+.sticky-cta .btn{flex:1 1 auto;margin:0}
+.sticky-cta .btn.sim{flex:0 0 auto;width:auto;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);padding:0 var(--s4)}
+.sticky-cta .btn.sim:hover{background:var(--card2)}
+.jobs li{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;min-height:56px}
+.jobs li+li{border-top:1px solid var(--line)}
+.jobbtns{display:flex;align-items:center;gap:var(--s2);flex:none}
+.jobbtns .btn,.jobs li>.btn{min-height:40px;padding:0 var(--s3)}
+.jobbtns .sub{font-size:13px;text-align:right}
+.roundchips button{min-width:48px;justify-content:center;text-align:center}
+@media (max-width:639px){.jobs li{flex-wrap:wrap}.jobbtns{margin-left:auto}.jobs li .grow{flex:1 1 60%}}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){
+ .sticky-cta{justify-content:flex-end}
+ .sticky-cta .btn{flex:0 0 auto;width:auto;max-width:none;min-width:260px}
+ .sticky-cta .btn.sim{min-width:0}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
+ .sticky-cta .btn{min-width:0}
+ .sticky-cta .btn.sim{background:var(--card)}
 }
 </style>
 </head>
