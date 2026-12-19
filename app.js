@@ -118,32 +118,42 @@ function viewStart() {
 
 // ---------- home ----------
 const pending = () => squadOf(W, W.userClub).filter(p => p.contract.ends <= W.season && !p.next && p.contract.grade !== 'junior');
+function attention() {
+  const c = club(), cap = capInfo(W, c.id), sq = cap.squad;
+  CR.ensureCareer(W);
+  const inj = sq.filter(p => p.injury), exp = pending().filter(p => p.contract.grade !== 'cup');
+  const bids = sq.filter(p => p.offer), nxt = capNext(W, c.id);
+  const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
+  return [
+    ...PLE.pending(W).map(e => ({ cat: 'Decision', t: e.title, a: `data-event="${e.id}"` })),
+    ...bids.map(p => [`${W.clubs[p.offer.clubId].short} want ${p.name}. Match ${money(p.offer.wage)} by round ${p.offer.until - CONFIG.season.offset[c.comp]}.`, null, p.id, null, 'Transfer bid']),
+    ...issues.slice(0, 3).map(t => [t, 'team', null, null, 'Team sheet']),
+    cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club', null, null, 'Salary cap'] : null,
+    nxt.room < 0 ? [`Next season you're ${money(-nxt.room)} over the cap.`, 'club', null, null, 'Salary cap'] : null,
+    exp.length ? [`${exp.length} contract${exp.length > 1 ? 's' : ''} end this season with no new deal.`, 'club', null, null, 'Contracts'] : null,
+    ...MED.untreated(W, inj).map(p => [`${p.name} (${p.injury.type.toLowerCase()}, ${p.injury.weeks}w) needs a treatment plan.`, null, p.id, null, 'Medical']),
+    inj.length ? [`${inj.length} player${inj.length > 1 ? 's' : ''} injured.`, 'squad', null, null, 'Medical'] : null,
+    ...JOBS.ensure(W).offers.map(o => [`${W.clubs[o.c].name} have offered you their head coach job.`, null, null, 'jobs', 'Job offer']),
+    W.board.conf < 30 ? [`The board is ${CR.boardMood(W.board.conf).toLowerCase()}. Results need to improve.`, null, null, 'club', 'Board'] : null,
+  ].filter(Boolean).map(x => x.cat ? x : ({ cat: x[4] || '', t: x[0], a: x[2] ? `data-player="${x[2]}"` : x[3] ? `data-gomore="${x[3]}"` : `data-tab="${x[1]}"` }));
+}
+const urgent = () => attention().filter(x => x.cat !== 'Medical' || x.a.startsWith('data-player')).length;
+const unread = () => { const pl = PLE.ensure(W); return Math.max(0, Math.min(30, (pl.newsN || 0) - (pl.seenN || 0))); };
 function viewHome() {
   const c = club(), cap = capInfo(W, c.id), sq = cap.squad;
   CR.ensureCareer(W);
   const inj = sq.filter(p => p.injury), exp = pending().filter(p => p.contract.grade !== 'cup');
   const bids = sq.filter(p => p.offer), nxt = capNext(W, c.id);
   const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
-  const todo = [
-    ...bids.map(p => [`${W.clubs[p.offer.clubId].short} want ${p.name}. Match ${money(p.offer.wage)} by round ${p.offer.until - CONFIG.season.offset[c.comp]}.`, null, p.id]),
-    ...issues.slice(0, 3).map(t => [t, 'team']),
-    cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club'] : null,
-    nxt.room < 0 ? [`Next season you're ${money(-nxt.room)} over the cap.`, 'club'] : null,
-    exp.length ? [`${exp.length} contract${exp.length > 1 ? 's' : ''} end this season with no new deal.`, 'club'] : null,
-    ...MED.untreated(W, inj).slice(0, 3).map(p => [`${p.name} (${p.injury.type.toLowerCase()}, ${p.injury.weeks}w) needs a treatment plan.`, null, p.id]),
-    inj.length ? [`${inj.length} player${inj.length > 1 ? 's' : ''} injured.`, 'squad'] : null,
-    ...JOBS.ensure(W).offers.map(o => [`${W.clubs[o.c].name} have offered you their head coach job.`, null, null, 'jobs']),
-    W.board.conf < 30 ? [`The board is ${CR.boardMood(W.board.conf).toLowerCase()}. Results need to improve.`, null, null, 'club'] : null,
-  ].filter(Boolean);
+  const todo = attention();
   const n = W.comps.find(x => x.id === c.comp).clubs.length, inSeason = W.phase !== 'pre' && !!ladderOf(W, c.id).find(r => r.id === c.id)?.p, gn = groupName(c.id);
   const k1 = inSeason ? [ord(ladderPos(c.id)), gn ? `In the ${gn} of ${ladderOf(W, c.id).length}` : `On the ladder of ${n}`] : [ord(rankOf(c.id)), gn ? `${gn} squad rank` : `Squad rank of ${n}`];
   return `<section class="hero" style="--c1:${c.colours[0]}">
     <h1>${esc(c.name)}</h1>
     <div class="kpis"><div><b>${k1[0]}</b><span>${k1[1]}</span></div><div><b>${Math.round(W.board.conf)}</b><span>Board · ${CR.boardMood(W.board.conf)}</span></div><div><b>${money(cap.room)}</b><span>Cap room</span></div></div>
   </section>
-  ${LU.decisionsCard(W)}
   ${homeMatchCards()}
-  <section class="card attn"><h2>Needs attention</h2>${todo.length ? `<ul class="todo">${todo.map(([t, tab, pid, more]) => `<li><button ${pid ? `data-player="${pid}"` : more ? `data-gomore="${more}"` : `data-tab="${tab}"`}>${esc(t)}<span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : '<p class="empty">Nothing urgent. The squad is fit and the team sheet is set.</p>'}</section>
+  <section class="card attn"><h2>Inbox</h2>${todo.length ? `<ul class="todo">${todo.slice(0, 4).map(x => `<li><button ${x.a}><span class="grow">${x.cat ? `<span class="sub">${esc(x.cat)}</span>` : ''}${esc(x.t)}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : '<p class="empty">Nothing needs you right now.</p>'}<button class="link" data-tab="inbox">${todo.length > 4 ? `See all ${todo.length} in the inbox` : 'Open the inbox'}${unread() ? ` · ${unread()} new` : ''}</button></section>
   ${trainHome()}
   ${originCard()}
   ${W.reports?.[0] ? lastResult(W.reports[0]) : ''}
@@ -386,6 +396,18 @@ function viewClub() {
   <h2 class="h2pad">All contracts</h2>${table(list, cols)}`;
 }
 
+
+// ---------- inbox ----------
+function viewInbox() {
+  const items = attention(), pl = PLE.ensure(W), nNew = S.inboxNew ?? unread(), filt = S.inboxF || 'all';
+  const cats = [...new Set(items.map(x => x.cat).filter(Boolean))];
+  const shown = filt === 'all' ? items : items.filter(x => x.cat === filt);
+  const ev = PLE.pending(W).length;
+  return `<header class="pagehead"><h1>Inbox</h1><p class="sub">${items.length ? `${items.length} item${items.length > 1 ? 's' : ''} need${items.length > 1 ? '' : 's'} you.` : 'Nothing needs you right now.'}${ev ? ' Decisions left alone for two games take a default outcome.' : ''}</p></header>
+  ${cats.length > 1 ? `<div class="chips" role="group" aria-label="Filter">${[['all', 'All'], ...cats.map(c => [c, c])].map(([v, l]) => `<button data-inboxf="${esc(v)}" aria-pressed="${filt === v}">${esc(l)}</button>`).join('')}</div>` : ''}
+  <section class="card"><h2>Needs you</h2>${shown.length ? `<ul class="todo inbox">${shown.map(x => `<li><button ${x.a}><span class="grow">${x.cat ? `<span class="sub">${esc(x.cat)}</span>` : ''}${esc(x.t)}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : '<p class="empty">All clear.</p>'}</section>
+  <section class="card"><h2>News${nNew ? ` <span class="tag new">${nNew} new</span>` : ''}</h2>${(W.inbox || []).length ? `<ul class="news">${W.inbox.map((n, i) => `<li class="${i < nNew ? 'unread' : ''}"><span class="sub">${esc(n.when)}</span>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="empty">No news yet.</p>'}</section>`;
+}
 
 // ---------- coaching jobs ----------
 function viewJobs() {
@@ -869,19 +891,21 @@ function doWeek(res) {
 }
 
 // ---------- render ----------
-const TABS = [['home', 'Home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['squad', 'Squad', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/>'], ['team', 'Match', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'], ['scout', 'Scouting', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>'], ['more', 'More', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
+const TABS = [['home', 'Home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['inbox', 'Inbox', '<path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>'], ['squad', 'Squad', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/>'], ['team', 'Match', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'], ['scout', 'Scouting', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>'], ['more', 'More', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
 let lastTrigger = null;
 const IN_CLAUDE = !!window.claude?.use;
+function inboxBadge() { const n = urgent(), u = unread(); return n ? `<span class="nbadge" aria-label="${n} need you">${n > 9 ? '9+' : n}</span>` : u ? '<span class="nbadge dot" aria-label="New news"></span>' : ''; }
 function render() {
   SC.clearViewCache();
   const started = !!W.userClub;
+  if (started && S.tab === 'inbox') { const pl = PLE.ensure(W); if (S.inboxNew == null) S.inboxNew = unread(); pl.seenN = pl.newsN || 0; } else S.inboxNew = null;
   setCurrency(started ? (club().fk || club().gender) : 'M');
   clubTheme(started ? club() : null);
   document.body.classList.toggle('onboard', !started);
   $('#top').innerHTML = started ? `${badge(club())}<span class="grow"><b>${esc(club().short)}</b><span class="sub">${weekLabel()}</span></span>` : '<b>RL Manager</b>';
-  $('#tabs').innerHTML = started ? TABS.map(([k, l, ic], i) => `<button data-tab="${k}" title="${l} (${i + 1})" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('') : '';
+  $('#tabs').innerHTML = started ? TABS.map(([k, l, ic], i) => `<button data-tab="${k}" title="${l} (${i + 1})" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}${k === 'inbox' ? inboxBadge() : ''}</button>`).join('') : '';
   $('#view').dataset.tab = started ? S.tab : 'start';
-  $('#view').innerHTML = !started ? viewStart() : S.tab === 'home' ? viewHome() : S.tab === 'squad' ? viewSquad() : S.tab === 'team' ? viewTeam() : S.tab === 'scout' ? viewScout() : viewMore();
+  $('#view').innerHTML = !started ? viewStart() : S.tab === 'home' ? viewHome() : S.tab === 'inbox' ? viewInbox() : S.tab === 'squad' ? viewSquad() : S.tab === 'team' ? viewTeam() : S.tab === 'scout' ? viewScout() : viewMore();
   const ov = $('#overlay'), wasOpen = ov.dataset.k || '', nowKey = O ? O.kind + (O.id || O.i || '') : '';
   if (O?.kind === 'match' && wasOpen === 'match' && LM) updateMatch(true); else ov.innerHTML = overlay();
   ov.dataset.k = nowKey;
@@ -910,7 +934,7 @@ const flushSave = () => { if (!saveT || !W?.userClub) return; clearTimeout(saveT
 addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 function loadSave(s) { const { w, maxId } = SV.unpack(s); W = w; resetIds(maxId); CR.ensureCareer(W); O = W.sacked ? { kind: 'sacked' } : null; }
-const news = text => { W.inbox = W.inbox || []; W.inbox.unshift({ when: weekLabel(), text }); W.inbox.length = Math.min(W.inbox.length, 30); };
+const news = text => { const pl = PLE.ensure(W); pl.newsN = (pl.newsN || 0) + 1; W.inbox = W.inbox || []; W.inbox.unshift({ when: weekLabel(), text }); W.inbox.length = Math.min(W.inbox.length, 30); };
 function takeJob(id, applied) {
   const old = club(), nc = W.clubs[id];
   W.userClub = nc.id; W.sacked = null; W.board = null; W.fin = null; CR.ensureCareer(W); W.short = []; W.watch = [];
@@ -1056,6 +1080,7 @@ document.addEventListener('click', e => {
     const nc = W.clubs[d.acceptjob];
     ask(`Take the ${nc.name} job?`, `You leave ${club().name} straight away. ${nc.name}'s squad, salary cap, board and finances become yours, and your shortlist is cleared.`, 'Take the job', () => { takeJob(nc.id, true); render(); });
   }
+  else if (d.inboxf) S.inboxF = d.inboxf;
   else if (d.simto) { O = { kind: 'simto' }; }
   else if (d.simgo) return simAhead(d.simgo);
   else if (d.jobcomp !== undefined) S.jobComp = d.jobcomp;
@@ -1089,7 +1114,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && O && !['match', 'press', 'sacked'].includes(O.kind)) { O = O.back || null; render(); }
   if (e.key === 'Enter' && e.target.matches('tr[data-player]')) { O = { kind: 'player', id: e.target.dataset.player }; render(); }
   // keyboard: 1-5 switch tabs on desktop (ignored while typing or with a sheet open)
-  if (!O && W?.userClub && /^[1-5]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
+  if (!O && W?.userClub && /^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
     document.querySelector(`#tabs button:nth-child(${e.key})`)?.click();
   }
 });

@@ -25,7 +25,7 @@ The game saves automatically in your browser (localStorage). Use **More > Export
 
 ## Keyboard
 
-`1` to `5` switch between Home, Squad, Match, Scouting and More. `Esc` closes a sheet.
+`1` to `6` switch between Home, Inbox, Squad, Match, Scouting and More. `Esc` closes a sheet.
 
 ## Files
 
