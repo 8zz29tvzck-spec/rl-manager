@@ -10,7 +10,7 @@ export const NRL = {
 { id: 'BRI', name: 'Brisbane Broncos', short: 'Broncos', region: 'QLD', colours: ['#6a0f2e', '#f6b519'], ground: 'Suncorp Stadium', rep: 19, players: `
 
 Reece Walsh|FB|24|AUS|18|19|PACE,STEP|2028
-Deine Mariner|WG/CE|23|AUS|15|17|PACE|2028
+Deine Mariner|WG/CE|23|AUS|15|17|PACE,OVS|2028
 Kotoni Staggs|CE|28|TON|16|16|BIG|2028
 Dane Gagai|CE|36|AUS|12|12|LEAD|2028
 Josiah Karapani|WG/CE|23|NZL|13|14||2028
@@ -18,7 +18,7 @@ Ezra Mam|FE|23|AUS|16|18|STEP,PACE|2028
 Jonah Pezet|HB|24|AUS|13|15|KICK,GK|2029
 Mitch Barnett|PR|33|AUS|14|14|TACK,LEAD|2029
 Billy Walters|HK|27|AUS|14|15||2028
-Xavier Willison|PR|24|NZL|14|16|BIG|2028
+Xavier Willison|PR|24|NZL|14|16|BIG,OVS|2027
 Jordan Riki|SR|26|NZL|14|15||2028
 Shawn Blore|SR|27|AUS|14|14|TACK|2028
 Pat Carrigan|LK|29|AUS|17|17|TACK,ENG,LEAD|2029
@@ -57,7 +57,7 @@ Ethan Sanders|HB|22|AUS|13|16|KICK|2028
 Joseph Tapine|PR|32|NZL|15|15|BIG,ENG,LEAD|2028
 Owen Pattie|HK|22|AUS|12|15||2028
 Ata Mariota|PR|30|SAM|12|12||2028
-Hudson Young|SR|28|AUS|16|16|TACK|2028
+Hudson Young|SR|28|AUS|16|16|TACK,OVS|2027
 Noah Martin|SR|21|AUS|12|15||2028
 Matty Nicholson|SR|23|ENG|13|15|TACK|2028
 Malachi Smith|PR|22|AUS|10|13||2028
@@ -201,7 +201,7 @@ Montel Lisala|CE|22|AUS|10|12|CUP|2027` },
 
 Keano Kini|FB|23|NZL|14|16|PACE|2028
 Max Feagai|CE|25|SAM|12|12||2028
-AJ Brimson|CE/FB|28|AUS|14|14|STEP|2028
+AJ Brimson|CE/FB|28|AUS|14|14|STEP,OVS|2027
 Mawene Hiroti|CE|27|NZL|12|12||2028
 Jojo Fifita|WG/CE|22|TON|14|16|PACE|2029
 Jayden Campbell|FE|25|AUS|14|15|KICK,GK|2031
@@ -249,7 +249,7 @@ Brandon Wakeham|HK|27|AUS|12|12||2028
 Taniela Paseka|PR|30|TON|14|14|BIG|2028
 Haumole Olakau'atu|SR|28|TON|16|16|BIG,TACK|2028
 Ben Trbojevic|SR|32|AUS|13|13||2028
-Caleb Navale|LK|23|FIJ|12|14||2028
+Caleb Navale|LK|23|FIJ|12|14|OVS|2027
 Jake Simpkin|HK|29|AUS|11|11||2028
 Ethan Bullemor|SR|28|AUS|12|12||2028
 Kobe Hetherington|PR|27|AUS|13|13|TACK|2028
@@ -361,7 +361,7 @@ Thomas Mikaele|PR|30|SAM|12|12|BIG|2028
 Reed Mahoney|HK|29|AUS|15|15|ENG|2028
 Jason Taumalolo|PR|34|TON|14|14|BIG,ENG|2028
 Heilum Luki|SR|25|NZL|13|14||2028
-Jeremiah Nanai|SR|24|SAM|15|17|AIR,BIG|2028
+Jeremiah Nanai|SR|24|SAM|15|17|AIR,BIG,OVS|2027
 Reuben Cotter|LK|28|AUS|16|16|ENG,TACK|2028
 Soni Luke|HK|28|SAM|11|11||2027
 Griffin Neame|PR|26|AUS|14|15|BIG|2028
@@ -506,7 +506,7 @@ Jye Gray|FB|24|AUS|12|14||2029
 Campbell Graham|WG/CE|28|AUS|14|14|TACK|2028
 Latrell Mitchell|CE/FB|30|AUS|16|16|BIG,GK,INJ|2028
 Jack Wighton|CE/FE|34|AUS|14|14|BIG,KICK|2028
-Alex Johnston|WG|32|PNG|14|14|PACE|2028
+Alex Johnston|WG|32|PNG|14|14|PACE,OVS|2027
 Cody Walker|FE|37|AUS|13|13|STEP|2028
 Ashton Ward|HB|22|AUS|11|14|KICK|2028
 Payne Haas|PR|27|AUS|19|19|BIG,ENG,DUR|2029
@@ -553,7 +553,7 @@ Keaon Koloamatangi|PR/SR|28|TON|15|15|TACK|2031
 Dylan Egan|SR|26|AUS|12|13||2029
 Hamish Stewart|SR|23|AUS|12|14||2028
 Ryan Couchman|LK|24|AUS|12|14||2030
-Connor Watson|HK|31|AUS|13|13|STEP|2027
+Connor Watson|HK|31|AUS|13|13|STEP,OVS|2027
 Jacob Webster|SR|22|AUS|10|12||2028
 Jacob Halangahu|PR|22|TON|11|13||2029
 Loko Pasifiki Tonga|PR|25|TON|12|13|BIG|2029
@@ -584,7 +584,7 @@ Billy Smith|CE|27|AUS|13|13||2028
 Robert Toia|CE|22|NZL|14|16||2029
 Cody Ramsey|WG|26|AUS|12|13|PACE|2028
 Hugo Savala|FE|23|AUS|13|15|KICK|2028
-Sam Walker|HB|24|AUS|14|16|KICK,GK|2028
+Sam Walker|HB|24|AUS|14|16|KICK,GK,OVS|2027
 Lindsay Collins|PR|31|AUS|15|15|BIG,ENG|2028
 Reece Robson|HK|28|AUS|15|15|ENG|2028
 Naufahu Whyte|PR|26|NZL|14|15|BIG|2028
