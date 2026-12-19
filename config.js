@@ -1,0 +1,232 @@
+// CONFIG: every balance number in the game lives here. Tune freely.
+export const CONFIG = {
+  version: 1,
+  attrMin: 1, attrMax: 20,
+
+  // Attribute keys, grouped. Labels are what the UI shows.
+  groups: {
+    Technical: { pass: 'Passing', hand: 'Handling', kickGen: 'Kicking (general)', kickGoal: 'Goal kicking', tack: 'Tackling', run: 'Ball running', offl: 'Offloading', ptb: 'Play-the-ball' },
+    Mental: { dec: 'Decisions', vis: 'Vision', ant: 'Anticipation', comp: 'Composure', lead: 'Leadership', work: 'Work rate', team: 'Teamwork' },
+    Physical: { pace: 'Pace', acc: 'Acceleration', str: 'Strength', stam: 'Stamina', agi: 'Agility', jump: 'Jumping', natFit: 'Natural fitness', injProne: 'Injury proneness' },
+  },
+
+  positions: {
+    FB: 'Fullback', WG: 'Wing', CE: 'Centre', FE: 'Five-eighth', HB: 'Halfback',
+    HK: 'Hooker', PR: 'Prop', SR: 'Second row', LK: 'Lock',
+  },
+
+  // Per position: S = strength (+), W = weakness (-). Others neutral.
+  // Drives both generation (offset from ability) and overall rating (weights).
+  posProfile: {
+    FB: { S: ['pace', 'acc', 'agi', 'hand', 'ant', 'vis', 'jump', 'run'], W: ['str', 'kickGoal', 'ptb'] },
+    WG: { S: ['pace', 'acc', 'jump', 'run', 'hand', 'agi'], W: ['pass', 'kickGen', 'kickGoal', 'vis', 'lead'] },
+    CE: { S: ['run', 'str', 'tack', 'hand', 'pace', 'offl'], W: ['kickGen', 'kickGoal', 'vis'] },
+    FE: { S: ['pass', 'vis', 'dec', 'agi', 'run', 'kickGen', 'acc'], W: ['str', 'stam'] },
+    HB: { S: ['pass', 'kickGen', 'vis', 'dec', 'comp', 'lead', 'kickGoal'], W: ['str', 'tack', 'jump'] },
+    HK: { S: ['pass', 'tack', 'work', 'dec', 'acc', 'stam', 'ptb'], W: ['jump', 'kickGoal', 'pace'] },
+    PR: { S: ['str', 'tack', 'run', 'work', 'ptb', 'stam'], W: ['pace', 'acc', 'agi', 'kickGen', 'kickGoal', 'jump', 'vis'] },
+    SR: { S: ['tack', 'run', 'str', 'work', 'stam', 'offl'], W: ['kickGen', 'kickGoal', 'pass'] },
+    LK: { S: ['tack', 'work', 'str', 'stam', 'pass', 'dec', 'team'], W: ['pace', 'kickGoal', 'jump'] },
+  },
+  profileOffset: { S: 2.5, W: -5, N: -0.5 },
+  profileWeight: { S: 3, W: 0.4, N: 1 },
+  genNoise: 1.7, // std dev of attribute noise around the profile
+
+  // Tags in roster lines nudge attributes.
+  tags: {
+    GK: { kickGoal: 6 }, KICK: { kickGen: 3, kickGoal: 1 }, PACE: { pace: 3, acc: 2 },
+    BIG: { str: 3, run: 2, pace: -1 }, OFFL: { offl: 4 }, LEAD: { lead: 4, comp: 2 },
+    TACK: { tack: 3, work: 1 }, ENG: { work: 3, stam: 3 }, AIR: { jump: 4 }, STEP: { agi: 3, acc: 2 },
+    INJ: { injProne: 6 }, DUR: { injProne: -4, natFit: 3 },
+  },
+
+  // Height cm / weight kg means by position. Sd: 5cm / 6kg.
+  body: {
+    M: { FB: [183, 90], WG: [184, 93], CE: [186, 98], FE: [180, 88], HB: [178, 84], HK: [176, 90], PR: [189, 111], SR: [190, 104], LK: [187, 103] },
+    F: { FB: [167, 68], WG: [167, 70], CE: [170, 76], FE: [165, 67], HB: [163, 64], HK: [162, 70], PR: [172, 92], SR: [172, 82], LK: [170, 82] },
+  },
+
+  // Development
+  dev: {
+    // yearly growth towards PA, as a share of the gap, by age
+    growth: [[17, 0.35], [19, 0.32], [21, 0.28], [23, 0.22], [25, 0.15], [27, 0.08], [29, 0.02]],
+    peakEnd: 29,
+    declinePhys: [[30, 0.6], [31, 0.9], [32, 1.2], [33, 1.6], [35, 2.2]], // physical attr points lost per year
+    declineMent: 0.15, // mental attrs keep rising slightly or hold
+    noise: 0.35, // random swing in yearly growth
+    paBust: 0.06, // chance per year (under 22) that hidden potential drops
+    paBoom: 0.04, // chance per year (under 22) that it rises
+  },
+  retire: { minAge: 31, base: 0.05, perYear: 0.1, lowCaBonus: 0.1, starBonus: -0.15, hardAge: 38 },
+
+  // Regens (junior pathway intake per club per season)
+  regens: {
+    perClub: { M: 4, F: 3, SL: 3, CH: 2, QC: 2 }, age: [16, 18], ca: [4, 9],
+    // PA distribution: [cumulative chance, min, max]
+    pa: [[0.6, 7, 11], [0.88, 11, 14], [0.975, 14, 16], [0.997, 16, 18], [1, 18, 20]],
+    maxJuniors: { M: 6, F: 4, SL: 6, CH: 4, QC: 4 },
+  },
+
+  // Keys: M = NRL, F = NRLW, SL = Super League, CH = Championship, QC = Queensland Cup clubs without an NRL parent.
+  squad: { M: { top: 30, dev: 6 }, F: { top: 24, dev: 0 }, SL: { top: 30, dev: 0 }, CH: { top: 26, dev: 0 }, QC: { top: 26, dev: 0 } },
+  // Display currency. Everything is stored in A$; UK clubs see pounds.
+  currency: { M: ['$', 1], F: ['$', 1], QC: ['$', 1], SL: ['£', 0.49], CH: ['£', 0.49] },
+
+  // Money, A$. Caps and wages are Claude's estimates for 2027, not official figures.
+  finance: {
+    M: { cap: 15200000, minWage: 150000, starWage: 1650000, devWage: 90000, capFill: [0.93, 0.99] },
+    F: { cap: 1650000, minWage: 40000, starWage: 200000, devWage: 20000, capFill: [0.9, 0.98] },
+    SL: { cap: 4300000, minWage: 60000, starWage: 620000, devWage: 30000, capFill: [0.88, 0.99] }, // about £2.1m
+    CH: { cap: 1400000, minWage: 15000, starWage: 140000, devWage: 8000, capFill: [0.6, 0.95] },
+    QC: { cap: 600000, minWage: 8000, starWage: 50000, devWage: 5000, capFill: [0.6, 0.95] },
+    premiumPos: { HB: 1.15, FB: 1.1, FE: 1.08, HK: 1.05 },
+    // asking-price modifiers
+    ageAsk: [[0, 0.8], [23, 1], [30, 0.9], [33, 0.75]],
+    moraleAsk: 0.02, // +2% per morale point below 12
+    acceptSlack: 0.04, // accepts offers within 4% of the ask when happy
+  },
+
+
+  // Season shape. Round counts are estimates; the real draw has byes and Origin rounds (stage e1).
+  // 2027 shape: NRL 27 rounds with 3 byes a club (54 byes, mostly around Origin); NRLW 11 rounds, played
+  // alongside NRL rounds 17-27. Finals: NRL top 8 over four weeks, NRLW top 6 over three (sharing grand final day).
+  season: {
+    // Every competition ends on the same week (round 29 of the shared calendar) so finals line up.
+    preWeeks: 4, rounds: { NRL: 27, NRLW: 11, SL: 29, CH: 18, NSWC: 26, QCUP: 23 }, offset: { NRL: 2, NRLW: 18, SL: 0, CH: 11, NSWC: 3, QCUP: 6 },
+    byes: { NRL: { 9: 2, 10: 2, 12: 8, 13: 4, 14: 4, 15: 6, 16: 4, 17: 2, 18: 8, 19: 4, 20: 4, 21: 2, 22: 2, 23: 2 } },
+    finals: { NRL: 8, NRLW: 6, SL: 7, CH: 8, NSWC: 5, QCUP: 8 }, byePoints: { NRL: 2, NRLW: 2, SL: 0, CH: 0, NSWC: 0, QCUP: 0 },
+    squeeze: { SL: 0.35 }, // pulls club strengths towards the league average at the start (0 = as rated)
+    deadline: { NRL: 17, NRLW: 6, SL: 18, CH: 10 }, // last round of the competition for mid-season signings
+    weeks: 37, // weeks the club's year is spread over for running costs
+  },
+
+  // Match engine. Every number that shapes a match lives here.
+  match: {
+    half: 2400, full: 4800, goldenPoint: 600, interchanges: 8, binSecs: 600,
+    homeBoost: 0.018, // home side plays about 2% above itself
+    dayForm: 0.075, // spread of each team's on-the-day form
+    repSwing: 3, // Origin and Tests: multiplies dayForm, since one-off games are less predictable
+    wetChance: 0.18,
+    // seconds of clock per event
+    secs: { run: [6, 9], kick: 9, try: 75, conv: 40, pen: 30, goal: 45, error: 35, bin: 60, injury: 70, kickoff: 12, dropout: 25, video: 50 },
+    // run plays
+    base: { hitup: 9.4, edge: 9.2, dummy: 6.8 }, sd: 2.6, diffM: 0.38,
+    lb: { hitup: 0.011, edge: 0.04, dummy: 0.022, scale: 0.13 },
+    lbExtra: [10, 45],
+    tryClose: 0.054, // per play inside the 10 m, before modifiers
+    error: 0.04, wetError: 1.45,
+    offload: 0.08, offloadErr: 0.05,
+    penFor: 0.03, sixAgain: 0.02, penAgainst: 0.009,
+    binOnPen: 0.03, binRedZone: 0.08, sendOff: 0.002, binSuspend: 0.2,
+    injury: 0.0024, hiaShare: 0.3,
+    // kicks
+    kickDist: 44, attackKickFrom: 72, attackKick: { try: 0.055, dropout: 0.14, error: 0.05, inGoal: 0.25 },
+    forty20: 0.025, fgReach: 58,
+    conv: { centre: 0.94, mid: 0.76, wide: 0.5 }, goalAdj: 0.025,
+    challenge: { use: 0.3, win: 0.35 },
+    videoNo: 0.06,
+    // fatigue, % per minute on field
+    drain: { fwd: 0.95, back: 0.42, involve: 0.35 }, recover: 1.3,
+    // tactic effects (multipliers unless noted)
+    tac: {
+      attack: { structured: { err: 0.82, lb: 0.8, off: 0.7, m: -0.25 }, expansive: { err: 1.25, lb: 1.3, off: 1.5, m: 0.25, edge: 1.4 } },
+      tempo: { patient: { fat: 0.93, m: -0.6, err: 0.93 }, fast: { fat: 1.1, m: 0.7, err: 1.08, lb: 1.08 } },
+      kicking: { territory: { dist: 4, att: 0.75, f20: 1.6, from: 6 }, attacking: { att: 1.2, dist: -2, from: -10 } },
+      defence: { drift: { lbE: 0.8, m: 0.5, force: 0.95, pen: 0.95 }, rush: { lbE: 1.45, m: -0.6, force: 1.1, pen: 1.15, fat: 1.06 } },
+      ruck: { clean: { pen: 0.6, six: 0.6, m: 0.9 }, wrestle: { pen: 1.4, six: 1.5, m: -0.7 } },
+      bench: { early: 80, standard: 73, late: 66 },
+    },
+    // after the match
+    after: { win: 1.2, loss: -0.8, draw: 0.2, fitBase: 58, fitPerCond: 0.38, formKeep: 0.65 },
+  },
+
+  // Transfers. Players in the last year of a deal can agree terms with another club for next season.
+  // Representative football (stage f). Origin games are midweek after the global round listed.
+  rep: {
+    origin: {
+      M: { comp: 'NRL', rounds: [14, 17, 20], when: ['Wed 26 May', 'Wed 16 June', 'Wed 7 July'], venues: ['Suncorp Stadium, Brisbane', 'Eden Park, Auckland', 'Accor Stadium, Sydney'], home: ['QLD', 'NSW', 'NSW'], neutral: [false, true, false] },
+      F: { comp: 'NRLW', rounds: [10, 12, 14], when: ['Thu 29 April', 'Wed 12 May', 'Thu 27 May'], venues: ['Penrith Stadium', 'Queensland Country Bank Stadium, Townsville', 'McDonald Jones Stadium, Newcastle'], home: ['NSW', 'QLD', 'NSW'] },
+    },
+    // chance an Australian player not in recent Origin squads is a Queenslander, by club
+    qldLean: { BRI: 0.75, DOL: 0.75, GLD: 0.7, NQL: 0.8, MEL: 0.45, NZW: 0.45, PTH: 0.4, CAN: 0.3, default: 0.25 },
+    // after the grand finals; odd and even years alternate (the 2030 World Cup is not modelled)
+    intl: {
+      odd: [{ name: 'England v New Zealand series', desc: 'The Kiwis tour England for three Tests.', g: 'M', a: 'ENG', b: 'NZL', tests: 3 }, { name: 'Pacific Championships', desc: 'Australia, Tonga, Samoa and Papua New Guinea: semi-finals, then a final.', g: 'M', teams: ['AUS', 'TON', 'SAM', 'PNG'] }, { name: 'Women\'s Pacific Championships', desc: 'The Jillaroos play the Kiwi Ferns twice.', g: 'F', a: 'AUS', b: 'NZL', tests: 2 }],
+      even: [{ name: 'England v Australia series', desc: 'The Kangaroos tour England for three Tests.', g: 'M', a: 'ENG', b: 'AUS', tests: 3 }, { name: 'Pacific Championships', desc: 'New Zealand, Tonga, Samoa and Fiji: semi-finals, then a final.', g: 'M', teams: ['NZL', 'TON', 'SAM', 'FIJ'] }, { name: 'Women\'s Pacific Championships', desc: 'The Jillaroos play the Kiwi Ferns twice.', g: 'F', a: 'AUS', b: 'NZL', tests: 2 }],
+    },
+    teams: {
+      QLD: ['Queensland', 'Maroons', ['#7a1f3d', '#f2c230']], NSW: ['New South Wales', 'Blues', ['#5ba4e5', '#0b2a5b']],
+      AUS: ['Australia', 'Kangaroos', ['#00843d', '#ffcd00'], 'Jillaroos'], NZL: ['New Zealand', 'Kiwis', ['#111111', '#ffffff'], 'Kiwi Ferns'],
+      ENG: ['England', 'England', ['#ffffff', '#c8102e']], TON: ['Tonga', 'Tonga', ['#c10000', '#ffffff']], SAM: ['Samoa', 'Toa Samoa', ['#002b7f', '#ffffff']],
+      PNG: ['Papua New Guinea', 'Kumuls', ['#ce1126', '#fcd116']], FIJ: ['Fiji', 'Bati', ['#68bfe5', '#ffffff']],
+    },
+  },
+  market: {
+    rivalChance: 0.05, crossShare: 0.25, // share of other clubs' moves that cross between leagues // a week, for a good player of yours who is off contract (scaled by rating)
+    rivalMinCa: 11, rivalBump: [1.05, 1.25], respondRounds: 2,
+    aiShare: 0.06, // share of other clubs' off-contract players who settle their future each week
+    aiResign: 0.72, // chance a club keeps a player it wants
+    moveAsk: 0.08, // extra a player asks to switch clubs
+    repPull: 0.012, // asking price drops this much per point of club reputation above theirs
+    minSeniors: { M: 26, F: 22, SL: 24, CH: 22 }, // your list is topped up with fillers below this in the off-season
+  },
+
+  // Club money, A$ a season. All estimates for 2027.
+  money: {
+    M: { start: [1500000, 6000000], grant: 16500000, sponsor: [5000000, 14000000], merch: [1200000, 5000000], crowd: [9000, 26000], ticket: 32, staff: 16000000, prize: { premiers: 1000000, runnerUp: 500000, minor: 1000000, finals: 150000 } },
+    SL: { start: [400000, 3000000], grant: 3600000, sponsor: [2000000, 6500000], merch: [400000, 1800000], crowd: [4000, 16000], ticket: 42, staff: [5500000, 13000000], prize: { premiers: 300000, runnerUp: 150000, minor: 200000, finals: 50000 } },
+    CH: { start: [300000, 1200000], grant: 800000, sponsor: [400000, 1600000], merch: [40000, 300000], crowd: [600, 3500], ticket: 34, staff: [500000, 1000000], prize: { premiers: 60000, runnerUp: 30000, minor: 20000, finals: 10000 } },
+    QC: { start: [50000, 400000], grant: 250000, sponsor: [150000, 500000], merch: [20000, 120000], crowd: [800, 4000], ticket: 15, staff: [150000, 350000], prize: { premiers: 50000, runnerUp: 20000, minor: 10000, finals: 5000 } },
+    F: { start: [150000, 500000], grant: 2100000, sponsor: [200000, 700000], merch: [40000, 180000], crowd: [1500, 6500], ticket: 15, staff: 750000, prize: { premiers: 200000, runnerUp: 100000, minor: 50000, finals: 20000 } },
+  },
+
+  // The board. Confidence runs 0-100.
+  board: { start: 62, win: 1.6, loss: -1.8, upset: 1.2, ladderPull: 0.35, debt: -0.8, sackMid: 12, sackEnd: 25, afterRound: 8, review: 6 },
+
+  // Scouting. Knowledge of a player runs 0-100; ranges narrow as it rises.
+  scouting: {
+    maxScouts: 4, budget: { M: 520000, F: 140000, SL: 260000, CH: 70000 }, startScouts: 2, poolSize: 6,
+    wage: { M: [70000, 190000], F: [20000, 55000], SL: [40000, 110000], CH: [10000, 30000] }, // by skill
+    // knowledge everyone has without scouting
+    base: { star: 45, top30: 25, cup: 8, dev: 8, junior: 0, FA: 5 },
+    perWeek: { player: 38, club: 14, wide: 10 }, // knowledge gained per week by assignment type
+    seen: { player: 1, club: 6, wide: 9 }, // players looked at per week (scaled by skill)
+    watch: 6, // extra knowledge a week on watched and shortlisted players
+    width: 7, // attribute range width at zero knowledge (before judging skill)
+    trialSlots: 3, trialPool: 10,
+  },
+
+  // Club life (stage g): weekly training, tactical familiarity, preparation for the next opponent.
+  // fit = fitness points added before a game, inj = multiplier on training injuries, mod = match sharpness (1 = 1% on every attribute), fam = familiarity gained per game.
+  life: {
+    focus: {
+      balanced: ['Balanced', 'A bit of everything. No bonus and no cost.', { fit: 0, inj: 1, mod: 0, fam: 0.08 }],
+      attack: ['Attack', 'Plays and set moves. Fewer handling errors, a few more line breaks, and a new system beds in faster.', { fit: -1, inj: 1, mod: 0, fam: 0.14 }],
+      defence: ['Defence', 'Line speed and tackling. Fewer edge line breaks against, more forced errors, and a new system beds in faster.', { fit: -1, inj: 1, mod: 0, fam: 0.14 }],
+      kicking: ['Kicking', 'Kick chase and bombs. Longer kicks and more 40/20 chances, and a new system beds in faster.', { fit: -1, inj: 1, mod: 0, fam: 0.12 }],
+      fitness: ['Fitness', 'Conditioning work. Players start the game fresher.', { fit: 5, inj: 1, mod: 0, fam: 0.06 }],
+      recovery: ['Recovery', 'Pool, massage and light touch. Sore bodies heal and fewer training injuries, but the team is flatter.', { fit: 8, inj: 0.5, mod: -0.005, fam: 0.04 }],
+      opponent: ['Next opponent', 'Rehearse how they play. Sharper on the day, and more so with a scout report on them.', { fit: 0, inj: 1, mod: 0.01, fam: 0.08 }],
+    },
+    intensity: {
+      light: ['Light', 'Fresher legs and fewer injuries, but less edge.', { fit: 3, inj: 0.6, mod: -0.004 }],
+      normal: ['Normal', 'The usual week.', { fit: 0, inj: 1, mod: 0 }],
+      hard: ['Hard', 'Sharper on the day, but tired legs and nearly double the training injuries.', { fit: -4, inj: 1.8, mod: 0.008 }],
+    },
+    famStart: 0.6, famPenalty: 0.035, counter: 0.01, counterCap: 0.025, reportBonus: 0.01,
+    talk: { fire: 0.022, calm: 0.015, praise: 0.012 },
+  },
+
+  // Condition
+  morale: { base: 12, drift: 0.25 },
+  fitnessRecover: 9, // % per week, scaled by natural fitness
+  injuries: [ // [name, minWeeks, maxWeeks, weight]
+    ['Hamstring strain', 2, 5, 25], ['Ankle sprain', 1, 4, 20], ['Calf strain', 1, 3, 13], ['Concussion', 1, 2, 12],
+    ['Knee (MCL)', 4, 8, 10], ['Shoulder', 3, 8, 10], ['Broken arm', 6, 10, 5], ['Pectoral tear', 10, 16, 2], ['ACL rupture', 30, 40, 3],
+  ],
+  preseasonInjury: 0.05, // chance per player at game start
+  trainingInjury: 0.004, // per player per week, scaled by injury proneness
+};
+
+export const ATTRS = Object.values(CONFIG.groups).flatMap(g => Object.keys(g));
+export const LABEL = Object.assign({}, ...Object.values(CONFIG.groups));

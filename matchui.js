@@ -1,0 +1,117 @@
+// Match screen markup. Pure functions of the live match; app.js owns the timer and events.
+import { CONFIG } from './config.js';
+import { SLOT_POS, TACTICS, rateAll } from './engine.js';
+
+const M = CONFIG.match;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sur = p => { const n = p.name.split(' '); return n.length > 1 ? n.slice(1).join(' ') : p.name; };
+export const minute = (m, c = m.clock, h = m.half) => h === 1 ? `${Math.min(40, Math.floor(c / 60) + 1)}'` : c >= M.full ? (m.gp && c > M.full ? `GP ${Math.min(10, Math.floor((c - M.full) / 60) + 1)}'` : `80'`) : `${Math.floor(c / 60) + 1}'`;
+
+export const SPEEDS = [['key', 'Key'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']];
+export const SPEED_MS = { key: 60, slow: 1500, normal: 700, fast: 200 };
+export const SPEED_LEVEL = { key: 2, slow: 0, normal: 0, fast: 1 };
+
+export const TAC_UI = {
+  attack: ['Attack', { structured: 'Structured', balanced: 'Balanced', expansive: 'Expansive' }, { structured: 'Fewer errors and fewer line breaks.', balanced: 'A mix of hit-ups and edge plays.', expansive: 'More offloads and line breaks, but more errors.' }],
+  edge: ['Attacking edge', { left: 'Left', both: 'Both', right: 'Right' }, { left: 'Most edge plays go left.', both: 'Edge plays go either way.', right: 'Most edge plays go right.' }],
+  tempo: ['Ruck speed', { patient: 'Patient', balanced: 'Balanced', fast: 'Fast' }, { patient: 'Saves energy, gains fewer metres.', balanced: 'Normal speed at the play-the-ball.', fast: 'More metres, but players tire sooner.' }],
+  kicking: ['Kicking game', { territory: 'Territory', balanced: 'Balanced', attacking: 'Attacking' }, { territory: 'Long kicks that pin them deep. Fewer tries from kicks.', balanced: 'Long kicks in your half, attacking kicks near the line.', attacking: 'Bombs and grubbers from further out. More tries, but more kicks get run back.' }],
+  defence: ['Defensive line', { drift: 'Drift', balanced: 'Balanced', rush: 'Rush' }, { drift: 'Safer on the edges, but gives up metres.', balanced: 'A steady line.', rush: 'Forces errors and stops metres, but risks line breaks, penalties and fatigue.' }],
+  ruck: ['Ruck defence', { clean: 'Clean', balanced: 'Balanced', wrestle: 'Wrestle' }, { clean: 'Fewer penalties, but they play the ball faster.', balanced: 'Normal ruck work.', wrestle: 'Slows their ruck, but gives away more penalties and six-agains.' }],
+  bench: ['Interchanges', { early: 'Early', standard: 'Standard', late: 'Late' }, { early: 'Tired forwards come off sooner.', standard: 'Usual rotation for the forwards.', late: 'Starters stay on longer.' }],
+};
+export function tacControls(tac, prefix = 'tac') {
+  return Object.entries(TAC_UI).map(([g, [label, opts, help]]) => `<div class="tacrow"><span class="fl" id="${prefix}-${g}">${label}</span>
+    <div class="seg seg3" role="group" aria-labelledby="${prefix}-${g}">${TACTICS[g].map(v => `<button data-${prefix}="${g}" data-v="${v}" aria-pressed="${tac[g] === v}">${opts[v]}</button>`).join('')}</div>
+    <p class="sub">${help[tac[g]]}</p></div>`).join('');
+}
+
+// ---------- field strip ----------
+// Home always attacks to the right. The ball's x is metres from the attacking side's own line.
+export function strip(m, W) {
+  const H = W.clubs[m.t[0].clubId], A = W.clubs[m.t[1].clubId];
+  const pos = m.poss === 0 ? m.x : 100 - m.x, bx = 10 + Math.max(0, Math.min(100, pos));
+  const lines = Array.from({ length: 11 }, (_, i) => `<line x1="${10 + i * 10}" y1="2" x2="${10 + i * 10}" y2="26" stroke="#ffffff${i === 5 ? '99' : '4d'}" stroke-width="${i === 0 || i === 10 ? 0.8 : 0.4}"/>`).join('');
+  const dir = m.poss === 0 ? 1 : -1, live = !m.done && m.phase === 'play';
+  const team = m.t[m.poss], club = W.clubs[team.clubId];
+  const tk = m.tackle < 0 ? 0 : m.tackle;
+  const msg = m.done ? 'Full-time' : m.phase === 'ht' ? 'Half-time' : m.phase === 'kickoff' ? 'Kick-off' : `${esc(team.name)} ball · ${m.tackle < 0 ? 'zero tackle' : `tackle ${tk + 1}`} · ${Math.round(100 - m.x)} m out`;
+  return `<svg class="strip" viewBox="0 0 120 28" role="img" aria-label="${msg}">
+    <rect x="0" y="2" width="120" height="24" rx="2" fill="#2f6b45"/>
+    <rect x="0" y="2" width="10" height="24" fill="${H.colours[0]}" opacity=".7"/><rect x="110" y="2" width="10" height="24" fill="${A.colours[0]}" opacity=".7"/>
+    ${lines}
+    ${live ? `<path d="M${bx} 14 l${dir * 6} 0" stroke="#fff" stroke-width="0.8" marker-end="url(#ah)"/>` : ''}
+    <defs><marker id="ah" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fff"/></marker></defs>
+    <circle cx="${bx}" cy="14" r="2.6" fill="${club.colours[0]}" stroke="#fff" stroke-width="0.9"/>
+  </svg>
+  <div class="stripinfo"><span>${msg}</span>${live ? `<span class="dots" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i <= tk ? 'on' : ''}"></i>`).join('')}</span>` : ''}</div>`;
+}
+
+export function scoreboard(m, W, badge) {
+  const [h, a] = m.t;
+  const status = m.done ? (m.gp ? 'Full-time (golden point)' : 'Full-time') : m.phase === 'ht' ? 'Half-time' : `${minute(m)} · ${m.gp ? 'Golden point' : m.half === 1 ? '1st half' : '2nd half'}`;
+  const men = T => T.on.filter(Boolean).length;
+  return `<div class="sb">
+    <div class="sbt">${badge(W.clubs[h.clubId])}<span class="sbn">${esc(h.name)}${men(h) < 13 ? ` <span class="tag">${men(h)} men</span>` : ''}</span></div>
+    <div class="sbs"><b>${h.score}</b><span aria-hidden="true">–</span><b>${a.score}</b></div>
+    <div class="sbt r">${badge(W.clubs[a.clubId])}<span class="sbn">${esc(a.name)}${men(a) < 13 ? ` <span class="tag">${men(a)} men</span>` : ''}</span></div>
+    <p class="sbc">${status}${m.wet ? ' · Wet' : ''}</p></div>`;
+}
+
+export function feed(m, level, W) {
+  const rows = [];
+  for (let i = m.log.length - 1; i >= 0 && rows.length < 90; i--) {
+    const l = m.log[i]; if (l.k < level) continue;
+    const col = l.s >= 0 ? W.clubs[m.t[l.s].clubId].colours[0] : 'transparent';
+    rows.push(`<li class="k${l.k}${l.score ? ' sc' : ''}" style="--tc:${col}"><span class="min">${minute(m, l.c, l.h)}</span><span class="tx">${esc(l.txt)}</span></li>`);
+  }
+  return `<ol class="feed">${rows.join('')}</ol>`;
+}
+
+export function stats(m) {
+  const [h, a] = m.t, poss = h.st.possSecs + a.st.possSecs || 1;
+  const row = (label, x, y, fmt = v => Math.round(v)) => {
+    const tot = (x + y) || 1;
+    return `<div class="srow"><b>${fmt(x)}</b><span>${label}<i class="sbar"><i style="width:${x / tot * 100}%"></i></i></span><b>${fmt(y)}</b></div>`;
+  };
+  return `<div class="stats">
+    ${row('Possession %', h.st.possSecs / poss * 100, a.st.possSecs / poss * 100)}
+    <div class="srow"><b>${h.st.comp}/${h.st.sets}</b><span>Completed sets</span><b>${a.st.comp}/${a.st.sets}</b></div>
+    ${row('Run metres', h.st.metres, a.st.metres)}
+    ${row('Line breaks', h.st.lb, a.st.lb)}
+    ${row('Tackles', h.st.tackles, a.st.tackles)}
+    ${row('Missed tackles', h.st.missed, a.st.missed)}
+    ${row('Errors', h.st.errors, a.st.errors)}
+    ${row('Penalties conceded', h.st.pens, a.st.pens)}
+    ${row('Six-agains conceded', h.st.six, a.st.six)}
+    ${row('Offloads', h.st.offloads, a.st.offloads)}
+    ${row('Kick metres', h.st.kickM, a.st.kickM)}
+    <div class="srow"><b>${h.used}</b><span>Interchanges used</span><b>${a.used}</b></div>
+  </div>`;
+}
+
+export function ratings(m, side) {
+  rateAll(m);
+  const T = m.t[side];
+  const ids = Object.keys(m.ps).filter(id => m.ps[id].side === side && m.ps[id].secs > 0).sort((x, y) => m.ps[y].rating - m.ps[x].rating);
+  if (!ids.length) return '<p class="empty">No minutes played yet.</p>';
+  return `<table class="rt"><thead><tr><th>Player</th><th class="num">Min</th><th class="num">Run m</th><th class="num">Tkl</th><th class="num">Rtg</th></tr></thead><tbody>${ids.map(id => {
+    const s = m.ps[id], p = m.P[id];
+    const extras = [s.tries ? `${s.tries} tr` : '', s.goals ? `${s.goals} g` : '', s.lb ? `${s.lb} LB` : '', s.err ? `${s.err} err` : '', s.inj ? (s.inj === 'hia' ? 'HIA' : 'Injured') : '', s.binned ? 'Binned' : '', s.sentOff ? 'Sent off' : ''].filter(Boolean).join(' · ');
+    return `<tr><td><b>${esc(p.name)}</b><span class="sub">${esc(p.pos[0])}${extras ? ' · ' + extras : ''}</span></td><td class="num">${Math.round(s.secs / 60)}</td><td class="num">${s.metres}</td><td class="num">${s.tk}</td><td class="num"><b>${s.rating.toFixed(1)}</b></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+// In-match changes: tactics and interchanges for your side.
+export function changes(m, us, sel) {
+  const T = m.t[us];
+  const left = M.interchanges - T.used;
+  const cond = id => Math.round(m.ps[id].cond);
+  const row = (id, label, attr) => `<li><button ${attr}><span class="grow"><b>${esc(m.P[id].name)}</b><span class="sub">${label}</span></span><span class="cond ${cond(id) < 65 ? 'bad' : cond(id) < 80 ? 'warn' : ''}">${cond(id)}%</span></button></li>`;
+  return `<section class="card"><h2>Interchanges</h2>
+    <p class="sub">${left} of ${M.interchanges} left. ${sel ? `Now choose who comes on for ${esc(sur(m.P[sel]))}.` : 'Tap a tired player, then the player coming on. Energy is shown on the right.'}</p>
+    <h3 class="h2pad">On the field</h3><ul class="pick">${T.on.map((id, s) => id ? row(id, `${s + 1} · ${SLOT_POS[s]}`, `data-suboff="${id}" ${sel === id ? 'aria-current="true"' : ''}`) : '').join('')}</ul>
+    <h3 class="h2pad">Bench</h3>${T.bench.length ? `<ul class="pick">${T.bench.map(id => row(id, esc(m.P[id].pos.join('/')), `data-subon="${id}" ${!sel || !left ? 'disabled' : ''}`)).join('')}</ul>` : '<p class="empty">Nobody left on the bench.</p>'}
+  </section>
+  <section class="card"><h2>Tactics</h2>${tacControls(T.tac, 'ltac')}</section>`;
+}

@@ -1,0 +1,164 @@
+// The season loop: one call per week. Used by the app and by the test scripts.
+import { CONFIG } from './config.js';
+import { weekTick, autoPick, squadOf } from './club.js';
+import { simMatch, summary } from './engine.js';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js';
+import { advanceYear } from './world.js';
+import * as SC from './scout.js';
+import { marketWeek } from './market.js';
+import * as CR from './career.js';
+import * as REP from './rep.js';
+import * as PLAN from './plan.js';
+import * as PE from './people.js';
+
+const SEA = CONFIG.season;
+export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
+const userComp = w => w.clubs[w.userClub].comp;
+
+// Pre-season week (no games unless a trial).
+export function preWeek(w) {
+  const news = [...weekTick(w), ...SC.scoutWeek(w)];
+  if (w.userClub) { PLAN.quietWeek(w); news.push(...PE.eventWeek(w, true)); } // pre-season sessions
+  CR.financeWeek(w);
+  return news;
+}
+
+export function startSeason(w) {
+  w.phase = 'season'; w.round = 1; w.trials = [];
+  CR.ensureCareer(w);
+  const out = { news: [...weekTick(w), ...SC.scoutWeek(w)], media: [] };
+  CR.financeWeek(w);
+  // NRLW starts mid-year: the NRL rounds before it are played out first.
+  while (compRound(w, userComp(w)) < 1) { const r = week(w, null); out.news.push(...r.news); }
+  CR.headline(w, `Round ${compRound(w, userComp(w))} is here: the ${w.season} ${userComp(w)} season starts`);
+  return out;
+}
+
+// Finish the current week. res: your match ({for, against, opp, home, final}) or null for a bye or a week off.
+// Returns { news, results, sacked, ended }.
+export function week(w, res) {
+  const news = [], fin = w.phase === 'finals';
+  const results = fin ? simFinalsWeek(w) : simRound(w);
+  if (res?.summary) results.push(res.summary);
+  // your reserve side (NSW Cup or Queensland Cup affiliate)
+  const rs = Object.values(w.clubs).find(c => c.parent === w.userClub);
+  const rr = rs && results.find(x => x.h === rs.id || x.a === rs.id);
+  if (rr) {
+    const us = rr.h === rs.id, f = us ? rr.hs : rr.as, a = us ? rr.as : rr.hs, opp = w.clubs[us ? rr.a : rr.h];
+    news.push(`Reserves (${w.comps.find(c => c.id === rs.comp).short}): ${rs.name} ${f > a ? 'beat' : f < a ? 'lost to' : 'drew with'} ${opp.name} ${f}–${a}.${rr.motm && w.players[rr.motm]?.contract.clubId === w.userClub ? ` Best on ground: ${w.players[rr.motm].name}.` : ''}`);
+  }
+  if (!fin && w.phase === 'season') { const rp = REP.repWeek(w); news.push(...rp.news); rp.media.forEach(h => CR.headline(w, h, 'rep')); }
+  news.push(...weekTick(w), ...SC.scoutWeek(w));
+  if (!fin && w.phase === 'season' && w.userClub) news.push(...PE.eventWeek(w));
+  if (!fin && w.phase === 'season') { const m = marketWeek(w); news.push(...m.news); m.media.forEach(h => CR.headline(w, h, 'transfer')); }
+  CR.financeWeek(w, res && res.home ? { homeGame: true, attendance: res.att || CR.attendance(w, w.userClub, res.opp, res.final) } : {});
+  const userActive = compRound(w, userComp(w)) >= 1 || fin;
+  const sacked = userActive && (res || w.phase === 'season') ? CR.boardWeek(w, res) : false;
+  CR.roundMedia(w, results);
+  let ended = false;
+  if (fin) {
+    w.fweek++;
+    if (w.fweek > 4) ended = true; else for (const c of w.comps) buildFinals(w, c.id);
+  } else {
+    w.round++;
+    if (w.round > lastRound(w)) {
+      startFinals(w);
+      const pos = posIn(w, w.userClub);
+      news.push(inFinals(w, w.userClub) ? `The regular season is over. You finished ${ord(pos)} and you're in the finals.` : `The regular season is over. You finished ${ord(pos)}, outside the finals.`);
+      CR.headline(w, `${w.clubs[ladderOf(w, w.userClub)[0].id].short} ${w.clubs[w.userClub].group ? 'top the conference' : 'claim the minor premiership'}`, 'award');
+    }
+  }
+  if (!ended) followNext(w);
+  if (ended) news.push(...endSeason(w));
+  return { news, results, sacked, ended };
+}
+
+// Scouts on next-opponent duty follow the fixture list.
+function followNext(w) { const f = userFixture(w); PLAN.followNext(w, f && !f.bye ? (f.home === w.userClub ? f.away : f.home) : null); }
+
+// Grand final done: honours, prize money, the board's verdict.
+export function endSeason(w) {
+  const news = [], comp = userComp(w);
+  w.phase = 'post';
+  const hon = [];
+  for (const c of w.comps) {
+    const gf = (w.finals?.[c.id] || []).find(t => t.tag === 'Grand final' && t.res); if (!gf) continue;
+    const a = CR.seasonAwards(w, c.id); a.premiers = premiers(w, c.id);
+    a.runnerUp = gf.res[0] > gf.res[1] ? gf.a : gf.h; a.gf = gf.res;
+    hon.push(a);
+    const mine = c.id === comp || w.clubs[a.premiers].parent === w.userClub;
+    if (mine || c.kind === 'senior') CR.headline(w, `${w.clubs[a.premiers].name} are the ${w.season} ${c.short || c.id} ${c.id === 'SL' || c.id === 'CH' ? 'champions' : 'premiers'}`, 'award');
+    if (a.poy && c.id === comp) CR.headline(w, `${a.poy.name} named ${c.short || c.id} player of the year`, 'award');
+  }
+  const rs = Object.values(w.clubs).find(x => x.parent === w.userClub);
+  if (rs && hon.some(h => h.premiers === rs.id)) news.push(`Your reserves, ${rs.name}, won the grand final.`);
+  w.honours = [...hon, ...(w.honours || [])].slice(0, 60);
+  const uc = w.clubs[w.userClub], mine = hon.find(h => h.comp === comp), P = (CONFIG.money[uc.fk] || CONFIG.money[uc.gender]).prize;
+  const won = mine.premiers === w.userClub, ru = mine.runnerUp === w.userClub, made = inFinals(w, w.userClub);
+  let pz = 0; if (won) pz += P.premiers; else if (ru) pz += P.runnerUp; else if (made) pz += P.finals; if (mine.minor === w.userClub) pz += P.minor;
+  if (pz) { CR.prize(w, pz); news.push(`Prize money: ${CR.money(pz)}.`); }
+  const rev = CR.boardReview(w, { premiers: won, finalsReached: made });
+  w.board.review = rev;
+  news.push(won ? `Premiers! ${w.clubs[w.userClub].name} win the ${w.season} grand final.` : `${w.clubs[mine.premiers].name} are the ${w.season} premiers.`);
+  news.push(`Board review: ${rev.text}`);
+  if (rev.sacked) w.sacked = { season: w.season, why: rev.text };
+  const iw = REP.intlWindow(w); news.push(...iw.news); iw.media.forEach(h => CR.headline(w, h, 'rep'));
+  return news;
+}
+
+// Off-season into the next pre-season.
+export function newSeason(w) {
+  const moves = promotion(w);
+  const yr = advanceYear(w);
+  PE.newSeason(w);
+  yr.news = [...moves.news, ...(yr.news || [])]; yr.media = [...moves.media, ...(yr.media || [])];
+  SC.ensureScouting(w);
+  CR.closeYear(w);
+  CR.newBoard(w);
+  autoPick(w, w.userClub);
+  (yr.media || []).forEach(h => CR.headline(w, h, 'transfer'));
+  return yr;
+}
+
+// Super League places go on gradings: the Championship winners come up if they grade above the
+// lowest-graded Super League club, which goes down. Grading here: club standing plus this season's finish.
+export function promotion(w) {
+  const news = [], media = [];
+  const SL = w.comps.find(c => c.id === 'SL'), CH = w.comps.find(c => c.id === 'CH');
+  if (!SL || !CH) return { news, media };
+  const champ = (w.honours || []).find(h => h.season === w.season && h.comp === 'CH')?.premiers; if (!champ) return { news, media };
+  const L = ladder(w, 'SL').map(r => r.id), n = L.length;
+  const grade = id => (w.clubs[id].rep || 10) + (w.clubs[id].comp === 'SL' ? (n - 1 - L.indexOf(id)) / (n - 1) * 3 : 3.5);
+  const low = L.slice().sort((a, b) => grade(a) - grade(b))[0];
+  const up = w.clubs[champ], down = w.clubs[low];
+  if (grade(champ) <= grade(low)) { media.push(`${up.short} win the Championship but miss out on a Super League place in the gradings`); return { news, media }; }
+  SL.clubs[SL.clubs.indexOf(low)] = champ; CH.clubs[CH.clubs.indexOf(champ)] = low;
+  const g = up.group;
+  Object.assign(up, { comp: 'SL', fk: 'SL', level: -2, rep: up.rep + 1 }); delete up.group;
+  Object.assign(down, { comp: 'CH', fk: 'CH', level: -3.4, group: g, rep: Math.max(8, down.rep - 1) });
+  media.push(`${up.name} promoted to Super League; ${down.name} drop to the Championship`);
+  if (w.userClub === up.id) news.push(`Promoted! ${up.name} will play in Super League next season.`);
+  if (w.userClub === down.id) news.push(`Relegated. ${down.name} drop to the Championship after the gradings.`);
+  return { news, media };
+}
+
+// Plays your fixture without the live screen (tests and quick results share the engine's seed).
+export function quickUser(w) {
+  const f = userFixture(w); if (!f || f.bye) return null;
+  PLAN.kickoff(w, f.home === w.userClub ? f.away : f.home, false);
+  const m = simMatch(w, { home: sideOf(w, f.home), away: sideOf(w, f.away), seed: matchSeed(w, f), kind: f.final ? 'final' : 'round' });
+  return recordUser(w, f, m);
+}
+// Store your result and apply what the match did to players. Returns the res object week() wants.
+export function recordUser(w, f, m) {
+  const s = summary(m);
+  const news = applyMatch(w, m);
+  news.push(...PE.afterMatch(w, m));
+  if (f.final) w.finals[f.comp][f.i].res = [s.hs, s.as, s.gp ? 1 : 0];
+  else w.fx[f.comp][f.round - 1][f.i][2] = [s.hs, s.as, s.gp ? 1 : 0];
+  const home = f.home === w.userClub;
+  const ratings = Object.fromEntries(Object.entries(m.ps).filter(([, x]) => x.side === (home ? 0 : 1) && x.secs).map(([id, x]) => [id, x.rating ?? 6]));
+  return { for: home ? s.hs : s.as, against: home ? s.as : s.hs, opp: home ? f.away : f.home, home, final: !!f.final, news, ratings,
+    summary: { comp: f.comp, h: f.home, a: f.away, hs: s.hs, as: s.as, motm: s.motm, mr: s.motm ? m.ps[s.motm].rating : 0 } };
+}
+const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

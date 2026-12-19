@@ -1,0 +1,39 @@
+# RL Manager
+
+A rugby league management game in the spirit of Football Manager. Pick a club in the NRL, NRLW, Super League or Championship, manage the squad, team sheet, contracts and salary cap, set tactics and training, scout and sign players, and play matches live with commentary, a field strip and stats, or quick-sim them through full seasons with finals, State of Origin and Tests.
+
+This is the standalone web version, laid out for desktop and tablet browsers in landscape (side rail, two-column home, split live-match screen). It still works in portrait on a phone.
+
+## Data is estimated
+
+Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages, contract lengths, heights, weights and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
+
+## Running it
+
+It is plain ES modules with no build step. Serve the folder with any static web server, for example:
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Opening `index.html` straight from disk will not work, because browsers block ES modules on `file://`.
+
+## Saves
+
+The game saves automatically in your browser (localStorage). Use **More > Export save** to copy your career as a text code and **Import save** to load it in another browser, or in the Claude artifact version of the game. The save format is the same in both versions.
+
+## Keyboard
+
+`1` to `5` switch between Home, Squad, Match, Scouting and More. `Esc` closes a sheet.
+
+## Files
+
+- `index.html` styles and page shell
+- `app.js` UI and screens; `matchui.js`, `lifeui.js` screen parts
+- `engine.js` tackle-by-tackle match engine (seeded, replays exactly)
+- `season.js`, `loop.js` fixtures, ladders, weekly loop and finals
+- `club.js`, `market.js`, `career.js`, `scout.js`, `plan.js`, `people.js`, `pers.js`, `rep.js`, `dev.js` game systems
+- `world.js`, `gen.js`, `config.js`, `rng.js` world building and tuning
+- `save.js` saving, import and export
+- `data/` squad lists per competition

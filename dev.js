@@ -1,0 +1,49 @@
+// Yearly development: growth to potential, peak, decline, retirement.
+import { CONFIG, ATTRS } from './config.js';
+import { posWeights, overall } from './gen.js';
+import { pers } from './pers.js';
+
+const D = CONFIG.dev;
+const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
+const MENT = Object.keys(CONFIG.groups.Mental);
+const clamp = v => Math.max(1, Math.min(20, v));
+const lookup = (table, age) => { let v = 0; for (const [a, x] of table) if (age >= a) v = x; return v; };
+
+export function developPlayer(r, p) {
+  const pos = p.pos[0], w = posWeights[pos];
+  const ca = overall(p.attr, pos);
+  // potential can move while young: busts and late bloomers
+  if (p.age < 22) {
+    if (r.chance(D.paBust)) p.pa = Math.max(ca, p.pa - r.int(1, 3));
+    else if (r.chance(D.paBoom)) p.pa = Math.min(20, p.pa + r.int(1, 2));
+  }
+  if (p.age <= D.peakEnd) {
+    const rate = p.age < 17 ? 0.35 : lookup(D.growth, p.age);
+    let g = Math.max(-0.4, (p.pa - ca) * rate + r.normal(0, D.noise));
+    if (g > 0) g *= 1 + (pers(p).pro - 11.5) * 0.008; // professionals make the most of their talent
+    const avgW = ATTRS.reduce((s, a) => s + w[a], 0) / (ATTRS.length - 1);
+    for (const a of ATTRS) {
+      if (a === 'injProne') continue;
+      p.attr[a] = clamp(p.attr[a] + g * (w[a] / avgW) * (0.6 + r.next() * 0.8));
+    }
+  } else {
+    const loss = lookup(D.declinePhys, p.age);
+    for (const a of PHYS) p.attr[a] = clamp(p.attr[a] - loss * (0.5 + r.next()));
+    for (const a of MENT) p.attr[a] = clamp(p.attr[a] + D.declineMent * r.next());
+    p.attr.injProne = clamp(p.attr.injProne + 0.3);
+  }
+  for (const a of ATTRS) p.attr[a] = Math.round(p.attr[a] * 10) / 10;
+  // juniors fill out
+  if (p.age < 22) { p.weightKg += r.int(1, 3); if (p.age < 19) p.heightCm += r.int(0, 2); }
+  else if (p.age > 31) p.weightKg += r.int(-1, 1);
+  p.age += 1;
+}
+
+export function retires(r, p) {
+  const R = CONFIG.retire;
+  if (p.age >= R.hardAge) return true;
+  if (p.age < R.minAge) return false;
+  const ca = overall(p.attr, p.pos[0]);
+  const chance = R.base + R.perYear * (p.age - R.minAge) + (ca < 11 ? R.lowCaBonus : 0) + (ca > 15 ? R.starBonus : 0);
+  return r.chance(Math.max(0, chance));
+}
