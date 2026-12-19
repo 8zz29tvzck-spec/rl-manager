@@ -1,8 +1,8 @@
 // Injury treatment: you choose how each injury is handled. One plan per injury; the choice is stored on the injury (tx).
-import { rng } from './rng.js';
-import { money } from './club.js';
-import * as CR from './career.js';
-import { px } from './pers.js';
+import { rng } from './rng.js?v=20261219082302';
+import { money } from './club.js?v=20261219082302';
+import * as CR from './career.js?v=20261219082302';
+import { px } from './pers.js?v=20261219082302';
 
 const MUSCLE = /hamstring|calf|pectoral|aggravated/i, STRUCT = /knee|shoulder|arm|acl|pectoral/i, HEAD = /concussion/i;
 const SCALE = { M: 1, F: 0.4, SL: 0.7, CH: 0.35, QC: 0.3 }; // medical costs follow the size of the competition's budgets

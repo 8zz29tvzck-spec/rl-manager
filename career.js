@@ -1,9 +1,9 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { CONFIG } from './config.js';
-import { rng } from './rng.js';
-import { rating, squadOf, capInfo, money } from './club.js';
-import { ladder, ladderOf, posIn } from './season.js';
-import { noteMood } from './pers.js';
+import { CONFIG } from './config.js?v=20261219082302';
+import { rng } from './rng.js?v=20261219082302';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261219082302';
+import { ladder, ladderOf, posIn } from './season.js?v=20261219082302';
+import { noteMood } from './pers.js?v=20261219082302';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));

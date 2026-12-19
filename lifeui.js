@@ -1,11 +1,11 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js';
-import { TAC_UI } from './matchui.js';
-import * as PLAN from './plan.js';
-import * as PE from './people.js';
-import * as SC from './scout.js';
-import { moraleLabel, squadOf } from './club.js';
+import { CONFIG } from './config.js?v=20261219082302';
+import { TAC_UI } from './matchui.js?v=20261219082302';
+import * as PLAN from './plan.js?v=20261219082302';
+import * as PE from './people.js?v=20261219082302';
+import * as SC from './scout.js?v=20261219082302';
+import { moraleLabel, squadOf } from './club.js?v=20261219082302';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;

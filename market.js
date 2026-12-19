@@ -1,8 +1,8 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { CONFIG } from './config.js';
-import { rng } from './rng.js';
-import { rating, squadOf, capInfo, capNext, asking, money, marketWage, fkOf, fkOfClub } from './club.js';
+import { CONFIG } from './config.js?v=20261219082302';
+import { rng } from './rng.js?v=20261219082302';
+import { rating, squadOf, capInfo, capNext, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261219082302';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.

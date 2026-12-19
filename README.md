@@ -23,6 +23,10 @@ Opening `index.html` straight from disk will not work, because browsers block ES
 
 The game saves automatically in your browser (localStorage). Use **More > Export save** to copy your career as a text code and **Import save** to load it in another browser, or in the Claude artifact version of the game. The save format is the same in both versions.
 
+## Deploying
+
+Run `python3 tools/stamp.py` before each commit. It adds a version to every module import so browsers load the new files straight away instead of a cached copy.
+
 ## Keyboard
 
 `1` to `6` switch between Home, Inbox, Squad, Match, Scouting and More. `Esc` closes a sheet.

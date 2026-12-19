@@ -1,8 +1,8 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { CONFIG } from './config.js';
-import { rng } from './rng.js';
-import { overall } from './gen.js';
-import { pers, noteMood } from './pers.js';
+import { CONFIG } from './config.js?v=20261219082302';
+import { rng } from './rng.js?v=20261219082302';
+import { overall } from './gen.js?v=20261219082302';
+import { pers, noteMood } from './pers.js?v=20261219082302';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
