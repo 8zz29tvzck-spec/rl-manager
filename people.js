@@ -1,11 +1,11 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import { CONFIG } from './config.js?v=20261219090734';
-import { rng } from './rng.js?v=20261219090734';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219090734';
-import * as CR from './career.js?v=20261219090734';
-import * as REP from './rep.js?v=20261219090734';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219090734';
+import { CONFIG } from './config.js?v=20261219091218';
+import { rng } from './rng.js?v=20261219091218';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219091218';
+import * as CR from './career.js?v=20261219091218';
+import * as REP from './rep.js?v=20261219091218';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219091218';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');

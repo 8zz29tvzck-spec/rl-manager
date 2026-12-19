@@ -1,26 +1,26 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261219090734';
-import { buildWorld } from './world.js?v=20261219090734';
-import { resetIds } from './gen.js?v=20261219090734';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219090734';
-import * as SV from './save.js?v=20261219090734';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219090734';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219090734';
-import * as LOOP from './loop.js?v=20261219090734';
-import * as MK from './market.js?v=20261219090734';
-import * as CR from './career.js?v=20261219090734';
-import * as MU from './matchui.js?v=20261219090734';
-import * as SC from './scout.js?v=20261219090734';
-import * as REP from './rep.js?v=20261219090734';
-import * as PLAN from './plan.js?v=20261219090734';
-import * as LU from './lifeui.js?v=20261219090734';
-import * as PLE from './people.js?v=20261219090734';
-import * as MED from './medical.js?v=20261219090734';
-import * as JOBS from './jobs.js?v=20261219090734';
-import * as STAFF from './staff.js?v=20261219090734';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261219090734';
-import * as MEDIA from './media.js?v=20261219090734';
-import { px as PX, noteMood, pers } from './pers.js?v=20261219090734';
+import { CONFIG, LABEL } from './config.js?v=20261219091218';
+import { buildWorld } from './world.js?v=20261219091218';
+import { resetIds } from './gen.js?v=20261219091218';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219091218';
+import * as SV from './save.js?v=20261219091218';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219091218';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219091218';
+import * as LOOP from './loop.js?v=20261219091218';
+import * as MK from './market.js?v=20261219091218';
+import * as CR from './career.js?v=20261219091218';
+import * as MU from './matchui.js?v=20261219091218';
+import * as SC from './scout.js?v=20261219091218';
+import * as REP from './rep.js?v=20261219091218';
+import * as PLAN from './plan.js?v=20261219091218';
+import * as LU from './lifeui.js?v=20261219091218';
+import * as PLE from './people.js?v=20261219091218';
+import * as MED from './medical.js?v=20261219091218';
+import * as JOBS from './jobs.js?v=20261219091218';
+import * as STAFF from './staff.js?v=20261219091218';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261219091218';
+import * as MEDIA from './media.js?v=20261219091218';
+import { px as PX, noteMood, pers } from './pers.js?v=20261219091218';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -462,7 +462,18 @@ function simSheet() {
   const rounds = []; for (let k = Math.max(cr + 1, 2); k <= last; k++) rounds.push(k);
   return `<div class="pc"><h1>Sim ahead</h1><p class="sub">Your matches are played as quick results with your current team and tactics. The sim stops early if a decision needs you, a rival bids for one of your players, a club offers you a job, or the board acts.</p>
   <ul class="pick">${simTargets().map(([k, n, t]) => `<li><button data-simgo="${k}"><span class="grow"><b>${esc(n)}</b><span class="sub">${esc(t)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
-  ${W.phase !== 'finals' && rounds.length ? `<h2 class="h2pad">Or stop before a round</h2><div class="chips roundchips" role="group" aria-label="Round">${rounds.map(k => `<button data-simgo="r${k}">${k}</button>`).join('')}</div>` : ''}</div>`;
+  ${W.phase !== 'finals' && rounds.length ? `<h2 class="h2pad">Or stop before a round</h2><div class="chips roundchips" role="group" aria-label="Round">${rounds.map(k => `<button data-simgo="r${k}">${k}</button>`).join('')}</div>` : ''}
+  ${W.phase === 'season' ? calendarBlock() : ''}</div>`;
+}
+// Every shared calendar week still to come, with the competitions that play that week (the calendar drives all leagues).
+function calendarBlock() {
+  const last = LOOP.lastRound(W), rows = [];
+  for (let g = W.round + 1; g <= last; g++) {
+    const on = W.comps.filter(c => { const r = g - (CONFIG.season.offset[c.id] || 0); return r >= 1 && r <= CONFIG.season.rounds[c.id]; })
+      .map(c => `${c.short || c.id} ${g - (CONFIG.season.offset[c.id] || 0)}`);
+    rows.push(`<li><button data-simgo="g${g}"><span class="grow"><b>Week ${g}</b><span class="sub">${on.length ? esc(on.join(' · ')) : 'Bye week for every league'}</span></span><span aria-hidden="true">›</span></button></li>`);
+  }
+  return rows.length ? `<h2 class="h2pad">Or stop at a calendar week</h2><ul class="pick calweeks">${rows.join('')}</ul>` : '';
 }
 function simAhead(k) {
   const c0 = W.userClub, comp = club().comp, g = club().gender;
@@ -472,6 +483,7 @@ function simAhead(k) {
     : k === 'deadline' ? W.phase !== 'pre' && (W.phase !== 'season' || W.round >= dl)
     : k === 'finals' ? W.phase === 'finals' || W.phase === 'post'
     : k === 'post' ? W.phase === 'post'
+    : k[0] === 'g' ? W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && W.round >= +k.slice(1))
     : W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && compRound(W, comp) >= rN);
   const bids = new Set(squadOf(W, c0).filter(p => p.offer).map(p => p.id)), out = []; let why = '', weeks = 0;
   for (let i = 0; i < 120; i++) {

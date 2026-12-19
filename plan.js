@@ -1,11 +1,11 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { CONFIG } from './config.js?v=20261219090734';
-import * as STAFF from './staff.js?v=20261219090734';
-import { rng } from './rng.js?v=20261219090734';
-import { squadOf, rating, autoPick, available } from './club.js?v=20261219090734';
-import { matchSeed } from './season.js?v=20261219090734';
-import * as PE from './pers.js?v=20261219090734';
+import { CONFIG } from './config.js?v=20261219091218';
+import * as STAFF from './staff.js?v=20261219091218';
+import { rng } from './rng.js?v=20261219091218';
+import { squadOf, rating, autoPick, available } from './club.js?v=20261219091218';
+import { matchSeed } from './season.js?v=20261219091218';
+import * as PE from './pers.js?v=20261219091218';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
