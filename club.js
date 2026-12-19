@@ -1,9 +1,9 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { CONFIG } from './config.js?v=20261219091218';
-import * as STAFF from './staff.js?v=20261219091218';
-import { rng } from './rng.js?v=20261219091218';
-import { overall } from './gen.js?v=20261219091218';
-import { pers, noteMood } from './pers.js?v=20261219091218';
+import { CONFIG } from './config.js?v=20261219092136';
+import * as STAFF from './staff.js?v=20261219092136';
+import { rng } from './rng.js?v=20261219092136';
+import { overall } from './gen.js?v=20261219092136';
+import { pers, noteMood } from './pers.js?v=20261219092136';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -125,7 +125,7 @@ export function initCondition(w, only) {
     p.morale = Math.round(10 + r.next() * 6);
     p.fitness = Math.round(88 + r.next() * 12);
     p.injury = null; p.susp = null;
-    if (r.chance(CONFIG.preseasonInjury * (0.5 + p.attr.injProne / 10))) injure(r, p);
+    // No random starting injuries: a new game only starts with injuries that are confirmed for that year (set in the data).
   }
 }
 

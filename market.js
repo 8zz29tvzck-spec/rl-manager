@@ -1,8 +1,8 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { CONFIG } from './config.js?v=20261219091218';
-import { rng } from './rng.js?v=20261219091218';
-import { rating, squadOf, capInfo, capNext, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261219091218';
+import { CONFIG } from './config.js?v=20261219092136';
+import { rng } from './rng.js?v=20261219092136';
+import { rating, squadOf, capInfo, capNext, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261219092136';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -165,6 +165,11 @@ export function offSeason(w) {
   for (const p of Object.values(w.players)) {
     if (!w.clubs[p.contract.clubId] || p.contract.grade === 'junior' || p.contract.ends >= w.season) continue;
     p.offer = null;
+    // OVS tag = already signed overseas from the following season (e.g. PNG Chiefs): the player leaves the game, not the free-agent pool.
+    if ((p.tags || []).includes('OVS')) {
+      if (p.contract.clubId === user) news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} has left for overseas.`);
+      p.contract = { ...p.contract, clubId: 'OVS' }; continue;
+    }
     if (p.contract.clubId === user) { news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} is now a free agent.`); p.contract = { ...p.contract, clubId: 'FA', grade: 'top30', wage: 0 }; continue; }
     const res = aiDecide(w, r, p, false);
     if (!res) p.contract = { ...p.contract, clubId: 'FA', grade: 'top30', wage: 0 };

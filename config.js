@@ -96,6 +96,7 @@ export const CONFIG = {
     byes: { NRL: { 9: 2, 10: 2, 12: 8, 13: 4, 14: 4, 15: 6, 16: 4, 17: 2, 18: 8, 19: 4, 20: 4, 21: 2, 22: 2, 23: 2 } },
     finals: { NRL: 8, NRLW: 6, SL: 7, CH: 8, NSWC: 5, QCUP: 8 }, byePoints: { NRL: 2, NRLW: 2, SL: 0, CH: 0, NSWC: 0, QCUP: 0 },
     squeeze: { SL: 0.35 }, // pulls club strengths towards the league average at the start (0 = as rated)
+    lift: { PAR: 0.9 }, // rating points added to every player of a club at the start (club-level data correction)
     deadline: { NRL: 17, NRLW: 6, SL: 18, CH: 10 }, // last round of the competition for mid-season signings
     weeks: 37, // weeks the club's year is spread over for running costs
   },
