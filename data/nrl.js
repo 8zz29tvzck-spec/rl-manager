@@ -22,7 +22,7 @@ Xavier Willison|PR|24|NZL|14|16|BIG|2028
 Jordan Riki|SR|26|NZL|14|15||2028
 Shawn Blore|SR|27|AUS|14|14|TACK|2028
 Pat Carrigan|LK|29|AUS|17|17|TACK,ENG,LEAD|2029
-Ben Hunt|HK/HB|37|AUS|13|13|KICK|2027
+Ben Hunt|HB/HK|37|AUS|13|13|KICK|2027
 Brendan Piakura|SR|24|AUS|14|15||2027
 Aublix Tawha|PR|23|NZL|11|13|BIG|2027
 Ben Talty|LK|23|AUS|11|13||2027
@@ -31,11 +31,11 @@ Cory Paix|HK|25|AUS|11|12||2028
 Phillip Coates|WG|22|PNG|11|14|PACE|2029
 Blake Mozer|HK|22|AUS|11|15||2027
 Va'a Semu|SR|22|SAM|10|13||2028
-Preston Riki|SR|22|NZL|10|13||2028
+Preston Riki|PR|22|NZL|10|13||2028
 Tom Duffy|HB|22|AUS|10|13|KICK|2028
-Antonio Verhoeven|PR|24|AUS|10|12||2028
+Antonio Verhoeven|WG/CE|24|AUS|10|12||2028
 Cameron Bukowski|SR|23|AUS|10|12||2028
-Wilson De Courcey|SR|22|AUS|10|12||2028
+Wilson De Courcey|CE|22|AUS|10|12||2028
 Richard Penisini|CE|20|TON|9|13|DEV|2027
 Lachlan West|FB|22|AUS|10|12|CUP|2027
 Byron Johnson|FB|22|AUS|10|12|CUP|2027
@@ -59,7 +59,7 @@ Owen Pattie|HK|22|AUS|12|15||2028
 Ata Mariota|PR|30|SAM|12|12||2028
 Hudson Young|SR|28|AUS|16|16|TACK|2028
 Noah Martin|SR|21|AUS|12|15||2028
-Matty Nicholson|LK|23|ENG|13|15|TACK|2028
+Matty Nicholson|SR|23|ENG|13|15|TACK|2028
 Malachi Smith|PR|22|AUS|10|13||2028
 Zac Hosking|SR|27|AUS|13|13|ENG|2028
 Joe Roddy|SR|22|AUS|11|14||2030
@@ -99,7 +99,7 @@ Viliame Kikau|SR|32|FIJ|15|15|BIG,OFFL|2028
 Jacob Preston|SR|25|AUS|15|16|TACK,ENG|2031
 Jaeman Salmon|LK|27|AUS|13|14||2028
 Freddy Lussick|HK|21|AUS|10|13||2028
-Harry Hayes|PR|24|AUS|12|13||2028
+Harry Hayes|LK|24|AUS|12|13||2028
 Sitili Tupouniua|SR|29|TON|13|13|TACK|2027
 Alekolasimi Jones|PR|24|TON|12|14|BIG|2029
 Jeral Skelton|WG|29|AUS|12|12|BIG|2027
@@ -136,11 +136,11 @@ Owen Trout|PR|25|ENG|13|14|BIG|2028
 Briton Nikora|SR|29|NZL|15|15|TACK|2027
 Teig Wilton|SR|27|AUS|14|14|ENG|2028
 Jesse Colquhoun|LK|26|AUS|12|13||2030
-Hohepa Puru|PR|25|NZL|11|13||2028
+Hohepa Puru|HK|25|NZL|11|13||2028
 Oregon Kaufusi|PR|29|TON|13|13|BIG|2027
-Billy Burns|HK/LK|24|AUS|11|13||2028
+Billy Burns|SR|24|AUS|11|13||2028
 Thomas Hazelton|PR|26|AUS|12|13||2028
-Riley Jones|SR|22|AUS|10|12||2027
+Riley Jones|CE|22|AUS|10|12||2027
 Liam Ison|CE|22|AUS|10|12||2027
 Felix Fa'atili|WG|21|SAM|10|13||2028
 Leo Jaques|HB|20|AUS|9|13|KICK|2029
@@ -173,11 +173,11 @@ Jeremy Marshall-King|HK|31|AUS|13|13||2028
 Tom Gilbert|PR|27|AUS|15|15|BIG,ENG|2028
 Kulikefu Finefeuiaki|SR|25|TON|13|14|BIG|2029
 Connelly Lemuelu|SR|27|SAM|13|13||2027
-Max Plath|LK|25|AUS|14|15|TACK,ENG|2028
+Max Plath|HK/SR|25|AUS|14|15|TACK,ENG|2028
 Kurt Donoghoe|HB|23|AUS|11|14|KICK,GK|2028
 Francis Molo|PR|32|AUS|12|12|BIG|2028
 Morgan Knowles|LK|31|ENG|13|13|TACK,ENG|2027
-Felise Kaufusi|SR|34|TON|12|12|TACK|2027
+Felise Kaufusi|PR|34|TON|12|12|TACK|2027
 Trai Fuller|FB|25|AUS|11|12||2027
 Brad Schneider|FE|25|AUS|12|13|KICK|2028
 Sebastian Su'a|SR|24|SAM|11|12||2028
@@ -188,7 +188,7 @@ Kilarney Lavender|HK|20|AUS|10|14||2030
 Zac Garton|SR|22|AUS|10|12||2028
 LJ Nonu|CE|21|NZL|10|12||2027
 Kain Anderson|SR|22|AUS|10|12||2028
-Brian Pouniu|PR|23|NZL|10|12||2028
+Brian Pouniu|SR/CE|23|NZL|10|12||2028
 Tyreece Tait|WG|19|AUS|8|12|DEV|2027
 Kyle Coghill|FB|22|AUS|10|12|CUP|2027
 Cooper Marshall|FB|22|AUS|10|12|CUP|2027
@@ -200,7 +200,7 @@ Montel Lisala|CE|22|AUS|10|12|CUP|2027` },
 { id: 'GLD', name: 'Gold Coast Titans', short: 'Titans', region: 'QLD', colours: ['#009fdf', '#ffcb05'], ground: 'Cbus Super Stadium', rep: 11, players: `
 
 Keano Kini|FB|23|NZL|14|16|PACE|2028
-Max Feagai|WG|25|SAM|12|12||2027
+Max Feagai|CE|25|SAM|12|12||2027
 AJ Brimson|CE/FB|28|AUS|14|14|STEP|2028
 Mawene Hiroti|CE|27|NZL|12|12||2028
 Jojo Fifita|WG/CE|22|TON|14|16|PACE|2029
@@ -215,10 +215,10 @@ Chris Randall|LK|31|AUS|13|13|TACK|2027
 Luke Sommerton|HK|22|AUS|10|12||2027
 Kurtis Morrin|SR|26|AUS|12|13||2029
 Klese Haas|PR|28|AUS|12|12||2029
-Luke Hanson|LK|22|NZL|10|13||2028
-Jensen Taumoepeau|CE|21|TON|10|13||2027
+Luke Hanson|FE|22|NZL|10|13||2028
+Jensen Taumoepeau|WG|21|TON|10|13||2027
 Adam Christensen|SR|22|AUS|10|12||2027
-Jaylan De Groot|FB|21|AUS|10|13||2027
+Jaylan De Groot|CE/WG|21|AUS|10|13||2027
 Tony Francis|PR|30|NZL|12|12||2027
 Brock Gray|HK|23|AUS|10|12||2027
 Sunny Kama|PR|22|AUS|10|12||2027
@@ -244,7 +244,7 @@ Clayton Faulalo|CE|23|SAM|12|14||2029
 Jason Saab|WG|27|AUS|14|14|PACE|2028
 Luke Brooks|FE|32|AUS|14|14|KICK|2028
 Joey Walsh|HB|22|AUS|12|15|KICK|2029
-Jake Trbojevic|PR|33|AUS|15|15|TACK,LEAD,ENG|2027
+Jake Trbojevic|LK|33|AUS|15|15|TACK,LEAD,ENG|2027
 Brandon Wakeham|HK|27|AUS|12|12||2028
 Taniela Paseka|PR|30|TON|14|14|BIG|2028
 Haumole Olakau'atu|SR|28|TON|16|16|BIG,TACK|2029
@@ -252,7 +252,7 @@ Ben Trbojevic|SR|32|AUS|13|13||2027
 Caleb Navale|LK|23|FIJ|12|14||2028
 Jake Simpkin|HK|29|AUS|11|11||2028
 Ethan Bullemor|SR|28|AUS|12|12||2027
-Kobe Hetherington|LK|27|AUS|13|13|TACK|2028
+Kobe Hetherington|PR|27|AUS|13|13|TACK|2028
 Kayliss Fatialofa|SR|22|SAM|11|13||2029
 Simione Laiafi|PR|22|TON|10|13||2028
 Starford To'a|WG|28|TON|12|12||2028
@@ -260,7 +260,7 @@ Hugo Hart|CE|22|AUS|10|12||2027
 Onitoni Large|CE|22|TON|11|14||2029
 Davvy Moale|PR|26|NZL|12|13|BIG|2029
 Navren Willett|FB|21|AUS|10|13||2027
-Jackson Shereb|HK|22|AUS|10|12||2027
+Jackson Shereb|SR|22|AUS|10|12||2027
 Josh Feledy|CE|23|AUS|10|12||2028
 Ashton Large|FE|21|TON|10|13||2029
 Toni Mataele|WG|22|TON|10|12||2028
@@ -297,12 +297,12 @@ Moses Leo|WG|28|NZL|12|12|PACE|2029
 Gabriel Satrick|CE|22|AUS|10|13||2028
 Hayden Watson|FB|20|AUS|10|14|PACE|2032
 Jai Bowden|HB|21|AUS|10|14|KICK|2030
-Manaia Waitere|SR|21|NZL|10|13||2028
+Manaia Waitere|CE|21|NZL|10|13||2028
 Stanley Huen|PR|21|AUS|10|13||2028
 Jack Hetherington|PR|29|AUS|12|12||2027
-Hugo Peel|HK|20|AUS|10|13||2029
+Hugo Peel|WG|20|AUS|10|13||2029
 Adam Pompey|CE|29|NZL|13|13||2028
-Cooper Bai|SR|21|PNG|10|14||2030
+Cooper Bai|LK|21|PNG|10|14||2030
 Preston Conn|FB|19|AUS|8|13|DEV|2027
 Alize Clarke|WG|22|AUS|10|12|CUP|2027
 Liam Williams|CE|22|AUS|10|12|CUP|2027
@@ -350,7 +350,7 @@ Jacob Taulani|SR|22|AUS|10|12|CUP|2027
 Liam Wilkinson|FB|21|AUS|9|12|CUP|2027` },
 { id: 'NQL', name: 'North Queensland Cowboys', short: 'Cowboys', region: 'QLD', colours: ['#002b5c', '#ffdd00'], ground: 'Qld Country Bank Stadium', rep: 14, players: `
 
-Jaxon Purdue|FB|24|AUS|13|15||2030
+Jaxon Purdue|CE/FE|24|AUS|13|15||2030
 Sione Katoa|WG|29|TON|14|14|PACE|2028
 Jesse Ramien|CE|30|AUS|13|13|BIG|2028
 Tom Chester|CE|26|AUS|13|14||2029
@@ -365,7 +365,7 @@ Jeremiah Nanai|SR|24|SAM|15|17|AIR,BIG|2028
 Reuben Cotter|LK|28|AUS|16|16|ENG,TACK|2029
 Soni Luke|HK|28|SAM|11|11||2027
 Griffin Neame|PR|26|AUS|14|15|BIG|2028
-Coen Hess|SR|30|AUS|13|13|BIG|2027
+Coen Hess|PR|30|AUS|13|13|BIG|2027
 Kaiden Lahrs|PR|24|AUS|11|13||2027
 Joe Chan|SR|24|AUS|11|13||2028
 Zac Laybutt|CE|23|PNG|13|15||2028
@@ -374,7 +374,7 @@ James Walsh|HK|22|AUS|10|12||2027
 Ethan King|CE|21|AUS|10|13||2027
 Mason Kira|SR|21|AUS|10|12||2027
 Ronald Philitoga|PR|22|SAM|10|12||2027
-Liam Sutton|HB|21|AUS|10|12||2027
+Liam Sutton|FE|21|AUS|10|12||2027
 Archie Mesritz|HB|19|AUS|8|12|DEV|2027
 Fanafou Seve|PR|19|SAM|8|12|DEV|2027
 Jake Elliott|CE|20|AUS|8|12|DEV|2027
@@ -389,7 +389,7 @@ McKenzie Baker|CE|22|AUS|10|12|CUP|2027` },
 { id: 'PAR', name: 'Parramatta Eels', short: 'Eels', region: 'NSW', colours: ['#006eb5', '#ffd200'], ground: 'CommBank Stadium', rep: 14, players: `
 
 Isaiah Iongi|FB|22|SAM|14|16|PACE|2030
-Jordan Samrani|WG|22|AUS|11|14||2028
+Jordan Samrani|CE|22|AUS|11|14||2028
 Will Penisini|CE|26|TON|14|15|BIG|2028
 Brian Kelly|CE|29|AUS|13|13||2028
 Bailey Simonsson|WG|29|NZL|13|13||2028
@@ -413,10 +413,10 @@ Ryley Smith|HK|24|AUS|11|12||2028
 Matt Doorey|SR|22|AUS|10|13||2028
 Christopher Petrus|WG|21|AUS|10|12||2028
 Ryda Talagi|FB|20|AUS|10|14||2029
-Charlie Guymer|HB|21|AUS|10|13||2028
+Charlie Guymer|SR/PR|21|AUS|10|13||2028
 Harrison Edwards|SR|26|AUS|11|12||2028
 Teancum Brown|PR|21|AUS|10|12||2028
-Joash Papalii|PR|24|SAM|11|12||2028
+Joash Papalii|FB/FE|22|AUS|11|12||2028
 James Schiller|WG|27|AUS|11|11||2028
 Lorenzo Talataina|CE|19|SAM|8|12|DEV|2027
 Devonte Vaivela|WG|22|AUS|10|12|CUP|2027
@@ -444,7 +444,7 @@ Luke Garner|SR|31|AUS|13|13||2028
 Luron Patea|PR|24|NZL|12|13||2028
 Billy Phillips|SR|22|AUS|11|14||2029
 Izack Tago|CE|25|SAM|14|15||2028
-Jaxen Edgar|HK|21|AUS|10|13||2028
+Jaxen Edgar|FB|21|AUS|10|13||2028
 Sione Fonua|CE|22|TON|10|12||2027
 Billy Scott|PR|21|AUS|10|12||2027
 Zakauri Clarke|WG|21|AUS|10|12||2027
@@ -484,16 +484,16 @@ Iszac Fa'asuamaleaui|SR|24|SAM|12|14||2028
 Tyson Smoothy|HK|29|AUS|11|11||2029
 Chris Vea'ila|PR|25|TON|11|13||2028
 Luke Laulilii|CE|22|SAM|11|13||2028
-Blake Wilson|SR|25|AUS|11|12||2027
+Blake Wilson|WG|25|AUS|11|12||2027
 Kit Laulilii|SR|21|SAM|10|13||2028
 Jope Rauqe|WG|22|FIJ|11|13|PACE|2028
 Mason Barber|FB|22|AUS|10|13||2029
-Niwhai Puru|SR|23|NZL|10|13||2028
+Niwhai Puru|HB/FE|23|NZL|10|13||2028
 Mavrik Geyer|SR|26|AUS|11|12||2028
 Luke Smith|HK|24|ENG|10|12||2028
-Jonathan Sua|SR|22|SAM|10|13||2029
+Jonathan Sua|WG|22|SAM|10|13||2029
 Zac Herdegen|HB|19|AUS|8|12|DEV|2027
-Heath Mason|SR|19|AUS|8|12|DEV|2027
+Heath Mason|FB|19|AUS|8|12|DEV|2027
 Cooper Watters|WG|19|AUS|8|12|DEV|2027
 Jake Toby|FB|22|AUS|10|12|CUP|2027
 Abiarthur Toi Tuilaepa|WG|22|AUS|10|12|CUP|2027
@@ -517,9 +517,9 @@ Tallis Duncan|SR|24|AUS|13|15||2030
 Cameron Murray|LK|29|AUS|16|16|ENG,LEAD,TACK|2028
 Peter Mamouzelos|HK|26|AUS|11|12||2028
 Sean Keppie|PR|31|AUS|12|12||2028
-Lachlan Hubner|PR|23|AUS|11|13||2028
+Lachlan Hubner|LK|23|AUS|11|13||2028
 Euan Aitken|SR|31|AUS|13|13||2027
-Latrell Siegwalt|SR|22|AUS|10|13||2028
+Latrell Siegwalt|CE|22|AUS|10|13||2028
 Jayden Sullivan|HB|26|AUS|12|12|KICK|2027
 Edward Kosi|WG|25|NZL|12|13||2028
 Bronson Garlick|HK|23|AUS|10|12||2027
@@ -542,9 +542,9 @@ Bayleigh Bentley-Hape|LK|22|AUS|10|12|CUP|2027` },
 
 Scott Drinkwater|FB|29|AUS|15|15|STEP,KICK|2029
 Phillip Sami|WG|30|SAM|12|12||2029
-Daniel Atkinson|CE|24|AUS|12|13||2028
+Daniel Atkinson|FE/HB|24|AUS|12|13||2028
 Moses Suli|CE|28|TON|13|13|BIG|2028
-Valentine Holmes|WG|32|AUS|14|14|GK,PACE|2028
+Valentine Holmes|CE|32|AUS|14|14|GK,PACE|2028
 Kodi Nikorima|FE|32|NZL|13|13|KICK|2028
 Luke Metcalf|HB|27|ENG|13|14|KICK,GK|2029
 Toby Couchman|PR|25|AUS|14|15|TACK|2030
@@ -557,15 +557,15 @@ Connor Watson|HK|31|AUS|13|13|STEP|2027
 Jacob Webster|SR|22|AUS|10|12||2028
 Jacob Halangahu|PR|22|TON|11|13||2029
 Loko Pasifiki Tonga|PR|25|TON|12|13|BIG|2029
-Hayden Buchanan|FB|22|AUS|10|12||2027
+Hayden Buchanan|CE|22|AUS|10|12||2027
 Clint Gutherson|FB|32|AUS|13|13|ENG,LEAD,GK|2027
 Cyrus Stanley-Traill|WG|21|AUS|10|12||2027
-Lyhkan King-Togia|CE|23|AUS|11|13||2027
-David Fale|PR|22|SAM|10|12||2027
+Lyhkan King-Togia|FE|23|AUS|11|13||2027
+David Fale|WG|22|SAM|10|12||2027
 Kyle Flanagan|HB|28|AUS|13|13|KICK,GK|2027
-Kade Reed|SR|22|AUS|10|12||2027
+Kade Reed|HB|22|AUS|10|12||2027
 Nick Tsougranis|HB|22|AUS|10|12||2027
-Setu Tu|SR|25|SAM|11|12||2027
+Setu Tu|WG|25|SAM|11|12||2027
 Connor Muhleisen|HK|21|AUS|10|12||2028
 Haele Finau|FB|22|AUS|10|12|CUP|2027
 Tom Kirk|WG|22|AUS|10|12|CUP|2027
@@ -579,7 +579,7 @@ Nick Quinn|LK|21|AUS|9|12|CUP|2027` },
 { id: 'SYD', name: 'Sydney Roosters', short: 'Roosters', region: 'NSW', colours: ['#002b5c', '#e2231a'], ground: 'Allianz Stadium', rep: 18, players: `
 
 James Tedesco|FB|34|AUS|15|15|LEAD|2027
-Reuben Garrick|WG|29|AUS|14|14|GK|2029
+Reuben Garrick|CE|29|AUS|14|14|GK|2029
 Billy Smith|CE|27|AUS|13|13||2028
 Robert Toia|CE|22|NZL|14|16||2029
 Cody Ramsey|WG|26|AUS|12|13|PACE|2028
@@ -591,16 +591,16 @@ Naufahu Whyte|PR|26|NZL|14|15|BIG|2028
 Salesi Foketi|SR|30|TON|12|12||2028
 Siua Wong|SR|25|TON|13|15||2028
 Victor Radley|LK|29|AUS|15|15|TACK,LEAD|2028
-Benaiah Ioelu|PR|23|SAM|11|13||2028
+Benaiah Ioelu|HK|23|SAM|11|13||2028
 Egan Butcher|SR|25|AUS|11|12||2028
 Nat Butcher|SR|29|AUS|14|14|TACK|2028
 Braden Uele|PR|27|NZL|12|12|BIG|2027
-Rex Bassingthwaighte|SR|22|AUS|10|13||2028
+Rex Bassingthwaighte|WG|22|AUS|10|13||2028
 Toby Rodwell|LK|22|AUS|10|13||2028
 Taylor Losalu|WG|21|TON|10|12||2028
 De La Salle Va'a|PR|22|SAM|11|14|BIG|2028
 Tommy Talau|CE|28|SAM|12|12||2027
-Blake Steep|HB|21|AUS|10|12||2028
+Blake Steep|LK|21|AUS|10|12||2028
 Sam Verrills|HK|27|AUS|13|13||2027
 Fetalaiga Pauga|WG|22|AUS|10|12|CUP|2027
 Jackson Stewart|CE|22|AUS|10|12|CUP|2027
@@ -631,11 +631,11 @@ Kurt Capewell|SR|33|AUS|13|13|TACK|2027
 Erin Clark|LK|29|NZL|14|14|ENG,TACK|2028
 Samuel Healey|HK/LK|25|AUS|12|13||2028
 Demitric Vaimauga|PR|24|NZL|13|14|BIG|2028
-Sam McIntyre|LK|30|AUS|12|12|TACK|2028
-Tanner Stowers-Smith|SR|24|NZL|11|13||2028
-Te Maire Martin|FE|31|NZL|12|12||2027
+Sam McIntyre|SR|30|AUS|12|12|TACK|2028
+Tanner Stowers-Smith|PR|24|NZL|11|13||2028
+Te Maire Martin|HB|31|NZL|12|12||2027
 Charnze Nicoll-Klokstad|FB|32|NZL|13|13|ENG|2027
-Eddie Ieremia-Toeava|CE|24|NZL|11|13||2028
+Eddie Ieremia-Toeava|SR|24|NZL|11|13||2028
 Haizyn Mellars|WG|21|NZL|10|13||2028
 Dallin Watene-Zelezniak|WG|31|NZL|13|13|PACE|2027
 Jye Linnane|HB|21|AUS|10|13||2028
@@ -659,31 +659,31 @@ Josh Addo-Carr|WG|31|AUS|14|14|PACE|2028
 Taylan May|CE|25|SAM|13|14|BIG,PACE|2028
 Jake Averillo|CE|27|AUS|13|13||2030
 Sunia Turuva|WG|26|FIJ|14|14|PACE|2028
-Latu Fainu|FE|22|TON|13|15|KICK|2028
+Latu Fainu|HK|22|TON|13|15|KICK|2028
 Adam Doueihi|HB|29|AUS|13|13|KICK,GK|2028
 Terrell May|PR|28|SAM|15|15|BIG,OFFL|2028
 Api Koroisau|HK|34|FIJ|13|13|LEAD|2027
-Alex Twal|PR|30|AUS|13|13|ENG,TACK|2028
+Alex Twal|LK|30|AUS|13|13|ENG,TACK|2028
 Samuela Fainu|SR|23|TON|13|15|TACK|2028
 Kai Pearce-Paul|SR|26|ENG|13|14||2028
-Kurt Mann|LK|34|AUS|11|11||2027
+Kurt Mann|HK|34|AUS|11|11||2027
 Fonua Pole|PR|26|TON|13|14|BIG|2028
 Sione Fainu|SR|21|TON|10|14||2028
 Tyson Frizell|SR|35|AUS|11|11|LEAD|2027
-Jayden Brailey|HK|31|AUS|12|12||2028
+Jayden Brailey|LK|31|AUS|12|12||2028
 Jock Madden|HB|27|AUS|11|11|KICK|2027
 Heamasi Makasini|CE|23|TON|11|14||2028
-Alex Seyfarth|SR|30|AUS|12|12||2027
-Javon Andrews|WG|22|AUS|10|12||2027
-Patrick Herbert|SR|22|AUS|10|12||2027
+Alex Seyfarth|PR/LK|30|AUS|12|12||2027
+Javon Andrews|HB|22|AUS|10|12||2027
+Patrick Herbert|CE/WG|22|AUS|10|12||2027
 Royce Hunt|PR|32|AUS|12|12|BIG|2027
-Solomone Saukuru|WG|25|FIJ|11|12||2027
+Solomone Saukuru|CE|25|FIJ|11|12||2027
 Ethan Roberts|HB|21|AUS|10|12||2027
-Jared Haywood|SR|21|AUS|10|12||2027
+Jared Haywood|HK|21|AUS|10|12||2027
 Junior Tupou|WG|22|TON|10|13||2028
 Jack Attard|PR|19|AUS|8|12|DEV|2027
 Siotame Havea|SR|19|TON|8|12|DEV|2027
-Tino Tavana|CE|19|SAM|8|12|DEV|2027
+Tino Tavana|WG|19|SAM|8|12|DEV|2027
 Brenden Naicori|CE|22|AUS|10|12|CUP|2027
 Faaletino Tavana|WG|22|AUS|10|12|CUP|2027
 Ben Stevanovic|FB|22|AUS|10|12|CUP|2027

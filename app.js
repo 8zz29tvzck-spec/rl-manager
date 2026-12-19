@@ -17,6 +17,7 @@ import * as LU from './lifeui.js';
 import * as PLE from './people.js';
 import * as MED from './medical.js';
 import * as JOBS from './jobs.js';
+import * as MEDIA from './media.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -126,6 +127,7 @@ function attention() {
   const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
   return [
     ...PLE.pending(W).map(e => ({ cat: 'Decision', t: e.title, a: `data-event="${e.id}"` })),
+    ...MEDIA.pending(W).map(m => ({ cat: 'Media', t: m.title, a: `data-iv="${m.id}"` })),
     ...bids.map(p => [`${W.clubs[p.offer.clubId].short} want ${p.name}. Match ${money(p.offer.wage)} by round ${p.offer.until - CONFIG.season.offset[c.comp]}.`, null, p.id, null, 'Transfer bid']),
     ...issues.slice(0, 3).map(t => [t, 'team', null, null, 'Team sheet']),
     cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club', null, null, 'Salary cap'] : null,
@@ -469,11 +471,12 @@ function simAhead(k) {
         W.reports = [{ label, home: f.home, away: f.away, hs: sm.hs, as: sm.as, gp: 0, motm, tries: '' }, ...(W.reports || [])].slice(0, 6);
         news(`${label}: ${W.clubs[f.home].name} ${sm.hs}, ${W.clubs[f.away].name} ${sm.as}.`);
         out.push({ label, opp: res.opp, f: res.for, a: res.against, home: res.home });
+        MEDIA.postGame(W, res, label);
       }
       const r = LOOP.week(W, res); r.news.forEach(news);
       if (r.sacked) { W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` }; why = 'The board has made a decision about your job.'; break; }
     }
-    const jw = JOBS.weekly(W); jw.news.forEach(news);
+    const jw = JOBS.weekly(W); jw.news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
     if (jw.offer) { why = 'A club has offered you a job.'; break; }
     if (PLE.pending(W).length) { why = 'A decision is waiting for you on Home.'; break; }
     const bid = squadOf(W, c0).find(p => p.offer && !bids.has(p.id)); if (bid) { why = `${W.clubs[bid.offer.clubId].name} have made an offer for ${bid.name}.`; break; }
@@ -760,6 +763,13 @@ function pressSheet() {
   <ul class="pick press">${P.a.map(([k, txt, fx]) => `<li><button data-press="${k}"><span class="grow"><b>“${esc(txt)}”</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>
   <div class="actions"><button class="btn alt" data-press="skip">Skip the press conference</button></div></div>`;
 }
+function ivSheet() {
+  const it = MEDIA.pending(W).find(x => x.id === O.id);
+  if (!it) return '<div class="pc"><h1>Interview over</h1><p>That one has passed.</p></div>';
+  return `<div class="pc"><p class="eyebrow">Media · ${esc(it.kind === 'post' ? 'Post-game' : it.kind === 'contract' ? 'Contracts' : 'Club news')}</p><h1>“${esc(it.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>
+  <ul class="pick press">${it.a.map(([k, txt, fx]) => `<li><button data-ivans="${k}"><span class="grow"><b>“${esc(txt)}”</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>
+  <div class="actions"><button class="btn alt" data-ivans="skip">No comment</button></div></div>`;
+}
 function sackedSheet() {
   const offers = CR.jobOffers(W);
   return `<div class="pc"><h1>You've been sacked</h1><p>${esc(W.sacked.why || 'The board has lost confidence in you.')} ${esc(club().name)} have decided to make a change.</p>
@@ -783,6 +793,7 @@ function overlay() {
   if (O.kind === 'role') return wrapSheet(roleSheet());
   if (O.kind === 'round') return wrapSheet(roundSheet());
   if (O.kind === 'simto') return wrapSheet(simSheet());
+  if (O.kind === 'iv') return wrapSheet(ivSheet());
   if (O.kind === 'simres') return wrapSheet(simResSheet());
   const body = O.kind === 'player' ? playerSheet(W.players[O.id]) : O.kind === 'offer' ? offerSheet(W.players[O.id]) : O.kind === 'slot' ? slotSheet(O.i)
     : O.kind === 'confirm' ? confirmSheet() : O.kind === 'export' ? exportSheet() : importSheet();
@@ -883,7 +894,7 @@ function doWeek(res) {
   W.pending = null;
   const r = LOOP.week(W, res);
   r.news.forEach(news);
-  JOBS.weekly(W).news.forEach(news);
+  JOBS.weekly(W).news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
   if (r.sacked) W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` };
   O = fin ? { kind: 'round', fw: played, just: true } : { kind: 'round', r: played, just: true };
   if (W.sacked) O = { kind: 'sacked' };
@@ -948,7 +959,7 @@ const ask = (title, body, okLabel, run, danger) => { O = { kind: 'confirm', titl
 function act(name) {
   const c = W.userClub && club();
   if (name === 'week') {
-    const n = LOOP.preWeek(W); n.forEach(news); JOBS.weekly(W).news.forEach(news);
+    const n = LOOP.preWeek(W); n.forEach(news); JOBS.weekly(W).news.forEach(news); MEDIA.weekly(W);
     const sq = squadOf(W, c.id);
     toast(n.length ? n[0] : `Week ${W.week - 1} done. ${sq.filter(available).length} of ${sq.length} available.`);
   } else if (name === 'autopick') { autoPick(W, c.id); toast('Strongest available team named.'); }
@@ -984,7 +995,7 @@ function act(name) {
   else if (name === 'submitoffer') {
     const pl = W.players[O.id];
     const res = O.mode === 'rival' ? MK.approach(W, pl, O.wage, O.years) : O.mode === 'fa' ? MK.signFree(W, pl, O.wage, O.years) : offer(W, pl, O.wage, O.years);
-    Object.assign(O, { msg: res.msg, ok: res.ok }); if (res.ok) news(res.msg);
+    Object.assign(O, { msg: res.msg, ok: res.ok }); if (res.ok) { news(res.msg); MEDIA.contract(W, pl, 'signed', { newbie: O.mode === 'rival' || O.mode === 'fa' }); }
   } else if (name === 'confirm') { const f = O.run; O = null; f(); scrollTo(0, 0); return; }
   else if (name === 'skipseason') {
     if (W.live) { toast('Finish the match in progress first.'); return; }
@@ -992,7 +1003,7 @@ function act(name) {
       () => {
         if (W.pending) LOOP.week(W, W.pending), W.pending = null;
         if (W.phase === 'pre') LOOP.startSeason(W);
-        let g = 0; while (W.phase !== 'post' && g++ < 80) { const f = userFixture(W); LOOP.week(W, f && !f.bye ? LOOP.quickUser(W) : null); JOBS.weekly(W); }
+        let g = 0; while (W.phase !== 'post' && g++ < 80) { const f = userFixture(W); LOOP.week(W, f && !f.bye ? LOOP.quickUser(W) : null); JOBS.weekly(W); MEDIA.weekly(W); }
         W.sacked = null; const yr = LOOP.newSeason(W); (yr.news || []).forEach(news); news(`Welcome to the ${W.season} pre-season.`); toast(`Now in ${W.season}.`); persist(); render();
       });
   } else if (name === 'newgame') {
@@ -1037,7 +1048,7 @@ document.addEventListener('click', e => {
   else if (d.suboff) { O.subOff = O.subOff === d.suboff ? null : d.suboff; updateMatch(true); return; }
   else if (d.subon) { const off = O.subOff; if (!off) return; input(LM, { type: 'sub', side: usSide(), off, on: d.subon }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; O.subOff = null; toast(`${W.players[d.subon].name} is on.`); persist(); updateMatch(true); return; }
   else if (d.event) O = { kind: 'event', id: +d.event };
-  else if (d.evc) { const [id, idx] = d.evc.split(':').map(Number), r = PLE.resolve(W, id, idx); r.news.forEach(news); O = { kind: 'evres', text: r.text }; persist(); }
+  else if (d.evc) { const [id, idx] = d.evc.split(':').map(Number), ev = PLE.pending(W).find(e => e.id === id), r = PLE.resolve(W, id, idx); if (ev) MEDIA.afterEvent(W, ev, idx); r.news.forEach(news); O = { kind: 'evres', text: r.text }; persist(); }
   else if (d.talkto) O = { kind: 'talkto', id: d.talkto, back: O?.kind === 'player' ? O : null };
   else if (d.dotalk) { const r = PLE.talk(W, W.players[O.id], d.dotalk); O.msg = r.msg; O.ok = r.ok; if (r.ok) news(`${W.players[O.id].name}: ${r.msg}`); persist(); }
   else if (d.train) { const [k, v] = d.train.split(':'); PLAN.setTraining(W, k, v); persist(); }
@@ -1081,6 +1092,8 @@ document.addEventListener('click', e => {
     ask(`Take the ${nc.name} job?`, `You leave ${club().name} straight away. ${nc.name}'s squad, salary cap, board and finances become yours, and your shortlist is cleared.`, 'Take the job', () => { takeJob(nc.id, true); render(); });
   }
   else if (d.inboxf) S.inboxF = d.inboxf;
+  else if (d.iv) O = { kind: 'iv', id: +d.iv };
+  else if (d.ivans) { const a = d.ivans === 'skip' ? (MEDIA.skip(W, O.id), null) : MEDIA.answer(W, O.id, d.ivans); O = null; toast(a ? 'Your answer is in the papers.' : 'You let that one go.'); persist(); }
   else if (d.simto) { O = { kind: 'simto' }; }
   else if (d.simgo) return simAhead(d.simgo);
   else if (d.jobcomp !== undefined) S.jobComp = d.jobcomp;
