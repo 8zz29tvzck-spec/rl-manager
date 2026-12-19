@@ -1,26 +1,26 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261219084424';
-import { buildWorld } from './world.js?v=20261219084424';
-import { resetIds } from './gen.js?v=20261219084424';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219084424';
-import * as SV from './save.js?v=20261219084424';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219084424';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219084424';
-import * as LOOP from './loop.js?v=20261219084424';
-import * as MK from './market.js?v=20261219084424';
-import * as CR from './career.js?v=20261219084424';
-import * as MU from './matchui.js?v=20261219084424';
-import * as SC from './scout.js?v=20261219084424';
-import * as REP from './rep.js?v=20261219084424';
-import * as PLAN from './plan.js?v=20261219084424';
-import * as LU from './lifeui.js?v=20261219084424';
-import * as PLE from './people.js?v=20261219084424';
-import * as MED from './medical.js?v=20261219084424';
-import * as JOBS from './jobs.js?v=20261219084424';
-import * as STAFF from './staff.js?v=20261219084424';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261219084424';
-import * as MEDIA from './media.js?v=20261219084424';
-import { px as PX, noteMood, pers } from './pers.js?v=20261219084424';
+import { CONFIG, LABEL } from './config.js?v=20261219085233';
+import { buildWorld } from './world.js?v=20261219085233';
+import { resetIds } from './gen.js?v=20261219085233';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261219085233';
+import * as SV from './save.js?v=20261219085233';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261219085233';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261219085233';
+import * as LOOP from './loop.js?v=20261219085233';
+import * as MK from './market.js?v=20261219085233';
+import * as CR from './career.js?v=20261219085233';
+import * as MU from './matchui.js?v=20261219085233';
+import * as SC from './scout.js?v=20261219085233';
+import * as REP from './rep.js?v=20261219085233';
+import * as PLAN from './plan.js?v=20261219085233';
+import * as LU from './lifeui.js?v=20261219085233';
+import * as PLE from './people.js?v=20261219085233';
+import * as MED from './medical.js?v=20261219085233';
+import * as JOBS from './jobs.js?v=20261219085233';
+import * as STAFF from './staff.js?v=20261219085233';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261219085233';
+import * as MEDIA from './media.js?v=20261219085233';
+import { px as PX, noteMood, pers } from './pers.js?v=20261219085233';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -539,12 +539,13 @@ function viewMore() {
 function clubProfileCard() {
   const c = club(), P = PROFILE[c.id] || {}, vals = Object.values(PROFILE).map(x => x.bv).filter(Boolean).sort((a, b) => b - a);
   const rank = P.bv ? vals.indexOf(P.bv) + 1 : null, w = wealth(c.id), h = history(c.id);
-  const money_ = w >= 1.15 ? 'Very wealthy' : w >= 1.03 ? 'Well off' : w > 0.97 ? 'Average' : w > 0.85 ? 'Tight' : 'Struggling';
-  const hist = P.pr != null ? `${P.pr} premiership${P.pr === 1 ? '' : 's'}, ${P.gfl} grand final loss${P.gfl === 1 ? '' : 'es'}, ${P.minor} minor premiership${P.minor === 1 ? '' : 's'}` : (P.bv ? 'Profile in progress' : 'Not yet researched');
+  const money_ = !P.bv ? 'Not yet researched' : w >= 1.15 ? 'Very wealthy' : w >= 1.03 ? 'Well off' : w > 0.97 ? 'Average' : w > 0.85 ? 'Tight' : 'Struggling';
+  const nrl = P.nrl ? `${P.nrl[0]} NRL premiership${P.nrl[0] === 1 ? '' : 's'}, ${P.nrl[1]} grand final loss${P.nrl[1] === 1 ? '' : 'es'} since 1998` : 'Not yet researched';
+  const old = P.old != null ? `, plus ${P.old} premierships before 1998 and ${P.minor} minor premierships` : '';
   return `<section class="card"><h2>Club profile</h2><dl class="kv">
-    <div><dt>Money</dt><dd>${money_}</dd></div><div><dt>Brand value</dt><dd>${P.bv ? `A$${P.bv}m${rank ? `, ${ord(rank)} of ${vals.length} listed` : ''}` : 'Not yet researched'}</dd></div>
-    <div><dt>History</dt><dd>${esc(hist)}</dd></div><div><dt>Membership</dt><dd>${P.members ? P.members.toLocaleString('en-AU') + ' paying members (2023)' : 'Not yet researched'}</dd></div></dl>
-    <p class="sub">Brand values from Brand Finance (2026), as reported by AAP. They shape sponsorship, merchandise, crowds and your starting bank balance${h > 1 ? '; history adds a little to crowds and sponsors' : ''}.</p></section>`;
+    <div><dt>Money</dt><dd>${money_}</dd></div><div><dt>Brand value</dt><dd>${P.bv ? `A$${P.bv}m (2025), ${ord(rank)} of ${vals.length} listed${P.bv26 ? `. A$${P.bv26}m in 2026` : ''}` : 'Not yet researched'}</dd></div>
+    <div><dt>History</dt><dd>${esc(nrl + old)}</dd></div><div><dt>Membership</dt><dd>${P.members ? P.members.toLocaleString('en-AU') + ' paying members (2023)' : 'Not yet researched'}</dd></div></dl>
+    <p class="sub">Brand values from Brand Finance, as reported by AAP and AusLeisure. They shape sponsorship, merchandise, crowds and the starting bank balance${h > 1 ? '. History adds a little to crowds and sponsors' : ''}.</p></section>`;
 }
 function viewBoard() {
   CR.ensureCareer(W);
