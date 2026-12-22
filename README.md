@@ -42,7 +42,7 @@ Under More > Backroom staff you choose who decides on injuries, late team change
 
 Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
 
-Birth dates, heights, weights and contract end years were checked online on 22 December 2026 where a source could be found, and are estimates otherwise. The findings are in `tools/facts_2027.txt`. To change one, edit that file and run `python3 tools/apply_facts.py`.
+Moves already signed for 2028 are in `data/moves.js`. Birth dates, heights, weights and contract end years were checked online on 22 December 2026 where a source could be found, and are estimates otherwise. The findings are in `tools/facts_2027.txt`. To change one, edit that file and run `python3 tools/apply_facts.py`.
 
 ## Running it
 

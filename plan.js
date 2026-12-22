@@ -1,16 +1,16 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261222061659';
-import { CONFIG } from './config.js?v=20261222061659';
-import * as STAFF from './staff.js?v=20261222061659';
-import { rng } from './rng.js?v=20261222061659';
-import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261222061659';
-import { matchSeed } from './season.js?v=20261222061659';
-import * as PE from './pers.js?v=20261222061659';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222061659';
-import { marked, markGap } from './engine.js?v=20261222061659';
-import { coachOf } from './universe.js?v=20261222061659';
-import * as LE from './leaders.js?v=20261222061659';
+import { wetChance, past } from './universe.js?v=20261222062418';
+import { CONFIG } from './config.js?v=20261222062418';
+import * as STAFF from './staff.js?v=20261222062418';
+import { rng } from './rng.js?v=20261222062418';
+import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261222062418';
+import { matchSeed } from './season.js?v=20261222062418';
+import * as PE from './pers.js?v=20261222062418';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222062418';
+import { marked, markGap } from './engine.js?v=20261222062418';
+import { coachOf } from './universe.js?v=20261222062418';
+import * as LE from './leaders.js?v=20261222062418';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;

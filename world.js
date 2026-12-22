@@ -1,19 +1,20 @@
 // World: builds all competitions from DATA, and advances seasons.
-import * as UNI from './universe.js?v=20261222061659';
-import { CONFIG } from './config.js?v=20261222061659';
-import * as STAFF from './staff.js?v=20261222061659';
-import { rng } from './rng.js?v=20261222061659';
-import { OVERSEAS } from './data/overseas.js?v=20261222061659';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222061659';
-import { developPlayer, retires } from './dev.js?v=20261222061659';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222061659';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222061659';
-import { offSeason } from './market.js?v=20261222061659';
-import { NRL } from './data/nrl.js?v=20261222061659';
-import { NRLW } from './data/nrlw.js?v=20261222061659';
-import { SL } from './data/sl.js?v=20261222061659';
-import { CH } from './data/ch.js?v=20261222061659';
-import { NSWC, QCUP } from './data/cups.js?v=20261222061659';
+import * as UNI from './universe.js?v=20261222062418';
+import { CONFIG } from './config.js?v=20261222062418';
+import * as STAFF from './staff.js?v=20261222062418';
+import { rng } from './rng.js?v=20261222062418';
+import { OVERSEAS } from './data/overseas.js?v=20261222062418';
+import { MOVES } from './data/moves.js?v=20261222062418';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222062418';
+import { developPlayer, retires } from './dev.js?v=20261222062418';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld, marketWage } from './club.js?v=20261222062418';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222062418';
+import { offSeason } from './market.js?v=20261222062418';
+import { NRL } from './data/nrl.js?v=20261222062418';
+import { NRLW } from './data/nrlw.js?v=20261222062418';
+import { SL } from './data/sl.js?v=20261222062418';
+import { CH } from './data/ch.js?v=20261222062418';
+import { NSWC, QCUP } from './data/cups.js?v=20261222062418';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -29,8 +30,17 @@ export function buildWorld(seed = 'rlm-1', { players = true, mode = null } = {})
   if (players) squeeze(w);
   if (players) lift(w);
   if (players && mode) UNI.rollWorld(w, mode);
-  if (players) { assignWages(w); initCondition(w); if (mode) UNI.initUniverse(w, mode); for (const id in w.clubs) autoPick(w, id); ensureSeason(w); addOverseas(w, r); }
+  if (players) { assignWages(w); signedMoves(w); initCondition(w); if (mode) UNI.initUniverse(w, mode); for (const id in w.clubs) autoPick(w, id); ensureSeason(w); addOverseas(w, r); }
   return w;
+}
+// Moves already signed for next season (data/moves.js). The current deal runs out first, so the player goes in the off-season.
+function signedMoves(w) {
+  for (const line of MOVES.split('\n').filter(l => l.includes('|'))) {
+    const [name, from, to, end] = line.split('|');
+    const p = Object.values(w.players).find(p => p.name === name && p.contract.clubId === from);
+    if (!p || p.next || !w.clubs[to] || p.contract.ends !== w.season) continue;
+    p.next = { clubId: to, wage: marketWage(p), years: +end - w.season, grade: 'top30' };
+  }
 }
 // Players signed overseas: in the world, but outside every squad and the free-agent pool (see data/overseas.js).
 function addOverseas(w, r) {

@@ -201,7 +201,7 @@ Keano Kini|FB|22|NZL|14|16|PACE|2030|177|84|c
 Max Feagai|CE|26|SAM|12|12||2027|186|97|c
 AJ Brimson|CE/FB|28|AUS|14|14|STEP,OVS|2027|181|89|c
 Mawene Hiroti|CE|27|NZL|12|12||2028|187|95|c
-Jojo Fifita|WG/CE|24|TON|14|16|PACE|2029|183|91
+Jojo Fifita|WG/CE|24|TON|14|16|PACE|2029|183|91|c
 Jayden Campbell|FE|27|AUS|14|15|KICK,GK|2031|183|80|c
 Zane Harrison|HB|20|AUS|11|15|KICK|2029|176|84|c
 Tino Fa'asuamaleaui|PR|27|SAM|17|17|BIG,LEAD,ENG|2030|197|115|c
@@ -225,7 +225,7 @@ Josh Patston|CE|28|AUS|11|13||2028|189|107|c
 Tyler Pereira|WG|21|AUS|10|13||2029|||c
 Siale Faeamani|SR|22|TON|10|12||2027|175|94|c
 Dean Ieremia|WG|25|NZL|11|13||2028|179|91|c
-Elijah Salesa-Leaumoana|SR|22|SAM|10|13||2029|189|100
+Elijah Salesa-Leaumoana|SR|22|SAM|10|13||2029|189|100|c
 Jai Bilish|HB|19|AUS|8|12|DEV|2027
 Fynn Laffranchi|SR|19|AUS|8|12|DEV|2027
 Bodhi Sharpley|FB|20|AUS|8|13|DEV|2029|||c
@@ -300,7 +300,7 @@ Stanley Huen|PR|21|AUS|10|13||2028|182|93|c
 Jack Hetherington|PR|30|AUS|12|12||2027|190|107|c
 Hugo Peel|WG|22|AUS|10|13||2029|||c
 Adam Pompey|CE|28|NZL|13|13||2028|190|101|c
-Cooper Bai|LK|20|PNG|10|14||2030|192|104
+Cooper Bai|LK|20|PNG|10|14||2030|192|104|c
 Preston Conn|FB|22|AUS|8|13|DEV|2027
 Alize Clarke|WG|22|AUS|10|12|CUP|2027
 Liam Williams|CE|22|AUS|10|12|CUP|2027
@@ -388,13 +388,13 @@ McKenzie Baker|CE|22|AUS|10|12|CUP|2027` },
 
 Isaiah Iongi|FB|23|SAM|14|16|PACE|2030|180|86|c
 Jordan Samrani|CE|25|AUS|11|14||2027|191|104|c
-Will Penisini|CE|24|TON|14|15|BIG|2027|183|101|c
+Will Penisini|CE|24|TON|14|15|BIG|2028|183|101|c
 Brian Kelly|CE|30|AUS|13|13||2028|181|94|c
 Bailey Simonsson|WG|29|NZL|13|13||2027|185|100|c
 Jarome Luai|FE|30|SAM|16|16|STEP,LEAD,OVS|2027|184|90|c
 Mitchell Moses|HB|32|AUS|16|16|KICK,GK,LEAD|2029|182|87|c
 J'maine Hopgood|PR|27|AUS|14|14|ENG|2027|185|102|c
-Tallyn Da Silva|HK|21|AUS|13|15||2028|182|89
+Tallyn Da Silva|HK|21|AUS|13|15||2029|182|89|c
 Junior Paulo|PR|33|SAM|14|14|BIG,OFFL,LEAD|2027|185|110|c
 Jack Williams|SR|30|AUS|11|11||2030|184|98|c
 Jaydn Su'A|SR|29|SAM|13|13|BIG|2029|188|100
@@ -402,7 +402,7 @@ Saxon Pryke|LK|23|AUS|11|14||2028|183|100
 Kitione Kautoga|SR|24|TON|11|13||2027|185|104|c
 Sam Tuivaiti|PR|22|SAM|11|15|BIG|2030|193|116|c
 Luca Moretti|SR|26|AUS|11|13||2027|188|102|c
-Spencer Leniu|PR|26|SAM|14|15|BIG|2030|183|110
+Spencer Leniu|PR|26|SAM|14|15|BIG|2030|183|110|c
 Araz Nanva|CE|23|AUS|10|12||2027|||c
 Ronald Volkman|FE|24|AUS|12|14||2028|179|91|c
 William Latu|PR|23|TON|10|12||2027|||c
@@ -424,7 +424,7 @@ Max Tupou|LK|22|AUS|10|12|CUP|2027
 Kruz Niutili-Schmidt|FB|21|AUS|9|12|CUP|2027` },
 { id: 'PEN', name: 'Penrith Panthers', short: 'Panthers', region: 'NSW', colours: ['#1b1b1b', '#e21b4d'], ground: 'Penrith Stadium', rep: 20, players: `
 
-Dylan Edwards|FB|31|AUS|17|17|ENG,DUR|2028|183|94
+Dylan Edwards|FB|31|AUS|17|17|ENG,DUR|2028|183|94|c
 Thomas Jenkins|WG|25|AUS|13|13||2029|188|94|c
 Casey McLean|CE/WG|20|AUS|13|16|PACE|2030|187|95|c
 Paul Alamoti|CE|23|SAM|14|16|BIG|2029|183|98|c
@@ -437,19 +437,19 @@ Lindsay Smith|PR|27|AUS|15|16|BIG,ENG|2029|194|106|c
 Isaiah Papali'i|SR|28|SAM|14|14|BIG|2030|182|111|c
 Liam Martin|SR|29|AUS|16|16|TACK,ENG|2027|183|103|c
 Isaah Yeo|LK|32|AUS|17|17|LEAD,ENG,TACK|2030|195|106|c
-Jack Cogger|HB|29|AUS|12|12|KICK|2028|176|90
+Jack Cogger|HB|29|AUS|12|12|KICK|2028|176|90|c
 Luke Garner|SR|31|AUS|13|13||2028|190|94|c
 Luron Patea|PR|22|NZL|12|13||2027|||c
 Billy Phillips|SR|22|AUS|11|14||2029|||c
-Izack Tago|CE|24|SAM|14|15||2028|184|93
+Izack Tago|CE|24|SAM|14|15||2028|184|93|c
 Jaxen Edgar|FB|21|AUS|10|13||2028|||c
 Sione Fonua|CE|27|TON|10|12||2027|||c
 Billy Scott|PR|22|AUS|10|12||2027|||c
-Zakauri Clarke|WG|22|AUS|10|12||2028
+Zakauri Clarke|WG|22|AUS|10|12||2028|||c
 Liam Le Blanc|PR|22|AUS|12|12||2027|185|98|c
 Tom Ale|PR|27|NZL|11|12||2027|184|109|c
 Kalani Leuluai-Going|SR|23|NZL|10|12||2027|||c
-Jett Cleary|SR|21|AUS|10|13||2028|182|84
+Jett Cleary|SR|21|AUS|10|13||2028|182|84|c
 Patrick Moimoi|PR|23|AUS|10|12||2027|185|103|c
 Nick Murphy|WG|22|AUS|10|12|CUP|2027
 Jirah Liddiard|WG|23|AUS|10|12|CUP|2027
@@ -506,15 +506,15 @@ Latrell Mitchell|CE/FB|29|AUS|16|16|BIG,GK,INJ|2027|193|105|c
 Jack Wighton|CE/FE|34|AUS|14|14|BIG,KICK|2027|190|96|c
 Alex Johnston|WG|32|PNG|14|14|PACE,OVS|2027|185|95|c
 Cody Walker|FE|37|AUS|13|13|STEP|2028|179|90|c
-Ashton Ward|HB|23|AUS|11|14|KICK|2028|183|74
-Payne Haas|PR|27|AUS|19|19|BIG,ENG,DUR|2029|194|119
+Ashton Ward|HB|23|AUS|11|14|KICK|2028|183|74|c
+Payne Haas|PR|27|AUS|19|19|BIG,ENG,DUR|2028|194|119|c
 Brandon Smith|HK|30|NZL|14|14|STEP|2028|180|98|c
-Tevita Tatola|PR|30|TON|14|14|BIG|2028|183|114
+Tevita Tatola|PR|30|TON|14|14|BIG|2028|183|114|c
 David Fifita|SR|27|TON|15|15|BIG,PACE|2029|186|115|c
 Tallis Duncan|SR|24|AUS|13|15||2030|186|98|c
 Cameron Murray|LK|29|AUS|16|16|ENG,LEAD,TACK|2028|184|96|c
 Peter Mamouzelos|HK|26|AUS|11|12||2027|178|85|c
-Sean Keppie|PR|28|AUS|12|12||2028|193|110
+Sean Keppie|PR|28|AUS|12|12||2028|193|110|c
 Lachlan Hubner|LK|27|AUS|11|13||2028|180|95|c
 Euan Aitken|SR|31|AUS|13|13||2027|182|96|c
 Latrell Siegwalt|CE|25|AUS|10|13||2027|182|86|c
@@ -525,7 +525,7 @@ Matthew Humphries|SR|20|AUS|10|12||2027|178|83|c
 Elijah Keung|CE|21|AUS|10|12||2027|191|110|c
 Tyrone Munro|WG|22|AUS|12|15|PACE|2027|187|85|c
 Talanoa Penitani|CE|22|TON|10|12||2027|185|94|c
-Jonah Glover|FB|24|AUS|10|12||2028|178|88
+Jonah Glover|FB|24|AUS|10|12||2027|178|88|c
 Isaiah Tass|CE|27|PNG|13|13||2027|185|94|c
 Jamie Humphreys|HB|25|AUS|11|13|KICK|2028|183|94|c
 Taane Milne|CE|31|NZL|11|11||2027|183|99|c
@@ -538,21 +538,21 @@ Jordi Mazzone|WG|22|AUS|10|12|CUP|2027
 Bayleigh Bentley-Hape|LK|26|AUS|10|12|CUP|2027|188|90` },
 { id: 'STI', name: 'St George Illawarra Dragons', short: 'Dragons', region: 'NSW', colours: ['#e2231a', '#ffffff'], ground: 'Netstrata Jubilee Stadium', rep: 12, players: `
 
-Scott Drinkwater|FB|29|AUS|15|15|STEP,KICK|2029|181|91
-Phillip Sami|WG|29|SAM|12|12||2029|186|97
-Daniel Atkinson|FE/HB|26|AUS|12|13||2028|185|89
+Scott Drinkwater|FB|29|AUS|15|15|STEP,KICK|2029|181|91|c
+Phillip Sami|WG|29|SAM|12|12||2029|186|97|c
+Daniel Atkinson|FE/HB|26|AUS|12|13||2028|185|89|c
 Moses Suli|CE|28|TON|13|13|BIG|2027|189|109|c
 Valentine Holmes|CE|31|AUS|14|14|GK,PACE|2027|181|94|c
-Kodi Nikorima|FE|32|NZL|13|13|KICK|2028|174|82
-Luke Metcalf|HB|28|ENG|13|14|KICK,GK|2029|183|86
-Toby Couchman|PR|23|AUS|14|15|TACK|2030|188|102
+Kodi Nikorima|FE|32|NZL|13|13|KICK|2028|174|82|c
+Luke Metcalf|HB|28|ENG|13|14|KICK,GK|2029|183|86|c
+Toby Couchman|PR|23|AUS|14|15|TACK|2030|188|102|c
 Jacob Liddle|HK|30|AUS|11|11||2028|184|91|c
 Keaon Koloamatangi|PR/SR|28|TON|15|15|TACK|2031|191|110|c
 Dylan Egan|SR|22|AUS|12|13||2029|181|98|c
-Hamish Stewart|SR|22|AUS|12|14||2028
-Ryan Couchman|LK|23|AUS|12|14||2030|188|100
+Hamish Stewart|SR|22|AUS|12|14||2029|||c
+Ryan Couchman|LK|23|AUS|12|14||2030|188|100|c
 Connor Watson|HK|30|AUS|13|13|STEP,OVS|2027|177|89|c
-Jacob Webster|SR|23|AUS|10|12||2028
+Jacob Webster|SR|23|AUS|10|12||2028|||c
 Jacob Halangahu|PR|20|TON|11|13||2029|185|112|c
 Loko Pasifiki Tonga|PR|21|TON|12|13|BIG|2029|196|116|c
 Hayden Buchanan|CE|21|AUS|10|12||2027|179|88|c
@@ -577,24 +577,24 @@ Nick Quinn|LK|21|AUS|9|12|CUP|2027` },
 { id: 'SYD', name: 'Sydney Roosters', short: 'Roosters', region: 'NSW', colours: ['#002b5c', '#e2231a'], ground: 'Allianz Stadium', rep: 18, players: `
 
 James Tedesco|FB|34|AUS|15|15|LEAD|2028|184|95|c
-Reuben Garrick|CE|29|AUS|14|14|GK|2029|188|98
+Reuben Garrick|CE|29|AUS|14|14|GK|2029|188|98|c
 Billy Smith|CE|27|AUS|13|13||2027|191|99|c
 Robert Toia|CE|22|NZL|14|16||2029|183|100|c
 Cody Ramsey|WG|27|AUS|12|13|PACE|2027|185|82|c
-Hugo Savala|FE|24|AUS|13|15|KICK|2028|194|96
+Hugo Savala|FE|24|AUS|13|15|KICK|2028|194|96|c
 Sam Walker|HB|24|AUS|14|16|KICK,GK,OVS|2027|183|78|c
-Lindsay Collins|PR|30|AUS|15|15|BIG,ENG|2028|194|106
-Reece Robson|HK|28|AUS|15|15|ENG|2028|180|93
-Naufahu Whyte|PR|24|NZL|14|15|BIG|2028|192|106
+Lindsay Collins|PR|30|AUS|15|15|BIG,ENG|2028|194|106|c
+Reece Robson|HK|28|AUS|15|15|ENG|2029|180|93|c
+Naufahu Whyte|PR|24|NZL|14|15|BIG|2029|192|106|c
 Salesi Foketi|SR|22|TON|12|12||2029|185|97|c
-Siua Wong|SR|23|TON|13|15||2028|189|107
+Siua Wong|SR|23|TON|13|15||2028|189|107|c
 Victor Radley|LK|28|AUS|15|15|TACK,LEAD|2031|182|92|c
-Benaiah Ioelu|HK|23|SAM|11|13||2028|180|91
+Benaiah Ioelu|HK|23|SAM|11|13||2028|180|91|c
 Egan Butcher|SR|26|AUS|11|12||2027|187|96|c
 Nat Butcher|SR|29|AUS|14|14|TACK|2029|184|97|c
 Braden Uele|PR|32|NZL|12|12|BIG|2027|191|115|c
-Rex Bassingthwaighte|WG|20|AUS|10|13||2028|183|85
-Toby Rodwell|LK|21|AUS|10|13||2028|181|84
+Rex Bassingthwaighte|WG|20|AUS|10|13||2028|183|85|c
+Toby Rodwell|LK|21|AUS|10|13||2028|181|84|c
 Taylor Losalu|WG|24|TON|10|12||2027|183|105|c
 De La Salle Va'a|PR|21|SAM|11|14|BIG|2027|200|121|c
 Tommy Talau|CE|26|SAM|12|12||2027|189|94|c
@@ -620,7 +620,7 @@ Ali Leiataua|CE|24|NZL|13|15|BIG|2027|188|102|c
 Will Warbrick|WG|28|NZL|14|14|AIR|2029|193|105
 Chanel Harris-Tavita|FE|27|SAM|14|15|STEP|2029|183|89|c
 Tanah Boyd|HB|26|AUS|13|13|KICK|2029|176|86|c
-James Fisher-Harris|PR|31|NZL|16|16|BIG,ENG,LEAD|2028|187|104
+James Fisher-Harris|PR|31|NZL|16|16|BIG,ENG,LEAD|2028|187|104|c
 Wayde Egan|HK|29|AUS|14|14|ENG|2028|185|91|c
 Jackson Ford|PR|29|NZL|13|13||2029|187|101|c
 Jacob Laban|SR|22|NZL|13|15||2029|189|110|c
@@ -628,16 +628,16 @@ Kurt Capewell|SR|33|AUS|13|13|TACK|2027|189|100|c
 Erin Clark|LK|29|NZL|14|14|ENG,TACK|2029|180|98|c
 Samuel Healey|HK/LK|24|AUS|12|13||2027|186|89|c
 Demitric Vaimauga|PR|22|NZL|13|14|BIG|2028|183|104|c
-Sam McIntyre|SR|28|AUS|12|12|TACK|2028|190|103
+Sam McIntyre|SR|28|AUS|12|12|TACK|2028|190|103|c
 Tanner Stowers-Smith|PR|22|NZL|11|13||2030|186|95|c
 Te Maire Martin|HB|31|NZL|12|12||2027|181|87|c
 Charnze Nicoll-Klokstad|FB|31|NZL|13|13|ENG|2027|182|96|c
 Eddie Ieremia-Toeava|SR|22|NZL|11|13||2030|190|96|c
-Haizyn Mellars|WG|22|NZL|10|13||2028|193|100
+Haizyn Mellars|WG|22|NZL|10|13||2028|193|100|c
 Dallin Watene-Zelezniak|WG|31|NZL|13|13|PACE|2028|186|97|c
-Jye Linnane|HB|21|AUS|10|13||2028|179|89
+Jye Linnane|HB|21|AUS|10|13||2028|179|89|c
 Rocco Berry|CE|25|NZL|13|13|TACK|2027|191|96|c
-Jason Salalilo|PR|21|SAM|10|13||2029|183|102
+Jason Salalilo|PR|21|SAM|10|13||2029|183|102|c
 Grant Anderson|CE|27|NZL|12|12||2029|187|92
 Riley Price|FB|25|NZL|10|13||2027|188|96|c
 Thomas Fletcher|SR|23|NZL|10|13||2029|190|98|c
@@ -654,27 +654,27 @@ Cooper Page-Wilson|SR|21|AUS|9|12|CUP|2027` },
 Jahream Bula|FB|25|FIJ|14|15|PACE|2030|187|93|c
 Josh Addo-Carr|WG|31|AUS|14|14|PACE|2028|183|90|c
 Taylan May|CE|25|SAM|13|14|BIG,PACE|2030|181|97|c
-Jake Averillo|CE|26|AUS|13|13||2030|183|92
+Jake Averillo|CE|26|AUS|13|13||2030|183|92|c
 Sunia Turuva|WG|24|FIJ|14|14|PACE|2030|181|88|c
 Latu Fainu|HK|21|TON|13|15|KICK|2027|183|88|c
 Adam Doueihi|HB|28|AUS|13|13|KICK,GK|2029|190|97|c
 Terrell May|PR|27|SAM|15|15|BIG,OFFL|2030|183|108|c
-Api Koroisau|HK|34|FIJ|13|13|LEAD|2027|172|88
+Api Koroisau|HK|34|FIJ|13|13|LEAD|2028|172|88|c
 Alex Twal|LK|30|AUS|13|13|ENG,TACK|2029|190|104|c
 Samuela Fainu|SR|23|TON|13|15|TACK|2029|194|109|c
-Kai Pearce-Paul|SR|26|ENG|13|14||2028|198|108
+Kai Pearce-Paul|SR|26|ENG|13|14||2028|198|108|c
 Kurt Mann|HK|34|AUS|11|11||2027|184|88|c
 Fonua Pole|PR|24|TON|13|14|BIG|2027|184|110|c
 Sione Fainu|SR|25|TON|10|14||2029|183|110|c
 Tyson Frizell|SR|35|AUS|11|11|LEAD|2027|183|108|c
-Jayden Brailey|LK|30|AUS|12|12||2028|180|86
+Jayden Brailey|LK|30|AUS|12|12||2028|180|86|c
 Jock Madden|HB|26|AUS|11|11|KICK|2027|180|85|c
 Heamasi Makasini|CE|19|TON|11|14||2029|192|105|c
-Alex Seyfarth|PR/LK|28|AUS|12|12||2028|191|105
+Alex Seyfarth|PR/LK|28|AUS|12|12||2028|191|105|c
 Javon Andrews|HB|20|AUS|10|12||2028|190|98
 Patrick Herbert|CE/WG|30|AUS|10|12||2027|181|94|c
 Royce Hunt|PR|31|AUS|12|12|BIG|2027|183|114|c
-Solomone Saukuru|CE|22|FIJ|11|12||2028|185|115
+Solomone Saukuru|CE|22|FIJ|11|12||2028|185|115|c
 Ethan Roberts|HB|22|AUS|10|12||2027|192|106|c
 Jared Haywood|HK|20|AUS|10|12||2028|181|84|c
 Junior Tupou|WG|24|TON|10|13||2027|188|98|c
