@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222194418';
-import { CONFIG } from './config.js?v=20261222194418';
-import * as STAFF from './staff.js?v=20261222194418';
-import { rng } from './rng.js?v=20261222194418';
-import { rateAt } from './gen.js?v=20261222194418';
-import { pers, noteMood } from './pers.js?v=20261222194418';
+import { past } from './universe.js?v=20261222195609';
+import { CONFIG } from './config.js?v=20261222195609';
+import * as STAFF from './staff.js?v=20261222195609';
+import { rng } from './rng.js?v=20261222195609';
+import { rateAt } from './gen.js?v=20261222195609';
+import { pers, noteMood } from './pers.js?v=20261222195609';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -213,6 +213,8 @@ export const dayIds = (w, id = w.userClub) => (w.clubs[id].sheet || []).slice(0,
 // How well a player suits sheet slot i. Bench slots cover different jobs: a dummy half, three forwards, a back, a forward.
 const COVER = { 13: ['HK', 'HB', 'LK'], 14: ['PR', 'SR', 'LK'], 15: ['PR', 'SR', 'LK'], 16: ['PR', 'SR', 'LK'], 17: ['CE', 'WG', 'FB'], 18: ['PR', 'SR'] };
 export const slotFit = (p, i) => (i < 13 ? suit(p, SLOTS[i]) : Math.max(...COVER[i].map(q => suit(p, q))) - 0.3);
+// A coach only turns to a prop at halfback when nobody else is left: a job far from a player's own costs extra when a side is picked.
+export const farOff = (p, i) => (i < 13 && strange(p, SLOTS[i]) > 1.5 ? 3 : 0);
 const ORDER = [6, 0, 8, 5, 7, 9, 12, 10, 11, 2, 3, 1, 4]; // pick spine first
 // A reserve side (NSW Cup, Q Cup affiliate) picks from its NRL parent's players outside the parent's match-day side.
 function reservePool(w, c) {
@@ -231,7 +233,7 @@ const fillPool = (pool, all, n = 17) => { const have = new Set(pool.map(p => p.i
 export function pickFrom(pool, bonus = () => 0) {
   const used = new Set(), sheet = Array(19).fill(null);
   const take = (i, fn) => { let best = null, bv = -Infinity; for (const p of pool) { if (used.has(p.id)) continue; const v = fn(p) + bonus(p); if (v > bv) { bv = v; best = p; } } if (best) { sheet[i] = best.id; used.add(best.id); } };
-  for (const i of ORDER) take(i, p => suit(p, SLOTS[i]));
+  for (const i of ORDER) take(i, p => suit(p, SLOTS[i]) - farOff(p, i));
   for (let i = 13; i < 19; i++) take(i, p => slotFit(p, i));
   return sheet;
 }
@@ -257,7 +259,7 @@ export function patchSheet(w, clubId, dry = false) {
     if (fine(sh[i])) continue;
     const used = new Set(sh.filter((id, j) => j !== i && (j < n || i >= n) && fine(id)));
     const free = sq.filter(p => !used.has(p.id)), seniors = free.filter(p => p.contract.grade !== 'junior');
-    const best = (seniors.length ? seniors : free).map(p => [p, slotFit(p, i) + value(p)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const best = (seniors.length ? seniors : free).map(p => [p, slotFit(p, i) - farOff(p, i) + value(p)]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const j = best ? sh.indexOf(best.id) : -1, out = sh[i];
     if (j >= 0) sh[j] = null; // moved up from the reserves, which are filled last
     sh[i] = best?.id || null;

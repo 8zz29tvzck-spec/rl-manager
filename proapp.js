@@ -1,12 +1,12 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261222194418';
-import { resetIds } from './gen.js?v=20261222194418';
-import { setCurrency, bindWorld } from './club.js?v=20261222194418';
-import * as UNI from './universe.js?v=20261222194418';
-import * as SV from './save.js?v=20261222194418';
-import * as P from './pro.js?v=20261222194418';
-import * as U from './proui.js?v=20261222194418';
-import { clubTheme, applyTheme } from './theme.js?v=20261222194418';
+import { buildWorld } from './world.js?v=20261222195609';
+import { resetIds } from './gen.js?v=20261222195609';
+import { setCurrency, bindWorld } from './club.js?v=20261222195609';
+import * as UNI from './universe.js?v=20261222195609';
+import * as SV from './save.js?v=20261222195609';
+import * as P from './pro.js?v=20261222195609';
+import * as U from './proui.js?v=20261222195609';
+import { clubTheme, applyTheme } from './theme.js?v=20261222195609';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
