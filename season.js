@@ -1,12 +1,12 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import * as STAFF from './staff.js?v=20261222061357';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222061357';
-import { COACH } from './playbook.js?v=20261222061357';
-import { CONFIG } from './config.js?v=20261222061357';
-import { rng } from './rng.js?v=20261222061357';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222061357';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222061357';
-import { noteMood } from './pers.js?v=20261222061357';
+import * as STAFF from './staff.js?v=20261222061807';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222061807';
+import { COACH } from './playbook.js?v=20261222061807';
+import { CONFIG } from './config.js?v=20261222061807';
+import { rng } from './rng.js?v=20261222061807';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222061807';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222061807';
+import { noteMood } from './pers.js?v=20261222061807';
 
 const M = CONFIG.match;
 

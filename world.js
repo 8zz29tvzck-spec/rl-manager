@@ -1,20 +1,20 @@
 // World: builds all competitions from DATA, and advances seasons.
-import * as UNI from './universe.js?v=20261222061357';
-import { CONFIG } from './config.js?v=20261222061357';
-import * as STAFF from './staff.js?v=20261222061357';
-import { rng } from './rng.js?v=20261222061357';
-import { OVERSEAS } from './data/overseas.js?v=20261222061357';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222061357';
-import { developPlayer, retires } from './dev.js?v=20261222061357';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222061357';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222061357';
-import { offSeason } from './market.js?v=20261222061357';
-import * as XP from './expansion.js?v=20261222061357';
-import { NRL } from './data/nrl.js?v=20261222061357';
-import { NRLW } from './data/nrlw.js?v=20261222061357';
-import { SL } from './data/sl.js?v=20261222061357';
-import { CH } from './data/ch.js?v=20261222061357';
-import { NSWC, QCUP } from './data/cups.js?v=20261222061357';
+import * as UNI from './universe.js?v=20261222061807';
+import { CONFIG } from './config.js?v=20261222061807';
+import * as STAFF from './staff.js?v=20261222061807';
+import { rng } from './rng.js?v=20261222061807';
+import { OVERSEAS } from './data/overseas.js?v=20261222061807';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222061807';
+import { developPlayer, retires } from './dev.js?v=20261222061807';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222061807';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222061807';
+import { offSeason } from './market.js?v=20261222061807';
+import * as XP from './expansion.js?v=20261222061807';
+import { NRL } from './data/nrl.js?v=20261222061807';
+import { NRLW } from './data/nrlw.js?v=20261222061807';
+import { SL } from './data/sl.js?v=20261222061807';
+import { CH } from './data/ch.js?v=20261222061807';
+import { NSWC, QCUP } from './data/cups.js?v=20261222061807';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);

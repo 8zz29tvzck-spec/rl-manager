@@ -1,9 +1,10 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { past } from './universe.js?v=20261222061357';
-import { CONFIG } from './config.js?v=20261222061357';
-import { rng } from './rng.js?v=20261222061357';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222061357';
+import { laterDeal } from './expansion.js?v=20261222061807';
+import { past } from './universe.js?v=20261222061807';
+import { CONFIG } from './config.js?v=20261222061807';
+import { rng } from './rng.js?v=20261222061807';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222061807';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -149,6 +150,9 @@ export function offSeason(w) {
     p.offer = null;
     // OVS tag = already signed overseas from the following season: the player leaves the game, not the free-agent pool.
     if ((p.tags || []).includes('OVS')) {
+      // A new deal that starts a year later (Mariner and the Chiefs, 2029): they stay where they are for one more season.
+      const later = laterDeal(w, p);
+      if (later && later.from > w.season) { p.contract.ends = w.season; if (p.contract.clubId === user) news.push(`${p.name} stays for ${w.season} before joining ${later.club} in ${later.from}.`); continue; }
       if (p.contract.clubId === user) news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} has left for overseas.`);
       p.contract = { ...p.contract, clubId: 'OVS' }; continue;
     }
