@@ -686,8 +686,10 @@ body.pro #toast{top:auto;bottom:calc(132px + env(safe-area-inset-bottom))}body.p
 .pscore{display:flex;align-items:center;justify-content:center;gap:var(--s4)}.pscore b{font:800 48px/1 var(--display);font-variant-numeric:tabular-nums}.pscore span:not(.badge){color:var(--sub);font-weight:600;min-width:64px;text-align:center}
 .card.result{border-left:4px solid var(--bad)}.card.result.win{border-left-color:var(--good)}.card.result,.card.moment{padding:var(--s4)}
 .feedp li{display:grid;grid-template-columns:40px 1fr}.feedp li.mine{font-weight:700}tr.mine{background:color-mix(in srgb,var(--club) 14%,transparent)}
-.feels{display:grid;gap:var(--s2);margin-bottom:var(--s2)}.feels>div,.skill{display:grid;grid-template-columns:110px 1fr 40px;gap:var(--s3);align-items:center}.skill{grid-template-columns:140px 1fr 40px;padding:5px 0;font-size:15px}.feels b,.skill b{text-align:right;font-variant-numeric:tabular-nums}
+.feels{display:grid;gap:var(--s2);margin-bottom:var(--s2)}.feels>div,.skill{display:grid;grid-template-columns:110px 1fr 40px;gap:var(--s3);align-items:center}.skill{grid-template-columns:128px 1fr 34px 40px;gap:var(--s2);padding:5px 0;font-size:15px}.feels b,.skill b{text-align:right;font-variant-numeric:tabular-nums}
 .pmeter,.pbar{position:relative;display:block;height:8px;border-radius:4px;background:var(--card2)}.pmeter>i,.pbar>i{display:block;height:100%;border-radius:4px;background:var(--ink)}.pmeter.good>i{background:var(--good)}.pmeter.bad>i{background:var(--bad)}
+.pbar>em{position:absolute;top:0;height:100%;min-width:2px;background:var(--good)}.pbar>em.dn{background:var(--bad)}.skill .chg{font-size:14px}.skill .chg.none{color:var(--sub);font-weight:400}
+.growth{display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0}.growth>b{font:800 40px/1 var(--display);font-variant-numeric:tabular-nums}.growth .sub{display:block}
 .pbar>u{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;background:var(--warn);border-radius:2px}
 .tag.role{font-size:13px;padding:2px var(--s2)}.tag.role.start{color:var(--good)}.tag.role.reserve,.tag.role.out{color:var(--warn)}
 .filebtn{position:relative;display:grid;place-items:center;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
@@ -699,6 +701,6 @@ body.pro #toast{top:auto;bottom:calc(132px + env(safe-area-inset-bottom))}body.p
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261222131923"></script>
+<script type="module" src="boot.js?v=20261222194418"></script>
 </body>
 </html>

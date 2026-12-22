@@ -1,20 +1,20 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261222131923';
-import { rng } from './rng.js?v=20261222131923';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS, EVENTS, AFTER } from './data/prolife.js?v=20261222131923';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261222131923';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222131923';
-import { createMatch, step, input, summary } from './engine.js?v=20261222131923';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222131923';
-import { advanceYear } from './world.js?v=20261222131923';
-import { inSeasonDev } from './dev.js?v=20261222131923';
-import { marketWeek, needs } from './market.js?v=20261222131923';
-import { lastRound, promotion } from './loop.js?v=20261222131923';
-import * as UNI from './universe.js?v=20261222131923';
-import * as CR from './career.js?v=20261222131923';
-import * as REP from './rep.js?v=20261222131923';
+import { CONFIG, ATTRS } from './config.js?v=20261222194418';
+import { rng } from './rng.js?v=20261222194418';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS, EVENTS, AFTER } from './data/prolife.js?v=20261222194418';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261222194418';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222194418';
+import { createMatch, step, input, summary } from './engine.js?v=20261222194418';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222194418';
+import { advanceYear } from './world.js?v=20261222194418';
+import { inSeasonDev } from './dev.js?v=20261222194418';
+import { marketWeek, needs } from './market.js?v=20261222194418';
+import { lastRound, promotion } from './loop.js?v=20261222194418';
+import * as UNI from './universe.js?v=20261222194418';
+import * as CR from './career.js?v=20261222194418';
+import * as REP from './rep.js?v=20261222194418';
 
 const C = CONFIG.pro;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'], MENT = Object.keys(CONFIG.groups.Mental);
@@ -53,9 +53,13 @@ export const yearsOf = seed => { const r = rng(seed + '|youth'); return YOUTH.ma
 export const potential = w => overall(w.pro.cap, me(w).pos[0]);
 
 // d: { first, last, g, pos, state, town, dad, mum, youth: [choice index at each age] }
-export function create(w, d) {
-  const r = rng(w.seed + '|me|' + d.first + d.last), parents = [d.dad, d.mum], cap = ceiling(d.pos, parents, r), pr = CONFIG.posProfile[d.pos], at = {};
+function born(seed, d) {
+  const r = rng(seed + '|me|' + d.first + d.last), cap = ceiling(d.pos, [d.dad, d.mum], r), pr = CONFIG.posProfile[d.pos], at = {};
   for (const a of ATTRS) at[a] = a === 'injProne' ? cap[a] : cap[a] - C.gap[pr.S.includes(a) ? 'S' : pr.W.includes(a) ? 'W' : 'N'] + r.normal(0, 0.5);
+  return { r, cap, at };
+}
+export function create(w, d) {
+  const { r, cap, at } = born(w.seed, d), parents = [d.dad, d.mum];
   const b = body(r, d.pos, d.g), st = { coach: 50, mates: 50, fans: 20, fam: 65, body: 100 };
   for (const p of parents) { const x = parentInfo(p).body; b.heightCm += Math.round(x[0] * 0.6); b.weightKg += Math.round(x[1] * 0.6); }
   const P = { v: 1, n: 0, id: 'pro', first: d.first, last: d.last, g: d.g, state: d.state, town: d.town, dad: { ...d.dad }, mum: { ...d.mum }, cap, at, st, cash: 2000, f: {}, seen: {}, later: [], q: [], news: [], media: [], log: [], aw: [], sea: null, tot: { g: 0, t: 0, pts: 0, rg: 0, rt: 0, best: 0 }, caps: { o: 0, t: 0 }, titles: 0, plan: { focus: 'skill', life: 'rest' }, miss: 0, stage: 'offers', role: null, body0: [b.heightCm, b.weightKg] };
@@ -65,7 +69,33 @@ export function create(w, d) {
   w.players.pro = p; sync(w); REP.ensureRep(w).st.pro = d.state;
   const her = [d.mum, d.dad].map(x => x.nat).find(n => !['AUS', 'IND'].includes(n)); if (her) P.her = her;
   const h = homeText(d.dad); say(w, `${d.town} junior, ${CONFIG.positions[d.pos].toLowerCase()}, 18 years old.`);
-  P.offers = firstOffers(w); return p;
+  P.offers = firstOffers(w); marks(w); return p;
+}
+// ---------- how far you have come ----------
+const shownNow = w => Object.fromEntries(ATTRS.map(a => [a, me(w).attr[a]]));
+// Your skills at 18 (P.at0) and at the start of this season (P.sea.at). Careers begun before these were kept
+// get the first from the seed, trying each childhood and keeping the one nearest to today's ceilings.
+export function marks(w) {
+  const P = w.pro, p = me(w); if (!p) return;
+  if (!P.at0) {
+    if (!P.tot.g && !P.tot.rg && P.stage === 'offers') P.at0 = shownNow(w);
+    else {
+      const b = born(w.seed, { first: P.first, last: P.last, pos: p.pos[0], dad: P.dad, mum: P.mum }), Y = yearsOf(w.seed).map(y => y[3].map(c => c[2])); let best = null, off = Infinity;
+      for (let n = 0; n < 81; n++) {
+        const pick = [0, 1, 2, 3].map(i => Y[i][Math.floor(n / 3 ** i) % 3]), cap = { ...b.cap }; for (const e of pick) for (const [a, v] of Object.entries(e.cap || {})) cap[a] = clamp(cap[a] + v, 1, 20);
+        const d = ATTRS.reduce((t, a) => t + Math.abs(cap[a] - P.cap[a]), 0); if (d < off) { off = d; best = pick; }
+      }
+      for (const e of best) for (const [a, v] of Object.entries(e.att || {})) b.at[a] += v;
+      P.at0 = Object.fromEntries(ATTRS.map(a => [a, r10(clamp(b.at[a], 1, 20))]));
+    }
+  }
+  if (!P.sea.at) { const first = p.age === 18; P.sea.at = first ? { ...P.at0 } : shownNow(w); if (!first) P.sea.since = when(w); }
+}
+// What changed since 'season' or 'career' began: { from, d: { skill: change }, rt: change in rating, since }
+export function gains(w, span) {
+  marks(w); const P = w.pro, p = me(w), from = span === 'career' ? P.at0 : P.sea.at, d = {};
+  for (const a of ATTRS) if (a !== 'injProne') d[a] = r10(p.attr[a] - from[a]);
+  return { from, d, rt: r10(rating(p) - overall(from, p.pos[0])), since: span === 'season' ? P.sea.since || '' : '' };
 }
 const freshSeason = () => ({ rg: 0, rt: 0, rrs: 0, ms: [0, 0] });
 // Your exact attributes live in w.pro.at, because a save rounds a player's to one decimal place.
@@ -384,7 +414,7 @@ function seasonOver(w) {
   if (rs && P.sea.rg >= 5 && hon.some(h => h.premiers === rs.id)) give(`${w.comps.find(c => c.id === rs.comp).short} premiers with ${rs.name}`);
   if (ss?.g >= 10) { const best = squadOf(w, id).filter(q => q.ss?.y === w.season && q.ss.g >= 8).sort((a, b) => b.ss.rs / b.ss.g - a.ss.rs / a.ss.g)[0]; if (best?.id === 'pro') give(`${w.clubs[id].name} player of the year`); }
   const c0 = capsOf(w); REP.intlWindow(w); repNews(w, c0);
-  P.review = { s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms };
+  P.review = { s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms, up: gains(w, 'season').d };
   P.q = P.q.filter(x => x.k === 'event'); P.q.push({ k: 'review' });
   if (p.age >= 30 && !P.f.last) P.q.push({ k: 'event', id: 'farewell', v: cast(w, dice(w, 'fw')) });
   if (!P.f.last && ((p.contract.ends <= w.season && !p.next) || P.f.market)) { P.offers = offers(w); P.q.push({ k: 'contract', last: true }); }
@@ -406,7 +436,7 @@ function newSeasonNow(w) {
     for (const a of MENT) P.cap[a] = clamp(P.cap[a] + 0.15, 1, 20);
   }
   p.age++; bump(w, { body: 14 - Math.max(0, p.age - 28), fam: 6 }); P.miss = 0; P.review = null; P.offers = null; P.sea = freshSeason(); P.sea.rt0 = rating(p); delete P.f.playOn;
-  if (p.contract.clubId !== from) arrive(w); sync(w); P.kn = coachName(w); if (P.f.last) P.lastY = w.season;
+  if (p.contract.clubId !== from) arrive(w); sync(w); P.sea.at = shownNow(w); P.kn = coachName(w); if (P.f.last) P.lastY = w.season;
   for (const t of heads) P.media.unshift({ s: w.season, r: 'Pre-season', t }); P.media.length = Math.min(P.media.length, 40); reindex(w);
   say(w, `Pre-season ${w.season}. You are ${p.age}, rated ${rating(p).toFixed(1)}.`);
 }

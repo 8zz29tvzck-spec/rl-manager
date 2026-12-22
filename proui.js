@@ -1,13 +1,13 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { CONFIG } from './config.js?v=20261222131923';
-import * as P from './pro.js?v=20261222131923';
-import * as UNI from './universe.js?v=20261222131923';
-import * as REP from './rep.js?v=20261222131923';
-import { AFTER, TOWNS } from './data/prolife.js?v=20261222131923';
-import { rating, money, squadOf } from './club.js?v=20261222131923';
-import { overall } from './gen.js?v=20261222131923';
-import { ladderOf, compRound, posIn } from './season.js?v=20261222131923';
-import { esc } from './lifeui.js?v=20261222131923';
+import { CONFIG } from './config.js?v=20261222194418';
+import * as P from './pro.js?v=20261222194418';
+import * as UNI from './universe.js?v=20261222194418';
+import * as REP from './rep.js?v=20261222194418';
+import { AFTER, TOWNS } from './data/prolife.js?v=20261222194418';
+import { rating, money, squadOf } from './club.js?v=20261222194418';
+import { overall } from './gen.js?v=20261222194418';
+import { ladderOf, compRound, posIn } from './season.js?v=20261222194418';
+import { esc } from './lifeui.js?v=20261222194418';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -85,11 +85,16 @@ export function home(W, g) {
 const newsList = L => (L.length ? `<ul class="news">${L.map(n => `<li><span class="sub">${n.s}${n.r ? ` · ${esc(n.r)}` : ''}</span>${esc(n.t)}</li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>');
 
 // ---------- you ----------
-export function you(W) {
-  const X = W.pro, p = P.me(W), par = [X.dad, X.mum].map(x => [x, P.parentInfo(x)]);
+const chg = v => (v ? `<b class="chg ${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : '−'}${r1(Math.abs(v))}</b>` : '<b class="chg none" aria-label="No change">–</b>');
+const movers = d => Object.entries(d).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+export function you(W, span = 'season') {
+  const G = P.gains(W, span), career = span === 'career', top = movers(G.d).slice(0, 5), X = W.pro, p = P.me(W), par = [X.dad, X.mum].map(x => [x, P.parentInfo(x)]);
   return `<header class="pagehead"><h1>You</h1><p class="sub">${p.heightCm} cm, ${p.weightKg} kg. ${esc(X.town)}. Contract to ${p.contract.ends} on ${money(p.contract.wage)} a season.</p></header>
-  <section class="card"><h2>Skills</h2><p class="sub">The mark is your natural ceiling. Your parents, your childhood and your choices set it. Training closes the gap, fastest when you are young.</p>
-  ${Object.entries(CONFIG.groups).map(([n, o]) => `<h3 class="h2pad">${n}</h3>${Object.entries(o).filter(([a]) => a !== 'injProne').map(([a, l]) => `<div class="skill"><span>${l}</span><i class="pbar" role="img" aria-label="${l} ${r1(p.attr[a])}, ceiling ${r1(X.cap[a])}"><i style="width:${p.attr[a] * 5}%"></i><u style="left:${X.cap[a] * 5}%"></u></i><b>${r1(p.attr[a])}</b></div>`).join('')}`).join('')}</section>
+  <section class="card"><h2>Skills</h2>${seg('span', [['season', 'This season'], ['career', 'Career']], span)}
+  <div class="growth"><b class="${G.rt > 0 ? 'good' : G.rt < 0 ? 'bad' : ''}">${G.rt ? `${G.rt > 0 ? '+' : '−'}${r1(Math.abs(G.rt))}` : '0.0'}</b><span>Rating ${r1(rating(p) - G.rt)} to ${r1(rating(p))}<span class="sub">${career ? 'since you turned 18' : G.since ? `since tracking began (${esc(G.since)}, ${W.season})` : `since pre-season ${W.season}`}</span></span></div>
+  ${top.length ? `<p class="genes"><span class="sub">Most improved</span>${top.map(([a, v]) => `<span class="gene up">${esc(P.attrName(a))} +${r1(v)}</span>`).join('')}</p>` : '<p class="sub">No change yet. Train for a few weeks and your gains will show here.</p>'}
+  <p class="sub">Green is gained, red is lost. The mark is your natural ceiling, set by your parents, childhood and choices.</p>
+  ${Object.entries(CONFIG.groups).map(([n, o]) => `<h3 class="h2pad">${n}</h3>${Object.entries(o).filter(([a]) => a !== 'injProne').map(([a, l]) => `<div class="skill"><span>${l}</span><i class="pbar" role="img" aria-label="${l} ${r1(p.attr[a])}, ceiling ${r1(X.cap[a])}"><i style="width:${Math.min(p.attr[a], G.from[a]) * 5}%"></i>${G.d[a] ? `<em class="${G.d[a] > 0 ? 'up' : 'dn'}" style="left:${Math.min(p.attr[a], G.from[a]) * 5}%;width:${Math.abs(G.d[a]) * 5}%"></em>` : ''}<u style="left:${X.cap[a] * 5}%"></u></i><b>${r1(p.attr[a])}</b>${chg(G.d[a])}</div>`).join('')}`).join('')}</section>
   <section class="card"><h2>What you would rate elsewhere</h2><div class="chips static">${Object.keys(POS).map(k => [k, overall(p.attr, k)]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="gene ${p.pos.includes(k) ? 'up' : ''}">${POS[k]} ${r1(v)}</span>`).join('')}</div></section>
   <section class="card"><h2>Family</h2>${par.map(([x, i], k) => `<p><b>${esc(x.name)}</b>, your ${k ? 'mother' : 'father'}. ${esc(i.job)}.<span class="genes">${chips(i.up)}</span></p>`).join('')}${X.f.married ? '<p>Married.</p>' : X.f.partner ? '<p>In a relationship.</p>' : ''}${X.f.child ? '<p>You have a child.</p>' : ''}</section>
   ${W.phase === 'post' || W.phase === 'pre' ? `<section class="card"><h2>Finish</h2><p class="sub">You can retire between seasons.</p>${btn('askretire', 'Retire', 'alt')}</section>` : ''}`;
@@ -151,6 +156,7 @@ export function review(W) {
   const r = W.pro.review, c = W.clubs[r.club];
   return `<div class="pc"><p class="eyebrow">${r.s} season</p><h1>${r.won.length ? 'A year to remember' : r.g >= 15 ? 'A full season' : r.g ? 'A foot in the door' : 'Still waiting'}</h1><p>${esc(c.name)} finished ${ord(r.pos)}.${r.prem ? ` ${esc(W.clubs[r.prem].name)} won the premiership.` : ''}</p>
   <div class="facts"><div><b>${r.g}</b><span>First grade</span></div><div><b>${r.t}</b><span>Tries</span></div><div><b>${r.avg ? r1(r.avg) : '–'}</b><span>Average</span></div><div><b>${r.rg}</b><span>Reserves</span></div><div><b>${r.ms[0] ? Math.round(r.ms[1] / r.ms[0] * 100) : 0}%</b><span>Moments won</span></div><div><b>${r1(r.to)}</b><span>Rating${r.from ? `, from ${r1(r.from)}` : ''}</span></div></div>
+  ${r.up && movers(r.up).length ? `<section class="card"><h2>Most improved</h2><p class="genes">${movers(r.up).slice(0, 5).map(([a, v]) => `<span class="gene up">${esc(P.attrName(a))} +${r1(v)}</span>`).join('')}</p></section>` : ''}
   ${r.won.length ? `<section class="card"><h2>Honours</h2><ul class="news">${r.won.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}${btn('nextq', 'Continue')}</div>`;
 }
 export function simMenu(W) { return `<div class="pc"><h1>Sim ahead</h1><p>Your games play themselves, with sensible choices.</p><div class="choices"><button class="choice" data-p="sim:next"><b>To the next choice</b><span class="sub">Stops whenever life asks you something</span></button><button class="choice" data-p="sim:end"><b>To the end of the season</b><span class="sub">Skips small choices. Stops for contracts and the big ones</span></button></div></div>`; }
