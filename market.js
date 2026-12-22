@@ -1,9 +1,9 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { past } from './universe.js?v=20261222060550';
-import { CONFIG } from './config.js?v=20261222060550';
-import { rng } from './rng.js?v=20261222060550';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222060550';
+import { past } from './universe.js?v=20261222061357';
+import { CONFIG } from './config.js?v=20261222061357';
+import { rng } from './rng.js?v=20261222061357';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222061357';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -76,7 +76,7 @@ export function marketWeek(w) {
   const caps = capNextAll(w);
   for (const comp of w.comps) {
     if (comp.kind === 'reserve') continue;
-    const pool = comp.clubs.filter(id => id !== user).flatMap(id => squadOf(w, id)).filter(p => offContract(w, p) && !p.next && !busy.has(p.id));
+    const pool = comp.clubs.filter(id => id !== user).flatMap(id => squadOf(w, id)).filter(p => offContract(w, p) && !p.next && !busy.has(p.id) && !(p.tags || []).includes('OVS'));
     const n = Math.ceil(pool.length * MK.aiShare);
     for (const p of pool.sort(() => r.next() - 0.5).slice(0, n)) {
       const res = aiDecide(w, r, p, true, caps);
@@ -122,7 +122,8 @@ export function aiDecide(w, r, p, inSeason, caps) {
 // Would this player get into their best 24?
 export function needs(w, clubId, p) {
   const sq = squadOf(w, clubId).filter(x => x.contract.grade !== 'junior' && !(x.next && x.next.clubId !== clubId)).map(rating).sort((a, b) => b - a);
-  return rating(p) > (sq[23] ?? 0);
+  const c = w.clubs[clubId];
+  return rating(p) > (sq[23] ?? (c.joins || c.fresh === w.season ? MK.newClub.minCa : 0));
 }
 
 // ---------- off-season: called after the season number has moved on ----------
@@ -146,7 +147,7 @@ export function offSeason(w) {
   for (const p of Object.values(w.players)) {
     if (!w.clubs[p.contract.clubId] || p.contract.grade === 'junior' || p.contract.ends >= w.season) continue;
     p.offer = null;
-    // OVS tag = already signed overseas from the following season (e.g. PNG Chiefs): the player leaves the game, not the free-agent pool.
+    // OVS tag = already signed overseas from the following season: the player leaves the game, not the free-agent pool.
     if ((p.tags || []).includes('OVS')) {
       if (p.contract.clubId === user) news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} has left for overseas.`);
       p.contract = { ...p.contract, clubId: 'OVS' }; continue;
@@ -162,7 +163,7 @@ export function offSeason(w) {
     const fas = Object.values(w.players).filter(p => p.contract.clubId === 'FA' && p.gender === comp.gender && p.age < 35).sort((a, b) => rating(b) - rating(a));
     for (const id of comp.clubs) {
       if (id === user || w.clubs[id].parent) continue;
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < (w.clubs[id].fresh === w.season ? MK.newClub.fill : 4); k++) {
         const cap = capInfo(w, id); if (cap.topCount >= cap.topMax) break;
         const to = { w, c: w.clubs[id] };
         const i = fas.findIndex(p => needs(w, id, p) && asking(p, to).wage <= cap.room); if (i < 0) break;

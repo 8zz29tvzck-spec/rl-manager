@@ -95,6 +95,9 @@ export const CONFIG = {
     // Every competition ends on the same week (round 29 of the shared calendar) so finals line up.
     preWeeks: 4, rounds: { NRL: 27, NRLW: 11, SL: 29, CH: 18, NSWC: 26, QCUP: 23 }, offset: { NRL: 2, NRLW: 18, SL: 0, CH: 11, NSWC: 3, QCUP: 6 },
     byes: { NRL: { 9: 2, 10: 2, 12: 8, 13: 4, 14: 4, 15: 6, 16: 4, 17: 2, 18: 8, 19: 4, 20: 4, 21: 2, 22: 2, 23: 2 } },
+    // By number of clubs, where it differs. With 19 there is always a bye: the same 27 rounds and three byes a club, 57 in all.
+    // The NRL has not announced its 2028 format, so this carries 2027 on.
+    byesFor: { NRL: { 19: { ...Object.fromEntries(Array.from({ length: 27 }, (_, i) => [i + 1, 1])), 12: 9, 13: 3, 14: 3, 15: 7, 16: 3, 18: 9, 19: 3 } } },
     finals: { NRL: 8, NRLW: 6, SL: 7, CH: 8, NSWC: 5, QCUP: 8 }, byePoints: { NRL: 2, NRLW: 2, SL: 0, CH: 0, NSWC: 0, QCUP: 0 },
     squeeze: { SL: 0.35 }, // pulls club strengths towards the league average at the start (0 = as rated)
     lift: { PAR: 0.9 }, // rating points added to every player of a club at the start (club-level data correction)
@@ -160,7 +163,7 @@ export const CONFIG = {
       F: { comp: 'NRLW', rounds: [10, 12, 14], when: ['Thu 29 April', 'Wed 12 May', 'Thu 27 May'], venues: ['Penrith Stadium', 'Queensland Country Bank Stadium, Townsville', 'McDonald Jones Stadium, Newcastle'], home: ['NSW', 'QLD', 'NSW'] },
     },
     // chance an Australian player not in recent Origin squads is a Queenslander, by club
-    qldLean: { BRI: 0.75, DOL: 0.75, GLD: 0.7, NQL: 0.8, MEL: 0.45, NZW: 0.45, PTH: 0.4, CAN: 0.3, default: 0.25 },
+    qldLean: { BRI: 0.75, DOL: 0.75, GLD: 0.7, NQL: 0.8, MEL: 0.45, NZW: 0.45, PTH: 0.4, CHF: 0.5, CAN: 0.3, default: 0.25 },
     // after the grand finals; odd and even years alternate (the 2030 World Cup is not modelled)
     intl: {
       odd: [{ name: 'England v New Zealand series', desc: 'The Kiwis tour England for three Tests.', g: 'M', a: 'ENG', b: 'NZL', tests: 3 }, { name: 'Pacific Championships', desc: 'Australia, Tonga, Samoa and Papua New Guinea: semi-finals, then a final.', g: 'M', teams: ['AUS', 'TON', 'SAM', 'PNG'] }, { name: 'Women\'s Pacific Championships', desc: 'The Jillaroos play the Kiwi Ferns twice.', g: 'F', a: 'AUS', b: 'NZL', tests: 2 }],
@@ -177,6 +180,8 @@ export const CONFIG = {
     rivalChance: 0.05, // weekly chance a rival opens the bidding for a good player of yours who is off contract (scaled by rating)
     crossShare: 0.25, // share of other clubs' moves that cross between leagues
     rivalMinCa: 11,
+    taxFree: { CHF: 0.96 }, // PNG has promised its club's players tax-free pay, so they settle for a little less. At 0.9 the club ends up on top every year
+    newClub: { minCa: 10.5, fill: 12, share: 0.72, stand: 0.35 }, // a club yet to play: weakest player it signs, free agents it takes on arrival, share of its cap the first signings may use, how players rate its chances (0-1)
     raceStars: 9, raceMax: 14, // races opened on opening day per league, and the most that run at once
     tradeIn: 0.07, tradeInDeadline: 0.4, blockIn: 0.45, // weekly chance of a trade offer: normal weeks, the last two before the deadline, and for a player you have listed
     aiTrade: 0.1, aiTradeDeadline: 0.85, // weekly chance two other clubs in your league trade

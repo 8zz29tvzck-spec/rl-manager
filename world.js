@@ -1,19 +1,20 @@
 // World: builds all competitions from DATA, and advances seasons.
-import * as UNI from './universe.js?v=20261222060550';
-import { CONFIG } from './config.js?v=20261222060550';
-import * as STAFF from './staff.js?v=20261222060550';
-import { rng } from './rng.js?v=20261222060550';
-import { OVERSEAS } from './data/overseas.js?v=20261222060550';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222060550';
-import { developPlayer, retires } from './dev.js?v=20261222060550';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222060550';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222060550';
-import { offSeason } from './market.js?v=20261222060550';
-import { NRL } from './data/nrl.js?v=20261222060550';
-import { NRLW } from './data/nrlw.js?v=20261222060550';
-import { SL } from './data/sl.js?v=20261222060550';
-import { CH } from './data/ch.js?v=20261222060550';
-import { NSWC, QCUP } from './data/cups.js?v=20261222060550';
+import * as UNI from './universe.js?v=20261222061357';
+import { CONFIG } from './config.js?v=20261222061357';
+import * as STAFF from './staff.js?v=20261222061357';
+import { rng } from './rng.js?v=20261222061357';
+import { OVERSEAS } from './data/overseas.js?v=20261222061357';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222061357';
+import { developPlayer, retires } from './dev.js?v=20261222061357';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222061357';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222061357';
+import { offSeason } from './market.js?v=20261222061357';
+import * as XP from './expansion.js?v=20261222061357';
+import { NRL } from './data/nrl.js?v=20261222061357';
+import { NRLW } from './data/nrlw.js?v=20261222061357';
+import { SL } from './data/sl.js?v=20261222061357';
+import { CH } from './data/ch.js?v=20261222061357';
+import { NSWC, QCUP } from './data/cups.js?v=20261222061357';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -26,10 +27,11 @@ export function buildWorld(seed = 'rlm-1', { players = true, mode = null } = {})
   const w = { version: CONFIG.version, seed, season: DATA.comps[0].season, week: 1, userClub: null, comps: [], clubs: {}, players: {}, log: [] };
   bindWorld(w);
   for (const comp of DATA.comps) addComp(w, comp, r, players);
+  XP.addExpansion(w);
   if (players) squeeze(w);
   if (players) lift(w);
   if (players && mode) UNI.rollWorld(w, mode);
-  if (players) { assignWages(w); initCondition(w); if (mode) UNI.initUniverse(w, mode); for (const id in w.clubs) autoPick(w, id); ensureSeason(w); addOverseas(w, r); }
+  if (players) { assignWages(w); initCondition(w); if (mode) UNI.initUniverse(w, mode); for (const id in w.clubs) if (!w.clubs[id].joins) autoPick(w, id); ensureSeason(w); addOverseas(w, r); XP.signDeals(w); }
   return w;
 }
 // Players signed overseas: in the world, but outside every squad and the free-agent pool (see data/overseas.js).
@@ -130,7 +132,14 @@ export function advanceYear(w) {
     }
   }
   w.season += 1; w.week = 1; w.phase = 'pre'; w.round = 0; w.live = null; w.finals = null; w.fweek = 0;
+  const came = XP.joinClubs(w); yr.joined = came.map(c => c.id); yr.intro = [];
   const mk = offSeason(w); yr.news = mk.news; yr.media = mk.media; yr.moves = mk.moves.length;
+  for (const c of came) {
+    XP.takeFeeder(w, c);
+    const comp = w.comps.find(x => x.id === c.comp);
+    yr.intro.push(`${c.name} are in. The ${comp.short} now has ${comp.clubs.length} clubs, so somebody has a bye every round.`);
+    yr.media.unshift(`${c.name} open the doors: ${squadOf(w, c.id).filter(p => p.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a)).slice(0, 3).map(p => p.name).join(', ')} lead the first squad`);
+  }
   for (const club of Object.values(w.clubs)) {
     if (club.parent) continue;
     const g = club.gender, fk = club.fk || g, sz = CONFIG.squad[fk];
@@ -168,6 +177,7 @@ export function advanceYear(w) {
   // drop free agents and retirees older than one season to keep saves small
   for (const p of Object.values(w.players)) if ((p.contract.clubId === 'FA' || p.contract.clubId === 'RET') && p.history.at(-1)?.season < w.season - 1) delete w.players[p.id];
   for (const id in w.clubs) if (id !== w.userClub) { autoPick(w, id); w.clubs[id].tac = aiTactics(w, id); }
+  XP.signDeals(w);
   w.fx = makeFixtures(w);
   w.log.unshift(yr); w.log.length = Math.min(w.log.length, 8);
   return yr;

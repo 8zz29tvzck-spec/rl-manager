@@ -30,6 +30,10 @@ Benches follow the league (`match.bench` in `config.js`): six named and four use
 
 Under More > Backroom staff you choose who decides on injuries, late team changes, media, discipline and community, Origin workload and local juniors. Single decisions can be handed over too. Better staff make better calls. Rules live in `delegate.js`.
 
+## PNG Chiefs
+
+The Chiefs join the NRL in 2028. Their announced signings are in `data/chiefs.js` and start as agreed deals, and the club bids for other players all through the season before. `expansion.js` brings it in: 19 clubs, one bye or more every round, the PNG Hunters as its feeder side, and a first-coach offer to you. Careers already past 2028 get the club the following season. The NRL has not announced its 2028 format, so the game keeps 27 rounds and three byes a club.
+
 ## Data is estimated
 
 **Market.** Final-year players can talk to rivals from 1 November of the year before their deal ends (1 December in the UK). Every player has an agent (invented people) with their own style and a memory of how you treat them. Rivals bid against you over several weeks. Clubs can agree early releases and swaps, with cash or shared wages, until the mid-season deadline. Rules live in `deals.js`, screens in `dealui.js`.

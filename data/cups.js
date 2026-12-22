@@ -44,7 +44,7 @@ Ellis Gillam|SR|26|ENG|9|9||2028
 Daejarn Asi|FE|29|NZL|11|11||2028
 ` },
 { id: 'QC-PNG', name: "PNG Hunters", short: "Hunters", region: 'PNG', colours: ['#c8102e', '#f2c230'], ground: "Santos National Football Stadium", rep: 10, players: `
-Gairo Voro|WG|27|PNG|10|10|PACE|2028
+Gairo Voro|FE/WG|23|PNG|11|13|PACE|2028
 Alex Max|CE|28|PNG|9|9||2028
 Epel Kapinias|SR|29|PNG|9|9||2028
 Robert Mathias|CE|27|PNG|9|9||2028

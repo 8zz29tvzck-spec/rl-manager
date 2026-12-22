@@ -3,5 +3,5 @@
 export const OVERSEAS = `
 Zac Lomax|CE|31|AUS|14|14|OVS|2027
 Joseph Manu|CE|30|AUS|14|14|OVS|2027
-Nixon Putt|HB|25|PNG|10|12|OVS|2027
+Nixon Putt|SR/LK|30|PNG|10|10|OVS|2027
 `;

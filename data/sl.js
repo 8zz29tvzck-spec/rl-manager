@@ -456,7 +456,7 @@ Brad Fash|PR|31|ENG|10|10||2027
 Sam Lisone|PR|33|NZL|10|10|BIG|2027
 ` },
 { id: 'LON', name: "London Broncos", short: "Broncos", region: 'UK', colours: ['#1e3a8a', '#f2c230'], ground: "Plough Lane", rep: 11, players: `
-Morea Morea|FB|25|PNG|10|11||2027
+Morea Morea|FB|25|PNG|10|12||2027
 Elliott Wallis|WG|26|ENG|9|10||2027
 Liam Tindall|WG|26|ENG|9|10||2027
 Connor O'Beirne|FE|25|IRE|9|10||2027
@@ -466,7 +466,7 @@ Sam Davis|HK|27|ENG|9|10||2027
 Emarly Bitungane|PR|29|FRA|9|9||2027
 Jack Croft|SR|27|ENG|9|9||2027
 Siliva Havili|LK|35|TON|10|10||2027
-Fin Glare|SR|24|ENG|8|9||2028
+Finley Glare|HK/HB|23|PNG|9|11||2028
 Sadiq Adebiyi|SR|29|NGR|9|9||2027
 Marcus Stock|PR|27|ENG|9|9||2027
 Jimmy Meadows|HB|27|ENG|9|10|GK|2027
