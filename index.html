@@ -575,6 +575,38 @@ nav#tabs button{position:relative}
 .rev li>span:first-child{display:inline-block;width:1.1em}
 /* ===== Leadership group ===== */
 .lead .sub{display:block}.views li>span:first-child{display:inline-block;width:1.1em}
+/* ===== Swipe controls (swipe.js) ===== */
+/* the browser keeps up-and-down scrolling and pinch zoom; sideways drags come to us */
+:root[data-swipe] #view,:root[data-swipe] .sheet{touch-action:pan-y pinch-zoom}
+#view.swiping>:not(.sticky-cta),#m-main.swiping>*{transform:translateX(var(--sx,0))}
+#toast{pointer-events:none}
+.swiping{user-select:none;-webkit-user-select:none}
+#swipe-pill{position:fixed;top:50%;z-index:30;max-width:60vw;padding:var(--s3) var(--s4);background:var(--card);color:var(--ink);border:2px solid var(--ink);font-weight:700;pointer-events:none;transform:translateY(-50%)}
+#swipe-pill[hidden]{display:none}
+#swipe-pill.right{right:0;border-right:0;border-radius:var(--r) 0 0 var(--r)}#swipe-pill.right::after{content:' ›'}
+#swipe-pill.left{left:0;border-left:0;border-radius:0 var(--r) var(--r) 0}#swipe-pill.left::before{content:'‹ '}
+#swipe-pill.armed{background:var(--ink);color:var(--bg)}
+.swipetip,.touch{display:none}
+@media (pointer:coarse){:root[data-swipe] .swipetip,.touch{display:block}}
+/* two choices: always on screen, so you can see what each direction means */
+.deck{display:grid;gap:var(--s4)}
+.pair{position:sticky;bottom:calc(-1 * var(--s6));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);background:var(--bg);padding:var(--s2) 0 max(var(--s3),env(safe-area-inset-bottom));isolation:isolate}
+.pair button{display:flex;flex-direction:column;gap:var(--s1);min-height:64px;padding:var(--s3);border-radius:var(--r);box-shadow:inset 0 0 0 1.5px var(--ink);transition:background-color 120ms ease,color 120ms ease}
+.pair button:last-child{text-align:right}
+.pair button b{line-height:1.25}
+.pair button:hover{background:var(--card2)}.pair button:active{transform:scale(.98)}
+.pair .dir{font-weight:700;color:var(--sub);line-height:1}
+.pair .toward{background:color-mix(in srgb,var(--ink) calc(var(--p,0) * 22%),var(--bg))}
+.pair .armed,.pair .armed:hover{background:var(--ink);color:var(--bg)}.pair .armed .sub,.pair .armed .dir{color:inherit}
+/* three or more: the row slides over the word that says what will happen */
+.todo li[data-drop]{display:flex}.todo li[data-drop]>button:first-child{flex:1;width:auto}.todo .drop{flex:none;width:44px;justify-content:center}
+.inboxfoot{display:flex;flex-wrap:wrap;gap:0 var(--s5)}
+.pick li.sliding,.todo li.sliding{position:relative;overflow:hidden;isolation:isolate;background:var(--card2)}
+.pick li.sliding::before,.todo li.sliding::before{content:attr(data-hint);position:absolute;inset:0;z-index:0;display:flex;align-items:center;padding-left:var(--s3);font-weight:700}
+.todo li.sliding::before{justify-content:flex-end;padding:0 var(--s3)}
+.todo li.sliding .drop{visibility:hidden}
+.pick li.sliding>button,.todo li.sliding>button:first-child{position:relative;z-index:1;background:var(--bg);border-radius:0}
+.pick li.sliding.armed,.todo li.sliding.armed{background:var(--ink);color:var(--bg)}.pick li.sliding.armed>button,.todo li.sliding.armed>button:first-child{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -583,6 +615,6 @@ nav#tabs button{position:relative}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=20261222014328"></script>
+<script type="module" src="app.js?v=20261222020203"></script>
 </body>
 </html>

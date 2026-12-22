@@ -1,11 +1,12 @@
 // Screens for the transfer market. Pure functions that return markup; app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222014328';
-import { opinions } from './leadui.js?v=20261222014328';
-import * as DL from './deals.js?v=20261222014328';
-import * as SC from './scout.js?v=20261222014328';
-import * as MK from './market.js?v=20261222014328';
-import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222014328';
-import { esc } from './lifeui.js?v=20261222014328';
+import { CONFIG } from './config.js?v=20261222020203';
+import { opinions } from './leadui.js?v=20261222020203';
+import * as DL from './deals.js?v=20261222020203';
+import * as SC from './scout.js?v=20261222020203';
+import * as MK from './market.js?v=20261222020203';
+import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222020203';
+import { esc } from './lifeui.js?v=20261222020203';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222020203';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');
@@ -77,12 +78,12 @@ export function tradeInSheet(W, O, badge) {
   const o = W.mk.tr.find(x => x.id === O.id); if (!o) return `<div class="pc"><h1>${O.msg ? 'Done' : 'Offer gone'}</h1><p>${esc(O.msg || 'They have moved on.')}</p><div class="actions"><button class="btn" data-close="1">Okay</button></div></div>`;
   const p = W.players[o.pid], c = W.clubs[o.from], pr = DL.problems(W, o);
   const row = (q, dir) => `<li><button data-player="${q.id}"><span class="grow"><span class="sub cap">${dir}</span><b>${esc(q.name)}</b><span class="sub">${pline(W, q)} · ${money(q.contract.wage)} to ${q.contract.ends}</span></span><span aria-hidden="true">›</span></button></li>`;
-  return `<div class="pc"><p class="eyebrow">${clubName(W, o.from)} on the phone</p><h1>They want ${esc(p.name)}</h1><p>${esc(o.why)}</p>
+  return `<div class="pc"><div class="deck"><p class="eyebrow">${clubName(W, o.from)} on the phone</p><h1>They want ${esc(p.name)}</h1><p>${esc(o.why)}</p>
   <ul class="pick">${row(p, 'Out')}${o.get.map(id => row(W.players[id], 'In')).join('')}</ul>
   ${o.cash < 0 ? `<p><b>Fee to you: ${money(-o.cash)}</b></p>` : ''}<p class="sub">${o.when === 'now' ? 'Happens straight away' : `Happens at the end of the season`}. Cap room after: <b class="${pr.after < 0 ? 'bad' : ''}">${money(pr.after)}</b>. ${o.n > 1 ? `They want an answer within ${weeks(o.n)}.` : 'They want an answer this week.'}</p>
   ${opinions(W, { in: o.get, out: o.give })}
   ${O.msg ? `<div class="alert" role="status">${esc(O.msg)}</div>` : ''}
-  <div class="actions"><button class="btn" data-act="tradeyes">Accept</button><button class="btn alt" data-act="tradecounter">Ask for more</button><button class="btn alt danger-text" data-act="tradeno">Say no</button></div></div>`;
+  </div><button class="btn alt" data-act="tradecounter">Ask for more</button>${swipeTip()}${pairButtons(['data-act="tradeno"', 'Say no', ''], ['data-act="tradeyes"', 'Accept', ''])}</div>`;
 }
 export function clubPick(W, O, badge) {
   const p = O.give ? W.players[O.give] : null, comp = W.comps.find(c => c.id === W.clubs[W.userClub].comp);

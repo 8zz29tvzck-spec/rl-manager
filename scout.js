@@ -1,9 +1,9 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261222014328';
-import { rng, hash } from './rng.js?v=20261222014328';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261222014328';
-import { rating, squadOf, capInfo } from './club.js?v=20261222014328';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261222020203';
+import { rng, hash } from './rng.js?v=20261222020203';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261222020203';
+import { rating, squadOf, capInfo } from './club.js?v=20261222020203';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

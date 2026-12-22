@@ -1,13 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222014328';
-import { TAC_UI } from './matchui.js?v=20261222014328';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222014328';
-import * as PLAN from './plan.js?v=20261222014328';
-import * as PE from './people.js?v=20261222014328';
-import * as LE from './leaders.js?v=20261222014328';
-import * as SC from './scout.js?v=20261222014328';
-import { moraleLabel, squadOf } from './club.js?v=20261222014328';
+import { CONFIG } from './config.js?v=20261222020203';
+import { TAC_UI } from './matchui.js?v=20261222020203';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222020203';
+import * as PLAN from './plan.js?v=20261222020203';
+import * as PE from './people.js?v=20261222020203';
+import * as LE from './leaders.js?v=20261222020203';
+import * as SC from './scout.js?v=20261222020203';
+import { moraleLabel, squadOf } from './club.js?v=20261222020203';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222020203';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -92,11 +93,14 @@ export function decisionsCard(W) {
   return `<section class="card ev"><h2>Decisions</h2><ul class="todo">${evs.map(e => `<li><button data-event="${e.id}">${esc(e.title)}<span aria-hidden="true">›</span></button></li>`).join('')}</ul>
   <p class="sub">Decisions left alone for two games take a default outcome.</p></section>`;
 }
-export function eventSheet(W, ev) {
-  return `<div class="pc"><p class="eyebrow">Decision</p><h1>${esc(ev.title)}</h1><p>${esc(ev.text)}</p>
-  <ul class="pick">${ev.choices.map(([l, fx], i) => `<li><button data-evc="${ev.id}:${i}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul></div>`;
+export function eventSheet(W, ev, minor) {
+  const wait = minor?.has(ev.kind) ? `<button class="link" data-dismiss="data-event=${ev.id}">Dismiss this one</button>` : '';
+  if (ev.choices.length === 2) return `<div class="pc"><div class="deck"><p class="eyebrow">Decision</p><h1>${esc(ev.title)}</h1><p>${esc(ev.text)}</p></div>
+  ${wait}${swipeTip()}${pairButtons(...ev.choices.map(([l, fx], i) => [`data-evc="${ev.id}:${i}"`, esc(l), esc(fx)]))}</div>`;
+  return `<div class="pc"><p class="eyebrow">Decision</p><h1>${esc(ev.title)}</h1><p>${esc(ev.text)}</p>${ev.choices.length ? swipeTip(1) : ''}
+  <ul class="pick">${ev.choices.map(([l, fx], i) => `<li><button data-evc="${ev.id}:${i}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>${wait}</div>`;
 }
-export const resultSheet = O => `<div class="pc"><p class="eyebrow">Decision made</p><h1>Done</h1><p>${esc(O.text)}</p><div class="actions"><button class="btn" data-close="1">Okay</button></div></div>`;
+export const resultSheet = (O, next) => `<div class="pc"><p class="eyebrow">Decision made</p><h1>Done</h1><p>${esc(O.text)}</p><div class="actions">${next ? `<button class="btn" data-event="${next.id}">Next decision</button><button class="btn alt" data-close="1">Later</button>` : '<button class="btn" data-close="1">Okay</button>'}</div></div>`;
 
 // ---------- player card pieces ----------
 const dotCls = m => (m >= 13 ? 'g' : m >= 10 ? '' : m >= 6 ? 'w' : 'b');
@@ -125,7 +129,7 @@ export function talkSheet(W, p, O) {
   <p class="sub">Morale ${moraleLabel(p.morale)}. ${PE.roleOf(W, p) === 'key' || PE.roleOf(W, p) === 'first' ? 'Expects to play.' : 'Not expecting first grade.'} What you say matters, and so does who you say it to.</p>
   ${O.msg ? (O.ok ? `<section class="card ev" role="status"><p class="good"><b>${esc(O.msg)}</b></p></section>` : `<div class="alert" role="status">${esc(O.msg)}</div>`) : ''}
   ${!can.ok && !O.msg ? `<div class="alert" role="status">${esc(can.why)}</div>` : ''}
-  <ul class="pick">${PE.TALKS.map(([k, l, h]) => `<li><button data-dotalk="${k}" ${!can.ok ? 'disabled' : ''}><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(h)}</span></span></button></li>`).join('')}</ul>
+  ${can.ok ? swipeTip(1) : ''}<ul class="pick">${PE.TALKS.map(([k, l, h]) => `<li><button data-dotalk="${k}" ${!can.ok ? 'disabled' : ''}><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(h)}</span></span></button></li>`).join('')}</ul>
   <div class="actions"><button class="btn alt" data-close="1">Done</button></div></div>`;
 }
 

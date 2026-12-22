@@ -1,10 +1,11 @@
 // Screens for the universe: new-career set-up, storylines, the people around your club, rival coaches and your story.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222014328';
-import * as UNI from './universe.js?v=20261222014328';
-import * as VO from './voices.js?v=20261222014328';
-import * as STORY from './stories.js?v=20261222014328';
-import { esc } from './lifeui.js?v=20261222014328';
+import { CONFIG } from './config.js?v=20261222020203';
+import * as UNI from './universe.js?v=20261222020203';
+import * as VO from './voices.js?v=20261222020203';
+import * as STORY from './stories.js?v=20261222020203';
+import { esc } from './lifeui.js?v=20261222020203';
+import { swipeTip } from './swipe.js?v=20261222020203';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
@@ -24,7 +25,7 @@ export function dealSheet(W, O) {
   return `<div class="pc"><p class="eyebrow">${first ? 'Day one' : 'The boardroom'}</p><h1>${first ? `Welcome to ${esc(W.clubs[W.userClub].name)}` : `${esc(ch.n)} wants a plan`}</h1>
   ${first && b ? `<section class="card ev"><h2>${esc(b[0])}</h2><p>${esc(VO.briefText(W))}</p></section>` : ''}
   <section class="card"><h2>${esc(ch.n)}, chair</h2><p><b>${esc(C[0])}.</b> ${esc(C[1])}</p><p>“Every coach promises something. What are you promising me?”</p></section>
-  <ul class="pick press">${O.opts.map((d, i) => `<li><button data-deal="${i}"><span class="grow"><b>${esc(d.t)}</b><span class="sub">Keep it: board confidence +${VO.DEALS[d.k].up}. Miss it: −${VO.DEALS[d.k].down}.</span></span></button></li>`).join('')}</ul>
+  ${swipeTip(1)}<ul class="pick press">${O.opts.map((d, i) => `<li><button data-deal="${i}"><span class="grow"><b>${esc(d.t)}</b><span class="sub">Keep it: board confidence +${VO.DEALS[d.k].up}. Miss it: −${VO.DEALS[d.k].down}.</span></span></button></li>`).join('')}</ul>
   <p class="sub">This is separate from the board's goal for the ladder. Choose once; it stands until it is done or time runs out.</p></div>`;
 }
 

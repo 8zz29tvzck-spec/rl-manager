@@ -8,6 +8,12 @@ This is the standalone web version, laid out for desktop and tablet browsers in 
 
 Each new career rolls its own seed. That decides the draw, hidden player potential, how each club drifts from year to year, the season's theme, rival coaches and their styles, the state of the club you walk into, and which storylines you meet. The start screen has three settings: True to life, Unpredictable and Anything goes. Rival coaches, chairs, journalists and supporters are invented people.
 
+## Swipes and the inbox
+
+On touch screens, swipe sideways to move between pages, swipe towards one of two choices, or slide one of several choices to the right. Every swipe ends by clicking a button that is on screen, and More has an off switch. Put `data-noswipe` on anything that needs its own drag. Gestures live in `swipe.js`.
+
+The inbox splits into what needs an answer and what can wait. Anything that can wait can be dismissed and brought back. The rules are `VITAL` and `MINOR` in `app.js`.
+
 ## Data is estimated
 
 **Market.** Final-year players can talk to rivals from 1 November of the year before their deal ends (1 December in the UK). Every player has an agent (invented people) with their own style and a memory of how you treat them. Rivals bid against you over several weeks. Clubs can agree early releases and swaps, with cash or shared wages, until the mid-season deadline. Rules live in `deals.js`, screens in `dealui.js`.
