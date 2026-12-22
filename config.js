@@ -69,6 +69,9 @@ export const CONFIG = {
     oop: 0.014, // match sharpness lost per point of out-of-position penalty
   },
   // Hints (guide.js): weeks before the first, weeks between them, and how many can be passed over before the gap doubles
+  // salary cap plans: share of a player's worth asked as a fee, wage shares you may keep paying, smallest pay cut worth a deal,
+  // extra weight on thin positions and leaders, cost of each extra move, moves compared, longest plan
+  capfix: { fee: 0.35, eat: [0, 0.25, 0.5], minCut: 10000, thin: 1.5, leader: 1.3, fuss: 40000, pool: 45, max: 8 },
   guide: { first: 1, gap: 3, patience: 3 },
   // Mentoring groups (mentors.js)
   mentor: {

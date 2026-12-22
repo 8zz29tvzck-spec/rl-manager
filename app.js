@@ -1,52 +1,54 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222121259';
-import { buildWorld } from './world.js?v=20261222121259';
-import { resetIds } from './gen.js?v=20261222121259';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222121259';
-import * as UNI from './universe.js?v=20261222121259';
-import * as VO from './voices.js?v=20261222121259';
-import * as STORY from './stories.js?v=20261222121259';
-import * as SU from './storyui.js?v=20261222121259';
-import * as DL from './deals.js?v=20261222121259';
-import * as DU from './dealui.js?v=20261222121259';
-import * as LE from './leaders.js?v=20261222121259';
-import * as LDU from './leadui.js?v=20261222121259';
-import * as SV from './save.js?v=20261222121259';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222121259';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222121259';
-import * as LOOP from './loop.js?v=20261222121259';
-import * as MK from './market.js?v=20261222121259';
-import * as CR from './career.js?v=20261222121259';
-import * as MU from './matchui.js?v=20261222121259';
-import * as HL from './replay.js?v=20261222121259';
-import * as SND from './sound.js?v=20261222121259';
-import * as HK from './hooks.js?v=20261222121259';
-import * as SC from './scout.js?v=20261222121259';
-import * as REP from './rep.js?v=20261222121259';
-import * as PLAN from './plan.js?v=20261222121259';
-import * as LU from './lifeui.js?v=20261222121259';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222121259';
-import * as PLE from './people.js?v=20261222121259';
-import * as MED from './medical.js?v=20261222121259';
-import * as XP from './expansion.js?v=20261222121259';
-import * as JOBS from './jobs.js?v=20261222121259';
-import * as WORKS from './works.js?v=20261222121259';
-import * as STAFF from './staff.js?v=20261222121259';
-import * as DG from './delegate.js?v=20261222121259';
-import * as PR from './press.js?v=20261222121259';
-import * as SS from './simstop.js?v=20261222121259';
-import * as IMP from './impact.js?v=20261222121259';
-import * as GUIDE from './guide.js?v=20261222121259';
-import * as MG from './mentors.js?v=20261222121259';
-import * as MGU from './mentorui.js?v=20261222121259';
-import * as PT from './positions.js?v=20261222121259';
-import * as PTU from './posui.js?v=20261222121259';
-import * as IMU from './impactui.js?v=20261222121259';
-import * as DOF from './director.js?v=20261222121259';
-import * as DOFU from './directorui.js?v=20261222121259';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222121259';
-import * as MEDIA from './media.js?v=20261222121259';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222121259';
+import { CONFIG, LABEL } from './config.js?v=20261222125416';
+import { buildWorld } from './world.js?v=20261222125416';
+import { resetIds } from './gen.js?v=20261222125416';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222125416';
+import * as UNI from './universe.js?v=20261222125416';
+import * as VO from './voices.js?v=20261222125416';
+import * as STORY from './stories.js?v=20261222125416';
+import * as SU from './storyui.js?v=20261222125416';
+import * as DL from './deals.js?v=20261222125416';
+import * as DU from './dealui.js?v=20261222125416';
+import * as LE from './leaders.js?v=20261222125416';
+import * as LDU from './leadui.js?v=20261222125416';
+import * as SV from './save.js?v=20261222125416';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222125416';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222125416';
+import * as LOOP from './loop.js?v=20261222125416';
+import * as MK from './market.js?v=20261222125416';
+import * as CR from './career.js?v=20261222125416';
+import * as MU from './matchui.js?v=20261222125416';
+import * as HL from './replay.js?v=20261222125416';
+import * as SND from './sound.js?v=20261222125416';
+import * as HK from './hooks.js?v=20261222125416';
+import * as SC from './scout.js?v=20261222125416';
+import * as REP from './rep.js?v=20261222125416';
+import * as PLAN from './plan.js?v=20261222125416';
+import * as LU from './lifeui.js?v=20261222125416';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222125416';
+import * as PLE from './people.js?v=20261222125416';
+import * as MED from './medical.js?v=20261222125416';
+import * as XP from './expansion.js?v=20261222125416';
+import * as JOBS from './jobs.js?v=20261222125416';
+import * as WORKS from './works.js?v=20261222125416';
+import * as STAFF from './staff.js?v=20261222125416';
+import * as DG from './delegate.js?v=20261222125416';
+import * as PR from './press.js?v=20261222125416';
+import * as SS from './simstop.js?v=20261222125416';
+import * as IMP from './impact.js?v=20261222125416';
+import * as CF from './capfix.js?v=20261222125416';
+import * as CFU from './capui.js?v=20261222125416';
+import * as GUIDE from './guide.js?v=20261222125416';
+import * as MG from './mentors.js?v=20261222125416';
+import * as MGU from './mentorui.js?v=20261222125416';
+import * as PT from './positions.js?v=20261222125416';
+import * as PTU from './posui.js?v=20261222125416';
+import * as IMU from './impactui.js?v=20261222125416';
+import * as DOF from './director.js?v=20261222125416';
+import * as DOFU from './directorui.js?v=20261222125416';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222125416';
+import * as MEDIA from './media.js?v=20261222125416';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222125416';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -183,8 +185,7 @@ function allItems() {
     ...bids.map(p => { const x = DL.warOf(W, p.id); return { cat: 'Bidding', t: x ? `${p.name}: ${DL.whereYouStand(W, x)[0] === 'lead' ? 'you are in front' : `${W.clubs[p.offer.clubId].short} offer ${money(p.offer.wage)}`}. ${x.n} week${x.n === 1 ? '' : 's'} left.` : `${W.clubs[p.offer.clubId].short} want ${p.name}.`, a: `data-race="${p.id}"`, k: x?.n <= 1 ? 'last' : '' }; }), // a dismissed race comes back in its final week
     W.phase === 'post' && lastMine.length ? [`${lastMine.slice(0, 2).map(p => p.name).join(' and ')} can talk to rivals from ${DL.openDay(W)}. Extend now if you want to keep them.`, null, null, null, 'Contracts', 'data-tab="scout"'] : null,
     ...issues.slice(0, 3).map(t => [t, 'team', null, null, 'Team sheet']),
-    cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club', null, null, 'Salary cap'] : null,
-    nxt.room < 0 ? [`Next season you're ${money(-nxt.room)} over the cap.`, 'club', null, null, 'Salary cap'] : null,
+    CF.short(W).any ? { cat: 'Salary cap', t: `You're ${CFU.headline(W, CF.short(W))}. See ways to fix it.`, a: 'data-act="capfix"' } : null,
     exp.length ? [`${exp.length} player${exp.length > 1 ? 's' : ''} off contract with no decision yet. Re-sign or tell them they're not staying.`, 'club', null, null, 'Contracts', null, W.phase === 'post' ? 'post' : ''] : null,
     ...MED.untreated(W, inj).map(p => [`${p.name} (${p.injury.type}, ${p.injury.weeks}w) needs a treatment plan.`, null, p.id, null, 'Medical']),
     ...JOBS.ensure(W).offers.map(o => [`${W.clubs[o.c].name} have offered you their head coach job.`, null, null, 'jobs', 'Job offer']),
@@ -488,7 +489,8 @@ function viewClub() {
   <section class="card cap"><div class="capnum"><b class="${cap.room < 0 ? 'bad' : ''}">${money(Math.abs(cap.room))}</b><span>${cap.room < 0 ? 'over the cap' : 'room under the cap'}</span></div>
    <div class="bar" role="img" aria-label="${Math.round(pct)}% of the cap used"><i style="width:${pct}%"></i></div>
    <dl class="kv3"><div><dt>Top ${cap.topMax} spend</dt><dd>${money(cap.spend)}</dd></div><div><dt>Salary cap</dt><dd>${money(cap.cap)}</dd></div><div><dt>Top ${cap.topMax} list</dt><dd>${cap.topCount}/${cap.topMax}</dd></div></dl>
-   <p class="sub">Development and reserve-grade players sit outside the cap.</p></section>
+   <p class="sub">Development and reserve-grade players sit outside the cap.</p>
+   ${CF.short(W).any ? `<div class="alert" role="status">You're ${CFU.headline(W, CF.short(W))}. You can't add to your wages until it's fixed.</div><div class="actions">${CFU.button}</div>` : ''}</section>
   ${DOFU.card(W)}
   <section class="card"><h2>Next season</h2><dl class="kv3"><div><dt>Committed</dt><dd>${money(nxt.spend)}</dd></div><div><dt>Room</dt><dd class="${nxt.room < 0 ? 'bad' : ''}">${money(nxt.room)}</dd></div><div><dt>Top list</dt><dd>${nxt.topCount}/${nxt.topMax}</dd></div></dl>
    <p class="sub">Deals that run past ${W.season}, re-signings and players who've agreed to join you.</p>
@@ -1061,6 +1063,8 @@ function overlay() {
   if (O.kind === 'posn') return wrapSheet(PTU.sheet(W, W.players[O.id]));
   if (O.kind === 'poslist') return wrapSheet(PTU.squadSheet(W));
   if (O.kind === 'impact') return wrapSheet(IMU.sheet(W, O.e));
+  if (O.kind === 'capfix') return wrapSheet(CFU.sheet(W, O));
+  if (O.kind === 'capdone') return wrapSheet(CFU.doneSheet(W, O));
   if (O.kind === 'director') return wrapSheet(DOFU.sheet(W));
   if (O.kind === 'signoff') return wrapSheet(DOFU.askSheet(W, O));
   if (O.kind === 'trade') return wrapSheet(DU.tradeSheet(W, O, badge));
@@ -1300,6 +1304,9 @@ function act(name) {
   if (name === 'agents') { O = { kind: 'agents' }; render(); return; }
   if (name === 'tradeclub') { O = { kind: 'tradeclub' }; render(); return; }
   if (name === 'bid') { const r = DL.bid(W, W.players[O.id], O.wage, O.years, O.pitch); O.msg = r.msg; O.ok = r.ok; O.done = !!r.done; if (r.done) news(r.msg); persist(); render(); return; }
+  if (name === 'capfix') { O = { kind: 'capfix', keep: [], plans: CF.plans(W) }; render(); return; }
+  if (name === 'capkeepclear') { O.keep = []; O.plans = CF.plans(W); render(); return; }
+  if (name === 'capundo') { loadSave(JSON.parse(O.was)); persist(); O = { kind: 'capfix', keep: [], plans: CF.plans(W) }; toast('Undone. Everyone is back.'); render(); return; }
   if (name === 'director') { O = { kind: 'director', back: O }; render(); return; }
   if (name === 'pullout') { DL.withdraw(W, W.players[O.id]); O.msg = 'You are out of the race.'; O.ok = false; persist(); render(); return; }
   if (name === 'proposetrade') { const r = DL.propose(W, O.d); Object.assign(O, { msg: r.msg, ok: r.ok, done: !!r.done, counter: r.counter || null }); if (r.done) { news(r.msg); O.d = DL.blankDeal(O.d.from); } persist(); render(); return; }
@@ -1536,17 +1543,22 @@ document.addEventListener('click', e => {
   else if (d.jobcomp !== undefined) S.jobComp = d.jobcomp;
   else if (d.promote) { const r = SC.promoteJunior(W, W.players[d.promote]); toast(r.msg); if (r.ok) news(r.msg); persist(); }
   else if (d.sort) S.sort = { k: d.sort, d: S.sort.k === d.sort ? -S.sort.d : (d.sort === 'name' ? 1 : -1) };
-  else if (d.player) O = { kind: 'player', id: d.player, back: ['impact', 'round', 'evres', 'simres', 'leadmeet', 'director'].includes(O?.kind) ? O : null };
+  else if (d.player) O = { kind: 'player', id: d.player, back: ['impact', 'round', 'evres', 'simres', 'leadmeet', 'director', 'capdone'].includes(O?.kind) ? O : null };
   else if (d.close && O?.pick) O.pick = null;
   else if (d.close) { if (O?.kind === 'sacked' || O?.kind === 'press') return; O = O?.back || null; }
   else if (d.slot) O = { kind: 'slot', i: +d.slot };
   else if (d.choose) { const sh = club().sheet, i = O.i, j = sh.indexOf(d.choose); if (j >= 0) sh[j] = sh[i]; sh[i] = d.choose; O = null; persist(); }
   else if (d.offer) O = { kind: 'offer', id: d.offer, back: O?.kind === 'player' ? O : null };
   else if (d.step) { const f = CONFIG.finance[club().fk || W.players[O.id].gender], inc = curStep() * (f.starWage > 500000 ? 5 : 1); O.wage = Math.max(f.minWage, O.wage + (+d.step) * inc); O.msg = ''; }
+  else if (d.capkeep) { O.keep.push(d.capkeep); O.plans = CF.plans(W, O.keep); scrollTo(0, 0); }
+  else if (d.capdo) {
+    const plan = O.plans.list[+d.capdo], was = JSON.stringify(SV.pack(W)), [r, imp] = IMP.track(W, 'Salary cap moves', weekLabel(), () => CF.apply(W, plan));
+    r.said.forEach(news); O = { kind: 'capdone', ...r, imp, was }; persist();
+  }
   else if (d.release) {
-    const p = W.players[d.release], pay = Math.round(p.contract.wage * Math.max(1, p.contract.ends - W.season + 1) * 0.5);
+    const p = W.players[d.release], pay = CF.releaseCost(W, p);
     ask(`Release ${p.name}?`, `The club pays out about ${money(pay)} to end the deal early, and the wage comes off your cap.`, 'Release player',
-      () => { release(W, p); news(`${p.name} has been released.`); const sh = club().sheet, k = sh.indexOf(p.id); if (k >= 0) sh[k] = null; toast(`${p.name} released.`); persist(); render(); }, true);
+      () => { CF.letGo(W, p); news(`${p.name} has been released.`); toast(`${p.name} released.`); persist(); render(); }, true);
   }
   else if (d.more !== undefined) {
     if (d.more === 'export') { O = { kind: 'export' }; SV.exportString(SV.pack(W)).then(t => { if (O?.kind === 'export') { O.text = t; render(); } }); }

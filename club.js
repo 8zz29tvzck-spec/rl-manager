@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222121259';
-import { CONFIG } from './config.js?v=20261222121259';
-import * as STAFF from './staff.js?v=20261222121259';
-import { rng } from './rng.js?v=20261222121259';
-import { rateAt } from './gen.js?v=20261222121259';
-import { pers, noteMood } from './pers.js?v=20261222121259';
+import { past } from './universe.js?v=20261222125416';
+import { CONFIG } from './config.js?v=20261222125416';
+import * as STAFF from './staff.js?v=20261222125416';
+import { rng } from './rng.js?v=20261222125416';
+import { rateAt } from './gen.js?v=20261222125416';
+import { pers, noteMood } from './pers.js?v=20261222125416';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -55,7 +55,7 @@ export function assignWages(w, only) {
 }
 
 // Wages a club still pays for players it has traded away (deals.js) count on its cap until the old deal runs out.
-export const deadCap = (w, id, season) => (w.mk?.dead || []).reduce((s, d) => s + (d.c === id && d.ends >= season ? d.amt : 0), 0);
+export const deadCap = (w, id, season) => (w.mk?.dead || []).reduce((s, d) => s + (d.c === id && d.ends >= season && (d.from || 0) <= season ? d.amt : 0), 0);
 // Owners who cleared your debt keep the wage bill down for a season (works.js).
 const squeeze = (w, id, y) => (id === w.userClub && w.fin?.club === id && w.fin.squeeze?.s === y ? w.fin.squeeze.v : 0);
 export function capInfo(w, clubId) {
@@ -123,7 +123,9 @@ export function offer(w, p, wage, years) {
   } else {
     const cap = capInfo(w, p.contract.clubId);
     const extra = wage - (counts(p) ? p.contract.wage : 0);
-    if (cap.room - extra < 0) return { ok: false, msg: `That puts you ${money(extra - cap.room)} over the cap.` };
+    if (extra > 0 && cap.room - extra < 0) return { ok: false, msg: `That puts you ${money(extra - cap.room)} over the cap.` };
+    const nx = capNext(w, p.contract.clubId); // the new wage runs on, so next season has to hold it too
+    if (extra > 0 && nx.room - extra < 0) return { ok: false, msg: `That puts you ${money(extra - nx.room)} over next season's cap.` };
   }
   const slack = p.morale >= CONFIG.morale.base ? F.acceptSlack : 0;
   if (wage < a.wage * (1 - slack)) return { ok: false, msg: `${p.name.split(' ')[0]}'s manager says no. They want about ${money(a.wage)} a season.` };

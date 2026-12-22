@@ -1,16 +1,16 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261222121259';
-import { rng } from './rng.js?v=20261222121259';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222121259';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222121259';
-import { pers, px, mood } from './pers.js?v=20261222121259';
-import { nameFor } from './gen.js?v=20261222121259';
-import { coming, signedFor } from './expansion.js?v=20261222121259';
-import * as CR from './career.js?v=20261222121259';
-import * as UNI from './universe.js?v=20261222121259';
-import * as LE from './leaders.js?v=20261222121259';
+import { CONFIG } from './config.js?v=20261222125416';
+import { rng } from './rng.js?v=20261222125416';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222125416';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222125416';
+import { pers, px, mood } from './pers.js?v=20261222125416';
+import { nameFor } from './gen.js?v=20261222125416';
+import { coming, signedFor } from './expansion.js?v=20261222125416';
+import * as CR from './career.js?v=20261222125416';
+import * as UNI from './universe.js?v=20261222125416';
+import * as LE from './leaders.js?v=20261222125416';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -76,7 +76,7 @@ export function wants(w, p) {
 export const topWants = (w, p) => Object.entries(wants(w, p)).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
 const standing = (w, id) => memo(w, `st${id}`, () => { if (w.clubs[id].joins) return MK.newClub.stand; const comp = w.comps.find(c => c.id === w.clubs[id].comp); const all = comp.clubs.map(x => CR.strength(w, x)).sort((a, b) => b - a), me = CR.strength(w, id); return 1 - all.findIndex(x => x <= me) / Math.max(1, all.length - 1); }); // 1 = strongest squad in the league
 const depthAt = (w, id, p) => squadOf(w, id).filter(q => q.id !== p.id && q.contract.grade === 'top30' && q.pos.some(x => p.pos.includes(x)) && rating(q) > rating(p)).length;
-const spots = p => (['WG', 'CE', 'SR'].includes(p.pos[0]) ? 2 : p.pos[0] === 'PR' ? 4 : 1);
+export const spots = p => (['WG', 'CE', 'SR'].includes(p.pos[0]) ? 2 : p.pos[0] === 'PR' ? 4 : 1);
 // Would they start there? 1 = walks in, 0 = stuck behind others.
 const roleAt = (w, id, p) => clamp(1 - depthAt(w, id, p) / (spots(p) + 1), 0, 1);
 // How good an offer looks to the player, in per cent of market wage.
@@ -365,7 +365,13 @@ export function problems(w, d) {
   }
   const inW = get.reduce((s, p) => s + Math.max(minWage(w.clubs[me]), r5((cons[p.id].wage || 0) - p.contract.wage * d.keep)), 0), eat = give.reduce((s, p) => s + p.contract.wage * d.eat, 0), outW = give.filter(p => p.contract.grade === 'top30').reduce((s, p) => s + p.contract.wage, 0);
   const cap = now ? capInfo(w, me) : capNext(w, me), after = cap.room - inW - eat + outW, list = cap.topCount + get.length - give.filter(p => p.contract.grade === 'top30').length;
-  if (after < 0 && get.length) out.push(`That puts you ${money(-after)} over the cap.`);
+  // a deal that eases the cap is fine even while you are over it
+  if (after < 0 && after < cap.room && get.length) out.push(`That puts you ${money(-after)} over the cap.`);
+  if (now && get.length) { // wages that run on count next season too
+    const on = p => p.contract.ends > w.season && !p.next, nx = capNext(w, me).room;
+    const then = nx - get.filter(on).reduce((s, p) => s + Math.max(minWage(w.clubs[me]), r5((cons[p.id].wage || 0) - p.contract.wage * d.keep)), 0) + give.filter(p => on(p) && p.contract.grade === 'top30').reduce((s, p) => s + p.contract.wage * (1 - d.eat), 0);
+    if (then < 0 && then < nx) out.push(`That puts you ${money(-then)} over next season's cap.`);
+  }
   if (list > cap.topMax) out.push(`Your top ${cap.topMax} list is full.`);
   if (d.cash > feesLeft(w)) out.push(`The board allows ${money(feeLimit(w))} a year in transfer fees, and you have ${money(feesLeft(w))} left.`);
   if (d.cash > 0 && (w.fin?.bal || 0) < d.cash) out.push(`You only have ${money(Math.max(0, w.fin?.bal || 0))} in the bank.`);

@@ -1,11 +1,11 @@
 // Applying for other coaching jobs. State lives in w.pl.jobs so saves need no new fields.
-import { vacant, past } from './universe.js?v=20261222121259';
-import { CONFIG } from './config.js?v=20261222121259';
-import { rng } from './rng.js?v=20261222121259';
-import { squadOf, rating } from './club.js?v=20261222121259';
-import { ladderOf, posIn } from './season.js?v=20261222121259';
-import { ensurePl } from './pers.js?v=20261222121259';
-import * as CR from './career.js?v=20261222121259';
+import { vacant, past } from './universe.js?v=20261222125416';
+import { CONFIG } from './config.js?v=20261222125416';
+import { rng } from './rng.js?v=20261222125416';
+import { squadOf, rating } from './club.js?v=20261222125416';
+import { ladderOf, posIn } from './season.js?v=20261222125416';
+import { ensurePl } from './pers.js?v=20261222125416';
+import * as CR from './career.js?v=20261222125416';
 
 const PLAYABLE = ['NRL', 'NRLW', 'SL', 'CH'];
 const TIER = { NRL: 12, SL: 0, NRLW: 2, CH: -14 };
