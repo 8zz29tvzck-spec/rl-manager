@@ -1,20 +1,20 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261222131138';
-import { rng } from './rng.js?v=20261222131138';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS, EVENTS, AFTER } from './data/prolife.js?v=20261222131138';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261222131138';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222131138';
-import { createMatch, step, input, summary } from './engine.js?v=20261222131138';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222131138';
-import { advanceYear } from './world.js?v=20261222131138';
-import { inSeasonDev } from './dev.js?v=20261222131138';
-import { marketWeek, needs } from './market.js?v=20261222131138';
-import { lastRound, promotion } from './loop.js?v=20261222131138';
-import * as UNI from './universe.js?v=20261222131138';
-import * as CR from './career.js?v=20261222131138';
-import * as REP from './rep.js?v=20261222131138';
+import { CONFIG, ATTRS } from './config.js?v=20261222131752';
+import { rng } from './rng.js?v=20261222131752';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS, EVENTS, AFTER } from './data/prolife.js?v=20261222131752';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261222131752';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222131752';
+import { createMatch, step, input, summary } from './engine.js?v=20261222131752';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222131752';
+import { advanceYear } from './world.js?v=20261222131752';
+import { inSeasonDev } from './dev.js?v=20261222131752';
+import { marketWeek, needs } from './market.js?v=20261222131752';
+import { lastRound, promotion } from './loop.js?v=20261222131752';
+import * as UNI from './universe.js?v=20261222131752';
+import * as CR from './career.js?v=20261222131752';
+import * as REP from './rep.js?v=20261222131752';
 
 const C = CONFIG.pro;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'], MENT = Object.keys(CONFIG.groups.Mental);
@@ -64,7 +64,7 @@ export function create(w, d) {
   const p = { id: 'pro', name: `${d.first} ${d.last}`, nat: 'AUS', gender: d.g, age: 18, pos: [d.pos], heightCm: b.heightCm, weightKg: b.weightKg - 5, attr: {}, pa: 15, tags: [], form: 10, morale: 14, fitness: 100, contract: { clubId: 'FA', ends: w.season, grade: 'dev', wage: 0 }, isFiller: false, isRegen: false, real: false, injury: null, susp: null, history: [], ss: null, next: null, offer: null };
   w.players.pro = p; sync(w); REP.ensureRep(w).st.pro = d.state;
   const her = [d.mum, d.dad].map(x => x.nat).find(n => !['AUS', 'IND'].includes(n)); if (her) P.her = her;
-  const h = homeText(d.dad); say(w, `Signed by nobody yet. ${d.town} junior, ${CONFIG.positions[d.pos].toLowerCase()}, 18 years old.`);
+  const h = homeText(d.dad); say(w, `${d.town} junior, ${CONFIG.positions[d.pos].toLowerCase()}, 18 years old.`);
   P.offers = firstOffers(w); return p;
 }
 const freshSeason = () => ({ rg: 0, rt: 0, rrs: 0, ms: [0, 0] });
@@ -169,7 +169,7 @@ export function startMatch(w) {
 export const attrAvg = (w, keys) => { const p = me(w); return keys.reduce((s, k) => s + p.attr[k], 0) / keys.length; };
 export function chance(w, M, mo, ch) {
   const m = M.m, p = me(w), opp = m.t[1 - M.side].on.filter(Boolean).map(id => rating(m.P[id])), lvl = opp.reduce((a, b) => a + b, 0) / (opp.length || 1), s = m.ps.pro;
-  return clamp(C.base[mo.on] + (attrAvg(w, ch[1]) - lvl - ch[2]) * C.slope + ((p.form ?? 10) - 10) * 0.012 + (p.morale - 12) * 0.005 - Math.max(0, 80 - (s?.cond ?? 80)) * 0.002, 0.05, 0.93);
+  return clamp(C.base[mo.on] + (attrAvg(w, ch[1]) - lvl - ch[2]) * C.slope + ((p.form ?? 10) - 10) * 0.012 + (p.morale - 12) * 0.005 - Math.max(0, 80 - (s?.cond ?? 80)) * 0.002 - (mo.on === 'd' ? 0 : (s?.tries || 0) * C.marked) - (ch[3] === 'try' ? C.tryTax : 0), 0.05, 0.93);
 }
 // Plays on until you are in the thick of it (returns the moment) or it is full-time (returns null).
 export function toMoment(w, M) {
@@ -298,7 +298,8 @@ export const attrName = a => { for (const g of Object.values(CONFIG.groups)) if 
 // What a choice touches, without saying which way it will go.
 export function hint(e) {
   const k = new Set(); for (const x of [e, e.bad || {}]) for (const y of Object.keys(x)) { if (NAMES[y]) k.add(NAMES[y].toLowerCase()); if (y === 'att' || y === 'cap') Object.keys(x[y]).forEach(a => k.add(attrName(a).toLowerCase())); if (y === 'miss' || y === 'inj' || y === 'sus') k.add('games'); }
-  const risk = e.need ? `Needs ${attrName(e.need[0]).toLowerCase()}. ` : e.p != null ? 'A risk. ' : ''; return risk + (k.size ? cap1([...k].slice(0, 4).join(', ')) : 'No change');
+  const risk = e.need ? `Needs ${attrName(e.need[0]).toLowerCase()}. ` : e.p != null ? 'A risk. ' : ''; const ban = Math.max(e.sus || 0, e.bad?.sus || 0); if (ban >= 6) { k.delete('games'); return `${risk}${e.sus ? 'A' : 'Could mean a'} ban of ${ban} weeks`; }
+  return risk + (k.size ? cap1([...k].slice(0, 4).join(', ')) : 'No change');
 }
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 export function choose(w, i) {
@@ -331,6 +332,8 @@ export function answerAfter(w, i) { const x = w.pro.q.shift(), a = AFTER[x.id][1
 // Finishes the week after your game (or without one). Returns { news } and may put choices in w.pro.q.
 export const endWeek = w => indexed(w, () => endWeekNow(w));
 const without = (w, fn) => { const p = w.players.pro; delete w.players.pro; reindex(w); try { return fn(); } finally { w.players.pro = p; reindex(w); } };
+// Your own game is already played, so the other games must not pick you.
+function offField(w, fn) { const p = me(w), was = p.susp; p.susp = was || { weeks: 1 }; try { return fn(); } finally { p.susp = was; } }
 function endWeekNow(w) {
   const P = w.pro, p = me(w), pre = w.phase === 'pre', role = P.played ? P.role : 'out';
   const heads = L => { for (const t of L || []) P.media.unshift({ s: w.season, r: when(w), t }); P.media.length = Math.min(P.media.length, 40); };
@@ -339,7 +342,7 @@ function endWeekNow(w) {
     weekTick(w); train(w, 'start'); bump(w, { body: 3 });
     if (w.week > CONFIG.season.preWeeks) { w.phase = 'season'; w.round = 1; }
   } else if (w.phase === 'season' || w.phase === 'finals') {
-    const fin = w.phase === 'finals', results = fin ? simFinalsWeek(w, false) : simRound(w, false);
+    const fin = w.phase === 'finals', results = offField(w, () => (fin ? simFinalsWeek(w, false) : simRound(w, false)));
     if (!fin) { heads(UNI.worldWeek(w, results, { ladder, strength: CR.strength }).media); const o0 = capsOf(w), rp = REP.repWeek(w); heads(rp.media); repNews(w, o0); }
     weekTick(w); train(w, role);
     if (!fin && w.round % CONFIG.dev.tickEvery === 0) without(w, () => inSeasonDev(w));
@@ -410,7 +413,7 @@ function newSeasonNow(w) {
 // ---------- how you are remembered ----------
 export function legacy(w) {
   const P = w.pro, p = me(w), v = Math.round(P.tot.g * 0.5 + P.tot.t * 0.6 + P.caps.o * 5 + P.caps.t * 3 + P.titles * 25 + P.aw.filter(a => /player of the year/.test(a.t)).length * 18 + P.aw.length * 4 + (P.f.captain ? 10 : 0) + P.st.fans * 0.2);
-  const tier = v >= 420 ? 'Immortal' : v >= 300 ? 'Hall of famer' : v >= 200 ? 'Club legend' : v >= 120 ? 'First-grade regular' : v >= 50 ? 'Honest toiler' : 'What might have been';
+  const tier = v >= 500 && P.caps.o + P.caps.t >= 8 ? 'Immortal' : v >= 340 ? 'Hall of famer' : v >= 210 ? 'Club legend' : v >= 120 ? 'First-grade regular' : v >= 50 ? 'Honest toiler' : 'What might have been';
   return { v, tier };
 }
 export const NEXT = { coaching: 'You move into coaching, starting with the under-16s.', media: 'You join the commentary team and never stop talking.', trade: 'You build houses, and one very good table.' };

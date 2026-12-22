@@ -1,9 +1,9 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261222131138';
-import { posWeights, rateAt } from './gen.js?v=20261222131138';
-import { rng } from './rng.js?v=20261222131138';
-import * as STAFF from './staff.js?v=20261222131138';
-import { pers } from './pers.js?v=20261222131138';
+import { CONFIG, ATTRS } from './config.js?v=20261222131752';
+import { posWeights, rateAt } from './gen.js?v=20261222131752';
+import { rng } from './rng.js?v=20261222131752';
+import * as STAFF from './staff.js?v=20261222131752';
+import { pers } from './pers.js?v=20261222131752';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];

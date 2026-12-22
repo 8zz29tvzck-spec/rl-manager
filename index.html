@@ -669,6 +669,7 @@ input[type=file]{width:100%;min-height:44px;font:inherit}
 input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:44px;padding:0 var(--s4);margin-right:var(--s3);border:1px solid var(--ink);border-radius:var(--r);background:transparent;color:var(--ink)}
 /* ===== Be a pro ===== */
 body.pro nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.pro #toast{top:auto;bottom:calc(132px + env(safe-area-inset-bottom))}body.pro.onboard .sticky-cta{bottom:0;padding-bottom:calc(var(--s2) + env(safe-area-inset-bottom))}body.pro.onboard main{padding-bottom:96px}body.pro .filebtn{text-align:center}
 .center{text-align:center}.lead{font-size:18px;line-height:1.45;text-wrap:pretty}
 .proname{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}.proname label{font-size:14px;font-weight:600;color:var(--sub)}
 .proname input{display:block;width:100%;min-height:48px;margin-top:var(--s1);padding:0 var(--s3);font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
@@ -687,7 +688,7 @@ body.pro nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .feedp li{display:grid;grid-template-columns:40px 1fr}.feedp li.mine{font-weight:700}tr.mine{background:color-mix(in srgb,var(--club) 14%,transparent)}
 .feels{display:grid;gap:var(--s2);margin-bottom:var(--s2)}.feels>div,.skill{display:grid;grid-template-columns:110px 1fr 40px;gap:var(--s3);align-items:center}.skill{grid-template-columns:140px 1fr 40px;padding:5px 0;font-size:15px}.feels b,.skill b{text-align:right;font-variant-numeric:tabular-nums}
 .pmeter,.pbar{position:relative;display:block;height:8px;border-radius:4px;background:var(--card2)}.pmeter>i,.pbar>i{display:block;height:100%;border-radius:4px;background:var(--ink)}.pmeter.good>i{background:var(--good)}.pmeter.bad>i{background:var(--bad)}
-.pbar>u{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;background:var(--accent);border-radius:2px}
+.pbar>u{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;background:var(--warn);border-radius:2px}
 .tag.role{font-size:13px;padding:2px var(--s2)}.tag.role.start{color:var(--good)}.tag.role.reserve,.tag.role.out{color:var(--warn)}
 .filebtn{position:relative;display:grid;place-items:center;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 </style>
@@ -698,6 +699,6 @@ body.pro nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261222131138"></script>
+<script type="module" src="boot.js?v=20261222131752"></script>
 </body>
 </html>
