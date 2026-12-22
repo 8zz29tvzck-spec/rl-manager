@@ -1,13 +1,13 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261222125416';
-import * as STAFF from './staff.js?v=20261222125416';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222125416';
-import { COACH } from './playbook.js?v=20261222125416';
-import { CONFIG } from './config.js?v=20261222125416';
-import { rng } from './rng.js?v=20261222125416';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222125416';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222125416';
-import { noteMood } from './pers.js?v=20261222125416';
+import { played } from './positions.js?v=20261222131138';
+import * as STAFF from './staff.js?v=20261222131138';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222131138';
+import { COACH } from './playbook.js?v=20261222131138';
+import { CONFIG } from './config.js?v=20261222131138';
+import { rng } from './rng.js?v=20261222131138';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222131138';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222131138';
+import { noteMood } from './pers.js?v=20261222131138';
 
 const M = CONFIG.match;
 
@@ -148,16 +148,16 @@ export function ladder(w, compId, group) {
 // The ladder a club is judged on: its conference if the competition has them.
 export const ladderOf = (w, id) => ladder(w, w.clubs[id].comp, w.clubs[id].group);
 export const posIn = (w, id) => ladderOf(w, id).findIndex(r => r.id === id) + 1;
-export function userFixture(w) {
-  const comp = w.clubs[w.userClub].comp;
+export function userFixture(w, id = w.userClub) {
+  const comp = w.clubs[id].comp;
   if (w.phase === 'finals') {
     const wk = (w.finals?.[comp] || []).filter(t => t.wk === w.fweek && !t.res);
-    const t = wk.find(t => t.h === w.userClub || t.a === w.userClub);
+    const t = wk.find(t => t.h === id || t.a === id);
     return t ? { comp, final: true, tag: t.tag, wk: t.wk, i: w.finals[comp].indexOf(t), home: t.h, away: t.a, round: w.round } : null;
   }
   const cr = compRound(w, comp), rd = w.fx?.[comp]?.[cr - 1];
   if (!rd) return null;
-  const i = rd.findIndex(g => g[0] === w.userClub || g[1] === w.userClub);
+  const i = rd.findIndex(g => g[0] === id || g[1] === id);
   if (i < 0) return null;
   if (rd[i][1] === 'BYE') return { comp, round: cr, bye: true };
   return { comp, round: cr, i, home: rd[i][0], away: rd[i][1], res: rd[i][2] };

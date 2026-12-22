@@ -73,6 +73,13 @@ export const CONFIG = {
   // extra weight on thin positions and leaders, cost of each extra move, moves compared, longest plan
   capfix: { fee: 0.35, eat: [0, 0.25, 0.5], minCut: 10000, thin: 1.5, leader: 1.3, fuss: 40000, pool: 45, max: 8 },
   guide: { first: 1, gap: 3, patience: 3 },
+  // Be a pro (pro.js)
+  pro: {
+    ceil: { S: 17, N: 13.8, W: 9.5 }, gap: { S: 6.4, N: 5, W: 3 }, gene: 0.75, luck: 0.6, // natural ceilings before parents, how far below them an 18-year-old starts
+    grow: [[17, 0.36], [20, 0.32], [23, 0.24], [26, 0.14], [29, 0.07], [31, 0.03]], focus: 2.4, rest: 0.7, // share of the gap closed in a year, for what you focus on and for the rest
+    base: { a: 0.46, d: 0.74, late: 0.42 }, slope: 0.055, // chance of a match moment for a player level with the opposition, and what each point is worth
+    trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
+  },
   // Mentoring groups (mentors.js)
   mentor: {
     groups: 3, size: 3, mentorAge: 25, menteeAge: 22,

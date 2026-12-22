@@ -1,12 +1,12 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261222125416';
-import { addExpansion, signDeals } from './expansion.js?v=20261222125416';
-import { buildWorld, addMissingSquads } from './world.js?v=20261222125416';
-import { simRound } from './season.js?v=20261222125416';
-import { resetIds } from './gen.js?v=20261222125416';
-import { ensureSeason, makeFixtures } from './season.js?v=20261222125416';
+import { ATTRS } from './config.js?v=20261222131138';
+import { addExpansion, signDeals } from './expansion.js?v=20261222131138';
+import { buildWorld, addMissingSquads } from './world.js?v=20261222131138';
+import { simRound } from './season.js?v=20261222131138';
+import { resetIds } from './gen.js?v=20261222131138';
+import { ensureSeason, makeFixtures } from './season.js?v=20261222131138';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -103,23 +103,25 @@ async function dbDo(mode, fn) {
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('storage timed out')), ms))]);
 let queue = Promise.resolve();
 // Resolves true when at least one copy was written. The localStorage copy is written before this returns.
-export function saveLocal(s) {
+// Be a pro keeps its own career under its own key (PRO_KEY).
+export const PRO_KEY = 'rlm.pro.v1';
+export function saveLocal(s, key = KEY) {
   const txt = JSON.stringify(s); let quick = false;
-  try { localStorage.setItem(KEY, txt); quick = true; } catch {}
-  const job = queue.then(() => within(dbDo('readwrite', o => o.put(txt, KEY)), 8000)).then(() => true, e => { console.warn('database save failed', e); return false; });
+  try { localStorage.setItem(key, txt); quick = true; } catch {}
+  const job = queue.then(() => within(dbDo('readwrite', o => o.put(txt, key)), 8000)).then(() => true, e => { console.warn('database save failed', e); return false; });
   queue = job;
   return job.then(ok => ok || quick);
 }
-export async function loadLocal() {
+export async function loadLocal(key = KEY) {
   const read = t => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
   let a = null, b = null;
-  try { a = read(localStorage.getItem(KEY)); } catch {}
-  try { b = read(await within(dbDo('readonly', o => o.get(KEY)), 5000)); } catch (e) { console.warn('database load failed', e); }
+  try { a = read(localStorage.getItem(key)); } catch {}
+  try { b = read(await within(dbDo('readonly', o => o.get(key)), 5000)); } catch (e) { console.warn('database load failed', e); }
   return a && b ? (b.savedAt > a.savedAt ? b : a) : a || b;
 }
-export async function clearLocal() {
-  try { localStorage.removeItem(KEY); } catch {}
-  queue = queue.then(() => within(dbDo('readwrite', o => o.delete(KEY)), 8000)).catch(() => {});
+export async function clearLocal(key = KEY) {
+  try { localStorage.removeItem(key); } catch {}
+  queue = queue.then(() => within(dbDo('readwrite', o => o.delete(key)), 8000)).catch(() => {});
   return queue;
 }
 // Ask the browser not to clear the career when space runs low. It decides; true means it agreed.

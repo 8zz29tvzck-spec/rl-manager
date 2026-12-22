@@ -667,6 +667,29 @@ nav#tabs button{position:relative}
 .swapline{margin:var(--s3) 0 0;font-weight:600}
 input[type=file]{width:100%;min-height:44px;font:inherit}
 input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:44px;padding:0 var(--s4);margin-right:var(--s3);border:1px solid var(--ink);border-radius:var(--r);background:transparent;color:var(--ink)}
+/* ===== Be a pro ===== */
+body.pro nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.center{text-align:center}.lead{font-size:18px;line-height:1.45;text-wrap:pretty}
+.proname{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}.proname label{font-size:14px;font-weight:600;color:var(--sub)}
+.proname input{display:block;width:100%;min-height:48px;margin-top:var(--s1);padding:0 var(--s3);font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
+.parents,.choices{display:grid;gap:var(--s3)}
+.parent,.choice{display:grid;gap:var(--s1);width:100%;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);min-height:56px;align-content:center}
+.parent{gap:var(--s2)}.parent:hover,.choice:hover{background:var(--card2)}
+.parent[aria-pressed=true],.choice[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.phead{display:flex;align-items:center;gap:var(--s3);justify-content:space-between}.phead .fit{font:800 20px/1 var(--display);text-align:right;flex:none}.phead .fit small{display:block;font:400 12px/1.3 'Archivo',sans-serif;color:var(--sub)}
+.genes{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}p.genes{margin:var(--s2) 0}
+.gene{font-size:13px;font-weight:600;padding:2px var(--s2);border-radius:4px;background:var(--card2);color:var(--ink)}.gene.up{color:var(--good)}.gene.dn{color:var(--bad)}
+.chips.static{gap:var(--s1)}
+.card h3{margin-top:var(--s3)}
+.choice.odds{display:flex;align-items:center;gap:var(--s3)}.pct{font:800 26px/1 var(--display);font-variant-numeric:tabular-nums;flex:none}
+.pscore{display:flex;align-items:center;justify-content:center;gap:var(--s4)}.pscore b{font:800 48px/1 var(--display);font-variant-numeric:tabular-nums}.pscore span:not(.badge){color:var(--sub);font-weight:600;min-width:64px;text-align:center}
+.card.result{border-left:4px solid var(--bad)}.card.result.win{border-left-color:var(--good)}.card.result,.card.moment{padding:var(--s4)}
+.feedp li{display:grid;grid-template-columns:40px 1fr}.feedp li.mine{font-weight:700}tr.mine{background:color-mix(in srgb,var(--club) 14%,transparent)}
+.feels{display:grid;gap:var(--s2);margin-bottom:var(--s2)}.feels>div,.skill{display:grid;grid-template-columns:110px 1fr 40px;gap:var(--s3);align-items:center}.skill{grid-template-columns:140px 1fr 40px;padding:5px 0;font-size:15px}.feels b,.skill b{text-align:right;font-variant-numeric:tabular-nums}
+.pmeter,.pbar{position:relative;display:block;height:8px;border-radius:4px;background:var(--card2)}.pmeter>i,.pbar>i{display:block;height:100%;border-radius:4px;background:var(--ink)}.pmeter.good>i{background:var(--good)}.pmeter.bad>i{background:var(--bad)}
+.pbar>u{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;background:var(--accent);border-radius:2px}
+.tag.role{font-size:13px;padding:2px var(--s2)}.tag.role.start{color:var(--good)}.tag.role.reserve,.tag.role.out{color:var(--warn)}
+.filebtn{position:relative;display:grid;place-items:center;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -675,6 +698,6 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:4
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=20261222125416"></script>
+<script type="module" src="boot.js?v=20261222131138"></script>
 </body>
 </html>

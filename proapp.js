@@ -1,0 +1,126 @@
+// Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
+import { buildWorld } from './world.js?v=20261222131138';
+import { resetIds } from './gen.js?v=20261222131138';
+import { setCurrency, bindWorld } from './club.js?v=20261222131138';
+import * as UNI from './universe.js?v=20261222131138';
+import * as SV from './save.js?v=20261222131138';
+import * as P from './pro.js?v=20261222131138';
+import * as U from './proui.js?v=20261222131138';
+import { clubTheme, applyTheme } from './theme.js?v=20261222131138';
+
+const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
+let W = null, D = null, O = null, tab = 'home', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
+// D: a player being created. O: the sheet on top, { kind, ... }. kept: a saved career not opened yet.
+
+// ---------- saving ----------
+let saveT = 0, asked = false;
+const packed = () => ({ ...SV.pack(W), pro: W.pro });
+function persist(now) { clearTimeout(saveT); saveT = setTimeout(flush, now ? 0 : 900); }
+async function flush() {
+  clearTimeout(saveT); saveT = 0; if (!W?.pro) return;
+  const ok = await SV.saveLocal(packed(), SV.PRO_KEY); saved = ok ? 'Saved in this browser.' : 'The last save failed. Back up your career now.'; if (!ok) toast('Your career could not be saved. Back it up from More.');
+  if (ok && !asked) { asked = true; SV.keepSafe(); }
+}
+addEventListener('pagehide', () => { if (saveT) flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) flush(); });
+function open(s) { const { w, maxId } = SV.unpack(s); W = w; W.pro = s.pro; resetIds(maxId); bindWorld(W); UNI.ensureUniverse(W); D = null; O = null; tab = 'home'; }
+const HALL = 'rlm.pro.hall';
+const hall = () => { try { return JSON.parse(localStorage.getItem(HALL) || '[]'); } catch { return []; } };
+
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); }
+
+// ---------- drawing ----------
+const TABS = [['home', 'Home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['you', 'You', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>'], ['career', 'Career', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4v4h-4z"/>'], ['league', 'League', '<path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/>'], ['more', 'More', '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>']];
+let shown = '';
+function render() {
+  const on = !!W?.pro && !D && W.pro.stage !== 'done', c = on || W?.pro ? P.clubOf(W) : null; setCurrency(c?.fk || c?.gender || 'M'); clubTheme(c);
+  const live = on && W.pro.stage === 'play'; document.body.classList.add('pro'); document.body.classList.toggle('onboard', !live);
+  $('#top').innerHTML = live && c ? `${U.badge(c)}<span class="grow"><b>${c.short}</b><span class="sub">${W.season} · ${P.when(W)}</span></span>` : '<b>Be a pro</b>';
+  $('#tabs').innerHTML = live ? TABS.map(([k, l, ic]) => `<button data-p="tab:${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('') : '';
+  let theme = ''; try { theme = localStorage.getItem('rlm.theme') || ''; } catch {}
+  $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
+  const sheet = live && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
+  $('#overlay').innerHTML = sheet ? `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : '<span class="sub">&nbsp;</span>'}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
+  $('#view').inert = !!sheet; $('#tabs').inert = !!sheet;
+  if (key !== shown) { shown = key; if (sheet) $('#sheet-title')?.focus({ preventScroll: true }); else scrollTo(0, 0); }
+}
+function drawSheet() {
+  const x = W.pro.q[0];
+  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'confirm' ? U.confirm(O) : '';
+}
+function createView() {
+  if (D.step === 1) return U.who(D); if (D.step === 2) return U.parent(D, 'dad', D.dads); if (D.step === 3) return U.parent(D, 'mum', D.mums);
+  return U.youth(D, D.step - 4, D.years[D.step - 4]);
+}
+// Opens whatever is waiting for an answer, or shows Home.
+function next() {
+  O = null; const q = W.pro.q;
+  while (q.length && ((q[0].k === 'contract' && !W.pro.offers?.length) || (q[0].k === 'review' && !W.pro.review))) q.shift();
+  if (q.length) { O = { kind: q[0].k, id: q[0].id }; return; }
+  const why = P.mustRetire(W); if (why) finish(why);
+}
+function finish(why) { const e = P.retire(W, why), L = hall().filter(h => h.id !== W.seed); L.unshift({ id: W.seed, name: e.name, g: e.g, nat: e.nat, line: e.line, up: e.up, body: e.body }); try { localStorage.setItem(HALL, JSON.stringify(L.slice(0, 12))); } catch {} O = null; persist(true); }
+
+// ---------- creating ----------
+const seedOf = () => 'pro-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+function begin() {
+  const seed = seedOf(), pick = a => a[Math.floor(Math.random() * a.length)];
+  D = { step: 1, seed, first: '', last: '', g: 'M', pos: 'HB', state: 'NSW', town: pick(U.towns('NSW')), dad: null, mum: null, youth: [], n: 0, years: P.yearsOf(seed) }; D.dads = P.rollParents(seed, 'dad', hall()); D.mums = P.rollParents(seed, 'mum', hall()); W = null; O = null;
+}
+async function born() {
+  busy = true; $('#view').innerHTML = '<section class="intro"><h1>Turning 18</h1><p>Clubs are watching you.</p></section>'; await later(40);
+  const w = buildWorld(D.seed, { mode: 'open' }); UNI.ensureUniverse(w); P.create(w, { ...D, first: D.first.trim(), last: D.last.trim() }); W = w; D = null; O = null; busy = false; persist(true); render();
+}
+
+// ---------- the week ----------
+function finishWeek() { P.endWeek(W); persist(); next(); }
+async function sim(to) {
+  if (busy) return; busy = true; stop = false; O = { kind: 'simming', n: 0 }; render(); const s0 = W.season; let n = 0;
+  while (!stop && W.phase !== 'post' && W.season === s0 && n < 60) {
+    await later(20); const g = P.game(W); if (g?.fix) { W.pro.role = g.sel.role; P.endMatch(W, P.runOut(W, P.startMatch(W))); }
+    W.pro.q = W.pro.q.filter(x => x.k !== 'after'); P.endWeek(W); n++;
+    if (to === 'end') W.pro.q = W.pro.q.filter(x => x.k !== 'event' || big(x.id));
+    if (W.pro.q.length) break; O = { kind: 'simming', n }; render();
+  }
+  busy = false; persist(); next(); render();
+}
+const big = id => { const e = P.eventOf(id); return !!e.once || !e.w; };
+
+// ---------- taps ----------
+const DO = {
+  resume() { open(kept); next(); }, new() { begin(); }, coach() { flush().then(() => { try { localStorage.setItem('rlm.mode', ''); } catch {} location.reload(); }); },
+  back() { if (D.step === 1) { D = null; if (kept) W = null; } else D.step--; }, next() { if (D.step < 7) D.step++; else return born(); },
+  g(v) { D.g = v; }, pos(v) { D.pos = v; }, state(v) { D.state = v; D.town = U.towns(v)[0]; }, town() { const L = U.towns(D.state); D.town = L[(L.indexOf(D.town) + 1) % L.length]; },
+  dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall()); D[side] = null; }, youth(i) { D.youth[D.step - 4] = +i; },
+  sign(i) { const first = W.pro.stage === 'offers'; P.sign(W, +i); if (!first) W.pro.q.shift(); persist(); toast(first ? `Welcome to ${P.clubOf(W).name}.` : 'Signed.'); next(); },
+  push(i) { const r = P.push(W, +i); O = { ...(O || {}), msg: r.t }; persist(); }, wait() { W.pro.q.shift(); W.pro.offers = null; persist(); next(); }, stay() { W.pro.q.shift(); W.pro.offers = null; delete W.pro.f.market; persist(); next(); },
+  tab(v) { tab = v; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
+  play() { const g = P.game(W); if (!g?.fix) return; W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
+  moment(i) { O.last = P.play(W, O.M, +i); }, playon() { O.last = null; $('#overlay .sheet')?.scrollTo(0, 0); if (!P.toMoment(W, O.M)) { O = { kind: 'result', s: P.endMatch(W, O.M) }; persist(); } },
+  simrest() { const M = O.M; P.play(W, M, P.auto(W, M)); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); },
+  week() { finishWeek(); }, choose(i) { O = { kind: 'outcome', o: P.choose(W, +i) }; persist(); }, after(i) { const r = P.answerAfter(W, +i); toast(r.ch.map(([k, v]) => `${k} ${v > 0 ? 'up' : 'down'}`).join(', ') || 'Said.'); persist(); next(); },
+  nextq() { W.pro.q.shift(); persist(); next(); }, close() { if (O?.shut) O = null; else next(); },
+  simmenu() { O = { kind: 'simmenu', shut: 1 }; }, sim(v) { sim(v); return 'async'; }, simstop() { stop = true; },
+  nextseason() { P.newSeason(W); persist(); next(); }, askretire() { O = { kind: 'confirm', shut: 1, t: 'Retire?', x: 'This ends your career for good.', yes: 'retire', label: 'Retire', danger: 1 }; }, retire() { finish('You chose the moment yourself.'); },
+  asknew() { O = { kind: 'confirm', shut: 1, t: 'Start a new pro?', x: 'The current career will be replaced as soon as your new player turns 18.', yes: 'new', label: 'Start again', danger: 1 }; },
+  theme(v) { try { v ? localStorage.setItem('rlm.theme', v) : localStorage.removeItem('rlm.theme'); } catch {} applyTheme(); },
+  export() { SV.exportString(packed()).then(t => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = `be-a-pro-${W.season}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }); },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const [k, v] = b.dataset.p.split(/:(.*)/); if (busy && k !== 'simstop') return;
+  const f = document.activeElement?.dataset?.p, r = DO[k]?.(v); if (r === 'async' || busy) return; render();
+  if (f && !O) document.querySelector(`[data-p="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
+});
+document.addEventListener('input', e => {
+  if (!D || !['p-first', 'p-last'].includes(e.target.id)) return; D[e.target.id === 'p-first' ? 'first' : 'last'] = e.target.value;
+  const n = document.querySelector('[data-p="next"]'); if (n) n.disabled = !(D.first.trim() && D.last.trim());
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'p-file') return; const f = e.target.files[0]; if (!f) return;
+  try { const s = await SV.importString(await f.text()); if (!s.pro) throw new Error('That is a save from the coach\'s game.'); open(s); persist(true); next(); toast('Career loaded.'); } catch (x) { toast(x.message); } render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && O?.shut) { O = null; render(); } });
+
+applyTheme();
+SV.loadLocal(SV.PRO_KEY).then(s => { if (s?.pro) { kept = s; try { open(s); if (W.pro.stage === 'play') next(); saved = 'Saved in this browser.'; } catch (x) { console.error(x); W = null; } } render(); });

@@ -1,9 +1,9 @@
 // The universe: everything that makes one career different from the next. No DOM here.
 // Rolled from the career's seed: hidden potential, club form each season, the season's theme, rival coaches,
 // club situations, the job you walk into, and the people around your club. State lives in w.uni.
-import { CONFIG, ATTRS } from './config.js?v=20261222125416';
-import { rng } from './rng.js?v=20261222125416';
-import { rateAt, nameFor } from './gen.js?v=20261222125416';
+import { CONFIG, ATTRS } from './config.js?v=20261222131138';
+import { rng } from './rng.js?v=20261222131138';
+import { rateAt, nameFor } from './gen.js?v=20261222131138';
 
 const U = CONFIG.universe;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -198,11 +198,13 @@ export function note(w, k, t) {
   if (u.log.length > 140) { const i = u.log.findLastIndex(x => !['title', 'job', 'chapter'].includes(x.k)); u.log.splice(i < 0 ? u.log.length - 1 : i, 1); }
 }
 
+// The competition you follow: your club's, or in Be a pro the one you play in.
+const homeComp = w => (w.clubs[w.userClub] || w.clubs[w.players.pro?.contract.clubId])?.comp || (w.pro?.g === 'F' ? 'NRLW' : 'NRL');
 // ---------- each week around the league ----------
 // results: [{comp,h,a,hs,as}]. Returns headlines and tells you when a rival bench changes hands.
 export function worldWeek(w, results, { ladder, strength }) {
   const u = ensureUniverse(w), out = { media: [], news: [] }, r = rng(`${w.seed}|world|${w.season}|${w.round}|${w.fweek || 0}`);
-  const mine = w.clubs[w.userClub].comp;
+  const mine = homeComp(w);
   for (const c of Object.values(u.coaches)) if (c.bounce > 0) c.bounce--;
   // vacancies are filled after a couple of weeks
   for (const [id, until] of Object.entries(u.vac || {})) if (w.round >= until || w.phase !== 'season') { delete u.vac[id]; if (id !== w.userClub && !u.coaches[id]) appoint(w, id, r, out); }
@@ -241,7 +243,7 @@ function appoint(w, id, r, out) {
   Object.assign(c, { since: w.season, heat: 0, bounce: 5 }); u.coaches[id] = c;
   if (club.tac) Object.assign(club.tac, STYLES[c.st][2]);
   out.media.push(`${club.short} turn to ${c.n}, ${i >= 0 ? 'back from the wilderness' : `${/^[AEIOU]/.test(STYLES[c.st][0]) ? 'an' : 'a'} ${STYLES[c.st][0].toLowerCase()} in ${his(c)} first big job`}`);
-  if (club.comp === w.clubs[w.userClub].comp) out.news.push(`${c.n} is the new ${club.name} coach. ${STYLES[c.st][1]}.`);
+  if (club.comp === homeComp(w)) out.news.push(`${c.n} is the new ${club.name} coach. ${STYLES[c.st][1]}.`);
   return c;
 }
 export const vacant = (w, id) => !!w.uni?.vac?.[id];
@@ -263,7 +265,7 @@ export function newSeason(w) {
   u.sea = rollSeason(w, prev); u.sits = rollSituations(w, rng(`${w.seed}|sits|${w.season}`));
   for (const id of Object.keys(u.vac || {})) { delete u.vac[id]; if (id !== w.userClub && !u.coaches[id]) appoint(w, id, rng(`${w.seed}|vac|${w.season}|${id}`), { news, media }); }
   for (const c of Object.values(w.clubs)) if (senior(c) && c.id !== w.userClub && !u.coaches[c.id]) appoint(w, c.id, rng(`${w.seed}|first|${w.season}|${c.id}`), { news, media }); // a club that has just joined
-  const r = rng(`${w.seed}|summer|${w.season}`), comp = w.clubs[w.userClub].comp;
+  const r = rng(`${w.seed}|summer|${w.season}`), comp = homeComp(w);
   // the odd bench changes hands over summer
   for (const [id, c] of Object.entries(u.coaches)) { c.heat = Math.max(0, c.heat - 8); if (r.chance(c.a >= 16 ? 0.03 : 0.07)) { delete u.coaches[id]; appoint(w, id, r, { news: w.clubs[id].comp === comp ? news : [], media: w.clubs[id].comp === comp ? media : [] }); } }
   // players who come back changed: as many fall away as break out, so ratings don't drift
@@ -280,5 +282,5 @@ export function newSeason(w) {
   news.push(...preseasonLines(w)); media.push(...sitLines(w));
   return { news, media };
 }
-export const sitLines = w => Object.entries(w.uni.sits || {}).filter(([id]) => w.clubs[id].comp === w.clubs[w.userClub].comp).map(([id, k], i, all) => SITS[k][1](w.clubs[id], all.slice(0, i).filter(x => x[1] === k).length));
+export const sitLines = w => Object.entries(w.uni.sits || {}).filter(([id]) => w.clubs[id].comp === homeComp(w)).map(([id, k], i, all) => SITS[k][1](w.clubs[id], all.slice(0, i).filter(x => x[1] === k).length));
 export const preseasonLines = w => { const t = themeOf(w); return w.uni.sea.theme === 'none' ? [] : [`${w.season}: ${t[0]}. ${t[1]}`]; };

@@ -1,54 +1,55 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222125416';
-import { buildWorld } from './world.js?v=20261222125416';
-import { resetIds } from './gen.js?v=20261222125416';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222125416';
-import * as UNI from './universe.js?v=20261222125416';
-import * as VO from './voices.js?v=20261222125416';
-import * as STORY from './stories.js?v=20261222125416';
-import * as SU from './storyui.js?v=20261222125416';
-import * as DL from './deals.js?v=20261222125416';
-import * as DU from './dealui.js?v=20261222125416';
-import * as LE from './leaders.js?v=20261222125416';
-import * as LDU from './leadui.js?v=20261222125416';
-import * as SV from './save.js?v=20261222125416';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222125416';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222125416';
-import * as LOOP from './loop.js?v=20261222125416';
-import * as MK from './market.js?v=20261222125416';
-import * as CR from './career.js?v=20261222125416';
-import * as MU from './matchui.js?v=20261222125416';
-import * as HL from './replay.js?v=20261222125416';
-import * as SND from './sound.js?v=20261222125416';
-import * as HK from './hooks.js?v=20261222125416';
-import * as SC from './scout.js?v=20261222125416';
-import * as REP from './rep.js?v=20261222125416';
-import * as PLAN from './plan.js?v=20261222125416';
-import * as LU from './lifeui.js?v=20261222125416';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222125416';
-import * as PLE from './people.js?v=20261222125416';
-import * as MED from './medical.js?v=20261222125416';
-import * as XP from './expansion.js?v=20261222125416';
-import * as JOBS from './jobs.js?v=20261222125416';
-import * as WORKS from './works.js?v=20261222125416';
-import * as STAFF from './staff.js?v=20261222125416';
-import * as DG from './delegate.js?v=20261222125416';
-import * as PR from './press.js?v=20261222125416';
-import * as SS from './simstop.js?v=20261222125416';
-import * as IMP from './impact.js?v=20261222125416';
-import * as CF from './capfix.js?v=20261222125416';
-import * as CFU from './capui.js?v=20261222125416';
-import * as GUIDE from './guide.js?v=20261222125416';
-import * as MG from './mentors.js?v=20261222125416';
-import * as MGU from './mentorui.js?v=20261222125416';
-import * as PT from './positions.js?v=20261222125416';
-import * as PTU from './posui.js?v=20261222125416';
-import * as IMU from './impactui.js?v=20261222125416';
-import * as DOF from './director.js?v=20261222125416';
-import * as DOFU from './directorui.js?v=20261222125416';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222125416';
-import * as MEDIA from './media.js?v=20261222125416';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222125416';
+import { CONFIG, LABEL } from './config.js?v=20261222131138';
+import { buildWorld } from './world.js?v=20261222131138';
+import { resetIds } from './gen.js?v=20261222131138';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222131138';
+import * as UNI from './universe.js?v=20261222131138';
+import * as VO from './voices.js?v=20261222131138';
+import * as STORY from './stories.js?v=20261222131138';
+import * as SU from './storyui.js?v=20261222131138';
+import * as DL from './deals.js?v=20261222131138';
+import * as DU from './dealui.js?v=20261222131138';
+import * as LE from './leaders.js?v=20261222131138';
+import * as LDU from './leadui.js?v=20261222131138';
+import * as SV from './save.js?v=20261222131138';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222131138';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222131138';
+import * as LOOP from './loop.js?v=20261222131138';
+import * as MK from './market.js?v=20261222131138';
+import * as CR from './career.js?v=20261222131138';
+import * as MU from './matchui.js?v=20261222131138';
+import * as HL from './replay.js?v=20261222131138';
+import * as SND from './sound.js?v=20261222131138';
+import * as HK from './hooks.js?v=20261222131138';
+import * as SC from './scout.js?v=20261222131138';
+import * as REP from './rep.js?v=20261222131138';
+import * as PLAN from './plan.js?v=20261222131138';
+import * as LU from './lifeui.js?v=20261222131138';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222131138';
+import * as PLE from './people.js?v=20261222131138';
+import * as MED from './medical.js?v=20261222131138';
+import * as XP from './expansion.js?v=20261222131138';
+import * as JOBS from './jobs.js?v=20261222131138';
+import * as WORKS from './works.js?v=20261222131138';
+import * as STAFF from './staff.js?v=20261222131138';
+import * as DG from './delegate.js?v=20261222131138';
+import * as PR from './press.js?v=20261222131138';
+import * as SS from './simstop.js?v=20261222131138';
+import * as IMP from './impact.js?v=20261222131138';
+import * as CF from './capfix.js?v=20261222131138';
+import * as CFU from './capui.js?v=20261222131138';
+import { clubTheme, applyTheme } from './theme.js?v=20261222131138';
+import * as GUIDE from './guide.js?v=20261222131138';
+import * as MG from './mentors.js?v=20261222131138';
+import * as MGU from './mentorui.js?v=20261222131138';
+import * as PT from './positions.js?v=20261222131138';
+import * as PTU from './posui.js?v=20261222131138';
+import * as IMU from './impactui.js?v=20261222131138';
+import * as DOF from './director.js?v=20261222131138';
+import * as DOFU from './directorui.js?v=20261222131138';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222131138';
+import * as MEDIA from './media.js?v=20261222131138';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222131138';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -64,33 +65,6 @@ let O = null; // overlay: {kind, ...}
 let LM = null, liveT = 0; // the live match and its timer
 let toastT = 0, saveState = { where: '', at: 0 };
 
-// ---------- club colours ----------
-// The user's club colour themes the header rule, masthead, active tab and highlights. Text colours are
-// worked out for contrast (4.5:1) against the page in both themes, so pale or dark kits stay readable.
-const hexRgb = h => { h = String(h || '#1d5c3a').replace('#', ''); if (h.length === 3) h = [...h].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0); };
-const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-const mixRgb = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const toHex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
-const readable = (col, bg) => { const to = lum(bg) > 0.4 ? [0, 0, 0] : [255, 255, 255]; let c = col; for (let t = 0.05; t <= 1 && contrast(c, bg) < 4.5; t += 0.05) c = mixRgb(col, to, t); return toHex(c); };
-let themedFor = '';
-function clubTheme(c) {
-  const key = c ? c.colours.join() : ''; if (key === themedFor) return; themedFor = key;
-  const st = document.documentElement.style;
-  if (!c) { for (const k of ['--club', '--club2', '--club-on', '--accent-l', '--accent-d']) st.removeProperty(k); return; }
-  let a = hexRgb(c.colours[0]), b = hexRgb(c.colours[1]);
-  if (lum(a) > 0.7 || lum(a) < 0.004) [a, b] = [b, a]; // a white or black first colour makes a poor band: lead with the other
-  if (lum(a) > 0.7) a = [29, 92, 58];
-  st.setProperty('--club', toHex(a)); st.setProperty('--club2', toHex(contrast(a, b) < 1.6 ? mixRgb(b, lum(a) > 0.3 ? [0, 0, 0] : [255, 255, 255], 0.5) : b));
-  st.setProperty('--club-on', contrast(a, [255, 255, 255]) >= contrast(a, [23, 22, 20]) ? '#ffffff' : '#171614');
-  st.setProperty('--accent-l', readable(a, [241, 239, 234])); st.setProperty('--accent-d', readable(a, [18, 18, 17]));
-}
-
-// ---------- theme ----------
-function applyTheme() {
-  let t = ''; try { t = localStorage.getItem('rlm.theme') || ''; } catch {}
-  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-}
 applyTheme();
 
 // ---------- shared bits ----------
@@ -145,6 +119,7 @@ function viewStart() {
   const rows = comp.clubs.map(id => ({ c: W.clubs[id], s: strength(id) })).sort((a, b) => b.s - a.s);
   return `<section class="intro"><h1>Choose your club</h1>
   <p>${W.season} season. Real squads, estimated ratings, and a different world every time you start.</p></section>
+  <button class="row" data-act="bepro"><span class="grow"><b>Be a pro instead</b><span class="sub">Create one player, choose their parents, and live their whole career.</span></span><span aria-hidden="true">›</span></button>
   ${seg3('mode', Object.entries(CONFIG.universe.modes).map(([k, m]) => [k, m.label]), S.mode || 'open')}
   <p class="sub">${esc(SU.modeText(S.mode || 'open'))} <button class="link inl" data-act="reroll">Roll a new world</button></p>
   <div class="chips" role="group" aria-label="Competition">${SENIOR().map(c => `<button data-seg="comp" data-v="${c.id}" aria-pressed="${comp.id === c.id}">${esc(c.name)}</button>`).join('')}</div>
@@ -694,6 +669,7 @@ function viewMore() {
    <p>${saveState.at ? `Saved ${ago < 1 ? 'just now' : ago + ' min ago'} ${saveState.where === 'cloud' ? 'to your Claude account, so it follows you between devices.' : IN_CLAUDE ? 'on this device only. Your Claude account wasn\'t reachable, so export a copy to be safe.' : `in this browser${kept ? ', which has agreed to keep it' : ''}. A backup file protects you if the browser clears its data, and carries your career to another device.`}` : 'Your career saves automatically after every change.'}</p>
    <div class="actions"><button class="btn alt" data-more="export">Back up</button><button class="btn alt" data-more="import">Import save</button></div>
    ${home ? '<p class="sub">Phone browsers can clear a career you have not opened for a week or so. Adding the game to your Home Screen makes that less likely. The Home Screen version starts empty, so back up here first, then import the file there.</p>' : ''}</section>
+  <section class="card"><h2>Be a pro</h2><p>Create one player, choose their parents, and live their whole career. It has its own save, so this one stays as it is.</p><button class="btn alt" data-act="bepro">Play be a pro</button></section>
   <section class="card"><h2>Help</h2><ul class="todo"><li><button data-more="help">Tour, hints and things to try<span aria-hidden="true">›</span></button></li></ul></section>
   <section class="card"><h2>Appearance</h2>${seg('theme', [['', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], t)}</section>
   <section class="card touch"><h2>Swipe controls</h2>${seg('swipe', [['on', 'On'], ['off', 'Off']], swipeOn() ? 'on' : 'off')}<p class="sub">Swipe left or right to move between pages, and towards a choice to pick it. Every swipe has a button that does the same.</p></section>
@@ -1294,6 +1270,7 @@ const ask = (title, body, okLabel, run, danger) => { O = { kind: 'confirm', titl
 // ---------- events ----------
 function act(name) {
   const c = W.userClub && club();
+  if (name === 'bepro') { flushSave(); try { localStorage.setItem('rlm.mode', 'pro'); } catch { toast('This browser will not save the switch.'); return; } setTimeout(() => location.reload(), 60); return; }
   if (name === 'reroll') { W = newWorld(); toast('New world. Same clubs, different fates.'); render(); return; }
   if (name === 'you') { O = { kind: 'you', name: savedName(), past: 'bush' }; render(); return; }
   if (name === 'deal') { O = { kind: 'deal', opts: VO.dealOptions(W) }; render(); return; }
