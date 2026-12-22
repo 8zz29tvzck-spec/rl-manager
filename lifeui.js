@@ -1,14 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222035045';
-import { TAC_UI } from './matchui.js?v=20261222035045';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222035045';
-import * as PLAN from './plan.js?v=20261222035045';
-import * as PE from './people.js?v=20261222035045';
-import * as LE from './leaders.js?v=20261222035045';
-import * as SC from './scout.js?v=20261222035045';
-import { moraleLabel, squadOf } from './club.js?v=20261222035045';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222043151';
+import { TAC_UI } from './matchui.js?v=20261222043151';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222043151';
+import * as PLAN from './plan.js?v=20261222043151';
+import * as PE from './people.js?v=20261222043151';
+import * as LE from './leaders.js?v=20261222043151';
+import * as SC from './scout.js?v=20261222043151';
+import { moraleLabel, squadOf } from './club.js?v=20261222043151';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222043151';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -59,7 +59,7 @@ export function reportCard(W, oppId, fix, trial) {
   const t = r.tac, kv = (l, v) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`;
   const rows = [kv('Attack', tacName('attack', t.attack)), kv('Defence', tacName('defence', t.defence)), kv('Ruck speed', tacName('tempo', t.tempo))];
   if (r.level >= 2) rows.push(kv('Kicking', tacName('kicking', t.kicking)), kv('Ruck defence', tacName('ruck', t.ruck)), kv('Attacking edge', tacName('edge', t.edge)));
-  const k = PLAN.counters(me.tac, t, r.level);
+  const k = PLAN.counters(me.tac, t, r.level), hb = PLAN.habit(W), same = ['attack', 'tempo'].filter(g => hb[g] && hb[g] === me.tac[g]);
   return `<section class="card"><h2>Their report</h2>${head}
     <dl class="kv">${rows.join('')}</dl>
     ${r.threats.length ? `<h3 class="h2pad">Watch out for</h3><ul class="news">${r.threats.map(x => `<li><b>${esc(W.players[x.id].name)}</b> <span class="sub">${esc(W.players[x.id].pos[0])} · ${esc(x.why)}</span></li>`).join('')}</ul>` : ''}
@@ -67,7 +67,9 @@ export function reportCard(W, oppId, fix, trial) {
     ${r.soft ? `<h3 class="h2pad">Where to go</h3><p>Their ${r.soft.side === 'left' ? 'right' : 'left'} side is ${r.soft.big ? 'clearly' : 'slightly'} the weaker one, so attack down <b>your ${r.soft.side} edge</b>.${r.level >= 2 && r.soft.id ? ` Run at ${esc(W.players[r.soft.id].name)}.` : ''}</p>` : '<p class="sub">Their two edges defend about as well as each other.</p>'}
     ${r.extras?.plays ? `<p class="sub">Pet plays: ${r.extras.plays.map(x => PLAYS[x].n.toLowerCase()).join(' and ')}. In front late they ${ { shut: 'shut it down', foot: 'keep attacking', same: 'play the same way' }[r.extras.lead]}; behind, they ${ { throw: 'throw it around', press: 'rush up', same: 'stick to the system' }[r.extras.chase]}.</p>` : ''}
     ${k.hit.length ? `<h3 class="h2pad">Working for you</h3><ul class="news">${k.hit.map(x => `<li class="good">${esc(x)}.</li>`).join('')}</ul>` : ''}
+    ${k.miss.length ? `<h3 class="h2pad">Working against you</h3><ul class="news">${k.miss.map(x => `<li class="bad">${esc(x)}.</li>`).join('')}</ul>` : ''}
     ${k.idea.length ? `<h3 class="h2pad">Ideas</h3><ul class="news">${k.idea.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${same.length ? `<p class="warn">You have played ${same.map(g => g === 'attack' ? `${hb[g] === 'expansive' ? 'an' : 'a'} ${hb[g]} attack` : `a ${hb[g]} ruck`).join(' and ')} for weeks now. Rivals will have noticed, and some will prepare for it.</p>` : ''}
     ${r.likely.length ? `<p class="sub">Likely side: ${esc(r.likely.map(id => W.players[id].name.split(' ').slice(1).join(' ') || W.players[id].name).join(', '))}.</p>` : ''}</section>`;
 }
 
@@ -159,9 +161,10 @@ export function playbookCard(W, opp) {
     const tag = foe ? foe[p.beats[0]] === p.beats[1] ? '<span class="tag go">Suits this week</span>' : foe[p.fails[0]] === p.fails[1] ? '<span class="tag">They defend it well</span>' : '' : '';
     return `<li><button data-play="${k}" aria-pressed="${on.includes(k)}"><span class="ck" aria-hidden="true">${on.includes(k) ? '✓' : ''}</span><span class="grow"><b>${p.n}</b> ${tag}<span class="sub">${esc(p.d)}</span><span class="sub">${who.length ? `${esc(who.join(', '))}: ${s >= 15.5 ? 'made for it' : s >= 13 ? 'can do it' : 'not a natural fit'}. ` : ''}${kn}% learned${tp >= 0.5 ? ', <span class="warn">rivals have seen it</span>' : tp >= 0.25 ? ', on some tapes' : ''}</span></span></button></li>`; }).join('')}</ul></section>`;
 }
+const markWord = g => (g >= CONFIG.match.mark.worth[1] ? 'Head and shoulders above the rest, so well worth marking.' : g >= CONFIG.match.mark.worth[0] ? 'A cut above, so marking roughly breaks even.' : 'Not far enough above the rest. Marking would cost you more than it saves.');
 export function lateCard(W, opp, tac, attr = 'tac') {
-  const who = opp && tac.mark && tac.mark !== 'none' && PLAN.reportLevel(W, opp) >= 1 ? PLAN.markTarget(W, opp, tac.mark) : null;
-  return `<section class="card"><h2>Danger man</h2>${opt(attr, 'mark', MARK, tac.mark)}${who ? `<p>This week: <b>${esc(who.name)}</b>, ${esc(W.clubs[opp].short)}.</p>` : ''}</section>
+  const who = opp && tac.mark && tac.mark !== 'none' && PLAN.reportLevel(W, opp) >= 1 ? PLAN.markTarget(W, opp, tac.mark, true) : null;
+  return `<section class="card"><h2>Danger man</h2>${opt(attr, 'mark', MARK, tac.mark)}${who ? `<p>This week: <b>${esc(who.p.name)}</b>, ${esc(W.clubs[opp].short)}. ${markWord(who.gap)}</p>` : ''}</section>
   <section class="card"><h2>Last 20 minutes</h2><div class="tacrow"><span class="fl">When in front</span>${opt(attr, 'lead', LEAD, tac.lead)}</div><div class="tacrow"><span class="fl">When behind</span>${opt(attr, 'chase', CHASE, tac.chase)}</div></section>
   <section class="card"><h2>Attacking kicks</h2>${opt(attr, 'kstyle', KSTYLE, tac.kstyle)}</section>`;
 }

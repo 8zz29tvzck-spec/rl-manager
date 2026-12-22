@@ -5,9 +5,9 @@
 // beats / fails: [their tactic group, value]. lb and err are multipliers on a normal edge play.
 export const PLAYS = {
   sweep: { n: 'Fullback sweep', d: 'The fullback swings around the back and arrives at pace.', slots: { left: [0], right: [0] }, use: ['pace', 'vis'], feed: 'pass', beats: ['defence', 'rush'], fails: ['defence', 'drift'], lb: 1.4, err: 1.35 },
-  inside: { n: 'Inside ball', d: 'A winger comes back against the flow, off the half\'s shoulder.', slots: { left: [1], right: [4] }, use: ['agi', 'acc'], feed: 'dec', beats: ['defence', 'drift'], fails: ['defence', 'rush'], lb: 1.7, err: 1.1 },
-  crash: { n: 'Crash ball', d: 'A short pass to a back-rower at full tilt. Best close to the line.', slots: { left: [10], right: [11] }, use: ['run', 'str'], feed: 'pass', beats: ['ruck', 'clean'], fails: ['ruck', 'wrestle'], lb: 1.25, err: 0.9, near: 1.7 },
-  short: { n: 'Short-side raid', d: 'The hooker goes blind while they are still folding.', slots: { left: [8], right: [8] }, use: ['acc', 'dec'], feed: null, beats: ['ruck', 'wrestle'], fails: ['ruck', 'clean'], lb: 2, err: 0.95 },
+  inside: { n: 'Inside ball', d: 'A winger comes back against the flow, off the half\'s shoulder.', slots: { left: [1], right: [4] }, use: ['agi', 'acc'], feed: 'dec', beats: ['defence', 'drift'], fails: ['defence', 'rush'], lb: 2.3, err: 1, m: 1 },
+  crash: { n: 'Crash ball', d: 'A short pass to a back-rower at full tilt. Best close to the line.', slots: { left: [10], right: [11] }, use: ['run', 'str'], feed: 'pass', beats: ['ruck', 'clean'], fails: ['ruck', 'wrestle'], lb: 1.25, err: 0.9, near: 1.7, m: 0.8 },
+  short: { n: 'Short-side raid', d: 'The hooker goes blind at a tired prop while they are still folding.', slots: { left: [8], right: [8] }, use: ['acc', 'dec'], feed: null, own: { acc: 0.45, dec: 0.3, agi: 0.25 }, beats: ['ruck', 'wrestle'], fails: ['ruck', 'clean'], lb: 3.4, err: 0.7, near: 2.1, m: 3.2 },
   block: { n: 'Double block', d: 'Two decoys and a pass behind them to a centre.', slots: { left: [3], right: [2] }, use: ['hand', 'pace'], feed: 'vis', beats: ['attack', 'expansive'], fails: ['tempo', 'patient'], lb: 1.5, err: 1.4 },
 };
 export const USED = [2, 3, 4]; // tackles a called play can come on
@@ -25,9 +25,9 @@ export function edgeOf(key, { skill = 0, known = LEARN.coach, tape = 0, used = 0
 
 export const MARK = {
   none: ['Nobody', 'Everyone defends their own channel.'],
-  star: ['Best player', 'Two eyes on their best player. The rest of the line is a little thinner.'],
-  kicker: ['Playmaker', 'Pressure on their main kicker. Shorter, rushed kicks, but a thinner line.'],
-  runner: ['Runner', 'Numbers in the tackle on their best ball runner. The rest of the line is a little thinner.'],
+  star: ['Best player', 'Two eyes on their best player. Worth it when one player carries the side. If the talent is spread, the thinner line costs you more.'],
+  kicker: ['Playmaker', 'Pressure on their main kicker. Shorter kicks and rushed passes, but a thinner line. Best against a class half.'],
+  runner: ['Runner', 'Numbers in the tackle on their best ball runner, with a thinner line elsewhere. Best against one standout runner.'],
 };
 export const LEAD = {
   same: ['Same again', 'Keep playing the same way when in front.', null],

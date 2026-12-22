@@ -1,38 +1,39 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222035045';
-import { buildWorld } from './world.js?v=20261222035045';
-import { resetIds } from './gen.js?v=20261222035045';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage } from './club.js?v=20261222035045';
-import * as UNI from './universe.js?v=20261222035045';
-import * as VO from './voices.js?v=20261222035045';
-import * as STORY from './stories.js?v=20261222035045';
-import * as SU from './storyui.js?v=20261222035045';
-import * as DL from './deals.js?v=20261222035045';
-import * as DU from './dealui.js?v=20261222035045';
-import * as LE from './leaders.js?v=20261222035045';
-import * as LDU from './leadui.js?v=20261222035045';
-import * as SV from './save.js?v=20261222035045';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222035045';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222035045';
-import * as LOOP from './loop.js?v=20261222035045';
-import * as MK from './market.js?v=20261222035045';
-import * as CR from './career.js?v=20261222035045';
-import * as MU from './matchui.js?v=20261222035045';
-import * as HL from './replay.js?v=20261222035045';
-import * as HK from './hooks.js?v=20261222035045';
-import * as SC from './scout.js?v=20261222035045';
-import * as REP from './rep.js?v=20261222035045';
-import * as PLAN from './plan.js?v=20261222035045';
-import * as LU from './lifeui.js?v=20261222035045';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222035045';
-import * as PLE from './people.js?v=20261222035045';
-import * as MED from './medical.js?v=20261222035045';
-import * as JOBS from './jobs.js?v=20261222035045';
-import * as STAFF from './staff.js?v=20261222035045';
-import * as DG from './delegate.js?v=20261222035045';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222035045';
-import * as MEDIA from './media.js?v=20261222035045';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222035045';
+import { CONFIG, LABEL } from './config.js?v=20261222043151';
+import { buildWorld } from './world.js?v=20261222043151';
+import { resetIds } from './gen.js?v=20261222043151';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage } from './club.js?v=20261222043151';
+import * as UNI from './universe.js?v=20261222043151';
+import * as VO from './voices.js?v=20261222043151';
+import * as STORY from './stories.js?v=20261222043151';
+import * as SU from './storyui.js?v=20261222043151';
+import * as DL from './deals.js?v=20261222043151';
+import * as DU from './dealui.js?v=20261222043151';
+import * as LE from './leaders.js?v=20261222043151';
+import * as LDU from './leadui.js?v=20261222043151';
+import * as SV from './save.js?v=20261222043151';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222043151';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222043151';
+import * as LOOP from './loop.js?v=20261222043151';
+import * as MK from './market.js?v=20261222043151';
+import * as CR from './career.js?v=20261222043151';
+import * as MU from './matchui.js?v=20261222043151';
+import * as HL from './replay.js?v=20261222043151';
+import * as HK from './hooks.js?v=20261222043151';
+import * as SC from './scout.js?v=20261222043151';
+import * as REP from './rep.js?v=20261222043151';
+import * as PLAN from './plan.js?v=20261222043151';
+import * as LU from './lifeui.js?v=20261222043151';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222043151';
+import * as PLE from './people.js?v=20261222043151';
+import * as MED from './medical.js?v=20261222043151';
+import * as JOBS from './jobs.js?v=20261222043151';
+import * as WORKS from './works.js?v=20261222043151';
+import * as STAFF from './staff.js?v=20261222043151';
+import * as DG from './delegate.js?v=20261222043151';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222043151';
+import * as MEDIA from './media.js?v=20261222043151';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222043151';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -173,6 +174,7 @@ function allItems() {
     !W.uni?.you ? ['Your background isn\'t set. Say who you are.', null, null, null, 'You', 'data-act="you"'] : null,
     !W.uni?.deal && W.phase === 'pre' ? [`${W.uni?.cast?.chair.n || 'The chair'} wants to know what you are promising.`, null, null, null, 'Board', 'data-act="deal"'] : null,
     due ? { cat: 'Backup', t: `The ${W.season} season is done. Save a backup of your career.`, a: 'data-more="export"' } : null,
+    W.fin && !WORKS.building(W) && WORKS.KEYS.some(k => !WORKS.blocked(W, k)) ? ['There is enough in the bank to start a building project.', null, null, 'club', 'Club'] : null,
     W.board.conf < 30 ? [`The board is ${CR.boardMood(W.board.conf).toLowerCase()}. Results need to improve.`, null, null, 'club', 'Board'] : null,
   ].filter(Boolean).map(x => x.cat ? x : ({ cat: x[4] || '', t: x[0], a: x[5] || (x[2] ? `data-player="${x[2]}"` : x[3] ? `data-gomore="${x[3]}"` : `data-tab="${x[1]}"`), k: x[6] || '' }))
     // the board's request for a promise can wait; a warning about your job cannot
@@ -663,11 +665,22 @@ function clubProfileCard() {
     <div><dt>History</dt><dd>${esc(nrl + old)}</dd></div><div><dt>Membership</dt><dd>${P.members ? P.members.toLocaleString('en-AU') + ' paying members (2023)' : 'Not yet researched'}</dd></div></dl>
     <p class="sub">Brand values from Brand Finance, as reported by AAP and AusLeisure. They shape sponsorship, merchandise, crowds and the starting bank balance${h > 1 ? '. History adds a little to crowds and sponsors' : ''}.</p></section>`;
 }
+function worksCard() {
+  const on = WORKS.building(W);
+  return `<section class="card" id="works"><h2>Building projects</h2><p class="sub">Each one takes most of a season to build and years to pay back, and only one can run at a time. You pay ${Math.round(CONFIG.works.deposit * 100)}% up front and the rest week by week.</p>
+  ${WORKS.KEYS.map(k => { const n = WORKS.level(W, k), max = CONFIG.works.levels, here = on?.k === k, why = WORKS.blocked(W, k), full = n >= max;
+    return `<div class="work"><h3>${esc(CONFIG.works.list[k].n)} <span class="sub">level ${n} of ${max}</span></h3>
+     ${n ? `<p class="sub">Now: ${esc(WORKS.effectText(W, k, n))}.</p>` : ''}
+     ${here ? `<div class="meter" role="img" aria-label="${on.weeks - on.left} of ${on.weeks} weeks done"><i style="width:${Math.round((on.weeks - on.left) / on.weeks * 100)}%"></i></div><p><b>Being built.</b> ${on.left} week${on.left === 1 ? '' : 's'} to go at ${money(on.per)} a week.${k === 'stand' ? ' Crowds are a little smaller until it opens.' : ''}</p>`
+      : full ? '<p class="sub">Fully built.</p>'
+        : `<p>${n ? 'Next' : 'Brings'}: ${esc(WORKS.effectText(W, k, n + 1))}.</p><p class="sub">${money(WORKS.cost(W, k))} in total, ${money(WORKS.deposit(W, k))} of it now. ${CONFIG.works.list[k].weeks} weeks.${k === 'stand' ? ' Crowds are smaller while it is built.' : ''}</p>
+         ${on ? '' : `<button class="btn alt" data-build="${k}" ${why ? 'disabled' : ''}>Start building</button>${why ? `<p class="sub">${esc(why)}</p>` : ''}`}`}</div>`; }).join('')}</section>`;
+}
 function viewBoard() {
   CR.ensureCareer(W);
   const B = W.board, F = W.fin, y = F.y, b = CR.budget(W, W.userClub), c = club();
-  const inc = [[c.fk === 'SL' || c.fk === 'CH' ? 'Central funding' : c.fk === 'QC' ? 'QRL grant' : 'NRL grant', y.grant], ['Sponsors', y.sponsor], ['Merchandise', y.merch], ['Gate takings', y.gate], ['Prize money', y.prize]];
-  const out = [['Player wages', y.wages], ['Football staff', y.staff], ['Scouts', y.scouts], ['Contract payouts', y.payouts]];
+  const inc = [[c.fk === 'SL' || c.fk === 'CH' ? 'Central funding' : c.fk === 'QC' ? 'QRL grant' : 'NRL grant', y.grant], ['Sponsors', y.sponsor], ['Merchandise', y.merch], ['Gate takings', y.gate], ['Prize money', y.prize], ...(y.rescue ? [['Debt cleared by the owners', y.rescue]] : [])];
+  const out = [['Player wages', y.wages], ['Staff and running costs', y.staff], ['Scouts', y.scouts], ['Contract payouts and transfer fees', y.payouts], ...(y.projects ? [['Building projects', y.projects]] : [])];
   const tot = l => l.reduce((s, [, v]) => s + (v || 0), 0);
   const line = ([k, v]) => `<div class="at"><span>${k}</span><b>${money(v || 0)}</b></div>`;
   const tr = B.trend.slice(-20), w = 300, h = 60;
@@ -677,10 +690,13 @@ function viewBoard() {
   <section class="card"><h2>The board</h2><div class="capnum"><b>${Math.round(B.conf)}</b><span>confidence out of 100 · ${CR.boardMood(B.conf)}</span></div>
    ${spark}<p><b>Goal for ${B.season}: ${esc(B.goal)}.</b> They set it from ${esc(B.why || 'your squad ranking')}. Your squad was ranked ${ord(B.rank)} at the start of the season.${B.miss ? ` You missed last season's goal, so another miss will hurt more.` : ''}</p>
    <p class="sub">Wins, especially upsets, lift confidence. So does sitting above the target on the ladder. Losses and debt lower it. ${W.uni?.cast ? `${esc(W.uni.cast.chair.n)} is the chair: ${esc(UNI.CHAIRS[W.uni.cast.chair.k][0].toLowerCase())}. ${esc(UNI.CHAIRS[W.uni.cast.chair.k][1])} ` : ''}Below ${CONFIG.board.sackEnd} at the season review, or below ${CONFIG.board.sackMid} mid-season, and you're out of a job.</p></section>
-  <section class="card"><h2>Bank balance</h2><div class="capnum"><b class="${F.bal < 0 ? 'bad' : ''}">${money(Math.abs(F.bal))}</b><span>${F.bal < 0 ? 'in debt' : 'in the bank'}</span></div><p class="sub">All figures are estimates. Wages and running costs are paid weekly across the year; gate takings come from home games (${b.crowd.toLocaleString()} fans on a typical day).</p></section>
+  <section class="card"><h2>Bank balance</h2><div class="capnum"><b class="${F.bal < 0 ? 'bad' : ''}">${money(Math.abs(F.bal))}</b><span>${F.bal < 0 ? 'in debt' : 'in the bank'}</span></div><p class="sub">All figures are estimates. Wages and running costs are paid weekly across the year; gate takings come from home games (${b.crowd.toLocaleString()} fans on a typical day).</p>
+   <p>${WORKS.share(W) ? `<b>The owners will take ${money(WORKS.share(W))} at the end of the season</b> if nothing changes.` : ''} They leave ${money(WORKS.reserve(W))} in the bank and take ${Math.round(CONFIG.works.share * 100)}% of anything above that, so spare money is better spent on the club.</p>
+   <p class="sub">Transfer fees: ${money(DL.feesLeft(W))} left of the ${money(DL.feeLimit(W))} the board allows each year.${F.squeeze?.s >= W.season ? ` Your salary cap is ${money(F.squeeze.v)} lower in ${F.squeeze.s}, as agreed when the owners cleared the debt.` : ''}</p></section>
+  ${worksCard()}
   <section class="card"><h2>${y.season} so far</h2><h3>Income</h3>${inc.map(line).join('')}<div class="at tot"><span>Total</span><b>${money(tot(inc))}</b></div>
    <h3>Spending</h3>${out.map(line).join('')}<div class="at tot"><span>Total</span><b>${money(tot(out))}</b></div></section>
-  ${F.hist.length ? `<section class="card"><h2>Past seasons</h2>${F.hist.map(hh => `<div class="at"><span>${hh.season}</span><b class="${tot([[0, hh.grant], [0, hh.sponsor], [0, hh.merch], [0, hh.gate], [0, hh.prize]]) - tot([[0, hh.wages], [0, hh.staff], [0, hh.scouts], [0, hh.payouts]]) < 0 ? 'bad' : 'good'}">${money(tot([[0, hh.grant], [0, hh.sponsor], [0, hh.merch], [0, hh.gate], [0, hh.prize]]) - tot([[0, hh.wages], [0, hh.staff], [0, hh.scouts], [0, hh.payouts]]))}</b></div>`).join('')}</section>` : ''}`;
+  ${F.hist.length ? `<section class="card"><h2>Past seasons</h2>${F.hist.map(hh => { const sum = ks => ks.reduce((n, k) => n + (hh[k] || 0), 0), net = sum(CR.INCOME) - sum(CR.COSTS); return `<div class="at"><span>${hh.season}${hh.owners ? `<span class="sub">${money(hh.owners)} to the owners</span>` : ''}</span><b class="${net < 0 ? 'bad' : 'good'}">${net < 0 ? '−' : ''}${money(Math.abs(net))}</b></div>`; }).join('')}</section>` : ''}`;
 }
 function viewMedia() {
   const M = W.media || [];
@@ -1406,6 +1422,7 @@ document.addEventListener('click', e => {
   else if (d.handpress) { const { press, res, ctx } = O; DG.press(W, press, ctx); return doWeek(res); }
   else if (d.undismiss) { PLE.ensure(W).hid = []; persist(); }
   else if (d.staffrole) { S.staffRole = d.staffrole; render(); document.getElementById('staffhire')?.scrollIntoView({ block: 'start' }); return; }
+  else if (d.build) { const n = CONFIG.works.list[d.build].n; ask(`Build: ${n.toLowerCase()}?`, `${money(WORKS.deposit(W, d.build))} now, then the rest of the ${money(WORKS.cost(W, d.build))} over ${CONFIG.works.list[d.build].weeks} weeks. You cannot start another project until it is done.`, 'Start building', () => { const r = WORKS.start(W, d.build); if (r.ok) news(r.msg); toast(r.msg); persist(); render(); }); }
   else if (d.staffhire) { const r = STAFF.hire(W, d.staffhire); if (r.ok) { if (r.pay) CR.payout(W, r.pay); news(r.msg); } toast(r.msg); persist(); }
   else if (d.stafffire) { const x = STAFF.head(W, S.staffRole || 'med'); ask(`Let ${x.name} go?`, `The post stays empty until you hire someone, and an empty post is worse than an average one. Payout ${money(Math.round(x.wage / 2))}.`, 'Let go', () => { const r = STAFF.fire(W, d.stafffire); if (r.ok) { CR.payout(W, r.pay); news(r.msg); toast(r.msg); } persist(); render(); }, true); }
   else if (d.iv) O = { kind: 'iv', id: +d.iv };

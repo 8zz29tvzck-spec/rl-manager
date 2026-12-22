@@ -1,12 +1,12 @@
 // Screens for the transfer market. Pure functions that return markup; app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222035045';
-import { opinions } from './leadui.js?v=20261222035045';
-import * as DL from './deals.js?v=20261222035045';
-import * as SC from './scout.js?v=20261222035045';
-import * as MK from './market.js?v=20261222035045';
-import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222035045';
-import { esc } from './lifeui.js?v=20261222035045';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222043151';
+import { opinions } from './leadui.js?v=20261222043151';
+import * as DL from './deals.js?v=20261222043151';
+import * as SC from './scout.js?v=20261222043151';
+import * as MK from './market.js?v=20261222043151';
+import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222043151';
+import { esc } from './lifeui.js?v=20261222043151';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222043151';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');
@@ -67,6 +67,7 @@ export function tradeSheet(W, O, badge) {
   <section class="card"><h2>You get</h2>${list('get')}</section><section class="card"><h2>You send</h2>${list('give')}</section>
   <section class="card"><h2>Terms</h2>${seg('when', [['now', 'Now'], ['end', `From ${W.season + 1}`]], d.when)}
    <div class="stepper" role="group" aria-label="Fee"><button data-tcash="-1" aria-label="Pay less">−</button><output aria-live="polite">${d.cash === 0 ? 'No fee' : d.cash > 0 ? `You pay ${money(cash)}` : `They pay ${money(cash)}`}</output><button data-tcash="1" aria-label="Pay more">+</button></div>
+   <p class="sub">Fees left this year: ${money(DL.feesLeft(W))} of ${money(DL.feeLimit(W))}.</p>
    ${d.get.length ? `<span class="fl">They keep paying part of the wage</span>${seg('keep', [[0, 'None'], [0.25, '25%'], [0.5, '50%']], d.keep)}` : ''}
    ${d.give.length ? `<span class="fl">You keep paying part of the wage</span>${seg('eat', [[0, 'None'], [0.25, '25%'], [0.5, '50%']], d.eat)}` : ''}
    <p class="sub">${now ? 'Cap room' : `${W.season + 1} cap room`} after this: <b class="${pr.after < 0 ? 'bad' : ''}">${money(pr.after)}</b>${now ? `. Moves close on ${esc(DL.deadlineDay(W))}.` : ''}</p></section>

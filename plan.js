@@ -1,16 +1,16 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261222035045';
-import { CONFIG } from './config.js?v=20261222035045';
-import * as STAFF from './staff.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { squadOf, rating, autoPick, available } from './club.js?v=20261222035045';
-import { matchSeed } from './season.js?v=20261222035045';
-import * as PE from './pers.js?v=20261222035045';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222035045';
-import { marked } from './engine.js?v=20261222035045';
-import { coachOf } from './universe.js?v=20261222035045';
-import * as LE from './leaders.js?v=20261222035045';
+import { wetChance, past } from './universe.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222043151';
+import * as STAFF from './staff.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { squadOf, rating, autoPick, available } from './club.js?v=20261222043151';
+import { matchSeed } from './season.js?v=20261222043151';
+import * as PE from './pers.js?v=20261222043151';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222043151';
+import { marked, markGap } from './engine.js?v=20261222043151';
+import { coachOf } from './universe.js?v=20261222043151';
+import * as LE from './leaders.js?v=20261222043151';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -62,23 +62,52 @@ export function reportLevel(w, oppId) {
 export function followNext(w, oppId) {
   for (const s of w.scouts || []) if (s.as?.next) { if (oppId) s.as = { t: 'club', v: oppId, next: true }; else s.as = { t: 'none' }; }
 }
-// What your set-up does against theirs. Each rule is [their setting, your setting, text].
-const RULES = [
-  [['attack', 'expansive'], ['defence', 'drift'], 'Drift defence smothers their wide shifts'],
-  [['attack', 'structured'], ['defence', 'rush'], 'Rush defence suits a side that hits it up through the middle'],
-  [['defence', 'rush'], ['attack', 'expansive'], 'Their rush leaves gaps on the edges for expansive play'],
-  [['defence', 'drift'], ['tempo', 'fast'], 'Fast play-the-balls punish a drifting line'],
-  [['tempo', 'fast'], ['tempo', 'patient'], 'Patient ruck speed saves your legs against a fast side'],
-];
-const NAME = { attack: 'attack', defence: 'defence', tempo: 'ruck speed' };
+// What your set-up does against theirs. The match-ups are the ones the match engine uses (config match.clash),
+// so the advice is always about something that really happens on the field.
+const CLASH = CONFIG.match.clash;
+const SAY = {
+  'expansive/rush': 'Expansive play finds the gaps a rushing line leaves out wide', 'expansive/drift': 'A drifting line smothers expansive play',
+  'structured/drift': 'Structured carries bend a drifting line back', 'structured/rush': 'A rushing line meets structured carries before they get going',
+  'fast/clean': 'Fast play-the-balls get away from a clean ruck', 'fast/wrestle': 'Wrestling takes the speed out of a fast ruck',
+  'patient/wrestle': 'Patient play takes the sting out of a wrestling side', 'patient/clean': 'A clean ruck gives a patient side nothing to work with',
+};
+const NAME = { attack: 'attack', defence: 'defensive line', tempo: 'ruck speed', ruck: 'ruck defence' };
+// hit: match-ups you win, miss: ones you lose, idea: changes that would help. Level 1 reports do not show their ruck defence.
 export function counters(mine, theirs, level) {
-  const hit = [], idea = [];
-  for (const [[tg, tv], [mg, mv], text] of RULES) {
-    if (theirs[tg] !== tv) continue;
-    if (mine[mg] === mv) hit.push(text);
-    else if (level >= 2) idea.push(`${text}. Set your ${NAME[mg]} to ${mv}.`);
+  const hit = [], miss = [], idea = [], seen = g => level >= 2 || g !== 'ruck';
+  for (const g in CLASH) {
+    const [dg, table] = CLASH[g];
+    if (seen(dg)) { // you with the ball
+      const v = table[mine[g]]?.[theirs[dg]] || 0;
+      if (v) (v > 0 ? hit : miss).push(SAY[`${mine[g]}/${theirs[dg]}`]);
+      const best = Object.keys(table).find(k => table[k][theirs[dg]] > 0);
+      if (v <= 0 && best && level >= 2) idea.push(`${SAY[`${best}/${theirs[dg]}`]}. Set your ${NAME[g]} to ${best}.`);
+    }
+    if (seen(g)) { // them with the ball
+      const row = table[theirs[g]] || {}, v = -(row[mine[dg]] || 0);
+      if (v) (v > 0 ? hit : miss).push(SAY[`${theirs[g]}/${mine[dg]}`]);
+      const best = Object.keys(row).find(k => row[k] < 0);
+      if (v <= 0 && best && level >= 2) idea.push(`${SAY[`${theirs[g]}/${best}`]}. Set your ${NAME[dg]} to ${best}.`);
+    }
   }
-  return { hit, idea };
+  return { hit, miss, idea };
+}
+
+// Rivals watch your games too. Play the same attack or ruck speed week after week and the sharper coaches set up for it.
+const HABIT = CONFIG.life.habit;
+export function habit(w) {
+  const h = ensure(w).seen || [], out = {};
+  for (const [i, g] of [[0, 'attack'], [1, 'tempo']]) { const l = h.slice(-HABIT.games).map(x => x.split('/')[i]); if (l.length >= HABIT.games && l[0] !== 'balanced' && l.every(v => v === l[0])) out[g] = l[0]; }
+  return out;
+}
+function rivalPrep(w, oppId) {
+  const pl = ensure(w), t = w.clubs[w.userClub].tac, c = coachOf(w, oppId), hb = habit(w), r = rng(`${w.seed}|prep|${w.season}|${w.round}|${w.fweek || 0}|${oppId}`);
+  pl.adj = null;
+  if (c && r.chance(HABIT.chance + (c.a - 12) * 0.03)) for (const g in hb) {
+    const [dg, table] = CLASH[g], best = Object.keys(table[hb[g]]).find(k => table[hb[g]][k] < 0);
+    pl.adj = { ...(pl.adj || { id: oppId }), [dg]: best };
+  }
+  pl.seen = [...(pl.seen || []), `${t.attack}/${t.tempo}`].slice(-HABIT.games);
 }
 
 export function forecast(w, f) { return !!f && rng(matchSeed(w, f)).chance(wetChance(w)); }
@@ -112,10 +141,11 @@ export function softSide(w, id) {
   return { side, big: d > 1.4, id: who?.id };
 }
 // Who your marking instruction would land on this week.
-export function markTarget(w, oppId, how) {
+export function markTarget(w, oppId, how, detail) {
   const on = autoPick(w, oppId).slice(0, 13), P = Object.fromEntries(on.filter(Boolean).map(id => [id, w.players[id]]));
   const kicker = [on[6], on[5], on[0]].filter(Boolean).sort((a, b) => P[b].attr.kickGen - P[a].attr.kickGen)[0];
-  const id = marked({ P }, { on, tac: { kicker } }, how); return id ? w.players[id] : null;
+  const O = { on, tac: { kicker } }, id = marked({ P }, O, how); if (!id) return null;
+  return detail ? { p: w.players[id], gap: markGap({ P }, O, id, how) } : w.players[id];
 }
 
 // ---------- after the match: what worked ----------
@@ -125,6 +155,7 @@ export function review(w, m) {
     const good = tr + lb * 0.6 - er * 0.7 + (pc(mt, n) - 9) * n * 0.04;
     out.push([n < 2 ? 0 : good > 0.6 ? 1 : good < -0.5 ? -1 : 0, `${PLAYS[k].n}: run ${n} time${n === 1 ? '' : 's'}, ${Math.round(pc(mt, n))} m a carry${lb ? `, ${lb} break${lb === 1 ? '' : 's'}` : ''}${tr ? `, ${tr} ${tr === 1 ? 'try' : 'tries'}` : ''}${er ? `, ${er} dropped` : ''}.`]);
   }
+  const adj = ensure(w).adj; if (adj?.id === O.clubId) out.push([-1, `They had prepared for you. Their ${Object.keys(adj).filter(k => k !== 'id').map(k => `${NAME[k]} was set to ${adj[k]}`).join(' and their ')}, because you have played the same way for weeks.`]);
   const E = Object.entries(T.ed).filter(x => x[1][0] >= 8).map(([k, v]) => [k, v, v[3] * 4 + v[2] * 2 + pc(v[1], v[0]) - 8]).sort((a, b) => b[2] - a[2]);
   const lane = k => (k === 'middle' ? 'the middle' : `the ${k} edge`);
   if (E.length > 1) { const [k, v] = E[0]; out.push([v[2] + v[3] ? 1 : 0, `Most came through ${lane(k)}: ${Math.round(pc(v[1], v[0]))} m a carry, ${v[2]} break${v[2] === 1 ? '' : 's'}, ${v[3]} ${v[3] === 1 ? 'try' : 'tries'}.`]); }
@@ -158,11 +189,7 @@ export function preview(w, oppId, trial) {
   const cur = sig(c.tac);
   const fam = famOf(w, c.tac);
   if (fam < 0.995) add(`New system, ${Math.round(fam * 100)}% learned`, -(1 - fam) * L.famPenalty);
-  if (oppId && lvl >= 1 && !trial) {
-    const k = counters(c.tac, w.clubs[oppId].tac, lvl);
-    if (k.hit.length) add(`Your set-up counters theirs (${k.hit.length})`, Math.min(L.counterCap, k.hit.length * L.counter) * STAFF.counterMult(w));
-  }
-  return { lines, mod: Math.max(-0.05, Math.min(0.06, mod)), fam };
+  return { lines, mod: Math.max(-0.05, Math.min(L.modCap, mod)), fam };
 }
 
 // ---------- kickoff and the quiet weeks ----------
@@ -174,6 +201,7 @@ export function kickoff(w, oppId, trial) {
   else pl.fam.v = Math.min(1, pl.fam.v + f.fam * STAFF.famBoost(w) * LE.learnBoost(w));
   rehearse(w, true);
   const p = preview(w, oppId, trial); // after familiarity moved
+  if (trial) pl.adj = null; else rivalPrep(w, oppId);
   pl.mod = p.mod; pl.lose = false; pl.foc = ['attack', 'defence', 'kicking'].includes(pl.train.focus) ? pl.train.focus : '';
   trainPlayers(w);
   return p;

@@ -1,10 +1,10 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222035045';
-import { CONFIG } from './config.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222035045';
-import { overall } from './gen.js?v=20261222035045';
+import { themeOf, wetChance } from './universe.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222043151';
+import { overall } from './gen.js?v=20261222043151';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -31,7 +31,7 @@ function e(T, g, k, d) {
   let v = M.tac[g]?.[T.tac[g]]?.[k]; if (v === undefined) v = d;
   const f = T.foc; // training focus: small, specific edges
   if (f) {
-    if (f === 'attack' && g === 'attack') { if (k === 'err') v *= 0.94; else if (k === 'lb') v *= 1.07; }
+    if (f === 'attack' && g === 'attack') { if (k === 'err') v *= 0.95; else if (k === 'lb') v *= 1.05; }
     else if (f === 'defence' && g === 'defence') { if (k === 'lbE') v *= 0.9; else if (k === 'force') v *= 1.05; }
     else if (f === 'kicking' && g === 'kicking') { if (k === 'f20') v *= 1.15; else if (k === 'dist') v += 2; }
   }
@@ -47,7 +47,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
     t: [home, away].map((s, i) => {
       const T = {
-        i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', pb: s.pb || null, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
+        i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
         on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 17).filter(Boolean), out: [], bin: [], used: 0, score: 0, challenge: 1,
         st: { tries: 0, conv: 0, convAtt: 0, pg: 0, fg: 0, sets: 0, comp: 0, runs: 0, metres: 0, lb: 0, tackles: 0, missed: 0, errors: 0, pens: 0, six: 0, offloads: 0, kickM: 0, possSecs: 0, bins: 0, f20: 0, dropouts: 0 },
       };
@@ -72,7 +72,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     if (!on17.includes(T.tac.kicker)) T.tac.kicker = best([T.on[6], T.on[5], T.on[0]].filter(Boolean), p => p.attr.kickGen) || on17[0];
   }
   for (const T of m.t) [...T.on, ...T.bench].forEach((id, i) => { if (id) m.num[id] = i + 1; });
-  for (const T of m.t) { T.mk = marked(m, m.t[1 - T.i], T.tac.mark); T.own = pick4(T.tac); }
+  for (const T of m.t) { T.mk = marked(m, m.t[1 - T.i], T.tac.mark); T.mkOn = T.mk ? markWorth(m, m.t[1 - T.i], T.mk, T.tac.mark) : 0; T.own = pick4(T.tac); }
   // away kicks off the first half
   m.kickTo = 0;
   say(m, 2, -1, `${m.t[1].name} kick off${m.wet ? ' on a wet night' : ''}. We're under way.`);
@@ -91,6 +91,17 @@ function say(m, k, side, txt, extra) {
 const pv = (m, id, key) => { const p = m.P[id], s = m.ps[id]; return p.attr[key] * (0.76 + 0.24 * s.cond / 100) * s.boost; };
 const onField = T => T.on.filter(Boolean);
 const men = T => onField(T).length;
+// The match-up between the two set-ups, from the point of view of the side with the ball: metres, line breaks, errors.
+export function clashOf(at, dt, cmA = 1, cmD = 1) {
+  const o = { m: 0, lb: 1, err: 1 };
+  let n = 0;
+  for (const g in M.clash) {
+    const [dg, table, fx] = M.clash[g], v = table[at[g]]?.[dt[dg]] || 0; if (!v) continue;
+    const x = v * (v > 0 ? cmA : cmD) * (n++ ? 0.5 : 1); // a good analyst gets more out of the match-ups you win
+    o.m += x * fx.m; o.lb *= 1 + x * fx.lb; o.err *= 1 - x * fx.err;
+  }
+  return o;
+}
 function lineQ(m, T) { const ids = onField(T); let s = 0; for (const id of ids) s += pv(m, id, 'tack') * 0.5 + pv(m, id, 'ant') * 0.25 + pv(m, id, 'work') * 0.25; return s / Math.max(1, ids.length); }
 function pickSlot(m, T, slots, wts) {
   const opts = slots.map((s, i) => [s, wts ? wts[i] : 1]).filter(([s]) => T.on[s]);
@@ -120,6 +131,14 @@ function involve(m, id, extra = M.drain.involve) { const st = m.ps[id]; if (st) 
 // ---------- plans: marking, and the last 20 minutes ----------
 const pick4 = t => ({ attack: t.attack, tempo: t.tempo, kicking: t.kicking, defence: t.defence });
 // Who a side is marking. Worked out from the sheet, so it needs no upkeep from week to week.
+const RUNS = a => (a.run + a.str * 0.6 + a.pace * 0.4) / 2;
+// How far the marked player stands above the others, in rating points, and what marking takes off their runs.
+export function markGap(m, O, id, how) {
+  const f = q => (how === 'runner' ? RUNS(m.P[q].attr) : how === 'kicker' ? (m.P[q].attr.kickGen + m.P[q].attr.vis + m.P[q].attr.pass) / 3 : overall(m.P[q].attr, SLOT_POS[O.on.indexOf(q)]));
+  const rest = O.on.filter(q => q && q !== id && m.P[q]); if (how === 'kicker') return (f(id) - 12) * 0.6;
+  return (how === 'runner' ? 0.8 : 1) * (f(id) - rest.reduce((s, q) => s + f(q), 0) / Math.max(1, rest.length));
+}
+const markWorth = (m, O, id, how) => clamp(M.mark.on + M.mark.gap * markGap(m, O, id, how), 0, 7);
 export function marked(m, O, how) {
   if (!how || how === 'none') return null;
   const ids = O.on.filter(Boolean), top = f => ids.slice().sort((a, b) => f(a) - f(b))[ids.length - 1] || null;
@@ -267,9 +286,10 @@ function runPlay(m) {
   let av = type === 'hitup' ? P('run') * 0.4 + P('str') * 0.35 + P('acc') * 0.15 + P('work') * 0.1
     : type === 'dummy' ? P('acc') * 0.4 + P('agi') * 0.3 + P('dec') * 0.3
       : P('run') * 0.3 + P('pace') * 0.25 + P('agi') * 0.2 + P('hand') * 0.15 + P('str') * 0.1;
+  if (pl?.own) av = Object.entries(pl.own).reduce((s, [k, x]) => s + P(k) * x, 0); // a play that asks something different of its runner
   if (bp) av = av * 0.8 + (pv(m, bp, 'pass') + pv(m, bp, 'vis')) / 2 * 0.2;
   const dv = Q('tack') * 0.45 + Q('str') * 0.2 + Q('ant') * 0.2 + Q('work') * 0.15;
-  const line = lineQ(m, D), short = 13 - men(D), mk = D.mk && D.on.filter(Boolean).length > 10 ? (D.mk === c ? M.mark.on : -M.mark.off) : 0, aShort = 13 - men(A);
+  const line = lineQ(m, D), short = 13 - men(D), mk = D.mk && D.on.filter(Boolean).length > 10 ? (D.mk === c ? D.mkOn : (D.mk === bp ? D.mkOn * M.mark.feed : 0) - M.mark.off) : 0, cl = clashOf(A.tac, D.tac, A.cm, D.cm), aShort = 13 - men(A);
   const diff = av - dv - mk + (av - line) * 0.3 + short * 1.2 - aShort * 0.8;
   m.ps[c].runs++; A.st.runs++; involve(m, c); A.ed[lane][0]++;
   if (call) { A.used2[call] = A.used2[call] || [0, 0, 0, 0, 0]; A.used2[call][0]++; }
@@ -290,16 +310,16 @@ function runPlay(m) {
   const offP = M.offload * (m.th.off ?? 1) * (P('offl') / 12) ** 1.5 * e(A, 'attack', 'off', 1) * (instr === 'offload' ? 1.8 : instr === 'safe' ? 0.3 : 1) * (type === 'hitup' ? 1 : 0.7);
   const offload = r.chance(offP);
   // error?
-  const errP = (M.error * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * (m.wet ? M.wetError : 1)
+  const errP = (M.error * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * cl.err * (m.wet ? M.wetError : 1)
     * (pl ? pl.err * (1 - pe * 0.35) : 1) * (1 + (12 - P('hand')) / 40) * (1 + (100 - m.ps[c].cond) / 220)) + (offload ? M.offloadErr * (instr === 'offload' ? 1.2 : 1) : 0);
   if (r.chance(errP)) { run.end = 'error'; run.off = offload; if (call) A.used2[call][4]++; return error(m, A, D, c, offload); }
   if (offload) { m.ps[c].off++; A.st.offloads++; }
 
   // metres and line breaks
-  const ruckBonus = (m.lastBall ?? 0) + e(A, 'tempo', 'm', 0) + e(A, 'attack', 'm', 0) + e(D, 'defence', 'm', 0) + e(D, 'ruck', 'm', 0) + (m.wet ? -0.5 : 0);
-  let gain = M.base[type] + pe * M.play.m + diff * M.diffM + ruckBonus + (offload ? 3.5 : 0) + r.normal(0, M.sd);
+  const ruckBonus = (m.lastBall ?? 0) + e(A, 'tempo', 'm', 0) + e(A, 'attack', 'm', 0) + e(D, 'defence', 'm', 0) + e(D, 'ruck', 'm', 0) + cl.m + (m.wet ? -0.5 : 0);
+  let gain = M.base[type] + pe * M.play.m + (pl?.m || 0) + diff * M.diffM + ruckBonus + (offload ? 3.5 : 0) + r.normal(0, M.sd);
   gain = Math.max(-1, gain * (m.x > 85 ? 0.5 : m.x > 72 ? 0.8 : 1)); // the line stiffens near the try line
-  const lbP = M.lb[type] * (m.th.lb ?? 1) * Math.exp(diff * M.lb.scale) * e(A, 'attack', 'lb', 1) * e(A, 'tempo', 'lb', 1) * (type === 'edge' ? e(D, 'defence', 'lbE', 1) : 1) * (offload ? 1.9 : 1) * (1 + short * 0.4) * (pl ? pl.lb * M.play.lb * Math.exp(pe * M.play.pe) : 1);
+  const lbP = M.lb[type] * (m.th.lb ?? 1) * Math.exp(diff * M.lb.scale) * e(A, 'attack', 'lb', 1) * e(A, 'tempo', 'lb', 1) * cl.lb * (type === 'edge' ? e(D, 'defence', 'lbE', 1) : 1) * (offload ? 1.9 : 1) * (1 + short * 0.4) * (pl ? pl.lb * M.play.lb * Math.exp(pe * M.play.pe) : 1);
   let broke = r.chance(lbP);
   if (broke) {
     A.ed[lane][2]++; if (call) A.used2[call][2]++;
@@ -345,8 +365,8 @@ function callPlay(m, A) {
 }
 function setPlay(m, A, D, k, side) {
   const cs = PLAYS[k].slots[side].find(s => A.on[s]) ?? pickSlot(m, A, EDGE[side]), hb = side === 'left' ? [5, 6] : [6, 5];
-  const bp = A.on[hb[0]] || A.on[hb[1]] || null, spot = { sweep: side === 'left' ? 2 : 3, inside: 12, crash: MIRROR[cs], short: side === 'left' ? 11 : 10, block: MIRROR[cs] }[k];
-  return [cs, D.on[spot] ? spot : pickSlot(m, D, [2, 3, 10, 11, 12]), bp && bp !== A.on[cs] ? bp : null];
+  const bp = A.on[hb[0]] || A.on[hb[1]] || null, spot = { sweep: side === 'left' ? 2 : 3, inside: 12, crash: MIRROR[cs], short: side === 'left' ? 9 : 7, block: MIRROR[cs] }[k];
+  return [cs, D.on[spot] ? spot : pickSlot(m, D, [2, 3, 10, 11, 12]), PLAYS[k].feed && bp && bp !== A.on[cs] ? bp : null];
 }
 function playEdge(m, A, D, k, c, bp, d) {
   const p = PLAYS[k], own = p.use.reduce((s, a) => s + pv(m, c, a), 0) / p.use.length, feed = p.feed && bp ? pv(m, bp, p.feed) : own;

@@ -1,10 +1,11 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import { past } from './universe.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { nameFor } from './gen.js?v=20261222035045';
-import { ensurePl } from './pers.js?v=20261222035045';
+import * as WORKS from './works.js?v=20261222043151';
+import { past } from './universe.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { nameFor } from './gen.js?v=20261222043151';
+import { ensurePl } from './pers.js?v=20261222043151';
 
 // role: [title, short, what better staff do]
 export const ROLES = {
@@ -12,7 +13,7 @@ export const ROLES = {
   perf: ['Head of performance', 'Fitness', 'Fitness comes back faster between games and there are fewer training injuries.'],
   dev: ['Skills and development coach', 'Skills', 'Players aged 24 and under improve more each off-season.'],
   asst: ['Assistant coach', 'Assistant', 'Sharper on game day and new tactics are learned faster.'],
-  anal: ['Performance analyst', 'Analysis', 'Better opposition reports and more from your tactical counters.'],
+  anal: ['Performance analyst', 'Analysis', 'Better opposition reports and more from the tactical match-ups you win.'],
   well: ['Welfare and wellbeing manager', 'Welfare', 'Morale recovers faster after setbacks.'],
   youth: ['Youth development coach', 'Youth', 'Academy juniors develop faster, and your scouts find better local juniors.'],
 };
@@ -49,12 +50,12 @@ export const wages = w => (ensure(w)?.list || []).reduce((s, x) => s + x.wage, 0
 // ---------- effects ----------
 export const healChance = w => Math.max(0, 0.1 + 0.25 * d(ab(w, 'med')));        // extra week of recovery per week
 export const treatBoost = w => 1 - 0.15 * d(ab(w, 'med'));                         // multiplies weeks left after a treatment
-export const fitBonus = w => 3 * d(ab(w, 'perf'));                                  // fitness points per week
-export const trainInjMult = w => Math.max(0.5, 1 - 0.35 * d(ab(w, 'perf')));
+export const fitBonus = w => 3 * d(ab(w, 'perf')) + WORKS.fitness(w);                                // fitness points per week
+export const trainInjMult = w => Math.max(0.4, (1 - 0.35 * d(ab(w, 'perf'))) * WORKS.injuries(w));
 export const devMult = (w, p) => p.age <= 20 && p.contract?.grade === 'junior' ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'youth')))
   : p.age <= 24 ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'dev'))) : 1;
-export const growth = (w, p) => devMult(w, p) * (p.age <= 24 ? 1 + 0.12 * past(w, 'teacher') : 1); // with your own background
-export const youthQuality = w => ab(w, 'youth');
+export const growth = (w, p) => devMult(w, p) * (p.age <= 24 ? WORKS.develop(w, p.age <= 20 && p.contract?.grade === 'junior') : 1) * (p.age <= 24 ? 1 + 0.12 * past(w, 'teacher') : 1); // with your own background
+export const youthQuality = w => ab(w, 'youth') + WORKS.finds(w);
 export const sharp = w => 0.004 * d(ab(w, 'asst'));                                 // match sharpness (1 = 1% on attributes)
 export const famBoost = w => Math.max(0.5, 1 + 0.4 * d(ab(w, 'asst')) + 0.35 * past(w, 'analyst'));
 export const reportBonus = w => ab(w, 'anal') >= 15 ? 1 : 0;                       // one level better scouting report
@@ -69,7 +70,7 @@ export function effects(w) {
     dev: `Young players' development ${pct(devMult(w, { age: 20 }) - 1)}.`,
     youth: `Academy juniors' development ${pct(devMult(w, { age: 20, contract: { grade: 'junior' } }) - 1)}. Your scouts find better local juniors.`,
     asst: `Game-day sharpness ${sharp(w) >= 0 ? '+' : ''}${(sharp(w) * 100).toFixed(1)}%. Learning new tactics ${pct(famBoost(w) - 1)}.`,
-    anal: `${reportBonus(w) ? 'Full opposition reports even without a scout on them. ' : ''}Tactical counters ${pct(counterMult(w) - 1)}.`,
+    anal: `${reportBonus(w) ? 'Full opposition reports even without a scout on them. ' : ''}The match-ups you win count ${pct(counterMult(w) - 1)}.`,
     well: `Morale ${moraleLift(w) >= 0 ? 'recovers' : 'sags'} ${Math.abs(moraleLift(w)).toFixed(2)} a week.`,
   };
 }

@@ -1,12 +1,13 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { CONFIG } from './config.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { squadOf, rating, money } from './club.js?v=20261222035045';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261222035045';
-import * as CR from './career.js?v=20261222035045';
-import * as UNI from './universe.js?v=20261222035045';
-import { isDerby } from './hooks.js?v=20261222035045';
+import { reserve } from './works.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { squadOf, rating, money } from './club.js?v=20261222043151';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261222043151';
+import * as CR from './career.js?v=20261222043151';
+import * as UNI from './universe.js?v=20261222043151';
+import { isDerby } from './hooks.js?v=20261222043151';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -111,10 +112,10 @@ const row = w => ladderOf(w, w.userClub).find(r => r.id === w.userClub);
 const ppg = w => { const r = row(w); return r?.p ? r.pf / r.p : 0; }, conc = w => { const r = row(w); return r?.p ? r.pa / r.p : 0; };
 export function dealOptions(w) {
   const r = rng(`${w.seed}|deal|${w.season}|${w.userClub}`), rank = CR.squadRank(w, w.userClub), n = ladderOf(w, w.userClub).length;
-  const pool = Object.keys(DEALS).filter(k => (k !== 'title' || rank <= n * 0.5) && (k !== 'climb' || rank > 3) && (k !== 'finals' || rank <= n * 0.7));
+  const pool = Object.keys(DEALS).filter(k => (k !== 'title' || rank <= n * 0.5) && (k !== 'climb' || rank > 3) && (k !== 'finals' || rank <= n * 0.7) && (k !== 'bank' || w.fin.bal < reserve(w) * 0.6));
   return pool.sort(() => r.next() - 0.5).slice(0, 3).map(k => {
     const d = { k, from: w.season, until: w.season + DEALS[k].years - 1 };
-    if (k === 'bank') { d.bal = Math.round((w.fin.bal + Math.max(200000, Math.abs(w.fin.bal) * 0.6)) / 1e5) * 1e5; d.t = `Have ${money(d.bal)} in the bank within two seasons`; }
+    if (k === 'bank') { d.bal = Math.min(reserve(w), Math.round((w.fin.bal + Math.max(200000, Math.abs(w.fin.bal) * 0.6)) / 1e5) * 1e5); d.t = `Have ${money(d.bal)} in the bank within two seasons`; }
     else if (k === 'climb') { d.pos = Math.max(1, rank - (rank > 8 ? 4 : 2)); d.t = `Finish ${ord(d.pos)} or better this season`; }
     else d.t = DEALS[k].t;
     return d;

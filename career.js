@@ -1,12 +1,14 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { chairX, past } from './universe.js?v=20261222035045';
-import { CONFIG } from './config.js?v=20261222035045';
-import * as STAFF from './staff.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261222035045';
-import { ladder, ladderOf, posIn } from './season.js?v=20261222035045';
-import { wealth, history } from './clubprofile.js?v=20261222035045';
-import { noteMood, ensurePl } from './pers.js?v=20261222035045';
+import { chairX, past } from './universe.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222043151';
+import * as STAFF from './staff.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261222043151';
+import { ladder, ladderOf, posIn } from './season.js?v=20261222043151';
+import { wealth, history } from './clubprofile.js?v=20261222043151';
+import { noteMood, ensurePl } from './pers.js?v=20261222043151';
+
+import * as WORKS from './works.js?v=20261222043151';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -21,9 +23,13 @@ const fkC = c => c.fk || c.gender;
 export function budget(w, id) {
   const c = w.clubs[id], m = MO[fkC(c)] || MO[c.gender], x = repX(c);
   const scouts = id === w.userClub ? (w.scouts || []).reduce((s, sc) => s + sc.wage, 0) : 0;
+  const mine = id === w.userClub, sponsor = Math.round(lerp(m.sponsor[0], m.sponsor[1], x) * wealth(id) * history(id)), merch = Math.round(lerp(m.merch[0], m.merch[1], x) * wealth(id) * history(id));
+  const crowd = Math.round(lerp(m.crowd[0], m.crowd[1], x) * history(id));
+  // Bigger clubs cost more to run: match days, marketing and staff all grow with the income they bring in.
+  const run = m.run ? Math.round(m.run * (sponsor + merch + crowd * m.ticket * CONFIG.works.homeGames[fkC(c)])) : 0;
   return {
-    grant: m.grant, sponsor: Math.round(lerp(m.sponsor[0], m.sponsor[1], x) * wealth(id) * history(id)), merch: Math.round(lerp(m.merch[0], m.merch[1], x) * wealth(id) * history(id)),
-    crowd: Math.round(lerp(m.crowd[0], m.crowd[1], x) * history(id)), ticket: m.ticket, staff: (Array.isArray(m.staff) ? Math.round(lerp(m.staff[0], m.staff[1], x)) : m.staff) + (id === w.userClub ? STAFF.wages(w) : 0), scouts,
+    grant: m.grant, sponsor, merch, crowd: Math.round(crowd * (mine ? WORKS.crowds(w) : 1)), ticket: m.ticket,
+    staff: (Array.isArray(m.staff) ? Math.round(lerp(m.staff[0], m.staff[1], x)) : m.staff) + run + (mine ? STAFF.wages(w) + WORKS.upkeep(w) : 0), scouts,
   };
 }
 export function ensureCareer(w) {
@@ -33,8 +39,9 @@ export function ensureCareer(w) {
   if (!w.board || w.board.club !== c.id) newBoard(w);
   w.media = w.media || []; w.honours = w.honours || [];
 }
-const blankYear = w => ({ season: w.season, grant: 0, sponsor: 0, merch: 0, gate: 0, prize: 0, wages: 0, staff: 0, scouts: 0, payouts: 0 });
-const book = (w, k, v) => { w.fin.y[k] = (w.fin.y[k] || 0) + v; w.fin.bal += (['wages', 'staff', 'scouts', 'payouts'].includes(k) ? -v : v); };
+const blankYear = w => ({ season: w.season, grant: 0, sponsor: 0, merch: 0, gate: 0, prize: 0, wages: 0, staff: 0, scouts: 0, payouts: 0, projects: 0, owners: 0, rescue: 0, fees: 0 });
+export const INCOME = ['grant', 'sponsor', 'merch', 'gate', 'prize', 'rescue'], COSTS = ['wages', 'staff', 'scouts', 'payouts', 'projects', 'owners'];
+const book = (w, k, v) => { w.fin.y[k] = (w.fin.y[k] || 0) + v; w.fin.bal += (COSTS.includes(k) ? -v : v); };
 export function financeWeek(w, { homeGame = false, attendance = 0 } = {}) {
   ensureCareer(w);
   const id = w.userClub, b = budget(w, id), weeks = CONFIG.season.weeks || 37;
@@ -44,6 +51,7 @@ export function financeWeek(w, { homeGame = false, attendance = 0 } = {}) {
   if (homeGame) book(w, 'gate', attendance * b.ticket);
   w.fin.bal = Math.round(w.fin.bal);
 }
+export const spend = (w, v, key) => { ensureCareer(w); book(w, key, v); };
 export const payout = (w, v) => { ensureCareer(w); book(w, 'payouts', v); };
 export const prize = (w, v) => { ensureCareer(w); book(w, 'prize', v); };
 export const income = (w, v, key = 'sponsor') => { ensureCareer(w); book(w, key, v); };
@@ -209,7 +217,9 @@ export function seasonAwards(w, compId) {
 }
 export function closeYear(w) {
   ensureCareer(w);
+  const news = WORKS.takeShare(w);
   w.fin.hist.unshift({ ...w.fin.y, bal: w.fin.bal }); w.fin.hist.length = Math.min(w.fin.hist.length, 6);
   w.fin.y = blankYear(w);
+  return news;
 }
 export { money };

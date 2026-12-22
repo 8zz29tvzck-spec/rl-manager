@@ -55,6 +55,19 @@ You can add the game to a phone's Home Screen (`manifest.webmanifest`, `icons/`)
 
 Each year's goal comes from your squad ranking, last season's finish and any promise to make the finals. It can ease by at most two places a year, and a second miss in a row costs more. Short-term targets fit the strength of your squad and count both ways. Numbers live in `CONFIG.board`.
 
+## Club money
+
+`works.js` holds what the money is for. All numbers are in `config.js` under `money` and `works`.
+
+- **Projects:** training centre, academy and stadium, three levels each. One at a time, 35% up front and the rest weekly. A stadium level is priced at half a year's gate or more, so it takes about five to seven seasons to pay back at any club.
+- **Owners' share:** when the season closes, the owners take 65% of anything above a reserve ($12m in the NRL). Bigger clubs also cost more to run (`run`).
+- **Transfer fees:** the board allows a set amount a year ($1m in the NRL), whatever is in the bank.
+- **Debt:** past a set line ($3m in the NRL) the owners offer to clear it for a sale or a lower salary cap next season. You can refuse.
+
+## Tactical match-ups
+
+`match.clash` in `config.js` is the one table for how set-ups meet: expansive beats rush, rush beats structured, structured beats drift, drift beats expansive; fast beats clean, clean beats patient, patient beats wrestle, wrestle beats fast. The engine and the scouting report both read it, so the advice is always true. Measured over 1,200 matches each: attack against defence is worth 2.5 to 4 points a match, ruck speed against ruck defence 1 to 2, with an error of about 0.8. Rivals prepare for you if you play the same attack or ruck speed four games running.
+
 ## Deploying
 
 Run `python3 tools/stamp.py` before each commit. It adds a version to every module import so browsers load the new files straight away instead of a cached copy.

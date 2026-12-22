@@ -1,18 +1,19 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222035045';
-import { CONFIG } from './config.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222035045';
-import * as CR from './career.js?v=20261222035045';
-import * as HK from './hooks.js?v=20261222035045';
-import * as REP from './rep.js?v=20261222035045';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222035045';
-import * as STAFF from './staff.js?v=20261222035045';
-import { genPlayer } from './gen.js?v=20261222035045';
-import * as DL from './deals.js?v=20261222035045';
-import * as LE from './leaders.js?v=20261222035045';
-import { madAnswer, madAfter } from './scandals.js?v=20261222035045';
+import * as STORY from './stories.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222043151';
+import * as CR from './career.js?v=20261222043151';
+import * as HK from './hooks.js?v=20261222043151';
+import * as REP from './rep.js?v=20261222043151';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222043151';
+import * as STAFF from './staff.js?v=20261222043151';
+import { genPlayer } from './gen.js?v=20261222043151';
+import * as DL from './deals.js?v=20261222043151';
+import * as WORKS from './works.js?v=20261222043151';
+import * as LE from './leaders.js?v=20261222043151';
+import { madAnswer, madAfter } from './scandals.js?v=20261222043151';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -259,6 +260,7 @@ export function resolve(w, id, idx, auto) {
       let hurt = 0; ps.forEach(q => { q.fitness = Math.max(40, q.fitness - 8); if (!q.injury && r.chance(0.06)) { injure(r, q); hurt++; } });
       return out(hurt ? `${hurt} player${hurt > 1 ? 's' : ''} picked up an injury in the heavy week.` : 'The Origin players do a normal week and are tired for it.');
     }
+    case 'rescue': return out(WORKS.answer(w, ev, idx, bd));
     case 'mad': return out(madAnswer(w, ev, idx, r));
     case 'mad2': return out(madAfter(w, idx, r));
     case 'leaders': return out(LE.answer(w, ev, idx, r, { promise: (q, k) => makePromise(w, q, k), pay: v => CR.payout(w, v), leak: () => CR.headline(w, `Player unrest at ${uc.short}: leaders walk out of meeting`, 'press') }));

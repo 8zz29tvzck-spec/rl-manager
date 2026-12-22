@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222035045';
-import { CONFIG } from './config.js?v=20261222035045';
-import * as STAFF from './staff.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { overall } from './gen.js?v=20261222035045';
-import { pers, noteMood } from './pers.js?v=20261222035045';
+import { past } from './universe.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222043151';
+import * as STAFF from './staff.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { overall } from './gen.js?v=20261222043151';
+import { pers, noteMood } from './pers.js?v=20261222043151';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -53,11 +53,14 @@ export function assignWages(w, only) {
 
 // Wages a club still pays for players it has traded away (deals.js) count on its cap until the old deal runs out.
 export const deadCap = (w, id, season) => (w.mk?.dead || []).reduce((s, d) => s + (d.c === id && d.ends >= season ? d.amt : 0), 0);
+// Owners who cleared your debt keep the wage bill down for a season (works.js).
+const squeeze = (w, id, y) => (id === w.userClub && w.fin?.club === id && w.fin.squeeze?.s === y ? w.fin.squeeze.v : 0);
 export function capInfo(w, clubId) {
   const club = w.clubs[clubId], f = F[fkOfClub(club)], sq = squadOf(w, clubId);
   const top = sq.filter(counts);
   const spend = top.reduce((s, p) => s + p.contract.wage, 0) + deadCap(w, clubId, w.season);
-  return { cap: f.cap, spend, room: f.cap - spend, topCount: top.length, topMax: CONFIG.squad[fkOfClub(club)].top, squad: sq };
+  const lim = f.cap - squeeze(w, clubId, w.season);
+  return { cap: lim, spend, room: lim - spend, topCount: top.length, topMax: CONFIG.squad[fkOfClub(club)].top, squad: sq };
 }
 
 // Top-list spend and size for next season: deals that run on, plus agreed signings, minus agreed departures.
@@ -71,7 +74,8 @@ export function capNext(w, clubId) {
     const grade = joins ? p.next.grade : p.contract.grade, wage = joins ? p.next.wage : p.contract.wage;
     if (grade === 'top30') { spend += wage; n++; }
   }
-  return { cap: f.cap, spend, room: f.cap - spend, topCount: n, topMax: CONFIG.squad[fkOfClub(club)].top };
+  const lim = f.cap - squeeze(w, clubId, w.season + 1);
+  return { cap: lim, spend, room: lim - spend, topCount: n, topMax: CONFIG.squad[fkOfClub(club)].top };
 }
 
 // capNext for every club in one pass, for the weekly market.

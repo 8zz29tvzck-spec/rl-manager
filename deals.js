@@ -1,15 +1,15 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261222035045';
-import { rng } from './rng.js?v=20261222035045';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex } from './club.js?v=20261222035045';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222035045';
-import { pers, px, mood } from './pers.js?v=20261222035045';
-import { nameFor } from './gen.js?v=20261222035045';
-import * as CR from './career.js?v=20261222035045';
-import * as UNI from './universe.js?v=20261222035045';
-import * as LE from './leaders.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222043151';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex } from './club.js?v=20261222043151';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222043151';
+import { pers, px, mood } from './pers.js?v=20261222043151';
+import { nameFor } from './gen.js?v=20261222043151';
+import * as CR from './career.js?v=20261222043151';
+import * as UNI from './universe.js?v=20261222043151';
+import * as LE from './leaders.js?v=20261222043151';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -337,6 +337,9 @@ export function assess(w, d) {
   const rel0 = UNI.coachOf(w, d.from)?.rel || 0;
   return { gap: Math.round(lose * (1 - rel0 * 0.015) - gain), lose, gain };
 }
+// The board signs off on a set amount of transfer fees each year, whatever is in the bank.
+export const feeLimit = w => { const c = w.clubs[w.userClub]; return (CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]).fees; };
+export const feesLeft = w => Math.max(0, feeLimit(w) - (w.fin?.y.fees || 0));
 // Everything that must be true before anyone shakes hands. Returns problems in plain words.
 export function problems(w, d) {
   const out = [], me = w.userClub, now = d.when === 'now', get = d.get.map(id => w.players[id]), give = d.give.map(id => w.players[id]);
@@ -361,6 +364,7 @@ export function problems(w, d) {
   const cap = now ? capInfo(w, me) : capNext(w, me), after = cap.room - inW - eat + outW, list = cap.topCount + get.length - give.filter(p => p.contract.grade === 'top30').length;
   if (after < 0 && get.length) out.push(`That puts you ${money(-after)} over the cap.`);
   if (list > cap.topMax) out.push(`Your top ${cap.topMax} list is full.`);
+  if (d.cash > feesLeft(w)) out.push(`The board allows ${money(feeLimit(w))} a year in transfer fees, and you have ${money(feesLeft(w))} left.`);
   if (d.cash > 0 && (w.fin?.bal || 0) < d.cash) out.push(`You only have ${money(Math.max(0, w.fin?.bal || 0))} in the bank.`);
   if (now && squadOf(w, me).filter(p => p.contract.grade !== 'junior').length - give.length + get.length < 19) out.push('That leaves you too short of senior players.');
   // the other club's books
@@ -381,8 +385,8 @@ export function propose(w, d) {
   if (g.gap > scale * 0.75) return { ok: false, msg: `${coach} is not interested. "You are a long way off."${tries === 2 ? ' That was your last try this week.' : ''}` };
   // name the thing that would do it: a player first, then money
   const have = new Set(d.give), alt = squadOf(w, w.userClub).filter(p => tradeable(w, p) && !have.has(p.id) && !p.next && p.contract.ends > w.season && !p.injury).map(p => [p, worth(w, p, d.from, d.when === 'now') - g.gap]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]).slice(0, 12).find(x => !problems(w, { ...d, give: [...d.give, x[0].id] }).out.length);
-  if (alt && (!isUK(c) || cash > (w.fin?.bal || 0))) return { ok: false, counter: { ...d, give: [...d.give, alt[0].id] }, msg: `${coach}: "Closer. Put ${alt[0].name} in and we have a deal."` };
-  if (d.cash + cash <= Math.max(0, w.fin?.bal || 0)) return { ok: false, counter: { ...d, cash: d.cash + cash }, msg: `${coach}: "Closer. Another ${money(cash)} and ${d.get.length === 1 ? `${he(w.players[d.get[0]])} is` : 'it is'} yours."` };
+  if (alt && (!isUK(c) || cash > Math.min(feesLeft(w), w.fin?.bal || 0))) return { ok: false, counter: { ...d, give: [...d.give, alt[0].id] }, msg: `${coach}: "Closer. Put ${alt[0].name} in and we have a deal."` };
+  if (d.cash + cash <= Math.min(feesLeft(w), Math.max(0, w.fin?.bal || 0))) return { ok: false, counter: { ...d, cash: d.cash + cash }, msg: `${coach}: "Closer. Another ${money(cash)} and ${d.get.length === 1 ? `${he(w.players[d.get[0]])} is` : 'it is'} yours."` };
   return { ok: false, msg: `${coach}: "Closer, but not there yet."` };
 }
 const names = (w, ids) => ids.map(id => w.players[id].name).join(' and ');
@@ -407,7 +411,7 @@ export function execute(w, d, cons) {
   const pay = (club, p, share) => { if (share > 0) M.dead.push({ c: club, amt: r5(p.contract.wage * share), ends: p.contract.ends, n: p.name, from: now ? w.season : w.season + 1 }); };
   for (const id of d.get) { const p = w.players[id], base = cons?.[id]?.wage ?? p.contract.wage, wage = Math.max(minWage(w.clubs[me]), r5(base - p.contract.wage * d.keep)); pay(d.from, p, d.keep); move(w, p, me, wage, now); }
   for (const id of d.give) { const p = w.players[id], base = cons?.[id]?.wage ?? p.contract.wage, wage = Math.max(minWage(c), r5(base - p.contract.wage * d.eat)); pay(me, p, d.eat); move(w, p, d.from, wage, now); }
-  if (d.cash > 0) CR.payout(w, d.cash); else if (d.cash < 0) CR.income(w, -d.cash);
+  if (d.cash > 0) { CR.payout(w, d.cash); w.fin.y.fees = (w.fin.y.fees || 0) + d.cash; } else if (d.cash < 0) CR.income(w, -d.cash);
   const txt = d.get.length && d.give.length ? `${names(w, d.get)} in, ${names(w, d.give)} out, with ${c.short}` : d.get.length ? `${names(w, d.get)} released early by ${c.short}` : `${names(w, d.give)} released to ${c.short}`;
   UNI.note(w, 'deal', `Trade: ${txt}.`); CR.headline(w, d.get.length && d.give.length ? `Swap deal: ${names(w, d.give)} to ${c.short}, ${names(w, d.get)} to ${w.clubs[me].short}` : `${names(w, [...d.get, ...d.give])} granted an early release`, 'transfer');
   const lost = d.give.filter(id => key.includes(id));

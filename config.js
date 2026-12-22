@@ -130,14 +130,19 @@ export const CONFIG = {
     // fatigue, % per minute on field
     drain: { fwd: 0.95, back: 0.42, involve: 0.35 }, recover: 1.3,
     // set plays (use = chance per eligible tackle) and marking a danger man, in rating points
-    play: { use: 0.24, m: 2.4, lb: 0.68, pe: 1.6 }, mark: { on: 2, off: 0.24, kick: 1.6 },
+    play: { use: 0.24, m: 2.8, lb: 0.74, pe: 1.7 }, mark: { on: 0.8, gap: 1.3, off: 0.36, kick: 1.2, feed: 0.5, worth: [2.5, 4] }, // on + gap x how far the marked player stands above the rest
+    // how one side's setting meets the other's: 1 helps the side with the ball, -1 hurts it. A steady line or a balanced attack has no strong match-up.
+    clash: { // the second match-up won or lost by the same side with the ball counts half
+      attack: ['defence', { expansive: { rush: 1, drift: -1 }, structured: { drift: 1, rush: -1 } }, { m: 0.45, lb: 0.16, err: 0.08 }],
+      tempo: ['ruck', { fast: { clean: 1, wrestle: -1 }, patient: { wrestle: 1, clean: -1 } }, { m: 0.3, lb: 0.05, err: 0.04 }],
+    },
     // tactic effects (multipliers unless noted)
     tac: {
       attack: { structured: { err: 0.82, lb: 0.8, off: 0.7, m: -0.25 }, expansive: { err: 1.25, lb: 1.3, off: 1.5, m: 0.25, edge: 1.4 } },
       tempo: { patient: { fat: 0.92, m: -0.45, err: 0.91 }, fast: { fat: 1.12, m: 0.6, err: 1.1, lb: 1.06 } },
-      kicking: { territory: { dist: 5, att: 0.85, f20: 1.7, from: 5 }, attacking: { att: 1.08, dist: -3, from: -7 } },
+      kicking: { territory: { dist: 6, att: 0.95, f20: 1.8, from: 2 }, attacking: { att: 0.92, dist: -5, from: -6 } },
       defence: { drift: { lbE: 0.74, m: 0.25, force: 0.95, pen: 0.95 }, rush: { lbE: 1.45, m: -0.6, force: 1.1, pen: 1.15, fat: 1.06 } },
-      ruck: { clean: { pen: 0.6, six: 0.6, m: 0.9 }, wrestle: { pen: 1.4, six: 1.5, m: -0.7 } },
+      ruck: { clean: { pen: 0.6, six: 0.6, m: 0.9 }, wrestle: { pen: 1.3, six: 1.4, m: -0.7 } },
       bench: { early: 80, standard: 73, late: 66 },
     },
     // after the match
@@ -181,11 +186,25 @@ export const CONFIG = {
 
   // Club money, A$ a season. All estimates for 2027.
   money: {
-    M: { start: [1500000, 6000000], grant: 16500000, sponsor: [5000000, 14000000], merch: [1200000, 5000000], crowd: [9000, 26000], ticket: 32, staff: 16000000, prize: { premiers: 1000000, runnerUp: 500000, minor: 1000000, finals: 150000 } },
-    SL: { start: [400000, 3000000], grant: 3600000, sponsor: [2000000, 6500000], merch: [400000, 1800000], crowd: [4000, 16000], ticket: 42, staff: [5500000, 13000000], prize: { premiers: 300000, runnerUp: 150000, minor: 200000, finals: 50000 } },
-    CH: { start: [300000, 1200000], grant: 800000, sponsor: [400000, 1600000], merch: [40000, 300000], crowd: [600, 3500], ticket: 34, staff: [500000, 1000000], prize: { premiers: 60000, runnerUp: 30000, minor: 20000, finals: 10000 } },
-    QC: { start: [50000, 400000], grant: 250000, sponsor: [150000, 500000], merch: [20000, 120000], crowd: [800, 4000], ticket: 15, staff: [150000, 350000], prize: { premiers: 50000, runnerUp: 20000, minor: 10000, finals: 5000 } },
-    F: { start: [150000, 500000], grant: 2100000, sponsor: [200000, 700000], merch: [40000, 180000], crowd: [1500, 6500], ticket: 15, staff: 750000, prize: { premiers: 200000, runnerUp: 100000, minor: 50000, finals: 20000 } },
+    M: { start: [1500000, 6000000], grant: 16500000, sponsor: [5000000, 14000000], merch: [1200000, 5000000], crowd: [9000, 26000], ticket: 32, staff: 6500000, run: 0.55, unit: 1000000, reserve: 12000000, debt: 3000000, fees: 1000000, prize: { premiers: 1000000, runnerUp: 500000, minor: 1000000, finals: 150000 } },
+    SL: { start: [400000, 3000000], grant: 3600000, sponsor: [2000000, 6500000], merch: [400000, 1800000], crowd: [4000, 16000], ticket: 42, staff: [5500000, 13000000], unit: 400000, reserve: 5000000, debt: 1000000, fees: 1500000, prize: { premiers: 300000, runnerUp: 150000, minor: 200000, finals: 50000 } },
+    CH: { start: [300000, 1200000], grant: 800000, sponsor: [400000, 1600000], merch: [40000, 300000], crowd: [600, 3500], ticket: 34, staff: [500000, 1000000], unit: 60000, reserve: 900000, debt: 150000, fees: 200000, prize: { premiers: 60000, runnerUp: 30000, minor: 20000, finals: 10000 } },
+    QC: { start: [50000, 400000], grant: 250000, sponsor: [150000, 500000], merch: [20000, 120000], crowd: [800, 4000], ticket: 15, staff: [150000, 350000], unit: 25000, reserve: 350000, debt: 60000, fees: 60000, prize: { premiers: 50000, runnerUp: 20000, minor: 10000, finals: 5000 } },
+    F: { start: [150000, 500000], grant: 2100000, sponsor: [200000, 700000], merch: [40000, 180000], crowd: [1500, 6500], ticket: 15, staff: 750000, unit: 60000, reserve: 900000, debt: 150000, fees: 100000, prize: { premiers: 200000, runnerUp: 100000, minor: 50000, finals: 20000 } },
+  },
+
+  // What the money is for. Costs are in units, set by competition above; the stadium is priced as a share of a year's gate.
+  // In the money blocks: run = share of sponsor, merchandise and gate income that goes back into running the club,
+  // reserve = what the owners leave in the bank, debt = when they step in, fees = most you can pay in transfer fees a year.
+  works: {
+    list: {
+      train: { n: 'Training centre', cost: [5, 8, 12], weeks: 30 },
+      acad: { n: 'Academy', cost: [4, 6, 9], weeks: 34 },
+      stand: { n: 'Stadium upgrade', cost: [0.5, 0.6, 0.7], weeks: 44 },
+    },
+    levels: 3, deposit: 0.35, upkeep: 0.25, homeGames: { M: 12, F: 6, SL: 14, CH: 13, QC: 10 },
+    effect: { fit: 0.8, inj: 0.08, young: 0.06, junior: 0.12, finds: 3, crowd: 0.1, site: 0.92 },
+    share: 0.65, squeeze: 0.08, // owners' cut of anything above the reserve; cap reduction in a rescue
   },
 
   // The board. Confidence runs 0-100.
@@ -216,14 +235,14 @@ export const CONFIG = {
       kicking: ['Kicking', 'Kick chase and bombs. Longer kicks and more 40/20 chances, and a new system beds in faster.', { fit: -1, inj: 1, mod: 0, fam: 0.12 }],
       fitness: ['Fitness', 'Conditioning work. Players start the game fresher.', { fit: 5, inj: 1, mod: 0, fam: 0.06 }],
       recovery: ['Recovery', 'Pool, massage and light touch. Sore bodies heal and fewer training injuries, but the team is flatter.', { fit: 8, inj: 0.5, mod: -0.005, fam: 0.04 }],
-      opponent: ['Next opponent', 'Rehearse how they play. Sharper on the day, and more so with a scout report on them.', { fit: 0, inj: 1, mod: 0.01, fam: 0.08 }],
+      opponent: ['Next opponent', 'Rehearse how they play. Sharper on the day, and more so with a scout report on them.', { fit: 0, inj: 1, mod: 0.007, fam: 0.08 }],
     },
     intensity: {
       light: ['Light', 'Fresher legs and fewer injuries, but less edge.', { fit: 3, inj: 0.6, mod: -0.004 }],
       normal: ['Normal', 'The usual week.', { fit: 0, inj: 1, mod: 0 }],
-      hard: ['Hard', 'Sharper on the day, but tired legs and nearly double the training injuries.', { fit: -4, inj: 1.8, mod: 0.008 }],
+      hard: ['Hard', 'Sharper on the day, but tired legs and nearly double the training injuries.', { fit: -4, inj: 1.8, mod: 0.006 }],
     },
-    famStart: 0.6, famPenalty: 0.035, counter: 0.01, counterCap: 0.025, reportBonus: 0.01,
+    famStart: 0.6, famPenalty: 0.035, modCap: 0.03, habit: { games: 4, chance: 0.4 }, reportBonus: 0.007,
     talk: { fire: 0.022, calm: 0.015, praise: 0.012 },
   },
 

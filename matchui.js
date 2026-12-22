@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261222035045';
-import { weight, title } from './highlights.js?v=20261222035045';
-import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222043151';
+import { weight, title } from './highlights.js?v=20261222043151';
+import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261222043151';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,12 +13,12 @@ export const SPEED_MS = { key: 60, slow: 1500, normal: 700, fast: 200 };
 export const SPEED_LEVEL = { key: 2, slow: 0, normal: 0, fast: 1 };
 
 export const TAC_UI = {
-  attack: ['Attack', { structured: 'Structured', balanced: 'Balanced', expansive: 'Expansive' }, { structured: 'Fewer errors and fewer line breaks.', balanced: 'A mix of hit-ups and edge plays.', expansive: 'More offloads and line breaks, but more errors.' }],
+  attack: ['Attack', { structured: 'Structured', balanced: 'Balanced', expansive: 'Expansive' }, { structured: 'Fewer errors and fewer line breaks. Bends a drifting line back, but runs into a rushing one.', balanced: 'A mix of hit-ups and edge plays. No bad match-ups and no great ones.', expansive: 'More offloads, line breaks and errors. Opens up a rushing line, but a drifting one covers it.' }],
   edge: ['Attacking edge', { left: 'Left', both: 'Both', right: 'Right' }, { left: 'Most edge plays go left.', both: 'Edge plays go either way.', right: 'Most edge plays go right.' }],
-  tempo: ['Ruck speed', { patient: 'Patient', balanced: 'Balanced', fast: 'Fast' }, { patient: 'Saves energy, gains fewer metres.', balanced: 'Normal speed at the play-the-ball.', fast: 'More metres, but players tire sooner.' }],
-  kicking: ['Kicking game', { territory: 'Territory', balanced: 'Balanced', attacking: 'Attacking' }, { territory: 'Long kicks that pin them deep. Fewer tries from kicks.', balanced: 'Long kicks in your half, attacking kicks near the line.', attacking: 'Bombs and grubbers from further out. More tries, but more kicks get run back.' }],
-  defence: ['Defensive line', { drift: 'Drift', balanced: 'Balanced', rush: 'Rush' }, { drift: 'Safer on the edges, but gives up metres.', balanced: 'A steady line.', rush: 'Forces errors and stops metres, but risks line breaks, penalties and fatigue.' }],
-  ruck: ['Ruck defence', { clean: 'Clean', balanced: 'Balanced', wrestle: 'Wrestle' }, { clean: 'Fewer penalties, but they play the ball faster.', balanced: 'Normal ruck work.', wrestle: 'Slows their ruck, but gives away more penalties and six-agains.' }],
+  tempo: ['Ruck speed', { patient: 'Patient', balanced: 'Balanced', fast: 'Fast' }, { patient: 'Saves energy and the ball, but gains fewer metres. Good against a side that wrestles, poor against a clean ruck.', balanced: 'Normal speed at the play-the-ball.', fast: 'More metres, but more errors and players tire sooner. Good against a clean ruck, poor against a side that wrestles.' }],
+  kicking: ['Kicking game', { territory: 'Territory', balanced: 'Balanced', attacking: 'Attacking' }, { territory: 'Long kicks that pin them deep. Fewer tries from kicks.', balanced: 'Long kicks in your half, attacking kicks near the line.', attacking: 'Bombs and grubbers from further out. More tries, but kicks that miss get run back and you start deeper.' }],
+  defence: ['Defensive line', { drift: 'Drift', balanced: 'Balanced', rush: 'Rush' }, { drift: 'Covers the edges and gives up metres. Shuts down expansive sides, but structured ones walk through it.', balanced: 'A steady line. No bad match-ups and no great ones.', rush: 'Stops metres and forces errors, but risks line breaks, penalties and tired legs. Smothers structured sides, but expansive ones get around it.' }],
+  ruck: ['Ruck defence', { clean: 'Clean', balanced: 'Balanced', wrestle: 'Wrestle' }, { clean: 'Fewer penalties, but they play the ball faster. Good against patient sides, poor against fast ones.', balanced: 'Normal ruck work.', wrestle: 'Slows their ruck, but gives away more penalties and six-agains. Good against fast sides, poor against patient ones.' }],
   bench: ['Interchanges', { early: 'Early', standard: 'Standard', late: 'Late' }, { early: 'Tired forwards come off sooner.', standard: 'Usual rotation for the forwards.', late: 'Starters stay on longer.' }],
 };
 export function tacControls(tac, prefix = 'tac') {
