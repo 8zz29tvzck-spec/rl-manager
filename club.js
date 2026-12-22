@@ -1,9 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { CONFIG } from './config.js?v=20261219123121';
-import * as STAFF from './staff.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { overall } from './gen.js?v=20261219123121';
-import { pers, noteMood } from './pers.js?v=20261219123121';
+import { past } from './universe.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import * as STAFF from './staff.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { overall } from './gen.js?v=20261222005448';
+import { pers, noteMood } from './pers.js?v=20261222005448';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -65,10 +66,22 @@ export function capNext(w, clubId) {
   return { cap: f.cap, spend, room: f.cap - spend, topCount: n, topMax: CONFIG.squad[fkOfClub(club)].top };
 }
 
+// capNext for every club in one pass, for the weekly market.
+export function capNextAll(w) {
+  const out = {};
+  for (const c of Object.values(w.clubs)) { const cap = F[fkOfClub(c)].cap; out[c.id] = { cap, spend: 0, room: cap, topCount: 0, topMax: CONFIG.squad[fkOfClub(c)].top }; }
+  const add = (id, wage) => { const o = out[id]; if (o) { o.spend += wage; o.room -= wage; o.topCount++; } };
+  for (const p of Object.values(w.players)) {
+    if (p.next) { if (p.next.grade === 'top30') add(p.next.clubId, p.next.wage); } else if (p.contract.ends > w.season && p.contract.grade === 'top30') add(p.contract.clubId, p.contract.wage);
+  }
+  return out;
+}
+
 // What the player wants for a new deal starting next season. toClub: another club approaching them.
 export function asking(p, toClub) {
   const m = Math.max(0, CONFIG.morale.base - p.morale) * F.moraleAsk;
   let mult = (1 + m) * (1 - (pers(p).loy - 10) * 0.005); // loyal players ask a little less
+  if (!toClub && WREF && p.contract.clubId === WREF.userClub) mult *= 1 - 0.04 * past(WREF, 'dealer');
   if (toClub) {
     const from = toClub.w.clubs[p.contract.clubId];
     mult *= 1 + CONFIG.market.moveAsk - CONFIG.market.repPull * ((toClub.c.rep || 12) - (from?.rep || 12));
@@ -181,7 +194,7 @@ const fillPool = (pool, all) => { const have = new Set(pool.map(p => p.id)); con
 // The strongest 19 from a pool, slot by slot (spine first). Also used for State of Origin and Test sides.
 export function pickFrom(pool, bonus = () => 0) {
   const used = new Set(), sheet = Array(19).fill(null);
-  const take = (i, fn) => { const best = pool.filter(p => !used.has(p.id)).sort((a, b) => (fn(b) + bonus(b)) - (fn(a) + bonus(a)))[0]; if (best) { sheet[i] = best.id; used.add(best.id); } };
+  const take = (i, fn) => { let best = null, bv = -Infinity; for (const p of pool) { if (used.has(p.id)) continue; const v = fn(p) + bonus(p); if (v > bv) { bv = v; best = p; } } if (best) { sheet[i] = best.id; used.add(best.id); } };
   for (const i of ORDER) take(i, p => suit(p, SLOTS[i]));
   take(13, p => Math.max(suit(p, 'HK'), suit(p, 'HB'), suit(p, 'LK')));
   for (const i of [14, 15, 16]) take(i, p => Math.max(suit(p, 'PR'), suit(p, 'SR'), suit(p, 'LK')));

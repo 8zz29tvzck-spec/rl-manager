@@ -1,16 +1,17 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { CONFIG } from './config.js?v=20261219123121';
-import * as STAFF from './staff.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261219123121';
-import { ladder, ladderOf, posIn } from './season.js?v=20261219123121';
-import { wealth, history } from './clubprofile.js?v=20261219123121';
-import { noteMood } from './pers.js?v=20261219123121';
+import { chairX, past } from './universe.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import * as STAFF from './staff.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261222005448';
+import { ladder, ladderOf, posIn } from './season.js?v=20261222005448';
+import { wealth, history } from './clubprofile.js?v=20261222005448';
+import { noteMood } from './pers.js?v=20261222005448';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
 const repX = c => ((c.rep || 12) - 10) / 10; // 0 for the smallest club, 1 for the biggest
-const strength = (w, id) => { const t = squadOf(w, id).map(rating).sort((a, b) => b - a).slice(0, 17); return t.reduce((a, b) => a + b, 0) / (t.length || 1); };
+export const strength = (w, id) => { const t = squadOf(w, id).map(rating).sort((a, b) => b - a).slice(0, 17); return t.reduce((a, b) => a + b, 0) / (t.length || 1); };
 export const squadRank = (w, id) => { const g = w.clubs[id].group, comp = w.comps.find(c => c.id === w.clubs[id].comp); return comp.clubs.filter(x => !g || w.clubs[x].group === g).map(x => [x, strength(w, x)]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === id) + 1; };
 const posOf = posIn;
 const fkC = c => c.fk || c.gender;
@@ -50,7 +51,7 @@ export const income = (w, v, key = 'sponsor') => { ensureCareer(w); book(w, key,
 export function attendance(w, homeId, awayId, final) {
   const b = budget(w, homeId), r = rng(`${w.seed}|crowd|${w.season}|${w.round}|${w.fweek || 0}|${homeId}`);
   const pos = posOf(w, homeId), n = ladderOf(w, homeId).length;
-  let x = b.crowd * (1.12 - 0.24 * (pos - 1) / (n - 1)) * (0.9 + r.next() * 0.2) * (1 + repX(w.clubs[awayId]) * 0.15);
+  let x = b.crowd * (1.12 - 0.24 * (pos - 1) / (n - 1)) * (0.9 + r.next() * 0.2) * (1 + repX(w.clubs[awayId]) * 0.15) * (homeId === w.userClub ? 0.88 + (w.uni?.fans ?? 55) * 0.0022 : 1);
   if (final) x *= 1.8;
   return Math.round(x / 10) * 10;
 }
@@ -76,11 +77,12 @@ export function boardWeek(w, res) {
     const fav = strength(w, id) - strength(w, res.opp); // positive: we were favourites
     if (res.for > res.against) d += BD.win + (fav < -0.3 ? BD.upset : 0);
     else if (res.for < res.against) d += BD.loss - (fav > 0.3 ? BD.upset * 0.6 : 0);
+    d *= d < 0 ? chairX(w, 'loss') * (1 + 0.15 * past(w, 'legend') - 0.2 * past(w, 'bush')) : chairX(w, 'win');
     if (res.final) d *= 2;
   }
   const played = ladderOf(w, id).find(r => r.id === id).p;
   if (played >= 4 && w.phase === 'season') d += (B.target - posOf(w, id)) * BD.ladderPull / 4;
-  if (w.fin.bal < 0) d += BD.debt;
+  if (w.fin.bal < 0) d += BD.debt * chairX(w, 'debt');
   B.conf = Math.max(0, Math.min(100, Math.round((B.conf + d) * 10) / 10));
   B.trend.push(Math.round(B.conf)); if (B.trend.length > 40) B.trend.shift();
   return played >= BD.afterRound && B.conf < BD.sackMid;

@@ -1,10 +1,11 @@
 // Applying for other coaching jobs. State lives in w.pl.jobs so saves need no new fields.
-import { CONFIG } from './config.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { squadOf, rating } from './club.js?v=20261219123121';
-import { ladderOf, posIn } from './season.js?v=20261219123121';
-import { ensurePl } from './pers.js?v=20261219123121';
-import * as CR from './career.js?v=20261219123121';
+import { vacant, past } from './universe.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { squadOf, rating } from './club.js?v=20261222005448';
+import { ladderOf, posIn } from './season.js?v=20261222005448';
+import { ensurePl } from './pers.js?v=20261222005448';
+import * as CR from './career.js?v=20261222005448';
 
 const PLAYABLE = ['NRL', 'NRLW', 'SL', 'CH'];
 const TIER = { NRL: 12, SL: 0, NRLW: 2, CH: -14 };
@@ -25,7 +26,7 @@ export function reputation(w) {
   const titles = H.filter(h => coached(h.season, h.premiers)).length, minors = H.filter(h => coached(h.season, h.minor)).length;
   const seasons = new Set(j.hist.map(x => x.s)).size;
   const c = w.clubs[w.userClub], repX = ((c.rep || 12) - 10) / 10;
-  const score = 28 + titles * 14 + minors * 5 + Math.min(seasons - 1, 10) * 2 + ((w.board?.conf ?? 50) - 50) * 0.3 + repX * 12 + (TIER[c.comp] || 0) * 0.5;
+  const score = 28 + titles * 14 + minors * 5 + Math.min(seasons - 1, 10) * 2 + ((w.board?.conf ?? 50) - 50) * 0.3 + repX * 12 + (TIER[c.comp] || 0) * 0.5 + 8 * past(w, 'legend') - 6 * past(w, 'bush');
   return { score: Math.round(clamp(score, 0, 100)), titles, minors, seasons };
 }
 
@@ -33,7 +34,7 @@ export function reputation(w) {
 export function demand(w, id) {
   const c = w.clubs[id], repX = ((c.rep || 12) - 10) / 10;
   const peers = ladderOf(w, id).map(r => r.id), rank = peers.map(x => [x, strength(w, x)]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === id);
-  return 30 + repX * 30 + (TIER[c.comp] || 0) + (1 - rank / Math.max(1, peers.length - 1)) * 12;
+  return 30 + repX * 30 + (TIER[c.comp] || 0) + (1 - rank / Math.max(1, peers.length - 1)) * 12 - (vacant(w, id) ? 12 : 0);
 }
 
 export const chance = (w, id) => clamp(0.5 + (reputation(w).score - demand(w, id)) / 36, 0.03, 0.92);

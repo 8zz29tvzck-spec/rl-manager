@@ -1,9 +1,10 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { CONFIG } from './config.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261219123121';
-import { squadOf, autoPick, available, rating } from './club.js?v=20261219123121';
-import { noteMood } from './pers.js?v=20261219123121';
+import { coachTactics, clubMod } from './universe.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222005448';
+import { squadOf, autoPick, available, rating } from './club.js?v=20261222005448';
+import { noteMood } from './pers.js?v=20261222005448';
 
 const M = CONFIG.match;
 
@@ -109,6 +110,7 @@ export function aiTactics(w, clubId) {
   t.ruck = r.pick(['clean', 'balanced', 'balanced', 'wrestle']);
   t.tempo = r.pick(['patient', 'balanced', 'balanced', 'fast']);
   t.edge = r.pick(['left', 'both', 'both', 'right']);
+  Object.assign(t, coachTactics(w, clubId)); // a named coach plays their own way
   return t;
 }
 
@@ -116,6 +118,7 @@ export const sideOf = (w, clubId) => {
   const c = w.clubs[clubId];
   if (clubId !== w.userClub || !c.sheet || c.parent) autoPick(w, clubId);
   const side = { clubId, sheet: c.sheet.slice(), tac: JSON.parse(JSON.stringify(c.tac || defaultTactics())) };
+  if (clubId !== w.userClub) side.mod = clubMod(w, clubId); // the coach, the club's situation and how their season is going
   if (clubId === w.userClub && w.pl?.mod) { side.mod = w.pl.mod; if (w.pl.foc) side.foc = w.pl.foc; } // this week's preparation
   return side;
 };

@@ -4,6 +4,10 @@ A rugby league management game in the spirit of Football Manager. Pick a club in
 
 This is the standalone web version, laid out for desktop and tablet browsers in landscape (side rail, two-column home, split live-match screen). It still works in portrait on a phone.
 
+## Every career is different
+
+Each new career rolls its own seed. That decides the draw, hidden player potential, how each club drifts from year to year, the season's theme, rival coaches and their styles, the state of the club you walk into, and which storylines you meet. The start screen has three settings: True to life, Unpredictable and Anything goes. Rival coaches, chairs, journalists and supporters are invented people.
+
 ## Data is estimated
 
 Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages, contract lengths, heights, weights and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
@@ -38,6 +42,8 @@ Run `python3 tools/stamp.py` before each commit. It adds a version to every modu
 - `engine.js` tackle-by-tackle match engine (seeded, replays exactly)
 - `season.js`, `loop.js` fixtures, ladders, weekly loop and finals
 - `club.js`, `market.js`, `career.js`, `scout.js`, `plan.js`, `people.js`, `pers.js`, `rep.js`, `dev.js` game systems
+- `universe.js` what makes a career unique: club drift, themes, rival coaches, the people around you
+- `stories.js` branching storylines; `voices.js` fans, press, board promises, match openings; `storyui.js` their screens
 - `world.js`, `gen.js`, `config.js`, `rng.js` world building and tuning
 - `save.js` saving, import and export
 - `data/` squad lists per competition

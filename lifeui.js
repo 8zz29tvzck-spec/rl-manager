@@ -1,13 +1,13 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261219123121';
-import { TAC_UI } from './matchui.js?v=20261219123121';
-import * as PLAN from './plan.js?v=20261219123121';
-import * as PE from './people.js?v=20261219123121';
-import * as SC from './scout.js?v=20261219123121';
-import { moraleLabel, squadOf } from './club.js?v=20261219123121';
+import { CONFIG } from './config.js?v=20261222005448';
+import { TAC_UI } from './matchui.js?v=20261222005448';
+import * as PLAN from './plan.js?v=20261222005448';
+import * as PE from './people.js?v=20261222005448';
+import * as SC from './scout.js?v=20261222005448';
+import { moraleLabel, squadOf } from './club.js?v=20261222005448';
 
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
 const FOC = CONFIG.life.focus, INT = CONFIG.life.intensity;
 const tacName = (g, v) => TAC_UI[g][1][v];

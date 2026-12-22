@@ -1,9 +1,9 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261219123121';
-import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261219123121';
+import { CONFIG } from './config.js?v=20261222005448';
+import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261222005448';
 
 const M = CONFIG.match;
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sur = p => { const n = p.name.split(' '); return n.length > 1 ? n.slice(1).join(' ') : p.name; };
 export const minute = (m, c = m.clock, h = m.half) => h === 1 ? `${Math.min(40, Math.floor(c / 60) + 1)}'` : c >= M.full ? (m.gp && c > M.full ? `GP ${Math.min(10, Math.floor((c - M.full) / 60) + 1)}'` : `80'`) : `${Math.floor(c / 60) + 1}'`;
 

@@ -1,14 +1,15 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import { CONFIG } from './config.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261219123121';
-import * as CR from './career.js?v=20261219123121';
-import * as HK from './hooks.js?v=20261219123121';
-import * as REP from './rep.js?v=20261219123121';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261219123121';
-import * as STAFF from './staff.js?v=20261219123121';
-import { genPlayer } from './gen.js?v=20261219123121';
+import * as STORY from './stories.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222005448';
+import * as CR from './career.js?v=20261222005448';
+import * as HK from './hooks.js?v=20261222005448';
+import * as REP from './rep.js?v=20261222005448';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222005448';
+import * as STAFF from './staff.js?v=20261222005448';
+import { genPlayer } from './gen.js?v=20261222005448';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -222,6 +223,7 @@ export function resolve(w, id, idx, auto) {
   const r = rng(`${w.seed}|ev|${ev.id}|${idx}`), p = w.players[ev.pid], uc = w.clubs[w.userClub], B = w.board;
   const out = t => { pl.done.unshift({ title: ev.title, text: t, gp: pl.gp }); pl.done.length = Math.min(pl.done.length, 8); news.push(auto ? `You left "${ev.title}" too long. ${t}` : t); return { text: t, news }; };
   if (ev.pid && ev.kind !== 'find' && (!p || p.contract.clubId !== w.userClub)) return out('It was overtaken by events.');
+  if (ev.kind === 'story') return out(STORY.choose(w, ev, idx));
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
     case 'judiciary':

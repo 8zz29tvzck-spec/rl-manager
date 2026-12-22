@@ -1,9 +1,9 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261219123121';
-import { posWeights, overall } from './gen.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import * as STAFF from './staff.js?v=20261219123121';
-import { pers } from './pers.js?v=20261219123121';
+import { CONFIG, ATTRS } from './config.js?v=20261222005448';
+import { posWeights, overall } from './gen.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import * as STAFF from './staff.js?v=20261222005448';
+import { pers } from './pers.js?v=20261222005448';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
@@ -70,7 +70,7 @@ export function inSeasonDev(w) {
   for (const p of Object.values(w.players)) {
     if (p.contract.clubId === 'RET' || p.age > D.peakEnd) continue;
     const mine = !!w.userClub && p.contract.clubId === w.userClub, before = Math.round(overall(p.attr, p.pos[0]));
-    seasonTick(r, p, mine ? STAFF.devMult(w, p) : 1);
+    seasonTick(r, p, mine ? STAFF.growth(w, p) : 1);
     const after = Math.round(overall(p.attr, p.pos[0]));
     if (mine && p.age <= 23 && after > before) news.push(`Training has lifted ${p.name} to a rating of ${after}.`);
   }

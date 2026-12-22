@@ -1,9 +1,10 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import { rng } from './rng.js?v=20261219123121';
-import { nameFor } from './gen.js?v=20261219123121';
-import { ensurePl } from './pers.js?v=20261219123121';
+import { past } from './universe.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { nameFor } from './gen.js?v=20261222005448';
+import { ensurePl } from './pers.js?v=20261222005448';
 
 // role: [title, short, what better staff do]
 export const ROLES = {
@@ -52,11 +53,12 @@ export const fitBonus = w => 3 * d(ab(w, 'perf'));                              
 export const trainInjMult = w => Math.max(0.5, 1 - 0.35 * d(ab(w, 'perf')));
 export const devMult = (w, p) => p.age <= 20 && p.contract?.grade === 'junior' ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'youth')))
   : p.age <= 24 ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'dev'))) : 1;
+export const growth = (w, p) => devMult(w, p) * (p.age <= 24 ? 1 + 0.12 * past(w, 'teacher') : 1); // with your own background
 export const youthQuality = w => ab(w, 'youth');
 export const sharp = w => 0.004 * d(ab(w, 'asst'));                                 // match sharpness (1 = 1% on attributes)
-export const famBoost = w => Math.max(0.5, 1 + 0.4 * d(ab(w, 'asst')));
+export const famBoost = w => Math.max(0.5, 1 + 0.4 * d(ab(w, 'asst')) + 0.35 * past(w, 'analyst'));
 export const reportBonus = w => ab(w, 'anal') >= 15 ? 1 : 0;                       // one level better scouting report
-export const counterMult = w => Math.max(0.6, 1 + 0.4 * d(ab(w, 'anal')));
+export const counterMult = w => Math.max(0.6, 1 + 0.4 * d(ab(w, 'anal')) + 0.3 * past(w, 'analyst'));
 export const moraleLift = w => 0.15 * d(ab(w, 'well'));                             // morale per week towards normal
 
 export function effects(w) {

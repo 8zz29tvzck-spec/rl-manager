@@ -1,17 +1,20 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import { CONFIG } from './config.js?v=20261219123121';
-import { weekTick, autoPick, squadOf } from './club.js?v=20261219123121';
-import { simMatch, summary } from './engine.js?v=20261219123121';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261219123121';
-import { advanceYear } from './world.js?v=20261219123121';
-import * as SC from './scout.js?v=20261219123121';
-import * as HK from './hooks.js?v=20261219123121';
-import { inSeasonDev } from './dev.js?v=20261219123121';
-import { marketWeek } from './market.js?v=20261219123121';
-import * as CR from './career.js?v=20261219123121';
-import * as REP from './rep.js?v=20261219123121';
-import * as PLAN from './plan.js?v=20261219123121';
-import * as PE from './people.js?v=20261219123121';
+import * as UNI from './universe.js?v=20261222005448';
+import * as VO from './voices.js?v=20261222005448';
+import * as STORY from './stories.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import { weekTick, autoPick, squadOf } from './club.js?v=20261222005448';
+import { simMatch, summary } from './engine.js?v=20261222005448';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222005448';
+import { advanceYear } from './world.js?v=20261222005448';
+import * as SC from './scout.js?v=20261222005448';
+import * as HK from './hooks.js?v=20261222005448';
+import { inSeasonDev } from './dev.js?v=20261222005448';
+import { marketWeek } from './market.js?v=20261222005448';
+import * as CR from './career.js?v=20261222005448';
+import * as REP from './rep.js?v=20261222005448';
+import * as PLAN from './plan.js?v=20261222005448';
+import * as PE from './people.js?v=20261222005448';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -20,7 +23,7 @@ const userComp = w => w.clubs[w.userClub].comp;
 // Pre-season week (no games unless a trial).
 export function preWeek(w) {
   const news = [...weekTick(w), ...SC.scoutWeek(w)];
-  if (w.userClub) { PLAN.quietWeek(w); news.push(...PE.eventWeek(w, true)); } // pre-season sessions
+  if (w.userClub) { PLAN.quietWeek(w); news.push(...PE.eventWeek(w, true), ...STORY.week(w)); } // pre-season sessions
   CR.financeWeek(w);
   return news;
 }
@@ -40,9 +43,11 @@ export function startSeason(w) {
 // Returns { news, results, sacked, ended }.
 export function week(w, res) {
   const news = [], fin = w.phase === 'finals';
-  news.push(...HK.objWeek(w, res && typeof res.for === 'number' ? res.for > res.against : null));
+  news.push(...HK.objWeek(w, res));
   const results = fin ? simFinalsWeek(w) : simRound(w);
   if (res?.summary) results.push(res.summary);
+  if (res && typeof res.for === 'number') news.push(...VO.afterGame(w, res));
+  { const ww = UNI.worldWeek(w, results, { ladder, strength: CR.strength }); news.push(...ww.news); ww.media.forEach(h => CR.headline(w, h)); }
   // your reserve side (NSW Cup or Queensland Cup affiliate)
   const rs = Object.values(w.clubs).find(c => c.parent === w.userClub);
   const rr = rs && results.find(x => x.h === rs.id || x.a === rs.id);
@@ -73,6 +78,7 @@ export function week(w, res) {
       CR.headline(w, `${w.clubs[ladderOf(w, w.userClub)[0].id].short} ${w.clubs[w.userClub].group ? 'top the conference' : 'claim the minor premiership'}`, 'award');
     }
   }
+  if (!ended && w.phase === 'season' && compRound(w, userComp(w)) >= 1) news.push(...STORY.week(w));
   if (!ended) followNext(w);
   if (ended) news.push(...endSeason(w));
   return { news, results, sacked, ended };
@@ -107,6 +113,7 @@ export function endSeason(w) {
   w.board.review = rev;
   news.push(won ? `Premiers! ${w.clubs[w.userClub].name} win the ${w.season} grand final.` : `${w.clubs[mine.premiers].name} are the ${w.season} premiers.`);
   news.push(`Board review: ${rev.text}`);
+  news.push(...VO.endSeason(w));
   if (rev.sacked) w.sacked = { season: w.season, why: rev.text };
   const iw = REP.intlWindow(w); news.push(...iw.news); iw.media.forEach(h => CR.headline(w, h, 'rep'));
   return news;
@@ -116,8 +123,9 @@ export function endSeason(w) {
 export function newSeason(w) {
   const moves = promotion(w);
   const yr = advanceYear(w);
-  PE.newSeason(w);
-  yr.news = [...moves.news, ...(yr.news || [])]; yr.media = [...moves.media, ...(yr.media || [])];
+  PE.newSeason(w); STORY.newSeason(w);
+  const un = UNI.newSeason(w);
+  yr.news = [...moves.news, ...(yr.news || []), ...un.news]; yr.media = [...moves.media, ...(yr.media || []), ...un.media];
   SC.ensureScouting(w);
   CR.closeYear(w);
   CR.newBoard(w);

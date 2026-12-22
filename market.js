@@ -1,8 +1,9 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { CONFIG } from './config.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { rating, squadOf, capInfo, capNext, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261219123121';
+import { past } from './universe.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222005448';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -82,7 +83,7 @@ export function marketWeek(w) {
     }
     if (p.offer || p.next || !offContract(w, p) || p.contract.grade !== 'top30' || w.phase !== 'season' || w.round >= lastRound()) continue;
     const ca = rating(p); if (ca < MK.rivalMinCa) continue;
-    if (!r.chance(MK.rivalChance * (ca - MK.rivalMinCa + 2) / 4)) continue;
+    if (!r.chance(MK.rivalChance * (1 + 0.4 * past(w, 'dealer')) * (ca - MK.rivalMinCa + 2) / 4)) continue;
     const cross = r.chance(MK.crossShare);
     const bidders = signers(w, uc.gender).filter(c => c.id !== user && (cross ? c.comp !== uc.comp && fitsMove(w, p, c) : c.comp === uc.comp))
       .map(c => [c.id, capNext(w, c.id), asking(p, { w, c }).wage]).filter(([id, c, ask]) => c.room > ask && c.topCount < c.topMax && needs(w, id, p));
@@ -95,12 +96,14 @@ export function marketWeek(w) {
     media.push(`${w.clubs[rid].short} make a play for ${uc.short}'s ${p.name}`);
   }
   // other clubs settle their off-contract players
+  const caps = capNextAll(w);
   for (const comp of w.comps) {
     if (comp.kind === 'reserve') continue;
     const pool = comp.clubs.filter(id => id !== user).flatMap(id => squadOf(w, id)).filter(p => offContract(w, p) && !p.next);
     const n = Math.ceil(pool.length * MK.aiShare);
     for (const p of pool.sort(() => r.next() - 0.5).slice(0, n)) {
-      const res = aiDecide(w, r, p, true);
+      const res = aiDecide(w, r, p, true, caps);
+      if (p.next) { const o = caps[p.next.clubId]; o.spend += p.next.wage; o.room -= p.next.wage; o.topCount++; }
       if (res?.moved && (rating(p) >= (comp.gender === 'M' ? 13 : 12) || (w.clubs[p.next.clubId].comp !== comp.id && rating(p) >= 11.5))) media.push(`${p.name} signs with ${w.clubs[p.next.clubId].short}${w.clubs[p.next.clubId].comp !== comp.id ? ` (${w.clubs[p.next.clubId].comp})` : ''} from ${w.season + 1}`);
       else if (res?.kept && rating(p) >= (comp.gender === 'M' ? 14.5 : 13.5)) media.push(`${w.clubs[p.contract.clubId].short} re-sign ${p.name} until ${w.season + p.next.years}`);
       if (res?.moved && (w.short || []).includes(p.id)) news.push(`${p.name}, on your shortlist, has agreed to join ${w.clubs[p.next.clubId].name} next season.`);
@@ -110,14 +113,15 @@ export function marketWeek(w) {
 }
 
 // An AI club decides on its off-contract player. inSeason: deals start next season.
-function aiDecide(w, r, p, inSeason) {
+function aiDecide(w, r, p, inSeason, caps) {
+  const next = id => (caps ? caps[id] : capNext(w, id));
   const club = w.clubs[p.contract.clubId], sq = squadOf(w, club.id);
   const ranked = sq.filter(x => x.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a));
   const rank = ranked.indexOf(p), age = p.age;
   const wanted = rank < 24 && age <= 33 || rank < 14 && age <= 35;
   const a = asking(p);
   if (wanted && r.chance(MK.aiResign)) {
-    const cap = inSeason ? capNext(w, club.id) : capInfo(w, club.id);
+    const cap = inSeason ? next(club.id) : capInfo(w, club.id);
     const wage = Math.min(a.wage, Math.max(0, cap.room));
     if (wage >= Math.max(fin(p).minWage, a.wage * 0.85)) {
       const pay = Math.round(wage / 5000) * 5000;
@@ -130,7 +134,7 @@ function aiDecide(w, r, p, inSeason) {
   if (!inSeason && !wanted && r.chance(0.5)) return null;
   const cross = r.chance(MK.crossShare);
   const opts = signers(w, club.gender).filter(c => c.id !== club.id && c.id !== w.userClub && (cross ? c.comp !== club.comp && fitsMove(w, p, c) : c.comp === club.comp))
-    .map(c => [c.id, inSeason ? capNext(w, c.id) : capInfo(w, c.id), asking(p, c.comp === club.comp ? undefined : { w, c })])
+    .map(c => [c.id, inSeason ? next(c.id) : capInfo(w, c.id), asking(p, c.comp === club.comp ? undefined : { w, c })])
     .filter(([id, c, ask]) => c.room >= ask.wage && c.topCount < c.topMax && needs(w, id, p));
   if (!opts.length) return null;
   const [nid, , ask] = r.pick(opts);

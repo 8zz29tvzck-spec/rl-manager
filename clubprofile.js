@@ -9,8 +9,8 @@ export const PROFILE = {
   PEN: { bv: 129, bv26: 140, nrl: [5, 1] }, BRI: { bv: 120, bv26: 133, nrl: [4, 2] },
   PAR: { bv: 98, bv26: 102, nrl: [0, 3], old: 4, oldGf: 6, minor: 5, members: 35015 },
   MEL: { bv: 96, bv26: 94, nrl: [6, 6] }, CBY: { bv: 92, nrl: [1, 3] }, SYD: { bv: 88, bv26: 85, nrl: [4, 4] },
-  CAN: { bv: 77, nrl: [0, 1] }, SOU: { bv: 76, nrl: [1, 1] }, CNQ: { bv: 76, nrl: [1, 2] }, DOL: { bv: 61, nrl: [0, 0] },
-  NEW: { nrl: [1, 0] }, WST: { nrl: [1, 0] }, MAN: { nrl: [2, 2] }, STI: { nrl: [1, 1] }, CRO: { nrl: [1, 0] }, WAR: { nrl: [0, 2] }, GLD: { nrl: [0, 0] },
+  CAN: { bv: 77, nrl: [0, 1] }, SOU: { bv: 76, nrl: [1, 1] }, NQL: { bv: 76, nrl: [1, 2] }, DOL: { bv: 61, nrl: [0, 0] },
+  NEW: { nrl: [1, 0] }, WST: { nrl: [1, 0] }, MAN: { nrl: [2, 2] }, STI: { nrl: [1, 1] }, CRO: { nrl: [1, 0] }, NZW: { nrl: [0, 2] }, GLD: { nrl: [0, 0] },
 };
 // wealth: 0.75 (smallest listed) to 1.3 (largest), centred on the 80m median
 export const wealth = id => { const p = PROFILE[id]; return p?.bv ? Math.max(0.75, Math.min(1.3, 1 + 0.5 * (p.bv / 80 - 1))) : 1; };

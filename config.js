@@ -132,9 +132,9 @@ export const CONFIG = {
     // tactic effects (multipliers unless noted)
     tac: {
       attack: { structured: { err: 0.82, lb: 0.8, off: 0.7, m: -0.25 }, expansive: { err: 1.25, lb: 1.3, off: 1.5, m: 0.25, edge: 1.4 } },
-      tempo: { patient: { fat: 0.93, m: -0.6, err: 0.93 }, fast: { fat: 1.1, m: 0.7, err: 1.08, lb: 1.08 } },
-      kicking: { territory: { dist: 4, att: 0.75, f20: 1.6, from: 6 }, attacking: { att: 1.2, dist: -2, from: -10 } },
-      defence: { drift: { lbE: 0.8, m: 0.5, force: 0.95, pen: 0.95 }, rush: { lbE: 1.45, m: -0.6, force: 1.1, pen: 1.15, fat: 1.06 } },
+      tempo: { patient: { fat: 0.92, m: -0.45, err: 0.91 }, fast: { fat: 1.12, m: 0.6, err: 1.1, lb: 1.06 } },
+      kicking: { territory: { dist: 5, att: 0.85, f20: 1.7, from: 5 }, attacking: { att: 1.08, dist: -3, from: -7 } },
+      defence: { drift: { lbE: 0.74, m: 0.25, force: 0.95, pen: 0.95 }, rush: { lbE: 1.45, m: -0.6, force: 1.1, pen: 1.15, fat: 1.06 } },
       ruck: { clean: { pen: 0.6, six: 0.6, m: 0.9 }, wrestle: { pen: 1.4, six: 1.5, m: -0.7 } },
       bench: { early: 80, standard: 73, late: 66 },
     },
@@ -217,6 +217,18 @@ export const CONFIG = {
     },
     famStart: 0.6, famPenalty: 0.035, counter: 0.01, counterCap: 0.025, reportBonus: 0.01,
     talk: { fire: 0.022, calm: 0.015, praise: 0.012 },
+  },
+
+  // What differs between careers (universe.js). ca/pa/club: spread, in rating points, of each player's ability, of young
+  // players' hidden potential, and of whole squads at kick-off. season: spread of each rival's hidden season form (0.01 = 1%).
+  universe: {
+    modes: {
+      real: { label: 'True to life', text: 'Ratings as listed. Potential and what happens next are not.', ca: 0, pa: 1, club: 0, season: 0.009 },
+      open: { label: 'Unpredictable', text: 'Everyone drifts a little. Some good sides stall and some outsiders click.', ca: 0.35, pa: 1.6, club: 0.3, season: 0.019 },
+      wild: { label: 'Anything goes', text: 'Real names, shuffled form. Nobody knows who is good this year.', ca: 0.8, pa: 2.4, club: 0.65, season: 0.025 },
+    },
+    breakout: { up: 0.035, down: 0.06, size: [0.6, 1.5] }, // yearly chance a player returns much better (27 and under) or worse (29 and over)
+    storyChance: 0.3, maxStories: 2, // weekly chance a new storyline starts, and how many can run at once
   },
 
   // Condition

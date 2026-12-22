@@ -1,24 +1,29 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261219123121';
-import { compRound } from './season.js?v=20261219123121';
-import { squadOf, rating } from './club.js?v=20261219123121';
-import * as REP from './rep.js?v=20261219123121';
-import * as MK from './market.js?v=20261219123121';
-import { ensurePl } from './pers.js?v=20261219123121';
-import * as CR from './career.js?v=20261219123121';
-import { px } from './pers.js?v=20261219123121';
+import { CONFIG } from './config.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { coachOf } from './universe.js?v=20261222005448';
+import { compRound } from './season.js?v=20261222005448';
+import { squadOf, rating } from './club.js?v=20261222005448';
+import * as REP from './rep.js?v=20261222005448';
+import * as MK from './market.js?v=20261222005448';
+import { ensurePl } from './pers.js?v=20261222005448';
+import * as CR from './career.js?v=20261222005448';
+import { px } from './pers.js?v=20261222005448';
 
-// Local rivalries by club short name.
-export const DERBIES = [['Roosters', 'Dragons'], ['Roosters', 'Rabbitohs'], ['Rabbitohs', 'Bulldogs'], ['Eels', 'Panthers'],
-  ['Broncos', 'Cowboys'], ['Broncos', 'Titans'], ['Broncos', 'Dolphins'], ['Storm', 'Raiders']];
+// Local and historic rivalries by club id. The women's sides share them.
+export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'PAR WST',
+  'WIG STH', 'WIG WAR', 'WIG LEI', 'WAR STH', 'HFC HKR', 'LDS BRA', 'LDS CAS', 'CAS WAK', 'HUD BRA', 'CAT TOU',
+  'BAT DEW', 'OLD ROC', 'WHI WOR', 'BAR WOR', 'HAL KEI', 'SAL SWI', 'WID SWI', 'DON SHE'].map(x => x.split(' '));
 const MILESTONES = [50, 100, 150, 200];
-const OBJECTIVES = [[2, 3, 'Win two of the next three games'], [3, 4, 'Win three of the next four games'], [2, 2, 'Win your next two games']];
+// Short-term objectives: [kind, target, games, text]. won = wins, big = one win by 13+, tight = one game conceding 12 or fewer, pts = points in total, away = an away win.
+const OBJECTIVES = [['won', 2, 3, 'Win two of the next three games'], ['won', 3, 4, 'Win three of the next four games'], ['won', 2, 2, 'Win your next two games'], ['big', 1, 3, 'Win one of the next three by 13 or more'],
+  ['tight', 1, 3, 'Hold a side to 12 points or fewer in the next three games'], ['pts', 70, 3, 'Score 70 points across the next three games'], ['away', 1, 4, 'Win away from home in the next four games'], ['won', 1, 1, 'Win this week']];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const hkOf = w => { const pl = ensurePl(w); return pl.hk || (pl.hk = {}); };
 const short = (w, id) => w.clubs[id]?.short || '';
 
 export function isDerby(w, a, b) {
-  const x = short(w, a), y = short(w, b);
+  const [x, y] = [a, b].map(id => (w.clubs[id]?.gender === 'F' ? id.replace(/W$/, '') : id));
   return DERBIES.some(([p, q]) => (p === x && q === y) || (p === y && q === x));
 }
 
@@ -26,7 +31,8 @@ export function isDerby(w, a, b) {
 export function fixtureTag(w, f) {
   if (!f || f.bye || f.final || !w.userClub) return null;
   const opp = f.home === w.userClub ? f.away : f.home;
-  if (isDerby(w, w.userClub, opp)) return { tag: 'Derby', note: `${w.clubs[opp].name} are the local rivals.` };
+  if (isDerby(w, w.userClub, opp)) return { tag: 'Derby', note: `${w.clubs[opp].name} are the old enemy.` };
+  const rc = coachOf(w, opp); if ((w.uni?.riv?.[opp] || 0) >= 2 || (rc && rc.rel <= -3)) return { tag: 'Grudge match', note: rc && rc.rel <= -3 ? `There is no love lost with ${rc.n}.` : `They have ended a season of yours.` };
   const r = (w.reports || []).find(x => (x.home === opp && x.away === w.userClub) || (x.home === w.userClub && x.away === opp));
   if (!r) return null;
   const mine = r.home === w.userClub ? r.hs : r.as, theirs = r.home === w.userClub ? r.as : r.hs;
@@ -101,19 +107,20 @@ export function dripWeek(w) {
 }
 
 // Short-term objectives: one at a time, judged on your next games, +3 board confidence when met.
-// won: true or false for a game this week, null when you did not play.
-export function objWeek(w, won) {
+// res: your result this week, null when you did not play.
+export function objWeek(w, res) {
   const news = [], hk = hkOf(w);
   if (!w.userClub || w.phase !== 'season') return news;
-  if (hk.obj && won !== null) {
-    const o = hk.obj; o.n++; if (won) o.got++;
+  if (hk.obj && res && typeof res.for === 'number') {
+    const o = hk.obj, m = res.for - res.against; o.n++;
+    o.got += { won: m > 0, big: m >= 13, tight: res.against <= 12, pts: res.for, away: m > 0 && !res.home }[o.k || 'won'] * 1;
     if (o.got >= o.need) { if (w.board) w.board.conf = clamp(w.board.conf + 3, 0, 100); news.push(`Objective met: ${o.text}. The board is pleased.`); hk.obj = null; hk.objMet = (hk.objMet || 0) + 1; }
     else if (o.n >= o.of) { news.push(`Objective missed: ${o.text}.`); hk.obj = null; }
   }
   if (!hk.obj) {
-    const left = CONFIG.season.rounds[w.clubs[w.userClub].comp] - compRound(w, w.clubs[w.userClub].comp);
-    const pick = OBJECTIVES[(hk.objN || 0) % OBJECTIVES.length];
-    if (left >= pick[1]) { hk.objN = (hk.objN || 0) + 1; hk.obj = { need: pick[0], of: pick[1], text: pick[2], n: 0, got: 0 }; }
+    const c = w.clubs[w.userClub].comp, left = CONFIG.season.rounds[c] - compRound(w, c), r = rng(`${w.seed}|obj|${hk.objN || 0}`);
+    const [k, need, of, text] = r.pick(OBJECTIVES.filter(o => o[3] !== hk.objLast));
+    if (left >= of) { hk.objN = (hk.objN || 0) + 1; hk.objLast = text; hk.obj = { k, need, of, text, n: 0, got: 0 }; }
   }
   return news;
 }

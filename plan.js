@@ -1,11 +1,12 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { CONFIG } from './config.js?v=20261219123121';
-import * as STAFF from './staff.js?v=20261219123121';
-import { rng } from './rng.js?v=20261219123121';
-import { squadOf, rating, autoPick, available } from './club.js?v=20261219123121';
-import { matchSeed } from './season.js?v=20261219123121';
-import * as PE from './pers.js?v=20261219123121';
+import { wetChance, past } from './universe.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222005448';
+import * as STAFF from './staff.js?v=20261222005448';
+import { rng } from './rng.js?v=20261222005448';
+import { squadOf, rating, autoPick, available } from './club.js?v=20261222005448';
+import { matchSeed } from './season.js?v=20261222005448';
+import * as PE from './pers.js?v=20261222005448';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -46,7 +47,7 @@ export function counters(mine, theirs, level) {
   return { hit, idea };
 }
 
-export function forecast(w, f) { return !!f && rng(matchSeed(w, f)).chance(CONFIG.match.wetChance); }
+export function forecast(w, f) { return !!f && rng(matchSeed(w, f)).chance(wetChance(w)); }
 
 const THREATS = [['pace', 'Pace to burn'], ['offl', 'Offloads out of the tackle'], ['run', 'Hard ball runner'], ['kickGen', 'Dangerous kicker'], ['tack', 'Defensive rock'], ['pass', 'Good distributor'], ['agi', 'Hard to tackle'], ['lead', 'Drives the team']];
 export function report(w, oppId, fix) {
@@ -124,7 +125,7 @@ export function halfTime(w, kind, lead) {
   if (kind === 'fire') d = lead < 0 ? L.talk.fire : lead <= 6 ? L.talk.fire * 0.35 : -L.talk.fire * 0.55;
   else if (kind === 'calm') d = lead < -6 ? L.talk.calm * 0.3 : lead <= 0 ? L.talk.calm * 0.65 : L.talk.calm;
   else if (kind === 'praise') d = lead > 0 ? L.talk.praise : lead === 0 ? L.talk.praise * 0.5 : 0;
-  d = d * PE.squadTalkScale(w, kind);
+  d = d * PE.squadTalkScale(w, kind) * (1 + past(w, 'firebrand') * 0.33 - past(w, 'analyst') * 0.15);
   const line = { fire: lead < 0 ? 'The coach is fired up at half-time, and the players know it.' : 'The coach gives them both barrels at half-time.', calm: 'The coach keeps it calm at half-time: back to the plan.', praise: 'The coach praises the effort at half-time.' }[kind];
   return { d: Math.round(d * 1000) / 1000, line };
 }
