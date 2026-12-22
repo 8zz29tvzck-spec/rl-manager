@@ -1,51 +1,52 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222115002';
-import { buildWorld } from './world.js?v=20261222115002';
-import { resetIds } from './gen.js?v=20261222115002';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222115002';
-import * as UNI from './universe.js?v=20261222115002';
-import * as VO from './voices.js?v=20261222115002';
-import * as STORY from './stories.js?v=20261222115002';
-import * as SU from './storyui.js?v=20261222115002';
-import * as DL from './deals.js?v=20261222115002';
-import * as DU from './dealui.js?v=20261222115002';
-import * as LE from './leaders.js?v=20261222115002';
-import * as LDU from './leadui.js?v=20261222115002';
-import * as SV from './save.js?v=20261222115002';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222115002';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222115002';
-import * as LOOP from './loop.js?v=20261222115002';
-import * as MK from './market.js?v=20261222115002';
-import * as CR from './career.js?v=20261222115002';
-import * as MU from './matchui.js?v=20261222115002';
-import * as HL from './replay.js?v=20261222115002';
-import * as SND from './sound.js?v=20261222115002';
-import * as HK from './hooks.js?v=20261222115002';
-import * as SC from './scout.js?v=20261222115002';
-import * as REP from './rep.js?v=20261222115002';
-import * as PLAN from './plan.js?v=20261222115002';
-import * as LU from './lifeui.js?v=20261222115002';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222115002';
-import * as PLE from './people.js?v=20261222115002';
-import * as MED from './medical.js?v=20261222115002';
-import * as XP from './expansion.js?v=20261222115002';
-import * as JOBS from './jobs.js?v=20261222115002';
-import * as WORKS from './works.js?v=20261222115002';
-import * as STAFF from './staff.js?v=20261222115002';
-import * as DG from './delegate.js?v=20261222115002';
-import * as PR from './press.js?v=20261222115002';
-import * as SS from './simstop.js?v=20261222115002';
-import * as IMP from './impact.js?v=20261222115002';
-import * as MG from './mentors.js?v=20261222115002';
-import * as MGU from './mentorui.js?v=20261222115002';
-import * as PT from './positions.js?v=20261222115002';
-import * as PTU from './posui.js?v=20261222115002';
-import * as IMU from './impactui.js?v=20261222115002';
-import * as DOF from './director.js?v=20261222115002';
-import * as DOFU from './directorui.js?v=20261222115002';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222115002';
-import * as MEDIA from './media.js?v=20261222115002';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222115002';
+import { CONFIG, LABEL } from './config.js?v=20261222121259';
+import { buildWorld } from './world.js?v=20261222121259';
+import { resetIds } from './gen.js?v=20261222121259';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222121259';
+import * as UNI from './universe.js?v=20261222121259';
+import * as VO from './voices.js?v=20261222121259';
+import * as STORY from './stories.js?v=20261222121259';
+import * as SU from './storyui.js?v=20261222121259';
+import * as DL from './deals.js?v=20261222121259';
+import * as DU from './dealui.js?v=20261222121259';
+import * as LE from './leaders.js?v=20261222121259';
+import * as LDU from './leadui.js?v=20261222121259';
+import * as SV from './save.js?v=20261222121259';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222121259';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222121259';
+import * as LOOP from './loop.js?v=20261222121259';
+import * as MK from './market.js?v=20261222121259';
+import * as CR from './career.js?v=20261222121259';
+import * as MU from './matchui.js?v=20261222121259';
+import * as HL from './replay.js?v=20261222121259';
+import * as SND from './sound.js?v=20261222121259';
+import * as HK from './hooks.js?v=20261222121259';
+import * as SC from './scout.js?v=20261222121259';
+import * as REP from './rep.js?v=20261222121259';
+import * as PLAN from './plan.js?v=20261222121259';
+import * as LU from './lifeui.js?v=20261222121259';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222121259';
+import * as PLE from './people.js?v=20261222121259';
+import * as MED from './medical.js?v=20261222121259';
+import * as XP from './expansion.js?v=20261222121259';
+import * as JOBS from './jobs.js?v=20261222121259';
+import * as WORKS from './works.js?v=20261222121259';
+import * as STAFF from './staff.js?v=20261222121259';
+import * as DG from './delegate.js?v=20261222121259';
+import * as PR from './press.js?v=20261222121259';
+import * as SS from './simstop.js?v=20261222121259';
+import * as IMP from './impact.js?v=20261222121259';
+import * as GUIDE from './guide.js?v=20261222121259';
+import * as MG from './mentors.js?v=20261222121259';
+import * as MGU from './mentorui.js?v=20261222121259';
+import * as PT from './positions.js?v=20261222121259';
+import * as PTU from './posui.js?v=20261222121259';
+import * as IMU from './impactui.js?v=20261222121259';
+import * as DOF from './director.js?v=20261222121259';
+import * as DOFU from './directorui.js?v=20261222121259';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222121259';
+import * as MEDIA from './media.js?v=20261222121259';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222121259';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -211,7 +212,7 @@ function viewHome() {
     <h1>${esc(c.name)}</h1>
     <div class="kpis"><div><b>${k1[0]}</b><span>${k1[1]}</span></div><div><b>${Math.round(W.board.conf)}</b><span>Board · ${CR.boardMood(W.board.conf)}</span></div><div><b>${money(cap.room)}</b><span>Cap room</span></div></div>
   </section>
-  ${homeMatchCards()}
+  ${GUIDE.offer(W)}${homeMatchCards()}
   <section class="card attn"><h2>Inbox</h2>${todo.length ? `<ul class="todo">${todo.slice(0, 3).map(todoRow).join('')}</ul>` : '<p class="empty">Nothing needs you right now.</p>'}${DG.ensure(W).new ? `<p class="sub">Your staff have handled ${DG.ensure(W).new} thing${DG.ensure(W).new === 1 ? '' : 's'} for you.</p>` : ''}<button class="link" data-tab="inbox">${todo.length > 3 ? `See all ${todo.length} in the inbox` : 'Open the inbox'}${unread() ? ` · ${unread()} new` : ''}</button></section>
   ${targetLine()}
   <div class="folds">${homeFolds()}</div>
@@ -671,6 +672,7 @@ function simResSheet() {
 
 // ---------- more ----------
 function viewMore() {
+  if (S.more === 'help') return GUIDE.page(W);
   if (S.more === 'browse') return viewBrowse();
   if (S.more === 'club') return viewBoard();
   if (S.more === 'jobs') return viewJobs();
@@ -690,6 +692,7 @@ function viewMore() {
    <p>${saveState.at ? `Saved ${ago < 1 ? 'just now' : ago + ' min ago'} ${saveState.where === 'cloud' ? 'to your Claude account, so it follows you between devices.' : IN_CLAUDE ? 'on this device only. Your Claude account wasn\'t reachable, so export a copy to be safe.' : `in this browser${kept ? ', which has agreed to keep it' : ''}. A backup file protects you if the browser clears its data, and carries your career to another device.`}` : 'Your career saves automatically after every change.'}</p>
    <div class="actions"><button class="btn alt" data-more="export">Back up</button><button class="btn alt" data-more="import">Import save</button></div>
    ${home ? '<p class="sub">Phone browsers can clear a career you have not opened for a week or so. Adding the game to your Home Screen makes that less likely. The Home Screen version starts empty, so back up here first, then import the file there.</p>' : ''}</section>
+  <section class="card"><h2>Help</h2><ul class="todo"><li><button data-more="help">Tour, hints and things to try<span aria-hidden="true">›</span></button></li></ul></section>
   <section class="card"><h2>Appearance</h2>${seg('theme', [['', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], t)}</section>
   <section class="card touch"><h2>Swipe controls</h2>${seg('swipe', [['on', 'On'], ['off', 'Off']], swipeOn() ? 'on' : 'off')}<p class="sub">Swipe left or right to move between pages, and towards a choice to pick it. Every swipe has a button that does the same.</p></section>
   <section class="card"><h2>Your career</h2><ul class="todo"><li><button data-more="story">Your story<span aria-hidden="true">›</span></button></li><li><button data-more="people">People and rivals<span aria-hidden="true">›</span></button></li><li><button data-more="club">Board and finances<span aria-hidden="true">›</span></button></li><li><button data-more="staff">Backroom staff<span aria-hidden="true">›</span></button></li><li><button data-more="jobs">Coaching jobs<span aria-hidden="true">›</span></button></li><li><button data-more="media">Headlines<span aria-hidden="true">›</span></button></li><li><button data-more="honours">Awards and honours<span aria-hidden="true">›</span></button></li></ul></section>
@@ -1224,11 +1227,11 @@ function render() {
   }
   ov.dataset.k = nowKey;
   document.body.style.overflow = O ? 'hidden' : '';
-  for (const el of [$('#top'), $('#view'), $('#tabs')]) el.inert = !!O; // keep focus and screen readers inside the sheet
+  for (const el of [$('#top'), $('#view'), $('#tabs')]) el.inert = !!O || GUIDE.touring(); // keep focus and screen readers inside the sheet
   if (nowKey && nowKey !== wasOpen) ov.querySelector('h1')?.focus({ preventScroll: true });
   else if (!nowKey && wasOpen && lastTrigger) document.querySelector(lastTrigger)?.focus({ preventScroll: true });
   window.claude?.hot?.snapshot?.(() => ({ S }));
-  if (started && !O) swipeIntro();
+  GUIDE.after();
 }
 
 // ---------- saving ----------
@@ -1280,7 +1283,7 @@ function beginCareer() {
   setCurrency(club().fk || club().gender); // amounts in the brief and the promises are written as text
   const lines = VO.begin(W, you), op = indexed(W, () => DL.openMarket(W, true)); lines.push(...op.news); op.media.forEach(h => CR.headline(W, h, 'transfer')); S.tab = 'home';
   news(`You've been appointed head coach of ${club().name}.`); lines.forEach(news);
-  O = { kind: 'deal', first: true, opts: VO.dealOptions(W) }; scrollTo(0, 0); persist(); render();
+  GUIDE.freshCareer(); O = { kind: 'deal', first: true, opts: VO.dealOptions(W) }; scrollTo(0, 0); persist(); render();
 }
 const ask = (title, body, okLabel, run, danger) => { O = { kind: 'confirm', title, body, okLabel, run, danger }; };
 
@@ -1384,6 +1387,8 @@ document.addEventListener('click', e => {
   if (SIM) { const b = e.target.closest('[data-act="simstop"]'); if (b) { SIM.stop = true; b.disabled = true; } return; }
   const b = e.target.closest('button,tr[data-player]'); if (!b || b.disabled) return;
   const d = b.dataset;
+  GUIDE.tapped(d);
+  if (d.guide) return GUIDE.act(d.guide, d.v);
   if (['playlive', 'play', 'secondhalf', 'hlreel', 'hlpause', 'sound'].includes(d.act) || d.watch || O?.kind === 'match') SND.unlock(); // phones only start sound from a tap
   if (!O && !b.closest('#overlay')) { const k = Object.keys(d)[0]; lastTrigger = k ? `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${CSS.escape(d[k])}"]` : null; }
   if (d.tab === 'club') { S.tab = 'squad'; S.squadView = 'contracts'; S.more = null; S.sort = { k: 'wage', d: -1 }; O = null; scrollTo(0, 0); }
@@ -1392,6 +1397,7 @@ document.addEventListener('click', e => {
     if (d.go) { S.tab = d.go; O = null; scrollTo(0, 0); }
     if (d.seg === 'theme') { try { d.v ? localStorage.setItem('rlm.theme', d.v) : localStorage.removeItem('rlm.theme'); } catch {} applyTheme(); }
     else if (d.seg === 'swipe') setSwipe(d.v === 'on');
+    else if (d.seg === 'hints') GUIDE.setHints(d.v === 'on');
     else if (d.seg === 'mode') { S.mode = d.v; W = newWorld(); }
     else if (d.seg === 'years') { O.years = +d.v; O.msg = ''; }
     else if (d.seg === 'hl') { HL.setMode(d.v); if (!HL.active()) updateMatch(); return; }
@@ -1568,12 +1574,7 @@ document.addEventListener('keydown', e => {
 
 // ---------- boot ----------
 initSwipe();
-// Say it once, on touch screens, the first time a career is open.
-function swipeIntro() {
-  if (!W?.userClub || O || !swipeOn() || !matchMedia('(pointer: coarse)').matches) return;
-  try { if (localStorage.getItem('rlm.swipeTip')) return; localStorage.setItem('rlm.swipeTip', '1'); } catch { return; }
-  toast('New: swipe left or right to move between pages.');
-}
+GUIDE.init(() => ({ W, S, O, busy: !!SIM, todo: W?.userClub ? attention().length : 0, swipe: swipeOn(), render, toast, seg, close: () => { O = null; } }));
 const leagueNote = () => { if (!W.newLeagues) return; W.newLeagues = false; news('Super League, the Championship, the NSW Cup and the Queensland Cup now run alongside your competition. Players can move between hemispheres, and your reserve players get games in the NSW Cup. See More, Other competitions.'); toast('New leagues added to your save.'); };
 
 async function start(hot) {

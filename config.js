@@ -68,6 +68,8 @@ export const CONFIG = {
     keen: 0.4, sour: -0.4, // morale when asked
     oop: 0.014, // match sharpness lost per point of out-of-position penalty
   },
+  // Hints (guide.js): weeks before the first, weeks between them, and how many can be passed over before the gap doubles
+  guide: { first: 1, gap: 3, patience: 3 },
   // Mentoring groups (mentors.js)
   mentor: {
     groups: 3, size: 3, mentorAge: 25, menteeAge: 22,

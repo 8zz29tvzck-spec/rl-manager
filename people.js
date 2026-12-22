@@ -1,19 +1,19 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222115002';
-import { CONFIG, LABEL } from './config.js?v=20261222115002';
-import { rng } from './rng.js?v=20261222115002';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261222115002';
-import * as CR from './career.js?v=20261222115002';
-import * as HK from './hooks.js?v=20261222115002';
-import * as REP from './rep.js?v=20261222115002';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222115002';
-import * as STAFF from './staff.js?v=20261222115002';
-import { genPlayer, posWeights } from './gen.js?v=20261222115002';
-import * as DL from './deals.js?v=20261222115002';
-import * as WORKS from './works.js?v=20261222115002';
-import * as LE from './leaders.js?v=20261222115002';
-import { madAnswer, madAfter } from './scandals.js?v=20261222115002';
+import * as STORY from './stories.js?v=20261222121259';
+import { CONFIG, LABEL } from './config.js?v=20261222121259';
+import { rng } from './rng.js?v=20261222121259';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261222121259';
+import * as CR from './career.js?v=20261222121259';
+import * as HK from './hooks.js?v=20261222121259';
+import * as REP from './rep.js?v=20261222121259';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222121259';
+import * as STAFF from './staff.js?v=20261222121259';
+import { genPlayer, posWeights } from './gen.js?v=20261222121259';
+import * as DL from './deals.js?v=20261222121259';
+import * as WORKS from './works.js?v=20261222121259';
+import * as LE from './leaders.js?v=20261222121259';
+import { madAnswer, madAfter } from './scandals.js?v=20261222121259';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
