@@ -1,11 +1,11 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import * as WORKS from './works.js?v=20261222080052';
-import { past } from './universe.js?v=20261222080052';
-import { rng } from './rng.js?v=20261222080052';
-import { nameFor } from './gen.js?v=20261222080052';
-import { ensurePl } from './pers.js?v=20261222080052';
+import * as WORKS from './works.js?v=20261222101030';
+import { past } from './universe.js?v=20261222101030';
+import { rng } from './rng.js?v=20261222101030';
+import { nameFor } from './gen.js?v=20261222101030';
+import { ensurePl } from './pers.js?v=20261222101030';
 
 // role: [title, short, what better staff do]
 export const ROLES = {
@@ -16,6 +16,7 @@ export const ROLES = {
   anal: ['Performance analyst', 'Analysis', 'Better opposition reports and more from the tactical match-ups you win.'],
   well: ['Welfare and wellbeing manager', 'Welfare', 'Morale recovers faster after setbacks.'],
   youth: ['Youth development coach', 'Youth', 'Academy juniors develop faster, and your scouts find better local juniors.'],
+  dof: ['Director of football', 'Recruitment', 'Runs contract talks when you hand them over. A better one pays less, reads rivals better and knows what each player wants.'],
 };
 const KEYS = Object.keys(ROLES);
 const WAGE = { M: [60000, 420000], SL: [40000, 260000], F: [15000, 90000], CH: [12000, 70000], QC: [8000, 40000] };
@@ -34,9 +35,14 @@ export function ensure(w) {
   if (!pl.staff || pl.staff.club !== w.userClub) {
     const r = rng(`${w.seed}|staff|${w.userClub}|${w.season}`), rep = w.clubs[w.userClub].rep || 12;
     const lo = Math.max(5, Math.round(rep / 2) + 1), hi = Math.min(16, lo + 5);
-    pl.staff = { club: w.userClub, list: KEYS.map((k, i) => make(r, w, k, lo, hi, i)), pool: null };
+    pl.staff = { club: w.userClub, list: KEYS.map((k, i) => make(r, w, k, lo, hi, i)), pool: null, dof: 1 };
   }
   const s = pl.staff;
+  if (!s.dof) { // careers from before this post existed
+    const r = rng(`${w.seed}|dofpost|${w.userClub}`), lo = Math.max(5, Math.round((w.clubs[w.userClub].rep || 12) / 2) + 1), i = KEYS.indexOf('dof');
+    s.dof = 1; s.list.push(make(r, w, 'dof', lo, Math.min(16, lo + 5), i));
+    if (s.pool) s.pool.list.push(make(r, w, 'dof', 6, 12, 20 + i * 3), make(r, w, 'dof', 9, 16, 21 + i * 3), make(r, w, 'dof', 12, 20, 22 + i * 3));
+  }
   if (!s.pool || s.pool.season !== w.season) {
     const r = rng(`${w.seed}|staffpool|${w.season}`);
     s.pool = { season: w.season, list: KEYS.flatMap((k, i) => [make(r, w, k, 6, 12, 20 + i * 3), make(r, w, k, 9, 16, 21 + i * 3), make(r, w, k, 12, 20, 22 + i * 3)]) };
@@ -72,6 +78,7 @@ export function effects(w) {
     asst: `Game-day sharpness ${sharp(w) >= 0 ? '+' : ''}${(sharp(w) * 100).toFixed(1)}%. Learning new tactics ${pct(famBoost(w) - 1)}.`,
     anal: `${reportBonus(w) ? 'Full opposition reports even without a scout on them. ' : ''}The match-ups you win count ${pct(counterMult(w) - 1)}.`,
     well: `Morale ${moraleLift(w) >= 0 ? 'recovers' : 'sags'} ${Math.abs(moraleLift(w)).toFixed(2)} a week.`,
+    dof: head(w, 'dof') ? `Opening offers ${head(w, 'dof').a >= 17 ? 'land close to the best price' : head(w, 'dof').a >= 11 ? 'are a little generous' : 'are often too generous'}. Only counts when you hand over contract talks.` : 'Contract talks stay with you.',
   };
 }
 

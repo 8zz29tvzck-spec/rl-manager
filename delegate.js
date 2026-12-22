@@ -1,14 +1,15 @@
 // Handing decisions to your backroom staff: one at a time, or a whole duty for good.
 // How good the calls are depends on that person's ability. An empty post hands the duty back to you.
 // No DOM here. State lives in w.pl.dg: { on: {duty: 1}, log: [{ t, by, n }], new }.
-import { rng } from './rng.js?v=20261222080052';
-import { ensurePl } from './pers.js?v=20261222080052';
-import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261222080052';
-import * as STAFF from './staff.js?v=20261222080052';
-import * as PE from './people.js?v=20261222080052';
-import * as MED from './medical.js?v=20261222080052';
-import * as MEDIA from './media.js?v=20261222080052';
-import * as CR from './career.js?v=20261222080052';
+import { rng } from './rng.js?v=20261222101030';
+import { ensurePl } from './pers.js?v=20261222101030';
+import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261222101030';
+import * as STAFF from './staff.js?v=20261222101030';
+import * as PE from './people.js?v=20261222101030';
+import * as MED from './medical.js?v=20261222101030';
+import * as MEDIA from './media.js?v=20261222101030';
+import * as CR from './career.js?v=20261222101030';
+import * as DOF from './director.js?v=20261222101030';
 
 // duty: [name, staff role, what it covers, decision kinds]
 export const DUTIES = {
@@ -18,13 +19,14 @@ export const DUTIES = {
   disc: ['Discipline and community', 'well', 'Judiciary charges, players in trouble and charity requests.', ['judiciary', 'incident', 'community']],
   load: ['Origin workload', 'perf', 'Whether your Origin players rest or train as normal.', ['origin']],
   youth: ['Local juniors', 'youth', 'Whether to sign a junior your scouts have found.', ['find', 'find2']],
+  con: ['Contract talks', 'dof', 'New deals for your players, and offers to rival players you name. Swaps, releases and trades stay with you.', []],
 };
 const ofKind = k => Object.keys(DUTIES).find(d => DUTIES[d][3].includes(k));
 
 export function ensure(w) { const pl = ensurePl(w); return pl.dg || (pl.dg = { on: {}, log: [], new: 0 }); }
 export const holder = (w, duty) => STAFF.head(w, DUTIES[duty][1]);
 export const isOn = (w, duty) => !!ensure(w).on[duty] && !!holder(w, duty);
-export function set(w, duty, on) { const g = ensure(w); if (on) g.on[duty] = 1; else delete g.on[duty]; }
+export function set(w, duty, on) { const g = ensure(w); if (on) g.on[duty] = 1; else delete g.on[duty]; if (duty === 'con') { const c = DOF.ensure(w); c.ask = []; delete c.begun; if (on) DOF.switched(w); } }
 export const forEvent = (w, ev) => { const d = ofKind(ev.kind); return d && holder(w, d) ? d : null; };
 
 // How often they make the call you would want: about half the time at 5, two in three at 10, nearly always at 20.
@@ -103,10 +105,12 @@ export function fixTeam(w) {
 }
 
 // Everything your staff have been told to look after. Safe to call at any time.
-export function run(w) {
+// free: nobody will be there to answer (a season simmed in one go), so the director does not wait for a sign-off.
+export function run(w, free = false) {
   if (!w?.userClub || w.live || w.sacked) return;
   if (isOn(w, 'med')) squadOf(w, w.userClub).filter(p => p.injury && !p.injury.tx).forEach(p => treat(w, p));
   for (const ev of PE.pending(w).slice()) { const d = forEvent(w, ev); if (d && isOn(w, d)) decide(w, ev); }
   if (isOn(w, 'media')) MEDIA.pending(w).slice().forEach(x => interview(w, x.id));
   if (isOn(w, 'team')) fixTeam(w);
+  DOF.run(w, free);
 }
