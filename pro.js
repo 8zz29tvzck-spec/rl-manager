@@ -1,20 +1,20 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261222131752';
-import { rng } from './rng.js?v=20261222131752';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS, EVENTS, AFTER } from './data/prolife.js?v=20261222131752';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261222131752';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222131752';
-import { createMatch, step, input, summary } from './engine.js?v=20261222131752';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222131752';
-import { advanceYear } from './world.js?v=20261222131752';
-import { inSeasonDev } from './dev.js?v=20261222131752';
-import { marketWeek, needs } from './market.js?v=20261222131752';
-import { lastRound, promotion } from './loop.js?v=20261222131752';
-import * as UNI from './universe.js?v=20261222131752';
-import * as CR from './career.js?v=20261222131752';
-import * as REP from './rep.js?v=20261222131752';
+import { CONFIG, ATTRS } from './config.js?v=20261222131923';
+import { rng } from './rng.js?v=20261222131923';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS, EVENTS, AFTER } from './data/prolife.js?v=20261222131923';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261222131923';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222131923';
+import { createMatch, step, input, summary } from './engine.js?v=20261222131923';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222131923';
+import { advanceYear } from './world.js?v=20261222131923';
+import { inSeasonDev } from './dev.js?v=20261222131923';
+import { marketWeek, needs } from './market.js?v=20261222131923';
+import { lastRound, promotion } from './loop.js?v=20261222131923';
+import * as UNI from './universe.js?v=20261222131923';
+import * as CR from './career.js?v=20261222131923';
+import * as REP from './rep.js?v=20261222131923';
 
 const C = CONFIG.pro;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'], MENT = Object.keys(CONFIG.groups.Mental);
@@ -169,7 +169,8 @@ export function startMatch(w) {
 export const attrAvg = (w, keys) => { const p = me(w); return keys.reduce((s, k) => s + p.attr[k], 0) / keys.length; };
 export function chance(w, M, mo, ch) {
   const m = M.m, p = me(w), opp = m.t[1 - M.side].on.filter(Boolean).map(id => rating(m.P[id])), lvl = opp.reduce((a, b) => a + b, 0) / (opp.length || 1), s = m.ps.pro;
-  return clamp(C.base[mo.on] + (attrAvg(w, ch[1]) - lvl - ch[2]) * C.slope + ((p.form ?? 10) - 10) * 0.012 + (p.morale - 12) * 0.005 - Math.max(0, 80 - (s?.cond ?? 80)) * 0.002 - (mo.on === 'd' ? 0 : (s?.tries || 0) * C.marked) - (ch[3] === 'try' ? C.tryTax : 0), 0.05, 0.93);
+  const v = C.base[mo.on] + (attrAvg(w, ch[1]) - lvl - ch[2]) * C.slope + ((p.form ?? 10) - 10) * 0.012 + (p.morale - 12) * 0.005 - Math.max(0, 80 - (s?.cond ?? 80)) * 0.002 - (mo.on === 'd' ? 0 : (s?.tries || 0) * C.marked);
+  return clamp(ch[3] === 'try' && v > C.tryKnee ? C.tryKnee + (v - C.tryKnee) * 0.5 : v, 0.08, 0.93); // stars score often, not every time
 }
 // Plays on until you are in the thick of it (returns the moment) or it is full-time (returns null).
 export function toMoment(w, M) {

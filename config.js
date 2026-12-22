@@ -77,8 +77,8 @@ export const CONFIG = {
   pro: {
     ceil: { S: 17, N: 13.8, W: 9.5 }, gap: { S: 6.4, N: 5, W: 3 }, gene: 0.75, luck: 0.6, // natural ceilings before parents, how far below them an 18-year-old starts
     grow: [[17, 0.36], [20, 0.32], [23, 0.24], [26, 0.14], [29, 0.07], [31, 0.03]], focus: 2.4, rest: 0.7, // share of the gap closed in a year, for what you focus on and for the rest
-    base: { a: 0.46, d: 0.74, late: 0.42 }, slope: 0.055, // chance of a match moment for a player level with the opposition, and what each point is worth
-    marked: 0.1, tryTax: 0.12, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
+    base: { a: 0.5, d: 0.74, late: 0.42 }, slope: 0.055, // chance of a match moment for a player level with the opposition, and what each point is worth
+    marked: 0.1, tryKnee: 0.36, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
   },
   // Mentoring groups (mentors.js)
   mentor: {
