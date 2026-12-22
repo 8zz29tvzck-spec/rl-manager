@@ -1,6 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261222020203';
-import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261222020203';
+import { CONFIG } from './config.js?v=20261222020830';
+import { weight, title } from './highlights.js?v=20261222020830';
+import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261222020830';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,11 +60,12 @@ export function scoreboard(m, W, badge) {
 }
 
 export function feed(m, level, W) {
-  const rows = [];
+  const rows = [], clips = new Map(); // which lines can be watched back
+  for (const k of m.hist) if (weight(k)) { let at = -1; for (let i = k.n0; i < k.n1 && at < 0; i++) if (m.log[i].score) at = i; for (let i = k.n0; i < k.n1 && at < 0; i++) if (m.log[i].k >= 2) at = i; if (at >= 0) clips.set(at, k); }
   for (let i = m.log.length - 1; i >= 0 && rows.length < 90; i--) {
     const l = m.log[i]; if (l.k < level) continue;
     const col = l.s >= 0 ? W.clubs[m.t[l.s].clubId].colours[0] : 'transparent';
-    rows.push(`<li class="k${l.k}${l.score ? ' sc' : ''}" style="--tc:${col}"><span class="min">${minute(m, l.c, l.h)}</span><span class="tx">${esc(l.txt)}</span></li>`);
+    rows.push(`<li class="k${l.k}${l.score ? ' sc' : ''}" style="--tc:${col}"><span class="min">${minute(m, l.c, l.h)}</span><span class="tx">${esc(l.txt)}</span>${clips.has(i) ? `<button class="watch" data-watch="${clips.get(i).i}" aria-label="Watch: ${esc(title(clips.get(i), m))}, ${minute(m, l.c, l.h)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg></button>` : ''}</li>`);
   }
   return `<ol class="feed">${rows.join('')}</ol>`;
 }
@@ -114,4 +116,15 @@ export function changes(m, us, sel) {
     <h3 class="h2pad">Bench</h3>${T.bench.length ? `<ul class="pick">${T.bench.map(id => row(id, esc(m.P[id].pos.join('/')), `data-subon="${id}" ${!sel || !left ? 'disabled' : ''}`)).join('')}</ul>` : '<p class="empty">Nobody left on the bench.</p>'}
   </section>
   <section class="card"><h2>Tactics</h2>${tacControls(T.tac, 'ltac')}</section>`;
+}
+
+// ---------- highlights ----------
+export function hlRow(p, seg) {
+  return `<div class="hlrow"><span class="fl" id="hl-l">Highlights</span>${seg('hl', [['off', 'Off'], ['2d', '2D'], ['3d', '3D']], p.mode).replace('role="group"', 'role="group" aria-labelledby="hl-l"')}<button class="only" data-act="hlscores" aria-pressed="${p.scores}" ${p.mode === 'off' ? 'disabled' : ''}>Scores only</button></div>`;
+}
+// While a clip plays, these take the place of the match controls.
+export function clipCtl(a, p, seg) {
+  const many = a.plays.length > 1 && a.i < a.plays.length - 1;
+  return `<div class="hlrow">${seg('hl', [...(a.live ? [['off', 'Off']] : []), ['2d', '2D'], ['3d', '3D']], p.mode === '3d' ? '3d' : '2d').replace('role="group"', 'role="group" aria-label="Highlight view"')}<button class="only" data-act="hlcam" ${p.mode === '3d' ? '' : 'disabled'}>Camera: ${p.cam === 'tv' ? 'side' : 'behind'}</button></div>
+    <div class="actions"><button class="btn" data-act="hlpause">${a.paused ? 'Play' : 'Pause'}</button><button class="btn alt" data-act="hlskip">${many ? 'Next' : a.live ? 'Skip highlight' : 'Skip'}</button>${a.live ? '' : '<button class="btn alt" data-act="hlclose">Close</button>'}</div>`;
 }

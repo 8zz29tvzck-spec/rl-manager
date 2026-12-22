@@ -8,6 +8,10 @@ This is the standalone web version, laid out for desktop and tablet browsers in 
 
 Each new career rolls its own seed. That decides the draw, hidden player potential, how each club drifts from year to year, the season's theme, rival coaches and their styles, the state of the club you walk into, and which storylines you meet. The start screen has three settings: True to life, Unpredictable and Anything goes. Rival coaches, chairs, journalists and supporters are invented people.
 
+## Match highlights
+
+Big moments in a live match play out in 2D or 3D, and any of them can be watched back from the commentary. The engine records each play in `match.hist` (never saved, a replay rebuilds it). `highlights.js` turns a play into player movement, `pitch2d.js` and `pitch3d.js` draw it, and `replay.js` runs the stage. Highlights never affect a result. 3D uses a trimmed three.js in `vendor/`, loaded only when needed.
+
 ## Swipes and the inbox
 
 On touch screens, swipe sideways to move between pages, swipe towards one of two choices, or slide one of several choices to the right. Every swipe ends by clicking a button that is on screen, and More has an off switch. Put `data-noswipe` on anything that needs its own drag. Gestures live in `swipe.js`.

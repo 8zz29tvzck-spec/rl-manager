@@ -1,10 +1,10 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222020203';
-import { CONFIG } from './config.js?v=20261222020203';
-import { rng } from './rng.js?v=20261222020203';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222020203';
-import { overall } from './gen.js?v=20261222020203';
+import { themeOf, wetChance } from './universe.js?v=20261222020830';
+import { CONFIG } from './config.js?v=20261222020830';
+import { rng } from './rng.js?v=20261222020830';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222020830';
+import { overall } from './gen.js?v=20261222020830';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -44,7 +44,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
   const r = rng(seed);
   const m = {
     seed, kind, quiet, label, clock: 0, half: 1, poss: 1, tackle: 0, x: 25, plays: 0, phase: 'kickoff', kickTo: 0,
-    done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null,
+    done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
     t: [home, away].map((s, i) => {
       const T = {
         i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', pb: s.pb || null, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
@@ -71,6 +71,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     if (!on17.includes(T.tac.goalKicker)) T.tac.goalKicker = best(on17, p => p.attr.kickGoal);
     if (!on17.includes(T.tac.kicker)) T.tac.kicker = best([T.on[6], T.on[5], T.on[0]].filter(Boolean), p => p.attr.kickGen) || on17[0];
   }
+  for (const T of m.t) [...T.on, ...T.bench].forEach((id, i) => { if (id) m.num[id] = i + 1; });
   for (const T of m.t) { T.mk = marked(m, m.t[1 - T.i], T.tac.mark); T.own = pick4(T.tac); }
   // away kicks off the first half
   m.kickTo = 0;
@@ -80,6 +81,9 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
 }
 
 // ---------- helpers ----------
+// What happened on the field this play, for the 2D and 3D highlights. Only watched matches keep it, it is
+// never saved (a replay rebuilds it), and it draws no random numbers, so it can't change a result.
+const rec = (m, o) => { if (m.cur) m.cur.ev.push(o); };
 function say(m, k, side, txt, extra) {
   if (m.quiet && k < 2) return;
   m.log.push({ c: m.clock, h: m.half, k, s: side, txt, sc: [m.t[0].score, m.t[1].score], ...extra });
@@ -177,6 +181,13 @@ function replaceInjured(m, T, s, hia) {
 // ---------- the step ----------
 export function step(m) {
   if (m.done) return;
+  if (m.quiet) return play(m);
+  m.cur = { i: m.plays, c: m.clock, h: m.half, poss: m.poss, x: m.x, tk: m.tackle, sc: [m.t[0].score, m.t[1].score], on: null, n0: m.log.length, n1: 0, ev: [] };
+  play(m);
+  const k = m.cur; m.cur = null; k.n1 = m.log.length;
+  if (k.ev.length) m.hist.push(k);
+}
+function play(m) {
   m._ap = m._ap || 0;
   while (m._ap < m.inputs.length && m.inputs[m._ap].i <= m.plays) applyInput(m, m.inputs[m._ap++]);
   m.plays++;
@@ -185,6 +196,7 @@ export function step(m) {
   if (m.clock >= m.nextSub) { m.nextSub = m.clock + 60; for (const T of m.t) autoSubs(m, T); }
   if (m.clock >= M.full - 1200 && !m.gp) for (const T of m.t) lateGame(m, T);
   if (!m.quiet && m.clock >= m.nextAir) atmosphere(m);
+  if (m.cur) m.cur.on = m.t.map(T => T.on.slice()); // after any interchange, before anyone is hurt or binned
   const A = m.t[m.poss];
   if (fgTime(m)) fieldGoal(m);
   else if (m.tackle >= 5) kickPlay(m); else runPlay(m);
@@ -248,6 +260,8 @@ function runPlay(m) {
   }
   const c = A.on[cs], d = D.on[ds];
   if (!c) { m.tackle++; tick(m, M.secs.run); return; }
+  const run = { t: 'run', type, side: type === 'edge' ? side : '', c, d: d || null, bp, x0: m.x, x1: m.x, off: false, broke: false, cover: false, end: 'tackle' };
+  rec(m, run);
   const lane = type === 'edge' ? side : 'middle', pe = call ? playEdge(m, A, D, call, c, bp, d) : 0, pl = call ? PLAYS[call] : null;
   const P = k => pv(m, c, k), Q = k => (d ? pv(m, d, k) : 6);
   let av = type === 'hitup' ? P('run') * 0.4 + P('str') * 0.35 + P('acc') * 0.15 + P('work') * 0.1
@@ -261,15 +275,15 @@ function runPlay(m) {
   if (call) { A.used2[call] = A.used2[call] || [0, 0, 0, 0, 0]; A.used2[call][0]++; }
   if (d) { m.ps[d].tk++; D.st.tackles += 1; involve(m, d, 0.25); const d2 = D.on[pickSlot(m, D, FWD_SLOTS)]; if (d2 && d2 !== d && r.chance(0.8)) { m.ps[d2].tk++; D.st.tackles++; } }
 
-  if (maybeInjure(m, A, c) || (d && maybeInjure(m, D, d))) { m.tackle++; tick(m, M.secs.injury); return; }
+  if (maybeInjure(m, A, c) || (d && maybeInjure(m, D, d))) { run.end = 'injury'; m.tackle++; tick(m, M.secs.injury); return; }
   // penalties and six-agains first (the ruck)
   const penMul = e(D, 'ruck', 'pen', 1) * e(D, 'defence', 'pen', 1) * (1 + (13 - men(D)) * 0.1);
-  if (r.chance(M.penFor * penMul * (m.th.pen ?? 1))) return penaltyTo(m, A, D, d);
+  if (r.chance(M.penFor * penMul * (m.th.pen ?? 1))) { run.end = 'pen'; return penaltyTo(m, A, D, d); }
   if (r.chance(M.sixAgain * e(D, 'ruck', 'six', 1) * (m.th.six ?? 1))) {
-    D.st.six++; m.tackle = 0; say(m, 1, A.i, r.pick([`Six again. ${D.name} are slow to get out of the ruck.`, `Set restart to ${A.name}. Holding down in the tackle.`, `The ref calls six again for ${A.name}.`]));
+    run.end = 'six'; D.st.six++; m.tackle = 0; say(m, 1, A.i, r.pick([`Six again. ${D.name} are slow to get out of the ruck.`, `Set restart to ${A.name}. Holding down in the tackle.`, `The ref calls six again for ${A.name}.`]));
     tick(m, M.secs.run); m.x = clamp(m.x + 1, 1, 99); return;
   }
-  if (r.chance(M.penAgainst)) return penaltyAgainst(m, A, D, c);
+  if (r.chance(M.penAgainst)) { run.end = 'penAgainst'; return penaltyAgainst(m, A, D, c); }
 
   // offload?
   const instr = A.tac.instr[c];
@@ -278,7 +292,7 @@ function runPlay(m) {
   // error?
   const errP = (M.error * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * (m.wet ? M.wetError : 1)
     * (pl ? pl.err * (1 - pe * 0.35) : 1) * (1 + (12 - P('hand')) / 40) * (1 + (100 - m.ps[c].cond) / 220)) + (offload ? M.offloadErr * (instr === 'offload' ? 1.2 : 1) : 0);
-  if (r.chance(errP)) { if (call) A.used2[call][4]++; return error(m, A, D, c, offload); }
+  if (r.chance(errP)) { run.end = 'error'; run.off = offload; if (call) A.used2[call][4]++; return error(m, A, D, c, offload); }
   if (offload) { m.ps[c].off++; A.st.offloads++; }
 
   // metres and line breaks
@@ -292,12 +306,13 @@ function runPlay(m) {
     gain += r.int(...M.lbExtra); m.ps[c].lb++; A.st.lb++; if (d) { m.ps[d].mt++; D.st.missed++; }
     // cover defence: fullback chases
     const fb = D.on[0];
-    if (fb && m.x + gain > 70 && r.chance(0.42 + (pv(m, fb, 'pace') - P('pace')) * 0.04 + (pv(m, fb, 'ant') - 12) * 0.02)) { gain = Math.min(gain, 96 - m.x); say(m, 1, D.i, `${sur(m.P[fb])} hauls the runner down. Brilliant cover tackle.`); }
+    if (fb && m.x + gain > 70 && r.chance(0.42 + (pv(m, fb, 'pace') - P('pace')) * 0.04 + (pv(m, fb, 'ant') - 12) * 0.02)) { run.cover = true; gain = Math.min(gain, 96 - m.x); say(m, 1, D.i, `${sur(m.P[fb])} hauls the runner down. Brilliant cover tackle.`); }
   } else if (r.chance(0.09 + Math.max(0, diff) * 0.02)) { if (d) { m.ps[d].mt++; D.st.missed++; } }
   // tackled close to the line: chance to score anyway
   const startX = m.x;
   m.x += gain;
   if (!broke && m.x >= 99) m.x = 99 - m.r.next() * 2; // held up short: close-range tries come from the roll below
+  run.x1 = clamp(m.x, 0, 100); run.off = offload; run.broke = broke;
   m.ps[c].metres += Math.max(0, Math.round(gain)); A.st.metres += Math.max(0, gain);
   A.ed[lane][1] += Math.max(0, gain); if (call) A.used2[call][1] += Math.max(0, gain);
   m.lastBall = clamp((pv(m, c, 'ptb') - 11) * 0.15 - (D.tac.ruck === 'wrestle' ? 0.5 : 0) + (A.tac.tempo === 'fast' ? 0.4 : 0), -1.2, 1.5);
@@ -308,6 +323,7 @@ function runPlay(m) {
     if (type === 'edge' && cs !== 1 && cs !== 4 && r.chance(0.2)) { const wg = A.on[side === 'left' ? 4 : 1]; if (wg) { assist = c; scorer = wg; } }
     const where = type === 'edge' ? (scorer === A.on[1] || scorer === A.on[4] ? 'wide' : r.pick(['wide', 'mid'])) : r.pick(['centre', 'centre', 'mid']);
     if (call) say(m, 1, A.i, `${PLAYS[call].n}, straight off the training paddock.`);
+    run.end = 'try'; run.x1 = 100; run.sc = scorer;
     A.ed[lane][3]++; if (call) A.used2[call][3]++;
     return tryScored(m, A, D, scorer, assist, where, broke ? 'break' : type);
   }
@@ -366,11 +382,11 @@ function penaltyTo(m, A, D, d) {
   const binP = (m.x > 80 ? M.binRedZone : M.binOnPen) * (m.th.bin ?? 1);
   let binned = false;
   if (d && r.chance(binP) && D.on.includes(d)) {
-    const s = D.on.indexOf(d); D.on[s] = null; D.bin.push({ id: d, slot: s, back: m.clock + M.binSecs }); D.st.bins++; binned = true;
+    const s = D.on.indexOf(d); D.on[s] = null; D.bin.push({ id: d, slot: s, back: m.clock + M.binSecs }); D.st.bins++; binned = true; rec(m, { t: 'bin', id: d });
     m.ps[d].binned = (m.ps[d].binned || 0) + 1;
     say(m, 2, D.i, `Sin bin! ${sur(m.P[d])} is off for ten minutes for ${why}. ${D.name} down to ${men(D)}.`);
   } else if (d && r.chance(M.sendOff) && D.on.includes(d)) {
-    const s = D.on.indexOf(d); D.on[s] = null; D.out.push(d); m.ps[d].sentOff = 1;
+    const s = D.on.indexOf(d); D.on[s] = null; D.out.push(d); m.ps[d].sentOff = 1; rec(m, { t: 'bin', id: d, off: 1 });
     say(m, 2, D.i, `Sent off! ${sur(m.P[d])} is marched for a dangerous tackle.`);
   } else say(m, 1, A.i, `Penalty to ${A.name} for ${why}.`);
   if (!binned && challenge(m, D, 'the penalty')) { m.tackle++; tick(m, M.secs.run); return; }
@@ -384,6 +400,7 @@ function penaltyTo(m, A, D, d) {
     const k = A.tac.goalKicker && A.on.includes(A.tac.goalKicker) ? A.tac.goalKicker : bestKicker(m, A, 'kickGoal');
     const p = clamp(0.92 - (dist - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0), 0.2, 0.98);
     const ok = r.chance(p);
+    rec(m, { t: 'goal', kind: 'pen', k, ok, x: m.x, where: 'mid' });
     tick(m, M.secs.goal);
     if (ok) {
       A.score += 2; A.st.pg++; m.ps[k].goals++;
@@ -421,7 +438,9 @@ function bestKicker(m, T, key) { return onField(T).sort((a, b) => pv(m, b, key) 
 function tryScored(m, A, D, scorer, assist, where, how) {
   const r = m.r;
   tick(m, M.secs.video);
+  const tr = { t: 'try', sc: scorer, as: assist && assist !== scorer ? assist : null, where, how, ok: true }; rec(m, tr);
   if (r.chance(M.videoNo * (m.th.video ?? 1))) {
+    tr.ok = false;
     say(m, 2, A.i, `${sur(m.P[scorer])} goes over... but the Bunker rules no try. ${r.pick(['Obstruction in the lead-up.', 'He lost the ball as he grounded it.', 'A knock-on earlier in the play.'])}`);
     endSet(m, false); newSet(m, D.i, 20); m.lastBall = 0; return;
   }
@@ -439,7 +458,8 @@ function tryScored(m, A, D, scorer, assist, where, how) {
   const p = clamp(M.conv[where] + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.06 : 0), 0.15, 0.99);
   A.st.convAtt++;
   tick(m, M.secs.try);
-  if (r.chance(p)) { A.score += 2; A.st.conv++; m.ps[k].goals++; say(m, 1, A.i, `${sur(m.P[k])} converts${where === 'wide' ? ' from out wide' : ''}. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 }); }
+  const good = r.chance(p); rec(m, { t: 'goal', kind: 'conv', k, ok: good, where });
+  if (good) { A.score += 2; A.st.conv++; m.ps[k].goals++; say(m, 1, A.i, `${sur(m.P[k])} converts${where === 'wide' ? ' from out wide' : ''}. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 }); }
   else say(m, 1, A.i, `${sur(m.P[k])} misses the conversion${where === 'wide' ? ' from the sideline' : ''}. ${A.name} ${A.score}, ${D.name} ${D.score}.`);
   tick(m, M.secs.conv);
   m.phase = 'kickoff'; m.kickTo = A.i; m.lastBall = 0;
@@ -490,7 +510,8 @@ function fieldGoal(m) {
   const k = A.tac.kicker && A.on.includes(A.tac.kicker) ? A.tac.kicker : bestKicker(m, A, 'kickGen');
   const p = clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0), 0.08, 0.85);
   tick(m, M.secs.kick);
-  if (r.chance(p)) {
+  const good = r.chance(p); rec(m, { t: 'goal', kind: 'fg', k, ok: good, x: m.x, where: 'mid' });
+  if (good) {
     A.score += 1; A.st.fg++; m.ps[k].fg++;
     say(m, 2, A.i, `Field goal! ${sur(m.P[k])} snaps it from ${Math.round(100 - m.x)} metres. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 });
     endSet(m, true);
@@ -509,7 +530,7 @@ function kickPlay(m) {
   endSet(m, true);
   m.ps[k].kicks = (m.ps[k].kicks || 0) + 1;
   // charge-down
-  if (r.chance(0.008)) { say(m, 2, D.i, `Charged down! ${D.name} pounce on ${sur(m.P[k])}'s kick.`); tick(m, M.secs.kick); newSet(m, D.i, 100 - m.x); return; }
+  if (r.chance(0.008)) { rec(m, { t: 'kick', kind: 'down', k, x0: m.x, by: null, end: 'down' }); say(m, 2, D.i, `Charged down! ${D.name} pounce on ${sur(m.P[k])}'s kick.`); tick(m, M.secs.kick); newSet(m, D.i, 100 - m.x); return; }
   if (m.x >= M.attackKickFrom + e(A, 'kicking', 'from', 0)) {
     // attacking kick
     const ks = KSTYLE[A.tac.kstyle]?.[2], kind = r.weighted(ks ? Object.entries(ks) : [['bomb', 1], ['grubber', 1], ['chip', 0.4], ['cross-field kick', 0.5]]);
@@ -519,6 +540,7 @@ function kickPlay(m) {
     const edge = ks ? mean(chaser, KICK_SKILL[kind][0]) - mean(defender, KICK_SKILL[kind][1]) - 0.4 : (pv(m, chaser, 'jump') + pv(m, chaser, 'pace')) / 2 - (pv(m, defender, 'jump') + pv(m, defender, 'ant')) / 2;
     const tw = M.attackKick.try * e(A, 'kicking', 'att', 1) * Math.exp(edge * 0.08 + (kg - 12) * 0.05) * (m.wet ? 0.8 : 1);
     const o = r.weighted([['try', tw], ['dropout', M.attackKick.dropout * (kind === 'grubber' ? 1.5 : 0.8)], ['error', M.attackKick.error * (m.wet ? 1.5 : 1)], ['ingoal', M.attackKick.inGoal], ['caught', Math.max(0.1, 1 - tw - 0.45)]]);
+    rec(m, { t: 'kick', kind, k, x0: m.x, to: chaser, by: defender, end: o });
     tick(m, M.secs.kick);
     say(m, 0, A.i, `${sur(m.P[k])} puts up a ${kind}.`);
     if (o === 'try') return tryScored(m, A, D, chaser, k, kind === 'cross-field kick' ? 'wide' : r.pick(['mid', 'wide', 'centre']), 'kick');
@@ -536,7 +558,7 @@ function kickPlay(m) {
   m.ps[k].km += Math.round(Math.min(dist, 100 - m.x)); A.st.kickM += Math.min(dist, 100 - m.x);
   tick(m, M.secs.kick);
   if (m.x < 50 && land >= 80 && land < 100 && r.chance(M.forty20 * e(A, 'kicking', 'f20', 1) * (1 + (kg - 12) * 0.12))) {
-    A.st.f20++; say(m, 2, A.i, `40/20! ${sur(m.P[k])} finds touch inside the 20. ${A.name} keep the ball.`); newSet(m, A.i, 80); return;
+    rec(m, { t: 'kick', kind: '40/20', k, x0: m.x, land, end: 'touch' }); A.st.f20++; say(m, 2, A.i, `40/20! ${sur(m.P[k])} finds touch inside the 20. ${A.name} keep the ball.`); newSet(m, A.i, 80); return;
   }
   if (land >= 100) { say(m, 0, D.i, `${sur(m.P[k])}'s kick rolls dead. Seven-tackle set for ${D.name}.`); newSet(m, D.i, 20, true); return; }
   const ret = D.on[0] || D.on[1] || onField(D)[0];

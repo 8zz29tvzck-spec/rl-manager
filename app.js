@@ -1,36 +1,37 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222020203';
-import { buildWorld } from './world.js?v=20261222020203';
-import { resetIds } from './gen.js?v=20261222020203';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222020203';
-import * as UNI from './universe.js?v=20261222020203';
-import * as VO from './voices.js?v=20261222020203';
-import * as STORY from './stories.js?v=20261222020203';
-import * as SU from './storyui.js?v=20261222020203';
-import * as DL from './deals.js?v=20261222020203';
-import * as DU from './dealui.js?v=20261222020203';
-import * as LE from './leaders.js?v=20261222020203';
-import * as LDU from './leadui.js?v=20261222020203';
-import * as SV from './save.js?v=20261222020203';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222020203';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222020203';
-import * as LOOP from './loop.js?v=20261222020203';
-import * as MK from './market.js?v=20261222020203';
-import * as CR from './career.js?v=20261222020203';
-import * as MU from './matchui.js?v=20261222020203';
-import * as HK from './hooks.js?v=20261222020203';
-import * as SC from './scout.js?v=20261222020203';
-import * as REP from './rep.js?v=20261222020203';
-import * as PLAN from './plan.js?v=20261222020203';
-import * as LU from './lifeui.js?v=20261222020203';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222020203';
-import * as PLE from './people.js?v=20261222020203';
-import * as MED from './medical.js?v=20261222020203';
-import * as JOBS from './jobs.js?v=20261222020203';
-import * as STAFF from './staff.js?v=20261222020203';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222020203';
-import * as MEDIA from './media.js?v=20261222020203';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222020203';
+import { CONFIG, LABEL } from './config.js?v=20261222020830';
+import { buildWorld } from './world.js?v=20261222020830';
+import { resetIds } from './gen.js?v=20261222020830';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222020830';
+import * as UNI from './universe.js?v=20261222020830';
+import * as VO from './voices.js?v=20261222020830';
+import * as STORY from './stories.js?v=20261222020830';
+import * as SU from './storyui.js?v=20261222020830';
+import * as DL from './deals.js?v=20261222020830';
+import * as DU from './dealui.js?v=20261222020830';
+import * as LE from './leaders.js?v=20261222020830';
+import * as LDU from './leadui.js?v=20261222020830';
+import * as SV from './save.js?v=20261222020830';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222020830';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222020830';
+import * as LOOP from './loop.js?v=20261222020830';
+import * as MK from './market.js?v=20261222020830';
+import * as CR from './career.js?v=20261222020830';
+import * as MU from './matchui.js?v=20261222020830';
+import * as HL from './replay.js?v=20261222020830';
+import * as HK from './hooks.js?v=20261222020830';
+import * as SC from './scout.js?v=20261222020830';
+import * as REP from './rep.js?v=20261222020830';
+import * as PLAN from './plan.js?v=20261222020830';
+import * as LU from './lifeui.js?v=20261222020830';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222020830';
+import * as PLE from './people.js?v=20261222020830';
+import * as MED from './medical.js?v=20261222020830';
+import * as JOBS from './jobs.js?v=20261222020830';
+import * as STAFF from './staff.js?v=20261222020830';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222020830';
+import * as MEDIA from './media.js?v=20261222020830';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222020830';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -966,15 +967,17 @@ function matchMain() {
 function ftBanner() {
   const us = usSide(), me = LM.t[us], them = LM.t[1 - us];
   const res = me.score > them.score ? 'You won' : me.score < them.score ? 'You lost' : 'A draw';
-  return `<section class="card ht"><h2>${res}, ${me.score}–${them.score}</h2><p>${O.trial ? 'A useful hit-out.' : 'Results from the rest of the round come next.'}</p><div class="actions"><button class="btn" data-act="ftcontinue">Continue</button></div></section>`;
+  return `<section class="card ht"><h2>${res}, ${me.score}–${them.score}</h2><p>${O.trial ? 'A useful hit-out.' : 'Results from the rest of the round come next.'}</p><div class="actions"><button class="btn" data-act="ftcontinue">Continue</button>${HL.reel(LM, false).length ? '<button class="btn alt" data-act="hlreel">Watch highlights</button>' : ''}</div></section>`;
 }
 function matchCtl() {
+  if (HL.active()) return MU.clipCtl(HL.active(), HL.prefs(), seg);
   if (LM.done) return '';
   const paused = O.paused || LM.phase === 'ht';
-  return `${seg('speed', MU.SPEEDS, O.speed)}<div class="actions"><button class="btn" data-act="${paused ? 'play' : 'pause'}" ${LM.phase === 'ht' ? 'disabled' : ''}>${paused ? 'Play' : 'Pause'}</button><button class="btn alt" data-act="simend">Skip to full-time</button></div>`;
+  return `${MU.hlRow(HL.prefs(), seg)}${seg('speed', MU.SPEEDS, O.speed)}<div class="actions"><button class="btn" data-act="${paused ? 'play' : 'pause'}" ${LM.phase === 'ht' ? 'disabled' : ''}>${paused ? 'Play' : 'Pause'}</button><button class="btn alt" data-act="simend">Skip to full-time</button></div>`;
 }
 function updateMatch(full) {
   const q = id => document.getElementById(id); if (!q('m-sb')) return render();
+  if (HL.active()) { q('m-ctl').innerHTML = matchCtl(); return; } // the score and commentary wait for the clip, so nothing is given away
   q('m-sb').innerHTML = MU.scoreboard(LM, W, badge); q('m-strip').innerHTML = MU.strip(LM, W);
   if (full || S.mview === 'feed' || S.mview === 'stats' || LM.done || LM.phase === 'ht') q('m-main').innerHTML = matchMain();
   if (full) { q('m-tabs').innerHTML = matchTabs(); }
@@ -984,15 +987,28 @@ function updateMatch(full) {
 }
 function schedule() {
   clearTimeout(liveT);
-  if (!LM || O?.kind !== 'match' || O.paused || LM.done || LM.phase === 'ht') return;
+  if (HL.active() || !LM || O?.kind !== 'match' || O.paused || LM.done || LM.phase === 'ht') return;
   liveT = setTimeout(liveTick, MU.SPEED_MS[O.speed]);
+}
+// Show highlights over the match screen, then bring the score and commentary up to date and carry on.
+function showClips(plays, live) {
+  clearTimeout(liveT);
+  const m = LM, focus = document.activeElement?.closest?.('#m-ctl,#m-main');
+  HL.play({ m, W, plays, live,
+    onScore: sc => document.querySelectorAll('#m-sb .sbs b').forEach((b, i) => { b.textContent = sc[i]; }),
+    onChange: () => { const c = $('#m-ctl'); if (!c) return; const d = c.contains(document.activeElement) ? document.activeElement.dataset : null, k = d?.act ? `[data-act="${d.act}"]` : d?.seg ? `[data-seg="${d.seg}"][data-v="${d.v}"]` : ''; c.innerHTML = matchCtl(); if (k) c.querySelector(k)?.focus({ preventScroll: true }); },
+    onFail: () => toast('3D isn\'t available on this device, so highlights will play in 2D.'),
+    onEnd: () => { if (LM !== m || O?.kind !== 'match') return; updateMatch(true); if (focus) $('#m-ctl button, #m-main button')?.focus({ preventScroll: true }); schedule(); } });
 }
 function liveTick() {
   if (!LM || LM.done) return;
+  const seen = LM.hist.length;
   if (O.speed === 'key') { const n = LM.log.length; for (let i = 0; i < 30 && !LM.done && LM.phase !== 'ht'; i++) { step(LM); if (LM.log.slice(n).some(l => l.k >= 2)) break; } }
   else step(LM);
   W.live.plays = LM.plays; W.live.inputs = LM.inputs;
   if (LM.phase === 'ht' || LM.done) { persist(true); }
+  const clips = HL.prefs().mode === 'off' ? [] : LM.hist.slice(seen).filter(k => HL.wanted(k));
+  if (clips.length) return showClips(clips, true);
   updateMatch();
   schedule();
 }
@@ -1005,7 +1021,7 @@ function openLive({ kind, fix, home, away, seed, label, quick }) {
   S.mview = 'feed';
   O = { kind: 'match', speed: S.speed || 'normal', paused: !!quick, trial: kind === 'trial' };
   if (quick) { runTo(LM); W.live.plays = LM.plays; S.mview = 'stats'; }
-  persist(true); render(); schedule();
+  persist(true); render(); HL.warm(); schedule();
 }
 function restoreLive() {
   const L = W.live;
@@ -1168,7 +1184,13 @@ function act(name) {
   else if (name === 'play') { O.paused = false; updateMatch(); schedule(); return; }
   else if (name === 'secondhalf') { step(LM); W.live.plays = LM.plays; O.paused = false; updateMatch(true); schedule(); return; }
   else if (name === 'simend') { clearTimeout(liveT); runTo(LM); W.live.plays = LM.plays; persist(true); S.mview = 'stats'; updateMatch(true); return; }
-  else if (name === 'leavematch') { clearTimeout(liveT); if (LM?.done) return finishLive(); O = null; persist(true); render(); toast('Match paused. Resume it from Home.'); return; }
+  else if (name === 'hlreel') { const all = HL.reel(LM, true); showClips(all.length ? all : HL.reel(LM, false)); return; }
+  else if (name === 'hlpause') { HL.pause(); return; }
+  else if (name === 'hlskip') { HL.skip(); return; }
+  else if (name === 'hlclose') { HL.stop(); updateMatch(true); schedule(); return; }
+  else if (name === 'hlcam') { HL.setCam(HL.prefs().cam === 'tv' ? 'behind' : 'tv'); return; }
+  else if (name === 'hlscores') { HL.setPref('scores', !HL.prefs().scores); updateMatch(); return; }
+  else if (name === 'leavematch') { clearTimeout(liveT); if (HL.active()) { const again = LM?.done; HL.stop(); if (again) { updateMatch(true); return; } } if (LM?.done) return finishLive(); O = null; persist(true); render(); toast('Match paused. Resume it from Home.'); return; }
   else if (name === 'ftcontinue') return finishLive();
   else if (name === 'submitoffer') {
     const pl = W.players[O.id];
@@ -1210,6 +1232,7 @@ document.addEventListener('click', e => {
     else if (d.seg === 'swipe') setSwipe(d.v === 'on');
     else if (d.seg === 'mode') { S.mode = d.v; W = newWorld(); }
     else if (d.seg === 'years') { O.years = +d.v; O.msg = ''; }
+    else if (d.seg === 'hl') { HL.setMode(d.v); if (!HL.active()) updateMatch(); return; }
     else if (d.seg === 'speed') { O.speed = S.speed = d.v; updateMatch(true); schedule(); return; }
     else if (d.seg === 'mview') { S.mview = d.v; O.subOff = null; updateMatch(true); return; }
     else if (d.seg === 'rside') { S.rside = d.v; updateMatch(true); return; }
@@ -1240,6 +1263,7 @@ document.addEventListener('click', e => {
   else if (d.tac) { const t = club().tac || (club().tac = defaultTactics()); t[d.tac] = d.v; persist(); }
   else if (d.ltac) { input(LM, { type: 'tac', side: usSide(), tac: { [d.ltac]: d.v } }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; persist(); updateMatch(true); return; }
   else if (d.suboff) { O.subOff = O.subOff === d.suboff ? null : d.suboff; updateMatch(true); return; }
+  else if (d.watch) { const k = LM?.hist.find(x => x.i === +d.watch); if (k) showClips([k]); return; }
   else if (d.subon) { const off = O.subOff; if (!off) return; input(LM, { type: 'sub', side: usSide(), off, on: d.subon }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; O.subOff = null; toast(`${W.players[d.subon].name} is on.`); persist(); updateMatch(true); return; }
   else if (d.event) O = { kind: 'event', id: +d.event };
   else if (d.evc) { const [id, idx] = d.evc.split(':').map(Number), ev = PLE.pending(W).find(e => e.id === id), r = PLE.resolve(W, id, idx); if (ev) MEDIA.afterEvent(W, ev, idx); r.news.forEach(news); O = { kind: 'evres', text: r.text }; persist(); }
@@ -1376,4 +1400,4 @@ async function start(hot) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 // iOS stops timers in the background: pause the match and save.
-document.addEventListener('visibilitychange', () => { if (document.hidden && O?.kind === 'match' && LM && !LM.done) { O.paused = true; clearTimeout(liveT); persist(true); updateMatch(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && HL.active()) HL.pause(true); if (document.hidden && O?.kind === 'match' && LM && !LM.done) { O.paused = true; clearTimeout(liveT); persist(true); updateMatch(); } });

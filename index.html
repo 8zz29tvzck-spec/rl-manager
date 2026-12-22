@@ -607,6 +607,27 @@ nav#tabs button{position:relative}
 .todo li.sliding .drop{visibility:hidden}
 .pick li.sliding>button,.todo li.sliding>button:first-child{position:relative;z-index:1;background:var(--bg);border-radius:0}
 .pick li.sliding.armed,.todo li.sliding.armed{background:var(--ink);color:var(--bg)}.pick li.sliding.armed>button,.todo li.sliding.armed>button:first-child{color:var(--ink)}
+/* ===== Match highlights ===== */
+.hl{position:fixed;z-index:3;overflow:hidden;background:#16233f;color:#fff;touch-action:manipulation}
+.hl-pitch,.hl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hl p{margin:0}
+.hl-tag{position:absolute;top:var(--s2);left:var(--s2);padding:3px var(--s2);border-radius:4px;background:rgb(12 12 12/.78);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.hl-cap{position:absolute;left:var(--s2);right:var(--s2);bottom:var(--s3);max-width:560px;margin:0 auto!important;padding:var(--s2) var(--s3);border-radius:6px;background:rgb(12 12 12/.82);font-size:15px;line-height:1.35;font-weight:600;text-wrap:pretty}
+.hl-cap:empty{display:none}
+.hl-name{position:absolute;top:0;left:0;padding:1px 7px;border-radius:4px;background:rgb(12 12 12/.82);font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
+.hl-flash{position:absolute;top:44px;left:0;padding:6px var(--s5) 6px var(--s4);font:800 44px/1 var(--display);font-stretch:72%;text-transform:uppercase}
+.hl-flash[hidden],.hl-name[hidden]{display:none}
+.hl-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgb(255 255 255/.25)}.hl-bar i{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+.hlrow{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+.hlrow .fl{margin:0;font-size:14px;font-weight:600}
+.mctl .hlrow .seg{flex:1;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0}
+.only{flex:none;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:600 14px/1.1 var(--display)}
+.only[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.only:disabled{opacity:.5}
+.feed li:has(.watch){grid-template-columns:44px 1fr auto}
+.watch{align-self:center;width:44px;height:44px;margin:-6px 0;display:grid;place-items:center;border:0;background:transparent;color:var(--accent);padding:0}
+.watch svg{width:30px;height:30px;padding:8px;border:1.5px solid currentColor;border-radius:50%;fill:currentColor;box-sizing:border-box}
+@media (max-width:639px){.match.hl-on #m-strip{display:none}}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){.hlrow{margin-bottom:0}.hlrow .fl{display:none}.only{min-height:36px;font-size:13px;padding:0 var(--s2)}.hl-flash{font-size:32px}.hl-cap{font-size:14px}.feed li:has(.watch){grid-template-columns:36px 1fr auto}}
 </style>
 </head>
 <body>
@@ -615,6 +636,6 @@ nav#tabs button{position:relative}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=20261222020203"></script>
+<script type="module" src="app.js?v=20261222020830"></script>
 </body>
 </html>
