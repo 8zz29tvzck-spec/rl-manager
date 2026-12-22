@@ -1,12 +1,13 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import * as STAFF from './staff.js?v=20261222104251';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222104251';
-import { COACH } from './playbook.js?v=20261222104251';
-import { CONFIG } from './config.js?v=20261222104251';
-import { rng } from './rng.js?v=20261222104251';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222104251';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222104251';
-import { noteMood } from './pers.js?v=20261222104251';
+import { played } from './positions.js?v=20261222111710';
+import * as STAFF from './staff.js?v=20261222111710';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222111710';
+import { COACH } from './playbook.js?v=20261222111710';
+import { CONFIG } from './config.js?v=20261222111710';
+import { rng } from './rng.js?v=20261222111710';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222111710';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222111710';
+import { noteMood } from './pers.js?v=20261222111710';
 
 const M = CONFIG.match;
 
@@ -187,6 +188,7 @@ export function applyMatch(w, m, { trial = false, reserve = false, rep = false }
     if ((s.sentOff || s.binned) && user && !trial && !reserve && !rep && w.phase === 'season') { /* you decide how to answer the charge */ }
     else if (s.sentOff) { const n = ban(r.int(2, 5)); if (user) news.push(`${p.name} is suspended for ${n} matches after his send-off.`.replace('his ', p.gender === 'F' ? 'her ' : 'his ')); }
     else if (s.binned && r.chance(M.binSuspend)) { const n = ban(r.int(1, 2)); if (user) news.push(`${p.name} takes an early guilty plea: ${n} match${n > 1 ? 'es' : ''}.`); }
+    if (!rep && s.started) played(w, p, m.num[id]);
     if (rep) continue; // caps are counted by rep.js
     if (!trial) {
       if (reserve) { p.rg = (p.rg?.y === w.season ? p.rg : { y: w.season, g: 0 }); p.rg.g++; continue; }

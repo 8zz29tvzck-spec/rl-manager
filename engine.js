@@ -1,10 +1,11 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222104251';
-import { CONFIG } from './config.js?v=20261222104251';
-import { rng } from './rng.js?v=20261222104251';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222104251';
-import { overall } from './gen.js?v=20261222104251';
+import { themeOf, wetChance } from './universe.js?v=20261222111710';
+import { CONFIG } from './config.js?v=20261222111710';
+import { rng } from './rng.js?v=20261222111710';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222111710';
+import { strange } from './club.js?v=20261222111710';
+import { overall } from './gen.js?v=20261222111710';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -60,7 +61,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     for (const id of [...T.on, ...T.bench]) {
       if (!id || !w.players[id]) continue;
       const p = w.players[id]; m.P[id] = p;
-      const boost = 1 + (p.morale - 12) * 0.005 + ((p.form ?? 10) - 10) * 0.006 + (T.i === 0 && !neutral ? M.homeBoost : 0) + (T.day - 1) + T.mod;
+      const boost = 1 + (p.morale - 12) * 0.005 + ((p.form ?? 10) - 10) * 0.006 + (T.i === 0 && !neutral ? M.homeBoost : 0) + (T.day - 1) + T.mod - (T.on.includes(id) ? strange(p, SLOT_POS[T.on.indexOf(id)]) * CONFIG.retrain.oop : 0); // a strange position costs a little sharpness
       m.ps[id] = { side: T.i, cond: p.fitness ?? 95, secs: 0, boost, runs: 0, metres: 0, tk: 0, mt: 0, lb: 0, tries: 0, ta: 0, goals: 0, fg: 0, err: 0, off: 0, pen: 0, km: 0, started: T.on.includes(id) };
     }
     T.on = T.on.map(id => (id && m.P[id] ? id : null));

@@ -1,24 +1,25 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261222104251';
-import * as UNI from './universe.js?v=20261222104251';
-import * as VO from './voices.js?v=20261222104251';
-import * as STORY from './stories.js?v=20261222104251';
-import { CONFIG } from './config.js?v=20261222104251';
-import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261222104251';
-import { simMatch, summary } from './engine.js?v=20261222104251';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222104251';
-import { advanceYear } from './world.js?v=20261222104251';
-import * as SC from './scout.js?v=20261222104251';
-import * as HK from './hooks.js?v=20261222104251';
-import { inSeasonDev } from './dev.js?v=20261222104251';
-import { marketWeek } from './market.js?v=20261222104251';
-import { madMonday } from './scandals.js?v=20261222104251';
-import * as DL from './deals.js?v=20261222104251';
-import { firstCoach } from './jobs.js?v=20261222104251';
-import * as CR from './career.js?v=20261222104251';
-import * as REP from './rep.js?v=20261222104251';
-import * as PLAN from './plan.js?v=20261222104251';
-import * as PE from './people.js?v=20261222104251';
+import * as WORKS from './works.js?v=20261222111710';
+import * as UNI from './universe.js?v=20261222111710';
+import * as VO from './voices.js?v=20261222111710';
+import * as STORY from './stories.js?v=20261222111710';
+import { CONFIG } from './config.js?v=20261222111710';
+import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261222111710';
+import { simMatch, summary } from './engine.js?v=20261222111710';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222111710';
+import { advanceYear } from './world.js?v=20261222111710';
+import * as SC from './scout.js?v=20261222111710';
+import * as HK from './hooks.js?v=20261222111710';
+import { inSeasonDev } from './dev.js?v=20261222111710';
+import { marketWeek } from './market.js?v=20261222111710';
+import { madMonday } from './scandals.js?v=20261222111710';
+import * as DL from './deals.js?v=20261222111710';
+import { firstCoach } from './jobs.js?v=20261222111710';
+import * as CR from './career.js?v=20261222111710';
+import * as REP from './rep.js?v=20261222111710';
+import * as PT from './positions.js?v=20261222111710';
+import * as PLAN from './plan.js?v=20261222111710';
+import * as PE from './people.js?v=20261222111710';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -27,7 +28,7 @@ const userComp = w => w.clubs[w.userClub].comp;
 // Pre-season week (no games unless a trial).
 export const preWeek = (w) => indexed(w, () => preWeekNow(w));
 function preWeekNow(w) {
-  const news = [...weekTick(w), ...SC.scoutWeek(w)];
+  const news = [...weekTick(w), ...PT.week(w), ...SC.scoutWeek(w)];
   if (w.userClub) { PLAN.quietWeek(w); news.push(...PE.eventWeek(w, true), ...STORY.week(w)); reindex(w); const d = DL.week(w); news.push(...d.news); d.media.forEach(h => CR.headline(w, h, 'transfer')); } // pre-season sessions
   CR.financeWeek(w); if (w.userClub) news.push(...WORKS.week(w));
   return news;
@@ -37,7 +38,7 @@ export const startSeason = (w) => indexed(w, () => startSeasonNow(w));
 function startSeasonNow(w) {
   w.phase = 'season'; w.round = 1; w.trials = [];
   CR.ensureCareer(w);
-  const out = { news: [...weekTick(w), ...SC.scoutWeek(w)], media: [] };
+  const out = { news: [...weekTick(w), ...PT.week(w), ...SC.scoutWeek(w)], media: [] };
   CR.financeWeek(w); if (w.userClub) out.news.push(...WORKS.week(w));
   // NRLW starts mid-year: the NRL rounds before it are played out first.
   while (compRound(w, userComp(w)) < 1) { const r = week(w, null); out.news.push(...r.news); }
@@ -63,7 +64,7 @@ function weekNow(w, res) {
     news.push(`Reserves (${w.comps.find(c => c.id === rs.comp).short}): ${rs.name} ${f > a ? 'beat' : f < a ? 'lost to' : 'drew with'} ${opp.name} ${f}–${a}.${rr.motm && w.players[rr.motm]?.contract.clubId === w.userClub ? ` Best on ground: ${w.players[rr.motm].name}.` : ''}`);
   }
   if (!fin && w.phase === 'season') { const rp = REP.repWeek(w); news.push(...rp.news); rp.media.forEach(h => CR.headline(w, h, 'rep')); }
-  news.push(...weekTick(w), ...SC.scoutWeek(w), ...HK.dripWeek(w));
+  news.push(...weekTick(w), ...PT.week(w), ...SC.scoutWeek(w), ...HK.dripWeek(w));
   HK.chainWeek(w);
   if (!fin && w.phase === 'season' && w.round % CONFIG.dev.tickEvery === 0) news.push(...inSeasonDev(w));
   if (!fin && w.phase === 'season' && w.userClub) news.push(...PE.eventWeek(w));

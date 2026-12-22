@@ -58,6 +58,16 @@ export const CONFIG = {
     paBust: 0.06, // chance per year (under 22) that hidden potential drops
     paBoom: 0.04, // chance per year (under 22) that it rises
   },
+  // Learning a new position (positions.js)
+  retrain: {
+    slots: 5, known: 4, // players learning at once; most positions one player can hold
+    weeks: { near: 11, same: 18, far: 28 }, pre: 2, game: 1, // pre-season weeks count double; a start there is worth an extra week
+    age: [[0, 0.8], [22, 1], [28, 1.2], [31, 1.4]], sizeFree: 8, sizeSlow: 0.03, // kilos away from the usual build before it slows things down
+    steps: 5, gain: 2.2, some: 0.5, lose: 0.9, luck: 0.45, gainAge: [[0, 1.2], [24, 1], [28, 0.7], [31, 0.4]], // attribute points over the whole course; some = the gain where the new job only needs a little more; luck = how far a player can beat or miss the estimate
+    slow: ['pace', 'acc', 'jump', 'agi', 'lead'], slowBy: 0.4, // hard to teach
+    keen: 0.4, sour: -0.8, // morale when asked
+    oop: 0.014, // match sharpness lost per point of out-of-position penalty
+  },
   retire: { minAge: 31, base: 0.05, perYear: 0.1, lowCaBonus: 0.1, starBonus: -0.15, hardAge: 38 },
 
   // Regens (junior pathway intake per club per season)

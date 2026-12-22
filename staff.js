@@ -1,17 +1,17 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import * as WORKS from './works.js?v=20261222104251';
-import { past } from './universe.js?v=20261222104251';
-import { rng } from './rng.js?v=20261222104251';
-import { nameFor } from './gen.js?v=20261222104251';
-import { ensurePl } from './pers.js?v=20261222104251';
+import * as WORKS from './works.js?v=20261222111710';
+import { past } from './universe.js?v=20261222111710';
+import { rng } from './rng.js?v=20261222111710';
+import { nameFor } from './gen.js?v=20261222111710';
+import { ensurePl } from './pers.js?v=20261222111710';
 
 // role: [title, short, what better staff do]
 export const ROLES = {
   med: ['Head of medical', 'Medical', 'Injured players heal faster, and treatments go further.'],
   perf: ['Head of performance', 'Fitness', 'Fitness comes back faster between games and there are fewer training injuries.'],
-  dev: ['Skills and development coach', 'Skills', 'Players aged 24 and under improve more each off-season.'],
+  dev: ['Skills and development coach', 'Skills', 'Players aged 24 and under improve more each off-season, and everyone learns new positions faster.'],
   asst: ['Assistant coach', 'Assistant', 'Sharper on game day and new tactics are learned faster.'],
   anal: ['Performance analyst', 'Analysis', 'Better opposition reports and more from the tactical match-ups you win.'],
   well: ['Welfare and wellbeing manager', 'Welfare', 'Morale recovers faster after setbacks.'],
@@ -60,6 +60,7 @@ export const fitBonus = w => 3 * d(ab(w, 'perf')) + WORKS.fitness(w);           
 export const trainInjMult = w => Math.max(0.4, (1 - 0.35 * d(ab(w, 'perf'))) * WORKS.injuries(w));
 export const devMult = (w, p) => p.age <= 20 && p.contract?.grade === 'junior' ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'youth')))
   : p.age <= 24 ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'dev'))) : 1;
+export const retrainBoost = w => 1 + 0.3 * d(ab(w, 'dev')); // how fast players learn a new position
 export const growth = (w, p) => devMult(w, p) * (p.age <= 24 ? WORKS.develop(w, p.age <= 20 && p.contract?.grade === 'junior') : 1) * (p.age <= 24 ? 1 + 0.12 * past(w, 'teacher') : 1); // with your own background
 export const youthQuality = w => ab(w, 'youth') + WORKS.finds(w);
 export const sharp = w => 0.004 * d(ab(w, 'asst'));                                 // match sharpness (1 = 1% on attributes)

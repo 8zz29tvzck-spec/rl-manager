@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222104251';
-import { CONFIG } from './config.js?v=20261222104251';
-import * as STAFF from './staff.js?v=20261222104251';
-import { rng } from './rng.js?v=20261222104251';
-import { overall } from './gen.js?v=20261222104251';
-import { pers, noteMood } from './pers.js?v=20261222104251';
+import { past } from './universe.js?v=20261222111710';
+import { CONFIG } from './config.js?v=20261222111710';
+import * as STAFF from './staff.js?v=20261222111710';
+import { rng } from './rng.js?v=20261222111710';
+import { overall } from './gen.js?v=20261222111710';
+import { pers, noteMood } from './pers.js?v=20261222111710';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -34,7 +34,8 @@ export const curStep = () => (CUR[1] < 1 ? 5000 / CUR[1] : 5000);
 
 // Market value of a player per season.
 export function marketWage(p, key = fkOf(p)) {
-  const f = F[key] || F[p.gender], ca = rating(p);
+  // a player moved to a new main position this season is still priced on the better of the two
+  const f = F[key] || F[p.gender], mv = p.lt?.m, ca = mv && WREF && mv[0] === WREF.season ? Math.max(rating(p), overall(p.attr, mv[1])) : rating(p);
   const x = Math.max(0, (ca - 9) / 10);
   const base = f.minWage + (f.starWage - f.minWage) * x ** 1.3;
   return Math.round(base * (F.premiumPos[p.pos[0]] || 1) * lookup(F.ageAsk, p.age) / 5000) * 5000;
@@ -196,10 +197,12 @@ export function moraleLabel(m) { return m >= 16 ? 'Superb' : m >= 13 ? 'Good' : 
 // Slots 1-13 by jersey, then the bench (four or six, depending on the league), then reserves up to 19.
 export const SLOTS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK', 'INT', 'INT', 'INT', 'INT', 'RES', 'RES'];
 const ADJ = { FB: ['WG', 'CE', 'FE'], WG: ['FB', 'CE'], CE: ['WG', 'FB', 'SR'], FE: ['HB', 'FB', 'CE'], HB: ['FE', 'HK'], HK: ['HB', 'LK'], PR: ['LK', 'SR'], SR: ['LK', 'PR', 'CE'], LK: ['SR', 'PR', 'HK'] };
+export const near = (a, b) => !!ADJ[a]?.includes(b);
+// Rating points lost out of position. It fades as a player learns the job (positions.js).
+export const strange = (p, pos) => (p.pos.includes(pos) ? 0 : (p.pos.some(q => near(q, pos)) ? 1.5 : 3.5) * (1 - (p.lt?.f[pos] || 0)));
 export function suit(p, pos) {
   if (pos === 'INT' || pos === 'RES') return Math.max(...Object.keys(ADJ).map(q => suit(p, q))) - 0.3;
-  const pen = p.pos.includes(pos) ? 0 : p.pos.some(q => ADJ[q]?.includes(pos)) ? 1.5 : 3.5;
-  return Math.round((overall(p.attr, pos) - pen) * 10) / 10;
+  return Math.round((overall(p.attr, pos) - strange(p, pos)) * 10) / 10;
 }
 // The bench rule a club plays under, how many it names on the day, and who they are.
 export const benchOf = c => (c.parent ? CONFIG.match.bench.std : CONFIG.match.bench[c.fk || c.gender] || CONFIG.match.bench.std);
