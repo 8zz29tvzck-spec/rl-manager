@@ -3,7 +3,7 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import { rng } from './rng.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222060550';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -15,11 +15,12 @@ export function weight(k) {
   let v = 0;
   for (const e of k.ev) {
     if (e.t === 'try' || e.t === 'goal') return 2;
-    if (e.t === 'bin' || (e.t === 'kick' && ['error', 'touch', 'down'].includes(e.end)) || (e.t === 'run' && e.broke && e.x1 - e.x0 >= 25)) v = 1;
+    if (e.t === 'ko' || e.t === 'bin' || (e.t === 'kick' && ['error', 'touch', 'down'].includes(e.end)) || (e.t === 'run' && e.broke && e.x1 - e.x0 >= 25)) v = 1;
   }
   return v;
 }
 export function title(k, m) {
+  if (k.ev[0].t === 'ko') return 'Kick-off';
   const A = m.t[k.poss].name, has = t => k.ev.find(e => e.t === t), tr = has('try'), g = has('goal'), kick = has('kick');
   if (tr) return tr.ok ? `Try, ${A}` : `No try, ${A}`;
   if (g) return `${g.kind === 'fg' ? 'Field goal' : 'Penalty goal'}${g.ok ? '' : ' missed'}, ${A}`;
@@ -46,7 +47,7 @@ class Scene {
     // how fast this player really is: top speed, how quickly they reach it, how sharply they turn, how soon they react
     const a = this.m?.P[id]?.attr || { pace: 12, acc: 12, agi: 12, ant: 12 };
     return { id: id || null, side, slot, x: 0, y: 0, vx: 0, vy: 0, h: 0, d: 0, st: 0, ss: 0, tx: 0, ty: 0, gx: 0, gy: 0, max: 5, rush: false, grip: null, on: !!id,
-      top: 7.3 + a.pace * 0.1, burst: 4.4 + a.acc * 0.13, turn: 5.6 + a.agi * 0.14, lag: 0.12 + (20 - a.ant) * 0.012, ph: this.r.next() * 6.28 };
+      top: 7.3 + a.pace * 0.1, burst: 4.4 + a.acc * 0.13, turn: 5.6 + a.agi * 0.14, lag: 0.12 + (20 - a.ant) * 0.012, go: 0, ph: this.r.next() * 6.28 };
   }
   att(i) { const q = this.p[i]; return q.on ? q : null; }
   def(i) { const q = this.p[13 + i]; return q.on ? q : null; }
@@ -104,7 +105,7 @@ class Scene {
   // braking takes room, and a turn at pace is a curve. Everyone else also takes a moment to read the play.
   stride(q) {
     const k = q.rush ? 1 : Math.min(1, DT / q.lag); q.gx += (q.tx - q.gx) * k; q.gy += (q.ty - q.gy) * k;
-    const dx = q.gx - q.x, dy = q.gy - q.y, d = hyp(dx, dy), cap = Math.min(q.max, q.top), v = q.rush ? cap : Math.min(cap, Math.sqrt(2 * 3.2 * d), d * 2);
+    const dx = q.gx - q.x, dy = q.gy - q.y, d = hyp(dx, dy), cap = Math.min(q.max, Math.max(q.top, q.go)), v = q.rush ? cap : Math.min(cap, Math.sqrt(2 * 3.2 * d), d * 2);
     let wx = d > 0.05 ? dx / d * v : 0, wy = d > 0.05 ? dy / d * v : 0;
     if (q !== this.ball.by) for (const o of this.p) { // see a collision coming and step around it
       if (o === q || !o.on || (o.st === ST.JOY && q.st === ST.JOY)) continue;
@@ -186,9 +187,18 @@ const RUSH = { drift: 2.9, balanced: 3.7, rush: 4.7 }, SLIDE = { drift: 0.5, bal
 function flow(S, rx, ry, busy, t) {
   const b = S.ball, c = b.by && b.by.side === 0 ? b.by : null, away = c && b.x > rx + 5 && !S.p.some(q => q.side === 1 && q.on && !q.st && q.x > b.x && q.x < b.x + 6 && Math.abs(q.y - b.y) < 3.5) && hyp(c.vx, c.vy) > 4;
   // attack: stay behind the ball, close enough to take a pass. In a break the two nearest go with it.
+  if (c && S.push && !S.backup) { // someone always backs up a break: the two best placed read it early and hit top gear
+    S.backup = []; S.each(0, q => { if (q !== c && !busy.includes(q) && !q.st) S.backup.push(q); });
+    const cost = q => hyp(q.x - c.x + 4, q.y - c.y) - q.top * 1.5; S.backup.sort((p, q) => cost(p) - cost(q)); S.backup.length = Math.min(2, S.backup.length);
+    for (const q of S.backup) q.go = Math.max(q.top, Math.min(c.top * 1.07, 9.4)); if (S.backup[1] && S.backup[0].y > S.backup[1].y) S.backup.reverse();
+  }
   let mates = []; if (away) { S.each(0, q => { if (q !== c && !busy.includes(q) && !q.st) mates.push(q); }); mates.sort((p, q) => hyp(p.x - c.x, p.y - c.y) - hyp(q.x - c.x, q.y - c.y)); }
   S.each(0, (q, i) => {
     if (busy.includes(q) || q === c) return;
+    const bk = S.push && S.backup && c ? S.backup.indexOf(q) : -1;
+    if (bk >= 0) { const s = S.backup.length < 2 ? (q.y < c.y ? -1 : 1) : bk ? 1 : -1; const back = c.x - 2.4 - q.x, sy = clamp(c.y + s * (away ? 4.5 : 6.5), 2.5, WIDE - 2.5) - q.y;
+      // run alongside: match the carrier's pace and close whatever gap is left, aiming well ahead so nobody brakes early
+      S.go(q, q.x + 15, clamp(q.y + c.vy * 0.8 + sy * 1.7, 2.5, WIDE - 2.5), clamp(Math.max(c.vx, 0) + back * 1.1, 0.8, q.go)); return; }
     const m = mates.indexOf(q); if (m >= 0 && m < 3) { const s = m === 2 ? 0 : (mates[0].y < c.y) === (m === 0) ? -1 : 1; S.go(q, c.x + c.vx * 0.5 - 3 - m * 1.2, clamp(c.y + s * 5, 3, 65), q.top); return; }
     const [x, y] = attSpot(i, rx, ry), gap = Math.abs(q.y - b.y), close = (c || S.push) && gap < 14, depth = (S.push ? 0.8 : close ? 1.6 : 2) + Math.min(gap, 26) * 0.2;
     S.go(q, away ? b.x - 7 - Math.sin(q.ph) * 3 - gap * 0.2 : Math.max(close ? b.x - depth : x, b.x - depth - Math.sin(q.ph) * 0.8), y + (b.y - y) * (away ? 0.25 : 0.14) + Math.cos(q.ph) * 1.2, away ? 4.4 + (Math.cos(q.ph * 3) + 1) * 1.1 : close ? (S.push ? q.top : 6.9) : gap < 16 ? 5.6 : 4.4);
@@ -231,6 +241,7 @@ function bring(S, q, others, x, y, T) { // arrive at a spot just as something el
 // Contact: the first man meets the runner, the others wrap up from the side and behind, the runner fights for
 // another metre, then they all go down. Meanwhile the defence gets back ten and the attack sets up again.
 function tackled(S, c, men, x1, y1, hold = 0.95) {
+  S.mark('sfx', { s: 'hit' });
   men = men.filter(Boolean); S.state(c, ST.HELD); const face = c.h, spots = [0.5, -1.25, 2.5], s = y1 < c.y ? -1 : 1, down = [];
   const join = t => men.forEach((q, i) => { if (q.grip || q.st) return; const a = face + spots[i] * s; if (hyp(q.x - c.x, q.y - c.y) < 1.6) { q.grip = { c, a, r: 0.62 }; S.state(q, c.st === ST.DOWN ? ST.TACKLE : ST.GRIP); down.push(q); } else if (t < 0.9) S.go(q, c.x + Math.cos(a) * 0.6, c.y + Math.sin(a) * 0.6, q.top, true); });
   const rest = () => {
@@ -264,7 +275,7 @@ function runScene(S, k, e, tr, st) {
   if (!c) return null;
   const scorer = tr ? S.of(tr.sc) || c : null, dummy = e.type === 'dummy';
   let bp = S.of(e.bp); if (bp === c) bp = null;
-  S.push = false;
+  S.push = false; S.backup = null; for (const q of S.p) q.go = 0;
   const dh = dummy ? c : halfBack(S, [c, bp, st.who]);
   const who = st.who && st.who !== c && st.who !== dh && st.who !== bp ? st.who : ptb(S, [c, bp, dh, scorer]);
   const ry = st.y, side = e.side || (r.chance(0.5) ? 'left' : 'right'), sgn = side === 'left' ? -1 : 1;
@@ -274,7 +285,7 @@ function runScene(S, k, e, tr, st) {
   const startY = e.side ? clamp(y1 - sgn * 3, 4, 64) : ry + sgn * 3.5;
   playBall(S, rx, ry, who, dh, st.fresh ? 1 : 2, () => { if (!dummy) S.go(c, rx - (e.side ? 11 : 9), startY, 6.5); if (bp) S.go(bp, rx - 6, ry + sgn * 8, 6); if (scorer && scorer !== c && scorer !== dh) S.go(scorer, rx - 10, clamp(y1, 4, 64), 6.5); });
   const busy = [c, d, dh, bp, scorer];
-  c.mark = d; if (d) d.mark = c; S.push = !!(tr || e.broke); // support runners sense a gap opening
+  c.mark = d; if (d) d.mark = c; S.push = !!(tr || e.broke); S.backup = null; // support runners sense a gap opening
   let T0 = 0; const roll = t => flow(S, rx, ry, busy, T0 + t);
   if (!dummy) {
     const first = bp || c;
@@ -292,7 +303,7 @@ function runScene(S, k, e, tr, st) {
     const gx = rx + 7, gy = (startY + (y1 - startY) * 0.35), beat = d;
     S.until(() => c.x >= gx - 0.5, 4, t => { flow(S, rx, ry, busy.filter(q => q && q !== dh && q !== bp), T0 + t); S.go(c, gx + 1, gy, 7.6, true); if (beat) bring(S, beat, 0, gx + 0.2, gy + sgn * 1.7, Math.max(0.15, (gx - c.x) / 7.4)); if (mate) S.go(mate, c.x - 2, y1, 8.6); });
     if (beat) { beat.h = Math.atan2(c.y - beat.y, c.x - beat.x); S.state(beat, ST.TACKLE); }
-    S.mark('break'); T0 += 1;
+    S.mark('break'); S.backup = null; T0 += 1;
   }
   const fb = S.def(0) && S.def(0) !== d ? S.def(0) : near(S, 1, x1, y1, [d]);
   const top = free ? c.top : 6.2, chase = t => {
@@ -373,7 +384,7 @@ function kickScene(S, k, e, tr, st) {
   K.h = Math.atan2((left ? 10 : 58) - ky, 60) * (e.kind === 'cross-field kick' ? 2 : 0.6); S.state(K, ST.KICK);
   const marker = S.def(8) || S.def(12);
   S.run(0.3, t => { flow(S, rx, ry, [K, chaser, marker], T + t); if (marker) S.go(marker, K.x + 1.4, K.y, 9, true); });
-  const after = () => S.state(K, ST.RUN);
+  const after = () => S.state(K, ST.RUN); S.mark('sfx', { s: 'kick' });
   S.ball.z = 0.4;
   if (e.end === 'down') {
     if (marker) S.state(marker, ST.JUMP);
@@ -422,6 +433,36 @@ function kickScene(S, k, e, tr, st) {
   S.run(1.6, t => { S.each(0, (q, i) => { if (!q.st && i % 2) S.state(q, ST.JOY); S.go(q, q.x, q.y, 1); }); S.each(1, q => { if (q !== taker) S.go(q, 98, q.y, 2); }); S.go(S.p[REF], S.ball.x - 3, S.ball.y + 4, 6); if (t > 0.5) S.state(S.p[REF], ST.SIGNAL); }); return null;
 }
 
+// Kick-off. The ball starts on halfway, the chase goes down as a line, and the receiving side sets a wall for the catcher.
+function kickOff(S, e) {
+  const r = S.r, K = S.of(e.k), c = S.of(e.by); if (!K || !c) return;
+  const o = r.chance(0.5) ? 1 : -1, x1 = clamp(e.x1, 8, 45), lx = clamp(x1 - 9 - r.next() * 3, 2, 36), ly = 34 + o * (8 + r.next() * 11), y1 = clamp(ly - o * (2 + r.next() * 6), 8, 60);
+  const spot = { 0: [lx + 1, ly], 1: [16, 60], 2: [25, 54], 3: [25, 14], 4: [16, 8], 5: [30, 25], 6: [30, 43], 7: [27, 34 + o * 9], 8: [36, 34], 9: [27, 34 + o * 17], 10: [39, 18], 11: [39, 50], 12: [33, 34 + o * 13] };
+  S.each(0, (q, i) => { S.put(q, spot[i][0] + r.normal(0, 0.6), spot[i][1] + r.normal(0, 0.8)); q.h = 0; });
+  if (c.slot) S.put(c, lx + 1, ly - 3);
+  const row = []; for (const i of [1, 2, 11, 6, 9, 0, 12, 8, 7, 5, 10, 3, 4]) { const q = S.def(i); if (q && q !== K) row.push(q); }
+  const lane = i => 4 + 60 * i / Math.max(1, row.length - 1); row.forEach((q, i) => { S.put(q, 52.5 + r.next() * 1.5, lane(i)); q.h = Math.PI; });
+  S.ball.x = 50; S.ball.y = 34; S.ball.z = 0.2; S.put(K, 55.5, 34 - o * 1.5); K.h = Math.PI; S.put(S.p[REF], 47, 34 - o * 8);
+  const chase = t => row.forEach((q, i) => { const b = S.ball, y = lane(i) + (b.y - lane(i)) * clamp(t * 0.13, 0, 0.6); S.go(q, Math.max(b.x + (S.ball.by ? 1.5 : 7) + Math.abs(y - b.y) * 0.12, 6), y, q.top); });
+  S.run(0.5); S.mark('sfx', { s: 'whistle' }); S.run(0.7);
+  S.until(() => K.x < 50.8, 2, t => { S.go(K, 49.5, 34, 5.2, true); if (t > 0.45) row.forEach((q, i) => S.go(q, 51.2, lane(i), 4)); });
+  S.state(K, ST.KICK); S.run(0.2); S.mark('sfx', { s: 'kick' });
+  const fly = 3.3; S.send({ x: lx, y: ly }, fly, 15, 1.35);
+  const wall = q => { const s = { 7: -3, 9: 3, 12: 0 }[q.slot]; return s === undefined ? null : [Math.min(S.ball.x + 7, x1 + 5), S.ball.y + s]; };
+  S.run(fly, t => {
+    chase(t); S.go(S.p[REF], 34, ly - o * 9, 6); if (t > 0.9) { S.state(K, ST.RUN); S.go(K, 38, 34, 5); }
+    S.each(0, (q, i) => { if (q === c) return t > 0.35 ? bring(S, c, 0, lx - 0.8, ly, Math.max(0.3, fly - 0.35 - t)) : 0; if (t > 1) S.go(q, Math.max(lx + 6, spot[i][0] - 8), spot[i][1] + (ly - spot[i][1]) * 0.25, 5); });
+  });
+  S.give(c); const men = () => row.filter(q => !q.st).sort((p, q) => hyp(p.x - x1, p.y - y1) - hyp(q.x - x1, q.y - y1)).slice(0, 3); let ms = null;
+  S.until(() => c.x >= x1 - 0.8, 5, t => {
+    chase(fly + t); const left = hyp(x1 - c.x, y1 - c.y); S.go(c, x1 + 1, y1, left < 2 ? 5 : c.top * 0.92, true); const T = left / Math.max(4, hyp(c.vx, c.vy));
+    if (!ms && T < 1.5) { ms = men(); for (const q of ms) q.mark = c; }
+    ms?.forEach((q, i) => bring(S, q, 0, x1 + [0.6, 0, -0.5][i], y1 + [0.2, -1.1, 1][i], T + i * 0.12));
+    S.each(0, (q, i) => { if (q === c) return; const w = wall(q); if (w) S.go(q, w[0], w[1], 6.2); else S.go(q, Math.min(q.x, c.x - 3), q.y, 4.5); }); refFollow(S);
+  });
+  tackled(S, c, ms || men(), x1, y1, 1);
+}
+
 // Shots at goal. A conversion and a penalty are placed; a field goal comes from open play.
 function shot(S, bx, by, ok, say, score) {
   const r = S.r, aim = ok ? 34 + r.normal(0, 0.7) : 34 + (r.chance(0.5) ? 1 : -1) * (4 + r.next() * 2.2), d = 100 - bx, u = (d + 9) / d, T = clamp(1.5 + d / 40, 1.6, 2.6);
@@ -440,7 +481,7 @@ function placed(S, e, y, say, score) {
   S.mark('goalcam', { x: S.poss ? 100 - bx : bx, y: S.poss ? WIDE - by : by, dir: S.poss ? -1 : 1 });
   S.run(1.1, () => S.each(1, q => S.go(q, q.x, q.y, 1)));
   S.until(() => hyp(K.x - bx, K.y - by) < 0.75, 2, () => S.go(K, bx, by, 4.4, true));
-  K.h = a; S.state(K, ST.KICK); S.run(0.2); shot(S, bx, by, e.ok, say, score);
+  K.h = a; S.state(K, ST.KICK); S.run(0.2); S.mark('sfx', { s: 'kick' }); shot(S, bx, by, e.ok, say, score);
 }
 function dropGoal(S, e, st, say, score) {
   const rx = e.x, ry = st.y, K = S.of(e.k); if (!K) return;
@@ -448,7 +489,7 @@ function dropGoal(S, e, st, say, score) {
   if (st.fresh) setScene(S, rx, ry);
   playBall(S, rx, ry, who, dh, st.fresh ? 1.1 : 2, () => S.go(K, rx - 10, ry + o * 3, 6.5));
   const T = passT(dh, K); S.send(K, T, 0.4); S.run(T + 0.03, t => flow(S, rx, ry, [K], t)); S.give(K); S.run(0.25, t => flow(S, rx, ry, [K], T + t));
-  const by = K.y, bx = K.x; K.h = Math.atan2(34 - by, 100 - bx); S.state(K, ST.KICK); S.run(0.28); S.ball.z = 0.2; shot(S, S.ball.x, S.ball.y, e.ok, say, score);
+  const by = K.y, bx = K.x; K.h = Math.atan2(34 - by, 100 - bx); S.state(K, ST.KICK); S.run(0.28); S.mark('sfx', { s: 'kick' }); S.ball.z = 0.2; shot(S, S.ball.x, S.ball.y, e.ok, say, score);
 }
 
 // ---------- the clip ----------
@@ -460,7 +501,11 @@ export function buildClip(m, k) {
   const conv = find(/converts|misses the conversion/), points = lines.find(l => l.score && l !== conv);
   const main = tr ? cap(tr.ok ? points : find(/no try/)) : cap([...lines].reverse().find(l => l.k >= 2 && l !== conv));
   const more = tr && tr.ok ? lines.slice(lines.indexOf(points) + 1).find(l => l !== conv)?.txt : '';
-  const S = new Scene(k.on, k.poss, r, out, m);
+  const S = new Scene(k.on, k.poss, r, out, m), ko = k.ev.find(e => e.t === 'ko');
+  if (ko) {
+    out.marks.push({ t: 0, kind: 'say', txt: `${m.t[1 - k.poss].name} kick off ${ko.part === 'gp' ? 'golden point' : ko.part === 2 ? 'the second half' : 'the match'}.`, sc: k.sc });
+    kickOff(S, ko); return out.n ? finishClip(m, k, out) : null;
+  }
   const c = run ? run.c : null, prev = m.hist[m.hist.indexOf(k) - 1];
   const pe = prev && prev.i === k.i - 1 && prev.poss === k.poss && prev.ev.length === 1 && prev.ev[0].t === 'run' && prev.ev[0].end === 'tackle' && Math.abs(prev.ev[0].x1 - k.x) < 1.5 ? prev.ev[0] : null;
   const same = pe && prev.on.every((l, s) => l.every((id, i) => id === k.on[s][i]));
@@ -503,7 +548,10 @@ function finishClip(m, k, out) {
   const who = [];
   for (let g = 0; g < 2; g++) for (let i = 0; i < 13; i++) { const id = k.on[g ? 1 - k.poss : k.poss][i], p = m.P[id]; who.push(p ? { id, side: g ? 1 - k.poss : k.poss, no: m.num[id] || i + 1, name: p.name.split(' ').slice(1).join(' ') || p.name, fwd: i >= 7 } : null); }
   who.push({ side: 2, no: 0, name: '' });
-  return { n, dur: (n - 1) / HZ, men, ball, cam, cuts: out.cuts, marks: out.marks, who, wet: m.wet, title: title(k, m), k };
+  // tries, and tries the Bunker looks at, are shown again from another angle: after the celebration, or before the verdict
+  const hit = out.marks.find(q => q.kind === 'try'), no = out.marks.find(q => q.kind === 'notry'), was = hit || (no && out.marks.filter(q => q.t < no.t && q.kind === 'say').at(-1));
+  const re = was ? { a: Math.max(0, was.t - 2.7), b: was.t + 0.6, at: no ? no.t - 0.05 : (out.marks.find(q => q.kind === 'goalcam')?.t ?? (n - 1) / HZ) - 0.05 } : null;
+  return { re, n, dur: (n - 1) / HZ, men, ball, cam, cuts: out.cuts, marks: out.marks, who, wet: m.wet, title: title(k, m), k };
 }
 
 // Where everything is at time t. Reuses one object, so drawing makes no garbage.

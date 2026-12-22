@@ -1,39 +1,40 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222054040';
-import { buildWorld } from './world.js?v=20261222054040';
-import { resetIds } from './gen.js?v=20261222054040';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222054040';
-import * as UNI from './universe.js?v=20261222054040';
-import * as VO from './voices.js?v=20261222054040';
-import * as STORY from './stories.js?v=20261222054040';
-import * as SU from './storyui.js?v=20261222054040';
-import * as DL from './deals.js?v=20261222054040';
-import * as DU from './dealui.js?v=20261222054040';
-import * as LE from './leaders.js?v=20261222054040';
-import * as LDU from './leadui.js?v=20261222054040';
-import * as SV from './save.js?v=20261222054040';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222054040';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222054040';
-import * as LOOP from './loop.js?v=20261222054040';
-import * as MK from './market.js?v=20261222054040';
-import * as CR from './career.js?v=20261222054040';
-import * as MU from './matchui.js?v=20261222054040';
-import * as HL from './replay.js?v=20261222054040';
-import * as HK from './hooks.js?v=20261222054040';
-import * as SC from './scout.js?v=20261222054040';
-import * as REP from './rep.js?v=20261222054040';
-import * as PLAN from './plan.js?v=20261222054040';
-import * as LU from './lifeui.js?v=20261222054040';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222054040';
-import * as PLE from './people.js?v=20261222054040';
-import * as MED from './medical.js?v=20261222054040';
-import * as JOBS from './jobs.js?v=20261222054040';
-import * as WORKS from './works.js?v=20261222054040';
-import * as STAFF from './staff.js?v=20261222054040';
-import * as DG from './delegate.js?v=20261222054040';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222054040';
-import * as MEDIA from './media.js?v=20261222054040';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222054040';
+import { CONFIG, LABEL } from './config.js?v=20261222060550';
+import { buildWorld } from './world.js?v=20261222060550';
+import { resetIds } from './gen.js?v=20261222060550';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222060550';
+import * as UNI from './universe.js?v=20261222060550';
+import * as VO from './voices.js?v=20261222060550';
+import * as STORY from './stories.js?v=20261222060550';
+import * as SU from './storyui.js?v=20261222060550';
+import * as DL from './deals.js?v=20261222060550';
+import * as DU from './dealui.js?v=20261222060550';
+import * as LE from './leaders.js?v=20261222060550';
+import * as LDU from './leadui.js?v=20261222060550';
+import * as SV from './save.js?v=20261222060550';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222060550';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222060550';
+import * as LOOP from './loop.js?v=20261222060550';
+import * as MK from './market.js?v=20261222060550';
+import * as CR from './career.js?v=20261222060550';
+import * as MU from './matchui.js?v=20261222060550';
+import * as HL from './replay.js?v=20261222060550';
+import * as SND from './sound.js?v=20261222060550';
+import * as HK from './hooks.js?v=20261222060550';
+import * as SC from './scout.js?v=20261222060550';
+import * as REP from './rep.js?v=20261222060550';
+import * as PLAN from './plan.js?v=20261222060550';
+import * as LU from './lifeui.js?v=20261222060550';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222060550';
+import * as PLE from './people.js?v=20261222060550';
+import * as MED from './medical.js?v=20261222060550';
+import * as JOBS from './jobs.js?v=20261222060550';
+import * as WORKS from './works.js?v=20261222060550';
+import * as STAFF from './staff.js?v=20261222060550';
+import * as DG from './delegate.js?v=20261222060550';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222060550';
+import * as MEDIA from './media.js?v=20261222060550';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222060550';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1046,7 +1047,7 @@ const wrapSheet = body => `<div class="sheet" role="dialog" aria-modal="true" ar
 const usSide = () => (LM && LM.t[0].clubId === W.userClub ? 0 : 1);
 function matchShell() {
   return `<div class="sheet match" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-  <div class="bar"><button data-act="leavematch">‹ ${LM.done ? 'Close' : 'Pause and leave'}</button><h1 id="sheet-title" tabindex="-1" class="mtitle">${esc(W.live?.label || '')}</h1></div>
+  <div class="bar"><button data-act="leavematch">‹ ${LM.done ? 'Close' : 'Pause and leave'}</button><h1 id="sheet-title" tabindex="-1" class="mtitle">${esc(W.live?.label || '')}</h1><button class="snd" data-act="sound" aria-pressed="${SND.soundOn()}" aria-label="Crowd sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5m0-5l-5 5"/></svg></button></div>
   <div class="mhead"><div id="m-sb">${MU.scoreboard(LM, W, badge)}</div><div id="m-strip">${MU.strip(LM, W)}</div></div>
   <div class="pc mbody"><div id="m-tabs">${matchTabs()}</div><div id="m-main">${matchMain()}</div></div>
   <div class="mctl" id="m-ctl">${matchCtl()}</div><p id="m-live" class="sr" aria-live="polite"></p></div>`;
@@ -1082,29 +1083,38 @@ function updateMatch(full) {
   q('m-sb').closest('.match').querySelector('.bar button').textContent = `‹ ${LM.done ? 'Close' : 'Pause and leave'}`;
 }
 function schedule() {
-  clearTimeout(liveT);
+  clearTimeout(liveT); crowd();
   if (HL.active() || !LM || O?.kind !== 'match' || O.paused || LM.done || LM.phase === 'ht') return;
   liveT = setTimeout(liveTick, MU.SPEED_MS[O.speed]);
 }
+// The crowd: a murmur while the match runs, louder in a highlight, quiet whenever it's paused or you've left.
+function crowd() {
+  const a = HL.active(), on = O?.kind === 'match' && LM && !document.hidden;
+  const rest = on && !a && (LM.done || LM.phase === 'ht'); // the siren goes, then the ground slowly empties of noise
+  SND.level(!on ? 0 : a ? (a.paused ? 0 : 0.6) : O.paused || rest ? 0 : 0.3, rest ? 4 : 0.8);
+}
+const siren = () => { if (LM?.done) SND.blow([0.3, 0.3, 0.9]); else if (LM?.phase === 'ht') SND.blow([0.3, 0.8]); };
 // Show highlights over the match screen, then bring the score and commentary up to date and carry on.
 function showClips(plays, live) {
   clearTimeout(liveT);
   const m = LM, focus = document.activeElement?.closest?.('#m-ctl,#m-main');
-  HL.play({ m, W, plays, live,
+  HL.play({ m, W, plays, live, onSound: SND.clipSound,
     onScore: sc => document.querySelectorAll('#m-sb .sbs b').forEach((b, i) => { b.textContent = sc[i]; }),
-    onChange: () => { const c = $('#m-ctl'); if (!c) return; const d = c.contains(document.activeElement) ? document.activeElement.dataset : null, k = d?.act ? `[data-act="${d.act}"]` : d?.seg ? `[data-seg="${d.seg}"][data-v="${d.v}"]` : ''; c.innerHTML = matchCtl(); if (k) c.querySelector(k)?.focus({ preventScroll: true }); },
+    onChange: () => { crowd(); const c = $('#m-ctl'); if (!c) return; const d = c.contains(document.activeElement) ? document.activeElement.dataset : null, k = d?.act ? `[data-act="${d.act}"]` : d?.seg ? `[data-seg="${d.seg}"][data-v="${d.v}"]` : ''; c.innerHTML = matchCtl(); if (k) c.querySelector(k)?.focus({ preventScroll: true }); },
     onFail: () => toast('3D isn\'t available on this device, so highlights will play in 2D.'),
-    onEnd: () => { if (LM !== m || O?.kind !== 'match') return; updateMatch(true); if (focus) $('#m-ctl button, #m-main button')?.focus({ preventScroll: true }); schedule(); } });
+    onEnd: () => { if (LM !== m || O?.kind !== 'match') return; updateMatch(true); if (focus) $('#m-ctl button, #m-main button')?.focus({ preventScroll: true }); if (live) siren(); schedule(); } });
 }
 function liveTick() {
   if (!LM || LM.done) return;
-  const seen = LM.hist.length;
+  const seen = LM.hist.length, said = LM.log.length;
   if (O.speed === 'key') { const n = LM.log.length; for (let i = 0; i < 30 && !LM.done && LM.phase !== 'ht'; i++) { step(LM); if (LM.log.slice(n).some(l => l.k >= 2)) break; } }
   else step(LM);
   W.live.plays = LM.plays; W.live.inputs = LM.inputs;
   if (LM.phase === 'ht' || LM.done) { persist(true); }
   const clips = HL.prefs().mode === 'off' ? [] : LM.hist.slice(seen).filter(k => HL.wanted(k));
   if (clips.length) return showClips(clips, true);
+  const pts = LM.log.slice(said).find(l => l.score); if (pts) SND.cheer(pts.s === 0); // highlights off: the ground still lets you know
+  siren();
   updateMatch();
   schedule();
 }
@@ -1290,17 +1300,18 @@ function act(name) {
     return openLive({ kind: f.kind, fix: f.kind === 'trial' ? null : f, home: f.home, away: f.away, seed: f.kind === 'trial' ? `${W.seed}|trial|${W.season}|${W.week}` : matchSeed(W, f), label: f.label, quick: name === 'quick' });
   }
   else if (name === 'resume') { if (!LM) restoreLive(); O = { kind: 'match', speed: S.speed || 'normal', paused: true, trial: W.live.kind === 'trial' }; render(); return; }
-  else if (name === 'pause') { O.paused = true; persist(true); updateMatch(); return; }
+  else if (name === 'sound') { SND.setSound(!SND.soundOn()); document.querySelector('.snd')?.setAttribute('aria-pressed', SND.soundOn()); crowd(); return; }
+  else if (name === 'pause') { SND.level(0); O.paused = true; persist(true); updateMatch(); return; }
   else if (name === 'play') { O.paused = false; updateMatch(); schedule(); return; }
   else if (name === 'secondhalf') { step(LM); W.live.plays = LM.plays; O.paused = false; updateMatch(true); schedule(); return; }
-  else if (name === 'simend') { clearTimeout(liveT); runTo(LM); W.live.plays = LM.plays; persist(true); S.mview = 'stats'; updateMatch(true); return; }
+  else if (name === 'simend') { clearTimeout(liveT); SND.level(0); runTo(LM); W.live.plays = LM.plays; persist(true); S.mview = 'stats'; updateMatch(true); return; }
   else if (name === 'hlreel') { const all = HL.reel(LM, true); showClips(all.length ? all : HL.reel(LM, false)); return; }
   else if (name === 'hlpause') { HL.pause(); return; }
   else if (name === 'hlskip') { HL.skip(); return; }
-  else if (name === 'hlclose') { HL.stop(); updateMatch(true); schedule(); return; }
+  else if (name === 'hlclose') { HL.stop(); updateMatch(true); schedule(); crowd(); return; }
   else if (name === 'hlcam') { HL.setCam(HL.prefs().cam === 'tv' ? 'behind' : 'tv'); return; }
   else if (name === 'hlscores') { HL.setPref('scores', !HL.prefs().scores); updateMatch(); return; }
-  else if (name === 'leavematch') { clearTimeout(liveT); if (HL.active()) { const again = LM?.done; HL.stop(); if (again) { updateMatch(true); return; } } if (LM?.done) return finishLive(); O = null; persist(true); render(); toast('Match paused. Resume it from Home.'); return; }
+  else if (name === 'leavematch') { clearTimeout(liveT); SND.level(0, 0.3); if (HL.active()) { const again = LM?.done; HL.stop(); if (again) { updateMatch(true); return; } } if (LM?.done) return finishLive(); O = null; persist(true); render(); toast('Match paused. Resume it from Home.'); return; }
   else if (name === 'ftcontinue') return finishLive();
   else if (name === 'submitoffer') {
     const pl = W.players[O.id];
@@ -1340,6 +1351,7 @@ document.addEventListener('click', e => {
   if (SIM) { const b = e.target.closest('[data-act="simstop"]'); if (b) { SIM.stop = true; b.disabled = true; } return; }
   const b = e.target.closest('button,tr[data-player]'); if (!b || b.disabled) return;
   const d = b.dataset;
+  if (['playlive', 'play', 'secondhalf', 'hlreel', 'hlpause', 'sound'].includes(d.act) || d.watch || O?.kind === 'match') SND.unlock(); // phones only start sound from a tap
   if (!O && !b.closest('#overlay')) { const k = Object.keys(d)[0]; lastTrigger = k ? `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${CSS.escape(d[k])}"]` : null; }
   if (d.tab === 'club') { S.tab = 'squad'; S.squadView = 'contracts'; S.more = null; S.sort = { k: 'wage', d: -1 }; O = null; scrollTo(0, 0); }
   else if (d.tab) { S.tab = d.tab; S.more = null; S.filter = d.tab === 'squad' ? S.filter : 'all'; S.sort = { k: 'rt', d: -1 }; if (d.tab === 'squad') S.squadView = 'players'; O = null; scrollTo(0, 0); }
@@ -1525,4 +1537,4 @@ async function start(hot) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 // iOS stops timers in the background: pause the match and save.
-document.addEventListener('visibilitychange', () => { if (document.hidden && HL.active()) HL.pause(true); if (document.hidden && O?.kind === 'match' && LM && !LM.done) { O.paused = true; clearTimeout(liveT); persist(true); updateMatch(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && HL.active()) HL.pause(true); if (document.hidden && O?.kind === 'match' && LM && !LM.done) { O.paused = true; clearTimeout(liveT); persist(true); updateMatch(); } if (document.hidden) SND.level(0, 0.05); });

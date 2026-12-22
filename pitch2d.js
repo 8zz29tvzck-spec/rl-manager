@@ -1,5 +1,5 @@
 // The 2D highlight view: the field from above, drawn on a canvas.
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261222054040';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261222060550';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The painted field, shared with the 3D view. Covers x -14 to 114 and y -6 to 74 at `s` pixels a metre.
@@ -27,8 +27,8 @@ export function create2D(canvas) {
     kind: '2d',
     load(c, k) { clip = c; kit = k; at = sampler(c); field = paintField(8, k[0], k[1], c.wet); lastCut = -1; trail.length = 0; },
     resize(w, h, r) { dpr = r; W = w; H = h; canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); },
-    draw(t) {
-      const o = at(t), s = Math.max(H / 82, Math.min(W / 72, 6.4)), hw = W / s / 2, hh = H / s / 2;
+    draw(t, again) { // again = the replay, shown closer in
+      const o = at(t), s = Math.max(H / 82, Math.min(W / 72, 6.4)) * (again ? 1.75 : 1), hw = W / s / 2, hh = H / s / 2;
       const hold = (v, half, lo, hi) => (hi - lo < half * 2 ? (lo + hi) / 2 : clamp(v, lo + half, hi - half));
       const tx = hold(o.cam[0], hw, -APRON.x, 100 + APRON.x), ty = hold(o.cam[1], hh, -APRON.y, WIDE + APRON.y);
       if (o.cut !== lastCut) { lastCut = o.cut; trail.length = 0; } cx = tx; cy = ty;
@@ -36,7 +36,7 @@ export function create2D(canvas) {
       const X = x => (x - cx) * s + W / 2, Y = y => (y - cy) * s + H / 2;
       g.imageSmoothingEnabled = true; g.drawImage(field, X(-APRON.x), Y(-APRON.y), (100 + APRON.x * 2) * s, (WIDE + APRON.y * 2) * s);
       g.fillStyle = '#fff'; for (const x of [0, 100]) { g.fillRect(X(x) - 1.5, Y(34 - 2.75), 3, 5.5 * s); for (const y of [31.25, 36.75]) { g.beginPath(); g.arc(X(x), Y(y), Math.max(2.5, s * 0.35), 0, 7); g.fill(); } }
-      const R = clamp(s * 1.3, 6.5, 13), holder = o.ball[3];
+      const R = clamp(s * 1.3, 6.5, 17), holder = o.ball[3];
       g.textAlign = 'center'; g.textBaseline = 'middle';
       const order = []; for (let i = 0; i < MEN; i++) if (o.men[i * F + 4] >= 0) order.push(i);
       order.sort((a, b) => (a === holder) - (b === holder) || (o.men[b * F + 4] === ST.DOWN) - (o.men[a * F + 4] === ST.DOWN));

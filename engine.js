@@ -1,10 +1,10 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222054040';
-import { CONFIG } from './config.js?v=20261222054040';
-import { rng } from './rng.js?v=20261222054040';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222054040';
-import { overall } from './gen.js?v=20261222054040';
+import { themeOf, wetChance } from './universe.js?v=20261222060550';
+import { CONFIG } from './config.js?v=20261222060550';
+import { rng } from './rng.js?v=20261222060550';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222060550';
+import { overall } from './gen.js?v=20261222060550';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -262,6 +262,10 @@ function kickoff(m) {
   const ret = 18 + m.r.normal(6, 4);
   newSet(m, R.i, ret);
   const id = R.on[0] || onField(R)[0];
+  if (m.cur && (m.clock === 0 || m.clock === M.half || (m.gp && m.clock === M.full))) { // the ones that open a half or golden point are shown
+    const K = m.t[1 - R.i]; Object.assign(m.cur, { poss: R.i, x: m.x, on: m.t.map(T => T.on.slice()) });
+    rec(m, { t: 'ko', k: K.on.includes(K.tac.kicker) ? K.tac.kicker : onField(K)[0], by: id, x1: m.x, part: m.gp ? 'gp' : m.half });
+  }
   if (id) { m.ps[id].runs++; m.ps[id].metres += Math.max(0, Math.round(ret - 10)); }
   tick(m, M.secs.kickoff);
 }

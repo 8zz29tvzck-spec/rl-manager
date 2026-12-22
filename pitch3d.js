@@ -1,7 +1,7 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261222054040';
-import { paintField, APRON } from './pitch2d.js?v=20261222054040';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261222060550';
+import { paintField, APRON } from './pitch2d.js?v=20261222060550';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const SKIN = '#b98260', HAIR = '#2b211c', BOOT = '#17171a';
@@ -140,7 +140,7 @@ export function create3D(canvas, { onLost } = {}) {
       backs.forEach((b, i) => { const w = c.who[i]; b.visible = !!w; if (w) { b.material.map = own(numberTex(w.no, k[w.side])); b.material.needsUpdate = true; } });
     },
     resize(w, h, r) { W = w; H = h; R.setPixelRatio(r); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); },
-    draw(t) {
+    draw(t, again) {
       const o = at(t), holder = o.ball[3];
       for (let i = 0; i < MEN; i++) {
         const q = i * F, st = o.men[q + 4], big = clip.who[i]?.fwd ? 1.07 : 1;
@@ -157,7 +157,10 @@ export function create3D(canvas, { onLost } = {}) {
       if (holder < 0) { ball.position.set(o.ball[0] - 50, Math.max(0.13, o.ball[2]), o.ball[1] - WIDE / 2); const spin = o.ball[2] > 0.4 ? t * 11 : 0; ball.rotation.set(0, dir > 0 ? 0 : Math.PI, -spin); }
       // camera
       const g = goals.find(m => t >= m.t - 1e-3), cx = o.cam[0] - 50, cz = o.cam[1] - WIDE / 2, tall = W < H;
-      if (g) {
+      if (again) { // the replay: low behind the dead-ball line, looking back at the play coming towards you
+        const k = tall ? 1 : 0.85, side = cz > 0 ? -1 : 1; pos.set(dir * 60, 3.4, cz + side * 7 * k); look.set(cx * 0.9 + dir * 5, 1.9, cz);
+        if (Math.abs(pos.z) < 5) pos.z = (pos.z < 0 ? -1 : 1) * 5;
+      } else if (g) {
         const gx = g.x - 50, gz = g.y - WIDE / 2, px = g.dir * 50, dx = px - gx, dz = -gz, d = Math.hypot(dx, dz), u = ease(sat((t - g.t) / 4)), b = tall ? 11.5 : 9;
         pos.set(gx - dx / d * (b - u * 2), 3 + u * 0.8, gz - dz / d * (b - u * 2)); look.set(gx + dx * 0.75, 3 + Math.max(0, ball.position.y - 5) * 0.35, gz + dz * 0.75);
       } else {
@@ -168,7 +171,7 @@ export function create3D(canvas, { onLost } = {}) {
       cam.position.copy(pos); cam.lookAt(look);
       sun.target.position.set(cx, 0, cz); sun.position.set(cx - 22, 46, cz + 24); if (rain.visible) rain.position.set(cx, -((t * 17) % 5), cz);
       R.render(scene, cam);
-      const p = holder >= 0 && holder !== REF && clip.who[holder]; if (!p || g) return null;
+      const p = holder >= 0 && holder !== REF && clip.who[holder]; if (!p || g || again) return null;
       V.set(o.men[holder * F] - 50, 2.35, o.men[holder * F + 1] - WIDE / 2).project(cam); return { name: p.name, no: p.no, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H };
     },
     info: () => R.info.render,
