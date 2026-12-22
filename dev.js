@@ -1,9 +1,9 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261222112245';
-import { posWeights, overall } from './gen.js?v=20261222112245';
-import { rng } from './rng.js?v=20261222112245';
-import * as STAFF from './staff.js?v=20261222112245';
-import { pers } from './pers.js?v=20261222112245';
+import { CONFIG, ATTRS } from './config.js?v=20261222113059';
+import { posWeights, rateAt } from './gen.js?v=20261222113059';
+import { rng } from './rng.js?v=20261222113059';
+import * as STAFF from './staff.js?v=20261222113059';
+import { pers } from './pers.js?v=20261222113059';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
@@ -14,7 +14,7 @@ const lookup = (table, age) => { let v = 0; for (const [a, x] of table) if (age 
 // Growth for one step. frac is the share of a year's growth this step carries; in-season ticks and the off-season share one year.
 function grow(r, p, mult, frac, pot, find) {
   const pos = p.pos[0], w = posWeights[pos];
-  const ca = overall(p.attr, pos);
+  const ca = rateAt(p, pos);
   // potential can move while young: busts and late bloomers (once a year, in the off-season)
   if (pot && p.age < 22) {
     if (r.chance(find ? CONFIG.finds.bust : D.paBust)) p.pa = Math.max(ca, p.pa - r.int(1, 3));
@@ -58,7 +58,7 @@ export function retires(r, p) {
   const R = CONFIG.retire;
   if (p.age >= R.hardAge) return true;
   if (p.age < R.minAge) return false;
-  const ca = overall(p.attr, p.pos[0]);
+  const ca = rateAt(p, p.pos[0]);
   const chance = R.base + R.perYear * (p.age - R.minAge) + (ca < 11 ? R.lowCaBonus : 0) + (ca > 15 ? R.starBonus : 0);
   return r.chance(Math.max(0, chance));
 }
@@ -69,9 +69,9 @@ export function inSeasonDev(w) {
   const r = rng(`${w.seed}|indev|${w.season}|${w.round}`), up = [];
   for (const p of Object.values(w.players)) {
     if (p.contract.clubId === 'RET' || p.age > D.peakEnd) continue;
-    const mine = !!w.userClub && p.contract.clubId === w.userClub, before = Math.round(overall(p.attr, p.pos[0]));
+    const mine = !!w.userClub && p.contract.clubId === w.userClub, before = Math.round(rateAt(p, p.pos[0]));
     seasonTick(r, p, mine ? STAFF.growth(w, p) : 1);
-    const after = Math.round(overall(p.attr, p.pos[0]));
+    const after = Math.round(rateAt(p, p.pos[0]));
     if (mine && p.age <= 23 && after > before) up.push([p.name, after]);
   }
   if (!up.length) return [];

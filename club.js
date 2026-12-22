@@ -1,14 +1,14 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222112245';
-import { CONFIG } from './config.js?v=20261222112245';
-import * as STAFF from './staff.js?v=20261222112245';
-import { rng } from './rng.js?v=20261222112245';
-import { overall } from './gen.js?v=20261222112245';
-import { pers, noteMood } from './pers.js?v=20261222112245';
+import { past } from './universe.js?v=20261222113059';
+import { CONFIG } from './config.js?v=20261222113059';
+import * as STAFF from './staff.js?v=20261222113059';
+import { rng } from './rng.js?v=20261222113059';
+import { rateAt } from './gen.js?v=20261222113059';
+import { pers, noteMood } from './pers.js?v=20261222113059';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
-export const rating = p => overall(p.attr, p.pos[0]);
+export const rating = p => rateAt(p, p.pos[0]);
 // Finding a squad means scanning every player. indexed() keeps a by-club list while a block of work runs in which nobody
 // changes club (call reindex() after a move), which makes a simulated week about twice as fast.
 let IDX = null;
@@ -35,7 +35,7 @@ export const curStep = () => (CUR[1] < 1 ? 5000 / CUR[1] : 5000);
 // Market value of a player per season.
 export function marketWage(p, key = fkOf(p)) {
   // a player moved to a new main position this season is still priced on the better of the two
-  const f = F[key] || F[p.gender], mv = p.lt?.m, ca = mv && WREF && mv[0] === WREF.season ? Math.max(rating(p), overall(p.attr, mv[1])) : rating(p);
+  const f = F[key] || F[p.gender], mv = p.lt?.m, ca = mv && WREF && mv[0] === WREF.season ? Math.max(rating(p), rateAt(p, mv[1])) : rating(p);
   const x = Math.max(0, (ca - 9) / 10);
   const base = f.minWage + (f.starWage - f.minWage) * x ** 1.3;
   return Math.round(base * (F.premiumPos[p.pos[0]] || 1) * lookup(F.ageAsk, p.age) / 5000) * 5000;
@@ -202,7 +202,7 @@ export const near = (a, b) => !!ADJ[a]?.includes(b);
 export const strange = (p, pos) => (p.pos.includes(pos) ? 0 : (p.pos.some(q => near(q, pos)) ? 1.5 : 3.5) * (1 - (p.lt?.f[pos] || 0)));
 export function suit(p, pos) {
   if (pos === 'INT' || pos === 'RES') return Math.max(...Object.keys(ADJ).map(q => suit(p, q))) - 0.3;
-  return Math.round((overall(p.attr, pos) - strange(p, pos)) * 10) / 10;
+  return Math.round((rateAt(p, pos) - strange(p, pos)) * 10) / 10;
 }
 // The bench rule a club plays under, how many it names on the day, and who they are.
 export const benchOf = c => (c.parent ? CONFIG.match.bench.std : CONFIG.match.bench[c.fk || c.gender] || CONFIG.match.bench.std);

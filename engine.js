@@ -1,11 +1,11 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222112245';
-import { CONFIG } from './config.js?v=20261222112245';
-import { rng } from './rng.js?v=20261222112245';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222112245';
-import { strange } from './club.js?v=20261222112245';
-import { overall } from './gen.js?v=20261222112245';
+import { themeOf, wetChance } from './universe.js?v=20261222113059';
+import { CONFIG } from './config.js?v=20261222113059';
+import { rng } from './rng.js?v=20261222113059';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222113059';
+import { strange } from './club.js?v=20261222113059';
+import { rateAt, knowHow } from './gen.js?v=20261222113059';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -61,10 +61,11 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     for (const id of [...T.on, ...T.bench]) {
       if (!id || !w.players[id]) continue;
       const p = w.players[id]; m.P[id] = p;
-      const boost = 1 + (p.morale - 12) * 0.005 + ((p.form ?? 10) - 10) * 0.006 + (T.i === 0 && !neutral ? M.homeBoost : 0) + (T.day - 1) + T.mod - (T.on.includes(id) ? strange(p, SLOT_POS[T.on.indexOf(id)]) * CONFIG.retrain.oop : 0); // a strange position costs a little sharpness
-      m.ps[id] = { side: T.i, cond: p.fitness ?? 95, secs: 0, boost, runs: 0, metres: 0, tk: 0, mt: 0, lb: 0, tries: 0, ta: 0, goals: 0, fg: 0, err: 0, off: 0, pen: 0, km: 0, started: T.on.includes(id) };
+      const boost = 1 + (p.morale - 12) * 0.005 + ((p.form ?? 10) - 10) * 0.006 + (T.i === 0 && !neutral ? M.homeBoost : 0) + (T.day - 1) + T.mod;
+      m.ps[id] = { side: T.i, cond: p.fitness ?? 95, secs: 0, boost, job: 0, runs: 0, metres: 0, tk: 0, mt: 0, lb: 0, tries: 0, ta: 0, goals: 0, fg: 0, err: 0, off: 0, pen: 0, km: 0, started: T.on.includes(id) };
     }
     T.on = T.on.map(id => (id && m.P[id] ? id : null));
+    T.on.forEach((id, i) => seat(m, id, i));
     T.name = club.short;
     const on17 = [...T.on, ...T.bench].filter(Boolean);
     const best = (ids, f) => ids.slice().sort((a, b) => f(m.P[b]) - f(m.P[a]))[0];
@@ -89,7 +90,9 @@ function say(m, k, side, txt, extra) {
   if (m.quiet && k < 2) return;
   m.log.push({ c: m.clock, h: m.half, k, s: side, txt, sc: [m.t[0].score, m.t[1].score], ...extra });
 }
-const pv = (m, id, key) => { const p = m.P[id], s = m.ps[id]; return p.attr[key] * (0.76 + 0.24 * s.cond / 100) * s.boost; };
+// Taking up a position: know-how there counts at its full rating, and a strange job costs a little sharpness.
+const seat = (m, id, slot) => { if (id) { const p = m.P[id], pos = SLOT_POS[slot]; m.ps[id].job = knowHow(p, pos) * CONFIG.retrain.held - strange(p, pos) * CONFIG.retrain.oop; } };
+const pv = (m, id, key) => { const p = m.P[id], s = m.ps[id]; return p.attr[key] * (0.76 + 0.24 * s.cond / 100) * (s.boost + s.job); };
 const onField = T => T.on.filter(Boolean);
 const men = T => { let n = 0; for (const id of T.on) if (id) n++; return n; };
 // The match-up between the two set-ups, from the point of view of the side with the ball: metres, line breaks, errors.
@@ -135,7 +138,7 @@ const pick4 = t => ({ attack: t.attack, tempo: t.tempo, kicking: t.kicking, defe
 const RUNS = a => (a.run + a.str * 0.6 + a.pace * 0.4) / 2;
 // How far the marked player stands above the others, in rating points, and what marking takes off their runs.
 export function markGap(m, O, id, how) {
-  const f = q => (how === 'runner' ? RUNS(m.P[q].attr) : how === 'kicker' ? (m.P[q].attr.kickGen + m.P[q].attr.vis + m.P[q].attr.pass) / 3 : overall(m.P[q].attr, SLOT_POS[O.on.indexOf(q)]));
+  const f = q => (how === 'runner' ? RUNS(m.P[q].attr) : how === 'kicker' ? (m.P[q].attr.kickGen + m.P[q].attr.vis + m.P[q].attr.pass) / 3 : rateAt(m.P[q], SLOT_POS[O.on.indexOf(q)]));
   const rest = O.on.filter(q => q && q !== id && m.P[q]); if (how === 'kicker') return (f(id) - 12) * 0.6;
   return (how === 'runner' ? 0.8 : 1) * (f(id) - rest.reduce((s, q) => s + f(q), 0) / Math.max(1, rest.length));
 }
@@ -145,7 +148,7 @@ export function marked(m, O, how) {
   const ids = O.on.filter(Boolean), top = f => ids.slice().sort((a, b) => f(a) - f(b))[ids.length - 1] || null;
   if (how === 'kicker') return ids.includes(O.tac.kicker) ? O.tac.kicker : null;
   if (how === 'runner') return top(id => { const a = m.P[id].attr; return a.run + a.str * 0.6 + a.pace * 0.4; });
-  return top(id => overall(m.P[id].attr, SLOT_POS[O.on.indexOf(id)]));
+  return top(id => rateAt(m.P[id], SLOT_POS[O.on.indexOf(id)]));
 }
 function lateGame(m, T) {
   const d = T.score - m.t[1 - T.i].score, [k, t] = d > 0 && d <= 18 ? ['lead', LEAD[T.tac.lead]] : d < 0 ? ['chase', CHASE[T.tac.chase]] : ['', null];
@@ -175,7 +178,7 @@ function sub(m, T, offId, onId, auto, free) {
   const s = T.on.indexOf(offId), b = T.bench.indexOf(onId);
   if (s < 0 || b < 0 || !mayCome(m, T, onId)) return false;
   if (!free && T.used >= T.bn.ic) return false;
-  onNow(m, T, onId); T.on[s] = onId; T.bench.splice(b, 1); T.bench.push(offId);
+  onNow(m, T, onId); T.on[s] = onId; seat(m, onId, s); T.bench.splice(b, 1); T.bench.push(offId);
   if (!free) T.used++;
   say(m, auto ? 0 : 1, T.i, `Interchange: ${sur(m.P[onId])} on for ${sur(m.P[offId])}.`);
   return true;
@@ -185,22 +188,22 @@ function autoSubs(m, T) {
   const reserve = m.clock < 4200 ? 1 : 0;
   // keep one fresh player in hand for an injury until early in the second half, unless you rotate early
   const hold = T.bn.named > T.bn.use && m.clock < M.holdOne && T.tac.bench !== 'early' ? 1 : 0;
-  let pos; const worth = b => overall(m.P[b].attr, pos) + (T.bn.named > T.bn.use && !m.ps[b].started && !T.came.includes(b) ? 2 : 0); // unused legs first
+  let pos; const worth = b => rateAt(m.P[b], pos) + (T.bn.named > T.bn.use && !m.ps[b].started && !T.came.includes(b) ? 2 : 0); // unused legs first
   for (const s of FWD_SLOTS) {
     if (T.used >= T.bn.ic - reserve) return;
     const id = T.on[s]; if (!id) continue;
     if (m.ps[id].cond >= (s === 8 ? thr - 6 : thr)) continue;
     pos = SLOT_POS[s];
     const cand = T.bench.filter(b => m.ps[b].cond >= 86 && mayCome(m, T, b) && (!hold || m.ps[b].started || T.came.includes(b) || T.came.length < T.bn.use - 1)).sort((a, b) => worth(b) - worth(a))[0];
-    if (cand && overall(m.P[cand].attr, pos) > overall(m.P[id].attr, pos) - 4) sub(m, T, id, cand, true);
+    if (cand && rateAt(m.P[cand], pos) > rateAt(m.P[id], pos) - 4) sub(m, T, id, cand, true);
   }
 }
 function replaceInjured(m, T, s, hia) {
   const id = T.on[s]; T.on[s] = null; T.out.push(id);
   const pos = SLOT_POS[s];
-  const can = T.bench.filter(b => mayCome(m, T, b)), cand = (can.length || !hia ? can : T.bench.slice()).sort((a, b) => overall(m.P[b].attr, pos) - overall(m.P[a].attr, pos))[0];
+  const can = T.bench.filter(b => mayCome(m, T, b)), cand = (can.length || !hia ? can : T.bench.slice()).sort((a, b) => rateAt(m.P[b], pos) - rateAt(m.P[a], pos))[0];
   if (cand && (hia || T.used < T.bn.ic)) {
-    onNow(m, T, cand); T.on[s] = cand; T.bench.splice(T.bench.indexOf(cand), 1); if (!hia) T.used++;
+    onNow(m, T, cand); T.on[s] = cand; seat(m, cand, s); T.bench.splice(T.bench.indexOf(cand), 1); if (!hia) T.used++;
     say(m, 1, T.i, `${sur(m.P[cand])} comes on${hia ? ' as an HIA replacement' : ''}.`);
   } else say(m, 2, T.i, `${T.name} have no one left to bring on and play a man short.`);
 }

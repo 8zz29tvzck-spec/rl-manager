@@ -1,6 +1,6 @@
 // Player generation: expands roster lines, makes fillers and regens.
-import { CONFIG, ATTRS } from './config.js?v=20261222112245';
-import { NAMES, NATION_MIX } from './data/names.js?v=20261222112245';
+import { CONFIG, ATTRS } from './config.js?v=20261222113059';
+import { NAMES, NATION_MIX } from './data/names.js?v=20261222113059';
 
 const C = CONFIG;
 const clamp = (v, lo = C.attrMin, hi = C.attrMax) => Math.max(lo, Math.min(hi, v));
@@ -21,6 +21,11 @@ export function overall(attr, pos) {
   for (const a of ATTRS) { s += attr[a] * w[a]; t += w[a]; }
   return Math.round((s / t) * 10) / 10;
 }
+
+// The rating a player holds at a position: how their attributes fit the job, plus what they have learned doing it.
+// Know-how is kept per position (p.lt.k, set by positions.js), so learning one job never costs them another.
+export const knowHow = (p, pos) => p.lt?.k?.[pos] || 0;
+export const rateAt = (p, pos) => { const k = knowHow(p, pos), v = overall(p.attr, pos); return k ? Math.min(20, Math.round((v + k) * 10) / 10) : v; };
 
 // Build a full attribute set that rates `ca` at `pos`.
 export function makeAttrs(r, pos, ca, tags = [], gender = 'M') {

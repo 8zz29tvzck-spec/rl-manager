@@ -1,21 +1,21 @@
 // World: builds all competitions from DATA, and advances seasons.
-import * as UNI from './universe.js?v=20261222112245';
-import { CONFIG } from './config.js?v=20261222112245';
-import * as STAFF from './staff.js?v=20261222112245';
-import { rng } from './rng.js?v=20261222112245';
-import { OVERSEAS } from './data/overseas.js?v=20261222112245';
-import { MOVES } from './data/moves.js?v=20261222112245';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222112245';
-import { developPlayer, retires } from './dev.js?v=20261222112245';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld, marketWage } from './club.js?v=20261222112245';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222112245';
-import { offSeason } from './market.js?v=20261222112245';
-import * as XP from './expansion.js?v=20261222112245';
-import { NRL } from './data/nrl.js?v=20261222112245';
-import { NRLW } from './data/nrlw.js?v=20261222112245';
-import { SL } from './data/sl.js?v=20261222112245';
-import { CH } from './data/ch.js?v=20261222112245';
-import { NSWC, QCUP } from './data/cups.js?v=20261222112245';
+import * as UNI from './universe.js?v=20261222113059';
+import { CONFIG } from './config.js?v=20261222113059';
+import * as STAFF from './staff.js?v=20261222113059';
+import { rng } from './rng.js?v=20261222113059';
+import { OVERSEAS } from './data/overseas.js?v=20261222113059';
+import { MOVES } from './data/moves.js?v=20261222113059';
+import { parseLine, fillSquad, genPlayer, rollPA, rateAt, resetIds } from './gen.js?v=20261222113059';
+import { developPlayer, retires } from './dev.js?v=20261222113059';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld, marketWage } from './club.js?v=20261222113059';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222113059';
+import { offSeason } from './market.js?v=20261222113059';
+import * as XP from './expansion.js?v=20261222113059';
+import { NRL } from './data/nrl.js?v=20261222113059';
+import { NRLW } from './data/nrlw.js?v=20261222113059';
+import { SL } from './data/sl.js?v=20261222113059';
+import { CH } from './data/ch.js?v=20261222113059';
+import { NSWC, QCUP } from './data/cups.js?v=20261222113059';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -69,7 +69,7 @@ function squeeze(w) {
   for (const [cid, k] of Object.entries(CONFIG.season.squeeze || {})) {
     const comp = w.comps.find(c => c.id === cid); if (!comp || !k) continue;
     const sq = id => Object.values(w.players).filter(p => p.contract.clubId === id);
-    const st = id => { const t = sq(id).map(p => overall(p.attr, p.pos[0])).sort((a, b) => b - a).slice(0, 17); return t.reduce((a, b) => a + b, 0) / (t.length || 1); };
+    const st = id => { const t = sq(id).map(p => rateAt(p, p.pos[0])).sort((a, b) => b - a).slice(0, 17); return t.reduce((a, b) => a + b, 0) / (t.length || 1); };
     const S = Object.fromEntries(comp.clubs.map(id => [id, st(id)])), mean = Object.values(S).reduce((a, b) => a + b, 0) / comp.clubs.length;
     for (const id of comp.clubs) {
       const d = (mean - S[id]) * k;
@@ -98,7 +98,7 @@ function squadFor(w, comp, c, cr) {
     // Squads over the top-squad limit: the youngest, lowest-rated extras go on development deals (reserve grade in the UK).
     const top = [...real, ...fill].filter(p => p.contract.grade === 'top30');
     const extra = sz.dev || g === 'F' ? 'dev' : 'cup';
-    if (top.length > sz.top) top.sort((a, b) => (overall(b.attr, b.pos[0]) + b.age * 0.1) - (overall(a.attr, a.pos[0]) + a.age * 0.1)).slice(sz.top).forEach(p => { p.contract.grade = extra; });
+    if (top.length > sz.top) top.sort((a, b) => (rateAt(b, b.pos[0]) + b.age * 0.1) - (rateAt(a, a.pos[0]) + a.age * 0.1)).slice(sz.top).forEach(p => { p.contract.grade = extra; });
     // NRLW lists arrive as one-year deals; spread them so the whole competition isn't off contract at once.
     // Where many confirmed deals already end this season, the unknown ones run longer.
     const due = real.filter(p => p.contract.sure && p.contract.ends <= w.season).length;
@@ -126,7 +126,7 @@ export function addMissingSquads(w) {
 }
 
 export const squadOf = (w, clubId) => Object.values(w.players).filter(p => p.contract.clubId === clubId);
-export const rating = p => overall(p.attr, p.pos[0]);
+export const rating = p => rateAt(p, p.pos[0]);
 
 // One off-season: develop, retire, junior intake, squad trims, contract roll-over.
 export function advanceYear(w) {

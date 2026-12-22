@@ -1,51 +1,51 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222112245';
-import { buildWorld } from './world.js?v=20261222112245';
-import { resetIds } from './gen.js?v=20261222112245';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222112245';
-import * as UNI from './universe.js?v=20261222112245';
-import * as VO from './voices.js?v=20261222112245';
-import * as STORY from './stories.js?v=20261222112245';
-import * as SU from './storyui.js?v=20261222112245';
-import * as DL from './deals.js?v=20261222112245';
-import * as DU from './dealui.js?v=20261222112245';
-import * as LE from './leaders.js?v=20261222112245';
-import * as LDU from './leadui.js?v=20261222112245';
-import * as SV from './save.js?v=20261222112245';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222112245';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222112245';
-import * as LOOP from './loop.js?v=20261222112245';
-import * as MK from './market.js?v=20261222112245';
-import * as CR from './career.js?v=20261222112245';
-import * as MU from './matchui.js?v=20261222112245';
-import * as HL from './replay.js?v=20261222112245';
-import * as SND from './sound.js?v=20261222112245';
-import * as HK from './hooks.js?v=20261222112245';
-import * as SC from './scout.js?v=20261222112245';
-import * as REP from './rep.js?v=20261222112245';
-import * as PLAN from './plan.js?v=20261222112245';
-import * as LU from './lifeui.js?v=20261222112245';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222112245';
-import * as PLE from './people.js?v=20261222112245';
-import * as MED from './medical.js?v=20261222112245';
-import * as XP from './expansion.js?v=20261222112245';
-import * as JOBS from './jobs.js?v=20261222112245';
-import * as WORKS from './works.js?v=20261222112245';
-import * as STAFF from './staff.js?v=20261222112245';
-import * as DG from './delegate.js?v=20261222112245';
-import * as PR from './press.js?v=20261222112245';
-import * as SS from './simstop.js?v=20261222112245';
-import * as IMP from './impact.js?v=20261222112245';
-import * as MG from './mentors.js?v=20261222112245';
-import * as MGU from './mentorui.js?v=20261222112245';
-import * as PT from './positions.js?v=20261222112245';
-import * as PTU from './posui.js?v=20261222112245';
-import * as IMU from './impactui.js?v=20261222112245';
-import * as DOF from './director.js?v=20261222112245';
-import * as DOFU from './directorui.js?v=20261222112245';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222112245';
-import * as MEDIA from './media.js?v=20261222112245';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222112245';
+import { CONFIG, LABEL } from './config.js?v=20261222113059';
+import { buildWorld } from './world.js?v=20261222113059';
+import { resetIds } from './gen.js?v=20261222113059';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222113059';
+import * as UNI from './universe.js?v=20261222113059';
+import * as VO from './voices.js?v=20261222113059';
+import * as STORY from './stories.js?v=20261222113059';
+import * as SU from './storyui.js?v=20261222113059';
+import * as DL from './deals.js?v=20261222113059';
+import * as DU from './dealui.js?v=20261222113059';
+import * as LE from './leaders.js?v=20261222113059';
+import * as LDU from './leadui.js?v=20261222113059';
+import * as SV from './save.js?v=20261222113059';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222113059';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222113059';
+import * as LOOP from './loop.js?v=20261222113059';
+import * as MK from './market.js?v=20261222113059';
+import * as CR from './career.js?v=20261222113059';
+import * as MU from './matchui.js?v=20261222113059';
+import * as HL from './replay.js?v=20261222113059';
+import * as SND from './sound.js?v=20261222113059';
+import * as HK from './hooks.js?v=20261222113059';
+import * as SC from './scout.js?v=20261222113059';
+import * as REP from './rep.js?v=20261222113059';
+import * as PLAN from './plan.js?v=20261222113059';
+import * as LU from './lifeui.js?v=20261222113059';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222113059';
+import * as PLE from './people.js?v=20261222113059';
+import * as MED from './medical.js?v=20261222113059';
+import * as XP from './expansion.js?v=20261222113059';
+import * as JOBS from './jobs.js?v=20261222113059';
+import * as WORKS from './works.js?v=20261222113059';
+import * as STAFF from './staff.js?v=20261222113059';
+import * as DG from './delegate.js?v=20261222113059';
+import * as PR from './press.js?v=20261222113059';
+import * as SS from './simstop.js?v=20261222113059';
+import * as IMP from './impact.js?v=20261222113059';
+import * as MG from './mentors.js?v=20261222113059';
+import * as MGU from './mentorui.js?v=20261222113059';
+import * as PT from './positions.js?v=20261222113059';
+import * as PTU from './posui.js?v=20261222113059';
+import * as IMU from './impactui.js?v=20261222113059';
+import * as DOF from './director.js?v=20261222113059';
+import * as DOFU from './directorui.js?v=20261222113059';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222113059';
+import * as MEDIA from './media.js?v=20261222113059';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222113059';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,7 +128,7 @@ function table(players, cols, opts = {}) {
   const list = [...players].sort((a, b) => { const x = get(a), y = get(b); return (x > y ? 1 : x < y ? -1 : 0) * d; });
   const th = c => `<th class="${cols[c][2] ? 'num' : ''}" aria-sort="${k === c ? (d > 0 ? 'ascending' : 'descending') : 'none'}"><button data-sort="${c}" aria-label="Sort by ${({ Fit: 'fitness', Mor: 'morale', Rtg: 'rating' })[cols[c][0]] || cols[c][0].toLowerCase()}">${cols[c][0]}${k === c ? (d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
   const td = (c, p) => c === 'name'
-    ? `<td><b>${esc(p.name)}</b>${tags(p)}<br><span class="sub">${esc(p.pos.join('/'))} · ${p.age}${opts.club ? ' · ' + esc(W.clubs[p.contract.clubId]?.short || '') : ''}</span></td>`
+    ? `<td><b>${esc(p.name)}</b>${tags(p)}<br><span class="sub">${esc(p.contract.clubId === W.userClub ? PTU.held(p) : p.pos.join('/'))} · ${p.age}${opts.club ? ' · ' + esc(W.clubs[p.contract.clubId]?.short || '') : ''}</span></td>`
     : `<td class="${cols[c][2] ? 'num' : ''}">${cols[c][3] ? cols[c][3](p) : esc(cols[c][1](p))}</td>`;
   if (!list.length) return `<p class="empty">${opts.empty || 'No players match.'}</p>`;
   return `<table><thead><tr>${Object.keys(cols).map(th).join('')}</tr></thead><tbody>${list.map(p => `<tr class="tap" data-player="${p.id}" tabindex="0">${Object.keys(cols).map(c => td(c, p)).join('')}</tr>`).join('')}</tbody></table>`;
@@ -422,7 +422,7 @@ function viewTeam() {
   <p class="sub">${legsLine(c)}</p>
   <ol class="sheetlist">${c.sheet.map((id, i) => {
     const p = W.players[id];
-    return `${i === 13 ? `<li class="gap">Bench <span class="sub">${bn.use < bn.named ? `${bn.use} of these ${bn.named} can be used, ${bn.ic} interchanges` : `${bn.ic} interchanges`}</span></li>` : i === nd ? '<li class="gap">Reserves</li>' : ''}<li><button data-slot="${i}"><span class="no">${i + 1}</span><span class="grow"><span class="sub">${label(i)}</span><b>${p ? esc(p.name) : 'Choose a player'}</b>${p ? status(p) + legs(p) : ''}</span>${p ? `<span class="big">${r1(suit(p, SLOTS[i]))}</span>` : ''}</button></li>`;
+    return `${i === 13 ? `<li class="gap">Bench <span class="sub">${bn.use < bn.named ? `${bn.use} of these ${bn.named} can be used, ${bn.ic} interchanges` : `${bn.ic} interchanges`}</span></li>` : i === nd ? '<li class="gap">Reserves</li>' : ''}<li><button data-slot="${i}"><span class="no">${i + 1}</span><span class="grow"><span class="sub">${label(i)}</span><b>${p ? esc(p.name) : 'Choose a player'}</b>${p ? (p.pos.includes(SLOTS[i]) || i > 12 ? '' : `<span class="tag">${PT.done(p, SLOTS[i]) ? `Learning, ${Math.round(PT.done(p, SLOTS[i]) * 100)}%` : 'Out of position'}</span>`) + status(p) + legs(p) : ''}</span>${p ? `<span class="big">${r1(suit(p, SLOTS[i]))}</span>` : ''}</button></li>`;
   }).join('')}</ol>`;
 }
 
@@ -934,7 +934,7 @@ function slotSheet(i) {
   const c = club(), pos = SLOTS[i], cur = c.sheet[i];
   const sq = squadOf(W, c.id).map(p => [p, suit(p, pos)]).sort((a, b) => (available(b[0]) - available(a[0])) || b[1] - a[1]);
   return `<div class="pc"><h1>${i + 1}. ${i < 13 ? POSN[pos] : i < daySize(c) ? 'Interchange' : 'Reserve'}</h1><p class="sub">Rated for this spot. Picking someone already named swaps the two.</p>
-  <ul class="pick">${sq.map(([p, v]) => { const at = c.sheet.indexOf(p.id); return `<li><button data-choose="${p.id}" ${p.id === cur ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(p.pos.join('/'))}${at >= 0 ? ` · named at ${at + 1}` : ''}</span>${status(p)}${legs(p, true)}</span><span class="big">${r1(v)}</span></button></li>`; }).join('')}</ul></div>`;
+  <ul class="pick">${sq.map(([p, v]) => { const at = c.sheet.indexOf(p.id); return `<li><button data-choose="${p.id}" ${p.id === cur ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(PTU.held(p))}${at >= 0 ? ` · named at ${at + 1}` : ''}</span>${status(p)}${legs(p, true)}</span><span class="big">${r1(v)}</span></button></li>`; }).join('')}</ul></div>`;
 }
 const confirmSheet = () => `<div class="pc"><h1>${esc(O.title)}</h1><p>${esc(O.body)}</p><div class="actions"><button class="btn ${O.danger ? 'danger' : ''}" data-act="confirm">${esc(O.okLabel)}</button><button class="btn alt" data-close="1">Cancel</button></div></div>`;
 // A backup counts once it has left the game: shared, downloaded or copied.
