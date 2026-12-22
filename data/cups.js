@@ -34,20 +34,20 @@ export const QCUP = {
 
 ` },
 { id: 'QC-NP', name: "Northern Pride", short: "Pride", region: 'QLD', colours: ['#1d428a', '#f2c230'], ground: "Barlow Park", rep: 10, players: `
-Kieran Rush|SR|24|AUS|9|10||2028
+Kieran Rush|SR|24|AUS|9|10||2028|177|86
 Ellis Gillam|SR|26|ENG|9|9||2028
 ` },
 { id: 'QC-SC', name: "Sunshine Coast Falcons", short: "Falcons", region: 'QLD', colours: ['#002b5c', '#f2c230'], ground: "Sunshine Coast Stadium", rep: 10, players: `
 
 ` },
 { id: 'QC-BT', name: "Brisbane Tigers", short: "Tigers", region: 'QLD', colours: ['#f78f1e', '#111111'], ground: "Totally Workwear Park", rep: 10, players: `
-Daejarn Asi|FE|29|NZL|11|11||2028
+Daejarn Asi|FE|26|NZL|11|11||2028|186|97
 ` },
 { id: 'QC-PNG', name: "PNG Hunters", short: "Hunters", region: 'PNG', colours: ['#c8102e', '#f2c230'], ground: "Santos National Football Stadium", rep: 10, players: `
-Gairo Voro|WG|27|PNG|10|10|PACE|2028
-Alex Max|CE|28|PNG|9|9||2028
-Epel Kapinias|SR|29|PNG|9|9||2028
-Robert Mathias|CE|27|PNG|9|9||2028
+Gairo Voro|WG|23|PNG|10|10|PACE|2028|184|87
+Alex Max|CE|25|PNG|9|9||2028|178|95
+Epel Kapinias|SR|29|PNG|9|9||2028|186|106
+Robert Mathias|CE|23|PNG|9|9||2028|184|107
 ` },
 { id: 'QC-IPS', name: "Ipswich Jets", short: "Jets", region: 'QLD', colours: ['#f78f1e', '#1d3d8f'], ground: "North Ipswich Reserve", rep: 10, players: `
 

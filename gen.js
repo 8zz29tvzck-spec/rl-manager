@@ -1,6 +1,6 @@
 // Player generation: expands roster lines, makes fillers and regens.
-import { CONFIG, ATTRS } from './config.js?v=20261222060550';
-import { NAMES, NATION_MIX } from './data/names.js?v=20261222060550';
+import { CONFIG, ATTRS } from './config.js?v=20261222061659';
+import { NAMES, NATION_MIX } from './data/names.js?v=20261222061659';
 
 const C = CONFIG;
 const clamp = (v, lo = C.attrMin, hi = C.attrMax) => Math.max(lo, Math.min(hi, v));
@@ -68,17 +68,21 @@ function basePlayer(o) {
   };
 }
 
-// "Name|Pos/Pos2|Age|Nat|CA|PA|Tags|End"
+// "Name|Pos/Pos2|Age|Nat|CA|PA|Tags|End", then optional checked facts: "|Height|Weight|c" (c = contract year confirmed).
 export function parseLine(r, line, clubId, gender) {
-  const [name, pos, age, nat, ca, pa, tags, end] = line.split('|').map(s => s.trim());
+  const [name, pos, age, nat, ca, pa, tags, end, cm, kg, sure] = line.split('|').map(s => s.trim());
   const posList = pos.split('/');
   const tg = tags ? tags.split(',').filter(Boolean) : [];
   const n = nat === 'IND' ? 'AUS' : nat;
-  return basePlayer({
+  const p = basePlayer({
     name, nat: n, gender, age: +age, pos: posList, tags: tg, real: true,
     attr: makeAttrs(r, posList[0], +ca, tg, gender), pa: Math.max(+pa, +ca),
     body: body(r, posList[0], gender), clubId, ends: +end, grade: tg.includes('DEV') ? 'dev' : tg.includes('CUP') ? 'cup' : 'top30',
   });
+  if (+cm) p.heightCm = +cm;
+  if (+kg) p.weightKg = +kg;
+  if (sure === 'c') p.contract.sure = true; // only used while a new career is set up, and not saved
+  return p;
 }
 
 // Generated player. kind: 'filler' | 'regen'

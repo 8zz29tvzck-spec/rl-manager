@@ -1,19 +1,19 @@
 // World: builds all competitions from DATA, and advances seasons.
-import * as UNI from './universe.js?v=20261222060550';
-import { CONFIG } from './config.js?v=20261222060550';
-import * as STAFF from './staff.js?v=20261222060550';
-import { rng } from './rng.js?v=20261222060550';
-import { OVERSEAS } from './data/overseas.js?v=20261222060550';
-import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222060550';
-import { developPlayer, retires } from './dev.js?v=20261222060550';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222060550';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222060550';
-import { offSeason } from './market.js?v=20261222060550';
-import { NRL } from './data/nrl.js?v=20261222060550';
-import { NRLW } from './data/nrlw.js?v=20261222060550';
-import { SL } from './data/sl.js?v=20261222060550';
-import { CH } from './data/ch.js?v=20261222060550';
-import { NSWC, QCUP } from './data/cups.js?v=20261222060550';
+import * as UNI from './universe.js?v=20261222061659';
+import { CONFIG } from './config.js?v=20261222061659';
+import * as STAFF from './staff.js?v=20261222061659';
+import { rng } from './rng.js?v=20261222061659';
+import { OVERSEAS } from './data/overseas.js?v=20261222061659';
+import { parseLine, fillSquad, genPlayer, rollPA, overall, resetIds } from './gen.js?v=20261222061659';
+import { developPlayer, retires } from './dev.js?v=20261222061659';
+import { assignWages, initCondition, autoPick, capInfo, bindWorld } from './club.js?v=20261222061659';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261222061659';
+import { offSeason } from './market.js?v=20261222061659';
+import { NRL } from './data/nrl.js?v=20261222061659';
+import { NRLW } from './data/nrlw.js?v=20261222061659';
+import { SL } from './data/sl.js?v=20261222061659';
+import { CH } from './data/ch.js?v=20261222061659';
+import { NSWC, QCUP } from './data/cups.js?v=20261222061659';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -88,7 +88,9 @@ function squadFor(w, comp, c, cr) {
     const extra = sz.dev || g === 'F' ? 'dev' : 'cup';
     if (top.length > sz.top) top.sort((a, b) => (overall(b.attr, b.pos[0]) + b.age * 0.1) - (overall(a.attr, a.pos[0]) + a.age * 0.1)).slice(sz.top).forEach(p => { p.contract.grade = extra; });
     // NRLW lists arrive as one-year deals; spread them so the whole competition isn't off contract at once.
-    if (g === 'F' || fk === 'CH' || fk === 'QC') for (const p of [...real, ...fill]) if (p.contract.ends <= w.season) p.contract.ends = w.season + cr.weighted([[0, 45], [1, 35], [2, 20]]);
+    // Where many confirmed deals already end this season, the unknown ones run longer.
+    const due = real.filter(p => p.contract.sure && p.contract.ends <= w.season).length;
+    if (g === 'F' || fk === 'CH' || fk === 'QC') for (const p of [...real, ...fill]) if (p.contract.ends <= w.season && !p.contract.sure) p.contract.ends = w.season + cr.weighted(due >= 8 ? [[1, 60], [2, 40]] : [[0, 45], [1, 35], [2, 20]]);
     for (const p of [...real, ...fill]) w.players[p.id] = p;
   }
 }

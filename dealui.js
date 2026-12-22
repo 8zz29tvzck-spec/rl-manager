@@ -1,12 +1,12 @@
 // Screens for the transfer market. Pure functions that return markup; app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222060550';
-import { opinions } from './leadui.js?v=20261222060550';
-import * as DL from './deals.js?v=20261222060550';
-import * as SC from './scout.js?v=20261222060550';
-import * as MK from './market.js?v=20261222060550';
-import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222060550';
-import { esc } from './lifeui.js?v=20261222060550';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222060550';
+import { CONFIG } from './config.js?v=20261222061659';
+import { opinions } from './leadui.js?v=20261222061659';
+import * as DL from './deals.js?v=20261222061659';
+import * as SC from './scout.js?v=20261222061659';
+import * as MK from './market.js?v=20261222061659';
+import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222061659';
+import { esc } from './lifeui.js?v=20261222061659';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222061659';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');

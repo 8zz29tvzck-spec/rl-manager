@@ -1,15 +1,15 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261222060550';
-import { rng } from './rng.js?v=20261222060550';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222060550';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222060550';
-import { pers, px, mood } from './pers.js?v=20261222060550';
-import { nameFor } from './gen.js?v=20261222060550';
-import * as CR from './career.js?v=20261222060550';
-import * as UNI from './universe.js?v=20261222060550';
-import * as LE from './leaders.js?v=20261222060550';
+import { CONFIG } from './config.js?v=20261222061659';
+import { rng } from './rng.js?v=20261222061659';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222061659';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222061659';
+import { pers, px, mood } from './pers.js?v=20261222061659';
+import { nameFor } from './gen.js?v=20261222061659';
+import * as CR from './career.js?v=20261222061659';
+import * as UNI from './universe.js?v=20261222061659';
+import * as LE from './leaders.js?v=20261222061659';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -257,12 +257,13 @@ function spawn(w, news, media) {
 // Opening day: every deal in its final year is now fair game.
 // Clubs never let a whole squad run into its last year at once. Leaves about ten a club, the rest get longer deals.
 // At the start of a career this also spreads out squad-list contracts that are only known to run past this season.
-function tieDown(w, ends, clubs, r) {
+function tieDown(w, ends, clubs, r, first) {
   const out = [];
   for (const id of clubs) {
     const L = squadOf(w, id).filter(p => p.contract.ends === ends && p.contract.grade === 'top30' && !p.next && real(p));
     let over = L.length - r.int(8, 11);
-    while (over-- > 0) { const p = r.weighted(L.map(p => [p, (rating(p) >= 14 ? 1.5 : 1) * (p.age >= 32 ? 0.5 : 1)])); L.splice(L.indexOf(p), 1); p.contract.ends += r.weighted([[1, 5], [2, 4], [3, p.age <= 27 ? 2 : 0]]); out.push(p); }
+    const est = first ? L.filter(p => !p.contract.sure) : L; // confirmed end years stay as they are
+    while (over-- > 0 && est.length) { const p = r.weighted(est.map(p => [p, (rating(p) >= 14 ? 1.5 : 1) * (p.age >= 32 ? 0.5 : 1)])); est.splice(est.indexOf(p), 1); p.contract.ends += r.weighted([[1, 5], [2, 4], [3, p.age <= 27 ? 2 : 0]]); out.push(p); }
   }
   return out.sort((a, b) => rating(b) - rating(a));
 }
@@ -270,7 +271,7 @@ export function openMarket(w, first) {
   const M = ensure(w), uc = w.clubs[w.userClub], r = rng(`${w.seed}|openday|${w.season}`), caps = capNextAll(w), news = [], media = [];
   M.dead = M.dead.filter(d => d.ends >= w.season); M.tr = []; M.block = M.block.filter(id => w.players[id]?.contract.clubId === uc.id); M.wars = M.wars.filter(x => { const p = w.players[x.pid]; if (p) p.offer = null; return false; });
   const comp = w.comps.find(c => c.id === uc.comp), senior = Object.values(w.clubs).filter(c => !c.parent).map(c => c.id);
-  if (first) tieDown(w, w.season + 1, senior, r.fork('spread'));
+  if (first) tieDown(w, w.season + 1, senior, r.fork('spread'), true);
   else { const T = tieDown(w, w.season, senior.filter(id => id !== uc.id), r.fork('tie')).filter(p => w.clubs[p.contract.clubId].comp === comp.id); if (T.length) news.push(`Rival clubs rushed to beat the date. ${T.slice(0, 3).map(p => `${p.name} (${w.clubs[p.contract.clubId].short}, to ${p.contract.ends})`).join(', ')}${T.length > 3 ? ` and ${T.length - 3} others` : ''} signed longer deals.`); }
   const free = comp.clubs.flatMap(id => squadOf(w, id)).filter(p => offContract(w, p) && real(p) && p.contract.grade === 'top30').sort((a, b) => rating(b) - rating(a));
   // some clubs tied up their own before the date

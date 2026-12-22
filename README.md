@@ -40,7 +40,9 @@ Under More > Backroom staff you choose who decides on injuries, late team change
 
 **Scandals and Mad Monday.** `scandals.js`. Real players only get harmless mischief. Anything more serious lands on invented people, and assaults and abuse are left out.
 
-Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages, contract lengths, heights, weights and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
+Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
+
+Birth dates, heights, weights and contract end years were checked online on 22 December 2026 where a source could be found, and are estimates otherwise. The findings are in `tools/facts_2027.txt`. To change one, edit that file and run `python3 tools/apply_facts.py`.
 
 ## Running it
 
