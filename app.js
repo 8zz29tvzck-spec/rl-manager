@@ -1,43 +1,47 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222101030';
-import { buildWorld } from './world.js?v=20261222101030';
-import { resetIds } from './gen.js?v=20261222101030';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222101030';
-import * as UNI from './universe.js?v=20261222101030';
-import * as VO from './voices.js?v=20261222101030';
-import * as STORY from './stories.js?v=20261222101030';
-import * as SU from './storyui.js?v=20261222101030';
-import * as DL from './deals.js?v=20261222101030';
-import * as DU from './dealui.js?v=20261222101030';
-import * as LE from './leaders.js?v=20261222101030';
-import * as LDU from './leadui.js?v=20261222101030';
-import * as SV from './save.js?v=20261222101030';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222101030';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222101030';
-import * as LOOP from './loop.js?v=20261222101030';
-import * as MK from './market.js?v=20261222101030';
-import * as CR from './career.js?v=20261222101030';
-import * as MU from './matchui.js?v=20261222101030';
-import * as HL from './replay.js?v=20261222101030';
-import * as SND from './sound.js?v=20261222101030';
-import * as HK from './hooks.js?v=20261222101030';
-import * as SC from './scout.js?v=20261222101030';
-import * as REP from './rep.js?v=20261222101030';
-import * as PLAN from './plan.js?v=20261222101030';
-import * as LU from './lifeui.js?v=20261222101030';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222101030';
-import * as PLE from './people.js?v=20261222101030';
-import * as MED from './medical.js?v=20261222101030';
-import * as XP from './expansion.js?v=20261222101030';
-import * as JOBS from './jobs.js?v=20261222101030';
-import * as WORKS from './works.js?v=20261222101030';
-import * as STAFF from './staff.js?v=20261222101030';
-import * as DG from './delegate.js?v=20261222101030';
-import * as DOF from './director.js?v=20261222101030';
-import * as DOFU from './directorui.js?v=20261222101030';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222101030';
-import * as MEDIA from './media.js?v=20261222101030';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222101030';
+import { CONFIG, LABEL } from './config.js?v=20261222104251';
+import { buildWorld } from './world.js?v=20261222104251';
+import { resetIds } from './gen.js?v=20261222104251';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222104251';
+import * as UNI from './universe.js?v=20261222104251';
+import * as VO from './voices.js?v=20261222104251';
+import * as STORY from './stories.js?v=20261222104251';
+import * as SU from './storyui.js?v=20261222104251';
+import * as DL from './deals.js?v=20261222104251';
+import * as DU from './dealui.js?v=20261222104251';
+import * as LE from './leaders.js?v=20261222104251';
+import * as LDU from './leadui.js?v=20261222104251';
+import * as SV from './save.js?v=20261222104251';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222104251';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222104251';
+import * as LOOP from './loop.js?v=20261222104251';
+import * as MK from './market.js?v=20261222104251';
+import * as CR from './career.js?v=20261222104251';
+import * as MU from './matchui.js?v=20261222104251';
+import * as HL from './replay.js?v=20261222104251';
+import * as SND from './sound.js?v=20261222104251';
+import * as HK from './hooks.js?v=20261222104251';
+import * as SC from './scout.js?v=20261222104251';
+import * as REP from './rep.js?v=20261222104251';
+import * as PLAN from './plan.js?v=20261222104251';
+import * as LU from './lifeui.js?v=20261222104251';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222104251';
+import * as PLE from './people.js?v=20261222104251';
+import * as MED from './medical.js?v=20261222104251';
+import * as XP from './expansion.js?v=20261222104251';
+import * as JOBS from './jobs.js?v=20261222104251';
+import * as WORKS from './works.js?v=20261222104251';
+import * as STAFF from './staff.js?v=20261222104251';
+import * as DG from './delegate.js?v=20261222104251';
+import * as PR from './press.js?v=20261222104251';
+import * as SS from './simstop.js?v=20261222104251';
+import * as IMP from './impact.js?v=20261222104251';
+import * as IMU from './impactui.js?v=20261222104251';
+import * as DOF from './director.js?v=20261222104251';
+import * as DOFU from './directorui.js?v=20261222104251';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222104251';
+import * as MEDIA from './media.js?v=20261222104251';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222104251';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -302,7 +306,7 @@ function viewSquad() {
   if (S.squadView === 'contracts') return squadHead() + viewClub();
   if (S.squadView === 'academy') return squadHead() + viewAcademy();
   if (S.squadView === 'leaders') return squadHead() + LDU.leadersView(W);
-  if (S.squadView === 'mood') return squadHead() + LU.moodView(W);
+  if (S.squadView === 'mood') return squadHead() + LU.moodView(W, IMU.list(W, IMP.recent(W)));
   let sq = squadOf(W, W.userClub);
   const f = S.filter;
   if (f === 'backs') sq = sq.filter(p => BACKS.includes(p.pos[0]));
@@ -567,7 +571,9 @@ function simTargets() {
 function simSheet() {
   const c = club(), cr = Math.max(0, compRound(W, c.comp)), last = CONFIG.season.rounds[c.comp];
   const rounds = []; for (let k = Math.max(cr + 1, 2); k <= last; k++) rounds.push(k);
-  return `<div class="pc"><h1>Sim ahead</h1><p class="sub">Your matches are played as quick results with your current team and tactics. The sim stops early if a decision needs you, a rival bids for one of your players, a club offers you a job, or the board acts.</p>
+  return `<div class="pc"><h1>Sim ahead</h1><p class="sub">Your matches are played as quick results with your current team and tactics. </p>
+  <h2>Stop for</h2><div class="seg" role="group" aria-label="Stop for">${SS.MODES.map(([k, l]) => `<button data-simmode="${k}" aria-pressed="${SS.mode(W) === k}">${l}</button>`).join('')}</div><p class="sub">${SS.MODES.find(x => x[0] === SS.mode(W))[2]} ${SS.mode(W) === 'all' ? '' : 'Other decisions wait in your inbox and take their default after two games. You get a list at the end.'}</p>
+  <h2>Also stop when</h2>
   <div class="chips" role="group" aria-label="Also stop when">${[['derby', 'A derby is next'], ['back', 'A key player is back from injury'], ['scout', 'A scout report is ready'], ['youth', 'A young player improves'], ['milestone', 'A milestone game is next']].map(([k, l]) => `<button data-hook="${k}" aria-pressed="${HK.simStops(W)[k]}">${l}</button>`).join('')}</div>
   <ul class="pick">${simTargets().map(([k, n, t]) => `<li><button data-simgo="${k}"><span class="grow"><b>${esc(n)}</b><span class="sub">${esc(t)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
   ${W.phase !== 'finals' && rounds.length ? `<h2 class="h2pad">Or stop before a round</h2><div class="chips roundchips" role="group" aria-label="Round">${rounds.map(k => `<button data-simgo="r${k}">${k}</button>`).join('')}</div>` : ''}
@@ -596,7 +602,7 @@ async function simAhead(k) {
     : k === 'post' ? W.phase === 'post'
     : k[0] === 'g' ? W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && W.round >= +k.slice(1))
     : W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && compRound(W, comp) >= rN);
-  const bids = new Set(squadOf(W, c0).filter(p => p.offer).map(p => p.id)), out = [], trs = new Set(DL.ensure(W).tr.map(o => o.id)), asked = new Set(DOF.ensure(W).ask.map(x => x.pid)); let why = '', weeks = 0;
+  const mk = SS.mark(W), before = IMP.snap(W), out = []; let why = '', weeks = 0;
   const hurt = new Set(squadOf(W, c0).filter(p => p.injury).map(p => p.id));
   let weekNews = [];
   SIM = { stop: false }; O = { kind: 'simming' }; render();
@@ -628,7 +634,7 @@ async function simAhead(k) {
     }
     const jw = JOBS.weekly(W); jw.news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
     DG.run(W);
-    if (jw.offer) { why = 'A club has offered you a job.'; break; }
+    why = SS.check(W, mk, { job: !!jw.offer, hidden: e => !waiting().includes(e) }); if (why) break;
     const stops = HK.simStops(W), healed = squadOf(W, c0).find(p => hurt.has(p.id) && !p.injury);
     if (stops.back && healed) { why = `${healed.name} is back from injury.`; break; }
     if (stops.youth && weekNews.some(n => /Training has lifted/.test(n))) { why = 'A young player has improved.'; break; }
@@ -636,14 +642,10 @@ async function simAhead(k) {
     if (stops.milestone && HK.comingUp(W).some(x => /is set to play (his|her) /.test(x))) { why = 'A milestone game is next.'; break; }
     const nf = W.phase === 'season' ? userFixture(W) : null;
     if (stops.derby && nf && HK.fixtureTag(W, nf)?.tag === 'Derby') { why = 'A derby is next.'; break; }
-    if (waiting().length) { why = 'A decision is waiting for you on Home.'; break; }
-    if (DOF.ensure(W).ask.some(x => !asked.has(x.pid))) { why = `${DOF.who(W).name} needs your sign-off on a contract.`; break; }
-    const bid = squadOf(W, c0).find(p => p.offer && !bids.has(p.id) && !DOF.handles(W, p)); if (bid) { why = `${W.clubs[bid.offer.clubId].name} are bidding for ${bid.name}.`; break; }
-    const tro = W.mk.tr.find(o => !trs.has(o.id)); if (tro) { why = `${W.clubs[tro.from].name} have a trade offer for you.`; break; }
   }
   } finally { SIM = null; O = null; }
   persist();
-  O = W.sacked ? { kind: 'sacked' } : { kind: 'simres', out, why, weeks };
+  O = W.sacked ? { kind: 'sacked' } : { kind: 'simres', out, why, weeks, done: mk.out, imp: weeks ? IMP.record(W, `Simmed ${weeks} week${weeks === 1 ? '' : 's'}`, weekLabel(), before) : null };
   render();
 }
 const pause = () => new Promise(r => setTimeout(r, 0));
@@ -656,6 +658,8 @@ function simResSheet() {
   ${why ? `<p class="alert">Stopped early: ${esc(why)}</p>` : ''}
   <p>${out.length ? `Played ${out.length}: won ${w}, drew ${d}, lost ${l}.` : 'No matches for your side in that time.'}${inSeason ? ` You're ${ord(ladderPos(W.userClub))} ${where(W.userClub)}.` : ''}</p>
   ${out.length ? `<ul class="results">${out.slice(-12).map(x => `<li class="${x.f > x.a ? 'me' : ''}"><span>${esc(x.label)}</span><b>${x.f}–${x.a}</b><span class="ra">${x.home ? 'v' : '@'} ${esc(W.clubs[x.opp].short)}</span></li>`).join('')}</ul>` : ''}
+  ${O.done?.length ? `<details class="fold" ${O.done.length < 5 ? 'open' : ''}><summary><span class="grow"><b>Settled without you</b><span class="sub">${O.done.length} decision${O.done.length === 1 ? '' : 's'} took the default</span></span><i aria-hidden="true"></i></summary><ul class="news">${O.done.map(d => `<li><b>${esc(d.title)}</b><span class="sub">${esc(d.text)}</span></li>`).join('')}</ul></details>` : ''}
+  ${O.imp ? `<details class="fold"><summary><span class="grow"><b>What changed for your players</b><span class="sub">${esc(IMU.line(O.imp))}</span></span><i aria-hidden="true"></i></summary>${IMU.card(W, O.imp)}</details>` : ''}
   <div class="actions"><button class="btn" data-close="1">Done</button></div></div>`;
 }
 
@@ -951,13 +955,14 @@ function prematchSheet() {
   const issues = sheetIssues(W, W.userClub), t = club().tac || defaultTactics();
   const summary = ['attack', 'kicking', 'defence'].map(g => MU.TAC_UI[g][1][t[g]] + ' ' + MU.TAC_UI[g][0].toLowerCase()).join(' · ');
   return `<div class="pc"><p class="eyebrow">${esc(f.label)}</p><h1>${esc(H.short)} v ${esc(A.short)}</h1><p class="sub">${esc(H.ground)}</p>
+  ${issues.length ? `<div class="alert" role="alert">${issues.map(esc).join('<br>')}${swapOffer(club())}<button class="link" data-act="autopick">Or pick the strongest side again</button></div>` : ''}
+  <div class="actions kickoff"><button class="btn" data-act="playlive" ${issues.length ? 'disabled' : ''}>Play live</button><button class="btn alt" data-act="quick" ${issues.length ? 'disabled' : ''}>Quick play</button></div>
+  <p class="sub">${issues.length ? 'Fix the team sheet before kick-off.' : 'Live: watch, change tactics, make interchanges. Quick: straight to full-time.'}</p>
   <section class="card"><div class="vs">${badge(opp)}<span class="grow"><b>${esc(opp.name)}</b><span class="sub">${f.kind === 'trial' ? 'Trial match · ' : ladderTxt(opp.id)}squad rank ${ord(rankOf(opp.id))}</span></span>${formHtml(opp.id)}</div>${SU.rivalCard(W, opp.id)}
   </section>
   ${LU.reportCard(W, opp.id, f.kind === 'trial' ? null : f, f.kind === 'trial')}
   ${LU.prepCard(W, opp.id, f.kind === 'trial')}
-  ${issues.length ? `<div class="alert" role="alert">${issues.map(esc).join('<br>')}${swapOffer(club())}<button class="link" data-act="autopick">Or pick the strongest side again</button></div>` : `<section class="card"><h2>Your plan</h2><p>${esc(summary)}</p><button class="link" data-act="gotactics">Change tactics</button></section>`}
-  <div class="actions"><button class="btn" data-act="playlive" ${issues.length ? 'disabled' : ''}>Play live</button><button class="btn alt" data-act="quick" ${issues.length ? 'disabled' : ''}>Quick result</button></div>
-  ${issues.length ? '<p class="sub">Fix the team sheet before kick-off.</p>' : '<p class="sub">Live: watch, change tactics, make interchanges. Quick: straight to full-time.</p>'}</div>`;
+  ${issues.length ? '' : `<section class="card"><h2>Your plan</h2><p>${esc(summary)}</p><button class="link" data-act="gotactics">Change tactics</button></section>`}</div>`;
 }
 function trialSheet() {
   const comp = W.comps.find(x => x.id === compOf());
@@ -971,18 +976,21 @@ function roleSheet() {
   const ps = dayIds(W, c.id).filter(Boolean).map(id => W.players[id]).sort((a, b) => key(b) - key(a));
   return `<div class="pc"><h1>${label}</h1><p class="sub">From your match-day side, sorted by ${attrLabel.toLowerCase()}.</p><ul class="pick">${ps.map(p => `<li><button data-rolepick="${p.id}" ${c.tac[k] === p.id ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(p.pos.join('/'))}</span></span><span class="sub">${attrLabel}</span><span class="big">${Math.round(key(p))}</span></button></li>`).join('')}</ul></div>`;
 }
+// What the match and your answers did to the players, folded under the results.
+const impFolds = () => (O.imps || []).map((e, i) => `<details class="fold" ${i ? '' : 'open'}><summary><span class="grow"><b>${e.t === 'Press conference' || / at the press /.test(e.t) ? 'After the press conference' : 'After the match'}</b><span class="sub">${esc(IMU.line(e))}</span></span><i aria-hidden="true"></i></summary>${IMU.card(W, e)}</details>`).join('');
 function roundSheet() {
   const comp = compOf();
   if (O.fw) {
     const F = (W.finals?.[comp] || []).filter(t => t.wk === O.fw);
     return `<div class="pc"><h1>Finals week ${O.fw}</h1>${F.length ? `<ul class="pick results">${F.map(t => `<li class="${t.h === W.userClub || t.a === W.userClub ? 'me' : ''}"><span class="sub ftag">${esc(t.tag)}</span><span class="rh">${esc(W.clubs[t.h].short)}</span><b>${t.res ? `${t.res[0]} – ${t.res[1]}` : 'v'}</b><span class="ra">${esc(W.clubs[t.a].short)}</span>${t.res?.[2] ? '<span class="sub gp">GP</span>' : ''}</li>`).join('')}</ul>` : '<p class="empty">No finals in your competition this week.</p>'}
-    ${O.just && W.phase === 'post' ? '<p>The season is over. Your review is on Home.</p>' : ''}<div class="actions"><button class="btn" data-close="1">Done</button></div></div>`;
+    ${O.just && W.phase === 'post' ? '<p>The season is over. Your review is on Home.</p>' : ''}${impFolds()}<div class="actions"><button class="btn" data-close="1">Done</button></div></div>`;
   }
   const rd = W.fx[comp][O.r - 1] || [];
   const games = rd.filter(g => g[1] !== 'BYE'), byes = rd.filter(g => g[1] === 'BYE').map(g => W.clubs[g[0]].short);
   return `<div class="pc"><h1>Round ${O.r} results</h1>${O.just ? `<p class="sub">You're ${ord(ladderPos(W.userClub))} ${where(W.userClub)}.${W.phase === 'finals' ? ' The regular season is over: finals next.' : ''}</p>${W.uni?.voices?.length && O.voices ? SU.voices(W.uni.voices) : ''}` : ''}
   <ul class="pick results">${games.map(([h, a, res]) => `<li class="${h === W.userClub || a === W.userClub ? 'me' : ''}"><span class="rh">${esc(W.clubs[h].short)}</span><b>${res ? `${res[0]} – ${res[1]}` : 'v'}</b><span class="ra">${esc(W.clubs[a].short)}</span>${res?.[2] ? '<span class="sub gp">GP</span>' : ''}</li>`).join('')}</ul>
   ${byes.length ? `<p class="sub">Bye: ${esc(byes.join(', '))}</p>` : ''}
+  ${impFolds()}
   <div class="actions"><button class="btn" data-close="1">Done</button></div></div>`;
 }
 function assignSheet() {
@@ -998,14 +1006,14 @@ function pickScoutSheet() {
 }
 function pressSheet() {
   const P = O.press;
-  return `<div class="pc"><p class="eyebrow">Press conference</p><h1>“${esc(P.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>${swipeTip(1)}
+  return `<div class="pc"><p class="eyebrow">Press conference${P.by ? ` · ${esc(P.by)}` : ''}</p><h1>“${esc(P.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>${swipeTip(1)}
   <ul class="pick press">${P.a.map(([k, txt, fx]) => `<li><button data-press="${k}"><span class="grow"><b>“${esc(txt)}”</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>
   ${handTo('media', 'data-handpress="1"')}<div class="actions"><button class="btn alt" data-press="skip">Skip the press conference</button></div></div>`;
 }
 function ivSheet() {
   const it = MEDIA.pending(W).find(x => x.id === O.id);
   if (!it) return '<div class="pc"><h1>Interview over</h1><p>That one has passed.</p></div>';
-  return `<div class="pc"><p class="eyebrow">Media · ${esc(it.kind === 'post' ? 'Post-game' : it.kind === 'contract' ? 'Contracts' : 'Club news')}</p><h1>“${esc(it.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>${swipeTip(1)}
+  return `<div class="pc"><p class="eyebrow">Media · ${esc(it.kind === 'post' ? 'Post-game' : it.kind === 'contract' ? 'Contracts' : 'Club news')}${it.by ? ` · ${esc(it.by)}` : ''}</p><h1>“${esc(it.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>${swipeTip(1)}
   <ul class="pick press">${it.a.map(([k, txt, fx]) => `<li><button data-ivans="${k}"><span class="grow"><b>“${esc(txt)}”</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>
   ${handTo('media', `data-handiv="${it.id}"`)}<div class="actions"><button class="btn alt" data-ivans="skip">No comment</button></div></div>`;
 }
@@ -1025,7 +1033,7 @@ function overlay() {
   if (O.kind === 'match') return matchShell();
   if (O.kind === 'prematch') return wrapSheet(prematchSheet());
   if (O.kind === 'event') return wrapSheet(LU.eventSheet(W, PLE.pending(W).find(e => e.id === O.id) || { id: 0, title: 'Nothing to decide', text: 'This one has already been dealt with.', choices: [] }, MINOR, ev => { const d = DG.forEvent(W, ev); return d ? handTo(d, `data-handev="${ev.id}"`) : ''; }));
-  if (O.kind === 'evres') return wrapSheet(LU.resultSheet(O, waiting()[0]));
+  if (O.kind === 'evres') return wrapSheet(LU.resultSheet(O, waiting()[0], IMU.card(W, O.imp)));
   if (O.kind === 'talkto') return wrapSheet(LU.talkSheet(W, W.players[O.id], O));
   if (O.kind === 'training') return wrapSheet(LU.trainSheet(W, O.back?.fix ? (O.back.fix.home === W.userClub ? O.back.fix.away : O.back.fix.home) : nextOpp()));
   if (O.kind === 'trial') return wrapSheet(trialSheet());
@@ -1035,8 +1043,9 @@ function overlay() {
   if (O.kind === 'you') return wrapSheet(SU.youSheet(W, O));
   if (O.kind === 'deal') return wrapSheet(SU.dealSheet(W, O)).replace('<div class="bar"><button data-close="1">‹ Back</button></div>', O.first ? '' : '<div class="bar"><button data-close="1">‹ Back</button></div>');
   if (O.kind === 'leadpick') return wrapSheet(LDU.pickSheet(W, O));
-  if (O.kind === 'leadmeet') return wrapSheet(LDU.meetSheet(W, O));
+  if (O.kind === 'leadmeet') return wrapSheet(LDU.meetSheet(W, O, IMU.card(W, O.imp)));
   if (O.kind === 'race') return wrapSheet(DU.raceSheet(W, O, badge));
+  if (O.kind === 'impact') return wrapSheet(IMU.sheet(W, O.e));
   if (O.kind === 'director') return wrapSheet(DOFU.sheet(W));
   if (O.kind === 'signoff') return wrapSheet(DOFU.askSheet(W, O));
   if (O.kind === 'trade') return wrapSheet(DU.tradeSheet(W, O, badge));
@@ -1158,17 +1167,16 @@ function finishLive() {
     news(`Trial: ${me.name} ${me.score}, ${them.name} ${them.score}.${motm ? ` Best on ground: ${motm}.` : ''}`);
     W.trialWeek = W.week; O = null; toast('Trial done. The squad got a useful hit-out.'); persist(); render(); return;
   }
-  const res = LOOP.recordUser(W, L.fix, m);
+  const [res, gameImp] = IMP.track(W, `${me.name} ${me.score}, ${them.name} ${them.score}`, weekLabel(), () => LOOP.recordUser(W, L.fix, m));
   W.pending = res; // the rest of the week runs after the press conference
   news(`${L.label}: ${me.name} ${me.score}, ${them.name} ${them.score}.${motm ? ` Best on ground: ${motm}.` : ''}`);
   res.news.forEach(news);
-  const ids = dayIds(W).filter(Boolean);
-  O = { kind: 'press', press: CR.pressQuestion(W, res), res, ctx: { ids, ratings: res.ratings, won: res.for > res.against } };
-  if (DG.isOn(W, 'media')) { DG.press(W, O.press, O.ctx); return doWeek(res); }
+  O = { kind: 'press', press: PR.question(W, res), res, imps: [gameImp] };
+  if (DG.isOn(W, 'media')) return doWeek(res, [DG.press(W, O.press)?.imp, gameImp]);
   persist(); render();
 }
 // Finish the week: everyone else plays, then results.
-function doWeek(res) {
+function doWeek(res, imps) {
   const fin = W.phase === 'finals', played = fin ? W.fweek : compRound(W, compOf());
   W.pending = null;
   const r = LOOP.week(W, res);
@@ -1176,6 +1184,7 @@ function doWeek(res) {
   JOBS.weekly(W).news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
   if (r.sacked) W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` };
   O = fin ? { kind: 'round', fw: played, just: true } : { kind: 'round', r: played, just: true, voices: !!res };
+  O.imps = (imps || []).filter(Boolean);
   if (W.sacked) O = { kind: 'sacked' };
   persist(); render();
 }
@@ -1407,7 +1416,7 @@ document.addEventListener('click', e => {
   else if (d.watch) { const k = LM?.hist.find(x => x.i === +d.watch); if (k) showClips([k]); return; }
   else if (d.subon) { const off = O.subOff; if (!off) return; input(LM, { type: 'sub', side: usSide(), off, on: d.subon }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; O.subOff = null; toast(`${W.players[d.subon].name} is on.`); persist(); updateMatch(true); return; }
   else if (d.event) O = { kind: 'event', id: +d.event };
-  else if (d.evc) { const [id, idx] = d.evc.split(':').map(Number), ev = PLE.pending(W).find(e => e.id === id), r = PLE.resolve(W, id, idx); if (ev) MEDIA.afterEvent(W, ev, idx); r.news.forEach(news); O = { kind: 'evres', text: r.text }; persist(); }
+  else if (d.evc) { const [id, idx] = d.evc.split(':').map(Number), ev = PLE.pending(W).find(e => e.id === id), [r, imp] = IMP.track(W, ev?.title || 'Decision', weekLabel(), () => PLE.resolve(W, id, idx)); if (ev) MEDIA.afterEvent(W, ev, idx); r.news.forEach(news); O = { kind: 'evres', text: r.text, imp }; persist(); }
   else if (d.talkto) O = { kind: 'talkto', id: d.talkto, back: O?.kind === 'player' ? O : null };
   else if (d.dotalk) { const r = PLE.talk(W, W.players[O.id], d.dotalk); O.msg = r.msg; O.ok = r.ok; if (r.ok) news(`${W.players[O.id].name}: ${r.msg}`); persist(); }
   else if (d.train) { const [k, v] = d.train.split(':'); PLAN.setTraining(W, k, v); persist(); }
@@ -1420,7 +1429,7 @@ document.addEventListener('click', e => {
   else if (d.role) O = { kind: 'role', role: d.role };
   else if (d.leadpick) O = { kind: 'leadpick', slot: /^\d$/.test(d.leadpick) ? +d.leadpick : d.leadpick };
   else if (d.leadset) { const t = LE.choose(W, O.slot, d.leadset); O = null; if (t) toast(t); persist(); }
-  else if (d.leadagenda) { O.msg = LE.meet(W, d.leadagenda); persist(); }
+  else if (d.leadagenda) { [O.msg, O.imp] = IMP.track(W, 'Leaders meeting', weekLabel(), () => LE.meet(W, d.leadagenda)); persist(); }
   else if (d.leadcall) { O.msg = LE.call(W, W.players[d.leadcall]); O.ok = true; persist(); }
   else if (d.rolepick) { club().tac[O.role] = d.rolepick; O = null; persist(); }
   else if (d.opp) { O = { kind: 'prematch', fix: { kind: 'trial', home: W.userClub, away: d.opp, label: `Pre-season trial` } }; }
@@ -1441,9 +1450,9 @@ document.addEventListener('click', e => {
   else if (d.approach) O = { kind: 'offer', mode: 'rival', id: d.approach, back: O?.kind === 'player' ? O : null };
   else if (d.gomore) { S.tab = 'more'; S.more = d.gomore; O = null; scrollTo(0, 0); }
   else if (d.press) {
-    const { press, res, ctx } = O;
-    if (d.press !== 'skip') { CR.pressAnswer(W, d.press, ctx); const ans = press.a.find(x => x[0] === d.press); CR.headline(W, `${club().short} coach: “${ans[1]}”`, 'press'); }
-    return doWeek(res);
+    const { press, res, imps } = O; let imp = null;
+    if (d.press !== 'skip') { const x = IMP.track(W, 'Press conference', weekLabel(), () => PR.answer(W, press, d.press)); imp = x[1]; CR.headline(W, `${club().short} coach: “${x[0][1]}”`, 'press'); }
+    return doWeek(res, [imp, ...(imps || [])]);
   }
   else if (d.job) takeJob(d.job);
   else if (d.treat) { const r = MED.treat(W, W.players[d.treat], d.tk); toast(r.msg); if (r.ok) news(r.msg); persist(); }
@@ -1471,9 +1480,9 @@ document.addEventListener('click', e => {
   else if (d.doftake) { const p = W.players[d.doftake]; DOF.take(W, p); toast(`${p.name}'s talks are yours.`); if (O?.kind === 'signoff') O = DL.canRace(W, p) ? { kind: 'race', id: p.id, back: O.back } : O.back || null; persist(); }
   else if (d.handall) { const L = handable(); L.forEach(f => f()); toast(`Your staff have dealt with ${L.length === 1 ? 'it' : `all ${L.length}`}.`); persist(); }
   else if (d.handev) { const ev = PLE.pending(W).find(x => x.id === +d.handev), x = ev && DG.decide(W, ev); O = x ? { kind: 'evres', ...x } : null; persist(); }
-  else if (d.handiv) { const x = DG.interview(W, +d.handiv); O = null; if (x) toast(`${x.by.name} took that one.`); persist(); }
+  else if (d.handiv) { const x = DG.interview(W, +d.handiv); O = x?.imp ? { kind: 'evres', ...x, choice: `“${x.choice}”`, text: '' } : null; if (x && !O) toast(`${x.by.name} took that one.`); persist(); }
   else if (d.handtx) { const x = DG.treat(W, W.players[d.handtx]); if (x) toast(x.text); persist(); }
-  else if (d.handpress) { const { press, res, ctx } = O; DG.press(W, press, ctx); return doWeek(res); }
+  else if (d.handpress) { const { press, res, imps } = O; return doWeek(res, [DG.press(W, press)?.imp, ...(imps || [])]); }
   else if (d.undismiss) { PLE.ensure(W).hid = []; persist(); }
   else if (d.staffrole) { S.staffRole = d.staffrole; render(); document.getElementById('staffhire')?.scrollIntoView({ block: 'start' }); return; }
   else if (d.build) { const n = CONFIG.works.list[d.build].n; ask(`Build: ${n.toLowerCase()}?`, `${money(WORKS.deposit(W, d.build))} now, then the rest of the ${money(WORKS.cost(W, d.build))} over ${CONFIG.works.list[d.build].weeks} weeks. You cannot start another project until it is done.`, 'Start building', () => { const r = WORKS.start(W, d.build); if (r.ok) news(r.msg); toast(r.msg); persist(); render(); }); }
@@ -1481,15 +1490,21 @@ document.addEventListener('click', e => {
   else if (d.stafffire) { const x = STAFF.head(W, S.staffRole || 'med'); ask(`Let ${x.name} go?`, `The post stays empty until you hire someone, and ${x.role === 'dof' ? 'contract talks come back to you' : 'an empty post is worse than an average one'}. Payout ${money(Math.round(x.wage / 2))}.`, 'Let go', () => { const r = STAFF.fire(W, d.stafffire); if (r.ok) { CR.payout(W, r.pay); news(r.msg); toast(r.msg); } persist(); render(); }, true); }
   else if (d.iv) O = { kind: 'iv', id: +d.iv };
   else if (d.letgo) O = { kind: 'letgo', id: d.letgo, back: O };
-  else if (d.letgoy) { const p = W.players[O.id]; letgo(p, d.letgoy); O = O.back || null; toast(`${p.name} knows ${p.gender === 'F' ? 'she' : 'he'}'s not staying.`); persist(); }
-  else if (d.ivans) { const a = d.ivans === 'skip' ? (MEDIA.skip(W, O.id), null) : MEDIA.answer(W, O.id, d.ivans); O = null; toast(a ? 'Your answer is in the papers.' : 'You let that one go.'); persist(); }
+  else if (d.letgoy) { const p = W.players[O.id], imp = IMP.track(W, `${p.name} not re-signed`, weekLabel(), () => letgo(p, d.letgoy))[1]; O = imp ? { kind: 'evres', head: `${p.name} knows`, text: 'There is no new deal. Here is how it went down.', imp, back: O.back } : O.back || null; if (!imp) toast(`${p.name} knows ${p.gender === 'F' ? 'she' : 'he'}'s not staying.`); persist(); }
+  else if (d.ivans) {
+    if (d.ivans === 'skip') { MEDIA.skip(W, O.id); O = null; toast('You let that one go.'); }
+    else { const it = MEDIA.pending(W).find(x => x.id === O.id), [a, imp] = IMP.track(W, it?.title || 'Interview', weekLabel(), () => MEDIA.answer(W, O.id, d.ivans)); O = a && imp ? { kind: 'evres', head: `“${a[1]}”`, text: 'Your answer is in the papers.', imp } : null; if (!O) toast('Your answer is in the papers.'); }
+    persist();
+  }
+  else if (d.impact) O = { kind: 'impact', e: IMP.recent(W)[+d.impact] };
   else if (d.hook) { HK.toggleStop(W, d.hook); persist(); render(); }
   else if (d.simto) { O = { kind: 'simto' }; }
+  else if (d.simmode) { SS.setMode(W, d.simmode); persist(); }
   else if (d.simgo) return simAhead(d.simgo);
   else if (d.jobcomp !== undefined) S.jobComp = d.jobcomp;
   else if (d.promote) { const r = SC.promoteJunior(W, W.players[d.promote]); toast(r.msg); if (r.ok) news(r.msg); persist(); }
   else if (d.sort) S.sort = { k: d.sort, d: S.sort.k === d.sort ? -S.sort.d : (d.sort === 'name' ? 1 : -1) };
-  else if (d.player) O = { kind: 'player', id: d.player };
+  else if (d.player) O = { kind: 'player', id: d.player, back: ['impact', 'round', 'evres', 'simres', 'leadmeet', 'director'].includes(O?.kind) ? O : null };
   else if (d.close && O?.pick) O.pick = null;
   else if (d.close) { if (O?.kind === 'sacked' || O?.kind === 'press') return; O = O?.back || null; }
   else if (d.slot) O = { kind: 'slot', i: +d.slot };

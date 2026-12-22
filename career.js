@@ -1,14 +1,13 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { chairX, past } from './universe.js?v=20261222101030';
-import { CONFIG } from './config.js?v=20261222101030';
-import * as STAFF from './staff.js?v=20261222101030';
-import { rng } from './rng.js?v=20261222101030';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261222101030';
-import { ladder, ladderOf, posIn } from './season.js?v=20261222101030';
-import { wealth, history } from './clubprofile.js?v=20261222101030';
-import { noteMood, ensurePl } from './pers.js?v=20261222101030';
+import { chairX, past } from './universe.js?v=20261222104251';
+import { CONFIG } from './config.js?v=20261222104251';
+import * as STAFF from './staff.js?v=20261222104251';
+import { rng } from './rng.js?v=20261222104251';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261222104251';
+import { ladder, ladderOf, posIn } from './season.js?v=20261222104251';
+import { wealth, history } from './clubprofile.js?v=20261222104251';
 
-import * as WORKS from './works.js?v=20261222101030';
+import * as WORKS from './works.js?v=20261222104251';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -154,48 +153,6 @@ export function roundMedia(w, results) {
     if (L[0].p >= 5 && r.chance(0.35)) headline(w, `${w.clubs[L[0].id].short} set the pace on ${L[0].pts} points`);
     const last = L.at(-1); if (last.p >= 8 && r.chance(0.2)) headline(w, `Pressure mounts at ${w.clubs[last.id].short} after ${last.l} losses`);
   }
-}
-
-// ---------- press conference ----------
-// One question after your match, three ways to answer. Effects are shown before you pick.
-// Say the same thing week after week and people stop listening: each repeat counts for less.
-const toneOf = w => { const pl = ensurePl(w); return pl.tone || (pl.tone = { k: '', n: 0 }); };
-export const wornBy = (w, choice) => { const t = toneOf(w); return BD.wear[Math.min(BD.wear.length - 1, t.k === choice ? t.n : 0)]; };
-// Was the match before this one also a narrow loss?
-function narrowBefore(w) {
-  const id = w.userClub, mine = (w.fx?.[w.clubs[id].comp] || []).flatMap(rd => rd.filter(g => g[2] && g[1] !== 'BYE' && (g[0] === id || g[1] === id)));
-  const g = mine.at(w.phase === 'finals' ? -1 : -2); if (!g) return false;
-  const m = g[0] === id ? g[2][0] - g[2][1] : g[2][1] - g[2][0];
-  return m < 0 && m > -13;
-}
-export function pressQuestion(w, res) {
-  const r = rng(`${w.seed}|press|${w.season}|${w.round}|${w.fweek || 0}`);
-  const m = res.for - res.against, opp = w.clubs[res.opp].short;
-  const q = m >= 13 ? r.pick([`That was a dominant display against ${opp}. Is this side a genuine contender?`, `A big win. Who stood out for you today?`])
-    : m > 0 ? r.pick([`A tight one against ${opp}. What got you over the line?`, `Not your prettiest win. Are you happy with that?`])
-    : m === 0 ? `A draw with ${opp}. A point gained or a point lost?`
-    : m > -13 ? r.pick([`So close against ${opp}. Where did it slip away?`, narrowBefore(w) ? 'Another narrow loss. Is the pressure building?' : 'A narrow loss. What was the difference in the end?'])
-    : r.pick([`That was a hiding from ${opp}. What went wrong?`, `Fans are frustrated after that result. What do you say to them?`]);
-  const a = m > 0 ? [
-    ['praise', 'Credit to the players. They did everything we asked.', 'Squad morale up a little.'],
-    ['demand', 'We can be a lot better. I want more next week.', 'Board likes the ambition. Players who struggled lose a little morale.'],
-    ['calm', 'One week at a time. We move on to the next one.', 'No effect.'],
-  ] : [
-    ['praise', 'I back this group. The effort was there.', 'Squad morale up a little. Board confidence dips slightly.'],
-    ['demand', 'That\'s not good enough. Changes are coming.', 'Board likes the accountability. Players who struggled lose morale.'],
-    ['blame', 'I\'ll take that one. It\'s on me.', 'Board confidence up slightly. No effect on morale.'],
-  ];
-  for (const x of a) { const f = wornBy(w, x[0]); if (x[0] !== 'calm' && f < 1) x[2] += f ? ' You have said it before, so it counts for less.' : ' You keep saying it, so it no longer helps.'; }
-  return { q, a, won: m > 0 };
-}
-export function pressAnswer(w, choice, ctx) {
-  const B = w.board, ids = ctx.ids || [], f = wornBy(w, choice), t = toneOf(w); // f: what the good side is still worth
-  Object.assign(t, t.k === choice ? { n: t.n + 1 } : { k: choice, n: 1 });
-  const ps = ids.map(id => w.players[id]).filter(Boolean);
-  const bump = (p, v) => { p.morale = Math.max(1, Math.min(20, Math.round((p.morale + v) * 10) / 10)); noteMood(w, p, 'Press conference', v); };
-  if (choice === 'praise') { if (f) ps.forEach(p => bump(p, 0.6 * f)); if (!ctx.won) B.conf = Math.max(0, B.conf - 1); }
-  if (choice === 'demand') { ps.filter(p => (ctx.ratings?.[p.id] ?? 6) < 6.5).forEach(p => bump(p, -0.6)); B.conf = Math.min(100, B.conf + 1.5 * f); }
-  if (choice === 'blame') B.conf = Math.min(100, B.conf + f);
 }
 
 // ---------- honours ----------

@@ -1,15 +1,17 @@
 // Handing decisions to your backroom staff: one at a time, or a whole duty for good.
 // How good the calls are depends on that person's ability. An empty post hands the duty back to you.
 // No DOM here. State lives in w.pl.dg: { on: {duty: 1}, log: [{ t, by, n }], new }.
-import { rng } from './rng.js?v=20261222101030';
-import { ensurePl } from './pers.js?v=20261222101030';
-import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261222101030';
-import * as STAFF from './staff.js?v=20261222101030';
-import * as PE from './people.js?v=20261222101030';
-import * as MED from './medical.js?v=20261222101030';
-import * as MEDIA from './media.js?v=20261222101030';
-import * as CR from './career.js?v=20261222101030';
-import * as DOF from './director.js?v=20261222101030';
+import { rng } from './rng.js?v=20261222104251';
+import { ensurePl } from './pers.js?v=20261222104251';
+import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261222104251';
+import * as STAFF from './staff.js?v=20261222104251';
+import * as PE from './people.js?v=20261222104251';
+import * as MED from './medical.js?v=20261222104251';
+import * as MEDIA from './media.js?v=20261222104251';
+import * as CR from './career.js?v=20261222104251';
+import * as PR from './press.js?v=20261222104251';
+import * as IMP from './impact.js?v=20261222104251';
+import * as DOF from './director.js?v=20261222104251';
 
 // duty: [name, staff role, what it covers, decision kinds]
 export const DUTIES = {
@@ -40,6 +42,7 @@ function call(w, by, tag, ranked) {
   return ranked.length < 2 || r.chance(odds(by.a)) ? ranked[0] : r.pick(ranked.slice(1));
 }
 
+const when = w => (w.phase === 'season' ? `${w.season} · Week ${w.round}` : w.phase === 'finals' ? `${w.season} · Finals week ${w.fweek}` : w.phase === 'post' ? `${w.season} · Season over` : `${w.season} · Pre-season week ${w.week}`);
 // ---------- one decision ----------
 const RANK = {
   inject: w => (w.phase === 'finals' ? [0, 1] : [1, 0]),
@@ -54,10 +57,10 @@ const VERB = { back: 'backs', decline: 'declines', pass: 'passes' };
 export function decide(w, ev) {
   const duty = forEvent(w, ev); if (!duty) return null;
   const by = holder(w, duty), idx = call(w, by, `ev${ev.id}`, RANK[ev.kind](w, w.players[ev.pid], ev));
-  const r = PE.resolve(w, ev.id, idx), text = r.text.replace(/^You (\w+)/, (m, v) => (VERB[v] ? `${by.name} ${VERB[v]}` : m));
+  const [r, imp] = IMP.track(w, ev.title, when(w), () => PE.resolve(w, ev.id, idx)), text = r.text.replace(/^You (\w+)/, (m, v) => (VERB[v] ? `${by.name} ${VERB[v]}` : m));
   MEDIA.afterEvent(w, ev, idx);
   log(w, by, `${ev.title}: ${text}`);
-  return { by, text, choice: ev.choices[idx][0], duty };
+  return { by, text, choice: ev.choices[idx][0], duty, imp };
 }
 
 // ---------- injuries ----------
@@ -69,21 +72,18 @@ export function treat(w, p) {
 }
 
 // ---------- media ----------
-const worth = (w, fx) => (fx || []).reduce((s, [k, v]) => s + v * (k === 'conf' ? (w.board?.conf < 45 ? 1 : 0.4) : k === 'sq' ? 5 : 1), 0);
+const worth = (w, fx) => (fx || []).reduce((s, [k, v, t]) => s + v * (k === 'conf' ? (w.board?.conf < 45 ? 1 : 0.4) : k === 'sq' ? 5 : k === 'grp' ? t.length * 0.2 : k === 'fans' ? 0.3 : 1), 0);
+const byWorth = (w, a) => a.slice().sort((x, y) => worth(w, y[3]) - worth(w, x[3]));
 export function interview(w, id) {
   const by = holder(w, 'media'), it = MEDIA.pending(w).find(x => x.id === id); if (!by || !it) return null;
-  const a = MEDIA.answer(w, id, call(w, by, `iv${id}`, it.a.slice().sort((x, y) => worth(w, y[3]) - worth(w, x[3])))[0]);
-  return { by, text: log(w, by, `On ${it.topic}: “${a[1]}”`) };
+  const [a, imp] = IMP.track(w, `${by.name} on ${it.topic}`, when(w), () => MEDIA.answer(w, id, call(w, by, `iv${id}`, byWorth(w, it.a))[0]));
+  return { by, choice: a[1], imp, text: log(w, by, `On ${it.topic}: “${a[1]}”`) };
 }
-export function press(w, P, ctx) {
+export function press(w, P) {
   const by = holder(w, 'media'); if (!by) return null;
-  const keys = P.a.map(x => x[0]), low = w.board?.conf < 40, order = ctx.won || !low ? ['praise', 'demand', 'calm', 'blame'] : ['demand', 'blame', 'praise', 'calm'];
-  const fresh = order.filter(x => keys.includes(x)).sort((x, y) => (CR.wornBy(w, y) >= 0.6) - (CR.wornBy(w, x) >= 0.6)); // a worn-out line goes last
-  const k = call(w, by, `pr${w.season}${w.round}${w.fweek || 0}`, fresh);
-  CR.pressAnswer(w, k, ctx);
-  const line = P.a.find(x => x[0] === k)[1];
-  CR.headline(w, `${w.clubs[w.userClub].short} coach: “${line}”`, 'press');
-  return { by, text: log(w, by, `After the game: “${line}”`) };
+  const [a, imp] = IMP.track(w, `${by.name} at the press conference`, when(w), () => PR.answer(w, P, call(w, by, `pr${w.season}${w.round}${w.fweek || 0}`, byWorth(w, P.a))[0]));
+  CR.headline(w, `${w.clubs[w.userClub].short} coach: “${a[1]}”`, 'press');
+  return { by, imp, text: log(w, by, `After the game: “${a[1]}”`) };
 }
 
 // ---------- the team sheet ----------

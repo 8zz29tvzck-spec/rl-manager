@@ -1,14 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222101030';
-import { TAC_UI } from './matchui.js?v=20261222101030';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222101030';
-import * as PLAN from './plan.js?v=20261222101030';
-import * as PE from './people.js?v=20261222101030';
-import * as LE from './leaders.js?v=20261222101030';
-import * as SC from './scout.js?v=20261222101030';
-import { moraleLabel, squadOf } from './club.js?v=20261222101030';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222101030';
+import { CONFIG } from './config.js?v=20261222104251';
+import { TAC_UI } from './matchui.js?v=20261222104251';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222104251';
+import * as PLAN from './plan.js?v=20261222104251';
+import * as PE from './people.js?v=20261222104251';
+import * as LE from './leaders.js?v=20261222104251';
+import * as SC from './scout.js?v=20261222104251';
+import { moraleLabel, squadOf } from './club.js?v=20261222104251';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222104251';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -102,7 +102,7 @@ export function eventSheet(W, ev, minor, hand = () => '') {
   return `<div class="pc"><p class="eyebrow">Decision</p><h1>${esc(ev.title)}</h1><p>${esc(ev.text)}</p>${ev.choices.length ? swipeTip(1) : ''}
   <ul class="pick">${ev.choices.map(([l, fx], i) => `<li><button data-evc="${ev.id}:${i}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>${hand(ev)}${wait}</div>`;
 }
-export const resultSheet = (O, next) => `<div class="pc"><p class="eyebrow">${O.by ? `${esc(O.by.name)}'s call` : 'Decision made'}</p><h1>${O.by ? esc(O.choice) : 'Done'}</h1><p>${esc(O.text)}</p><div class="actions">${next ? `<button class="btn" data-event="${next.id}">Next decision</button><button class="btn alt" data-close="1">Later</button>` : '<button class="btn" data-close="1">Okay</button>'}</div></div>`;
+export const resultSheet = (O, next, extra = '') => `<div class="pc"><p class="eyebrow">${O.by ? `${esc(O.by.name)}'s call` : 'Decision made'}</p><h1>${O.by ? esc(O.choice) : esc(O.head || 'Done')}</h1><p>${esc(O.text)}</p>${extra}<div class="actions">${next ? `<button class="btn" data-event="${next.id}">Next decision</button><button class="btn alt" data-close="1">Later</button>` : '<button class="btn" data-close="1">Okay</button>'}</div></div>`;
 
 // ---------- player card pieces ----------
 const dotCls = m => (m >= 13 ? 'g' : m >= 10 ? '' : m >= 6 ? 'w' : 'b');
@@ -136,7 +136,7 @@ export function talkSheet(W, p, O) {
 }
 
 // ---------- the dressing room ----------
-export function moodView(W) {
+export function moodView(W, extra = '') {
   const s = PE.summary(W), pl = PE.ensure(W), roles = PE.roleMap(W);
   const ps = squadOf(W, W.userClub).filter(p => p.contract.grade !== 'junior').sort((a, b) => a.morale - b.morale);
   const row = p => `<li><button data-player="${p.id}"><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(PE.ROLES[roles[p.id]])}${PE.traitWords(p).length ? ' · ' + esc(PE.traitWords(p).join(', ')) : ''}</span></span><span class="mood"><i class="dot ${dotCls(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span></button></li>`;
@@ -144,7 +144,7 @@ export function moodView(W) {
     <p class="sub">${s.low.length ? `${s.low.length} player${s.low.length > 1 ? 's are' : ' is'} unhappy.` : 'Nobody is unhappy.'} Talk to a player from their card. Wins, game time and promises kept lift the mood. Defeats, being left out and broken promises drag it down.</p></section>
   ${s.low.length ? `<section class="card"><h2>Unsettled</h2><ul class="pick">${s.low.slice(0, 8).map(p => `<li><button data-player="${p.id}"><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(PE.whyLow(W, p))}</span></span><span class="mood"><i class="dot ${dotCls(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span></button></li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Promises</h2>${pl.promises.length ? `<ul class="news">${pl.promises.map(x => `<li>${esc(PE.promiseText(W, x))}</li>`).join('')}</ul>` : '<p class="empty">You have not promised anyone anything.</p>'}</section>
-  ${pl.done.length ? `<section class="card"><h2>Recent decisions</h2><ul class="news">${pl.done.slice(0, 5).map(d => `<li><b>${esc(d.title)}</b><span class="sub">${esc(d.text)}</span></li>`).join('')}</ul></section>` : ''}
+  ${extra}${pl.done.length ? `<section class="card"><h2>Recent decisions</h2><ul class="news">${pl.done.slice(0, 5).map(d => `<li><b>${esc(d.title)}</b><span class="sub">${esc(d.text)}</span></li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Whole squad</h2><ul class="pick">${ps.map(row).join('')}</ul></section>`;
 }
 

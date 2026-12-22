@@ -1,14 +1,14 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261222101030';
-import { rng } from './rng.js?v=20261222101030';
-import { coachOf } from './universe.js?v=20261222101030';
-import { compRound, ladderOf } from './season.js?v=20261222101030';
-import { squadOf, rating } from './club.js?v=20261222101030';
-import * as REP from './rep.js?v=20261222101030';
-import * as MK from './market.js?v=20261222101030';
-import { ensurePl } from './pers.js?v=20261222101030';
-import * as CR from './career.js?v=20261222101030';
-import { px } from './pers.js?v=20261222101030';
+import { CONFIG } from './config.js?v=20261222104251';
+import { rng } from './rng.js?v=20261222104251';
+import { coachOf } from './universe.js?v=20261222104251';
+import { compRound, ladderOf } from './season.js?v=20261222104251';
+import { squadOf, rating } from './club.js?v=20261222104251';
+import * as REP from './rep.js?v=20261222104251';
+import * as MK from './market.js?v=20261222104251';
+import { ensurePl } from './pers.js?v=20261222104251';
+import * as CR from './career.js?v=20261222104251';
+import { px } from './pers.js?v=20261222104251';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
@@ -155,8 +155,8 @@ export function preview(w) {
   ];
 }
 
-export const simStops = w => ({ derby: true, back: true, scout: false, youth: false, milestone: false, ...(hkOf(w).s || {}) });
-export function toggleStop(w, k) { const h = hkOf(w), s = simStops(w); h.s = { ...s, [k]: !s[k] }; }
+export const simStops = w => ({ derby: false, back: false, scout: false, youth: false, milestone: false, ...(hkOf(w).s2 || {}) });
+export function toggleStop(w, k) { const h = hkOf(w), s = simStops(w); h.s2 = { ...s, [k]: !s[k] }; }
 
 // Chained story: a broken promise makes the press, and three rounds later the player may go public.
 export function queueChain(w, p) { const hk = hkOf(w); (hk.chain || (hk.chain = [])).push({ pid: p.id, at: w.round + 3 }); }

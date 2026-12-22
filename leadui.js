@@ -1,8 +1,8 @@
 // Screens for the leadership group: the Leaders view, picking someone, calling a meeting, and what they think of a deal.
-import * as LE from './leaders.js?v=20261222101030';
-import * as PLAN from './plan.js?v=20261222101030';
-import { rating, moraleLabel, squadOf } from './club.js?v=20261222101030';
-import { esc } from './lifeui.js?v=20261222101030';
+import * as LE from './leaders.js?v=20261222104251';
+import * as PLAN from './plan.js?v=20261222104251';
+import { rating, moraleLabel, squadOf } from './club.js?v=20261222104251';
+import { esc } from './lifeui.js?v=20261222104251';
 
 const dot = v => (v >= 13 ? 'g' : v >= 10 ? '' : v >= 6 ? 'w' : 'b');
 const face = p => `<span class="mood"><i class="dot ${dot(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span>`;
@@ -23,8 +23,8 @@ export function pickSheet(W, O) {
   return `<div class="pc"><h1>Choose a ${name}</h1><p class="sub">Sorted by how much the others listen. ${slot === 'cap' ? 'Taking the captaincy off someone hurts, a little less in pre-season.' : 'Someone already in the group swaps places.'}</p>
   <ul class="pick">${LE.eligible(W).slice(0, 18).map(p => `<li><button data-leadset="${p.id}" ${p.id === now ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(p.name)}</b><span class="sub">${line(W, p)}${LE.roleName(W, p.id) ? ` · ${LE.roleName(W, p.id)}` : ''}</span></span><span class="big">${Math.round(LE.influence(W, p))}</span></button></li>`).join('')}</ul></div>`;
 }
-export function meetSheet(W, O) {
-  if (O.msg) return `<div class="pc"><h1>The meeting</h1><p>${esc(O.msg)}</p><div class="actions"><button class="btn" data-close="1">Done</button></div></div>`;
+export function meetSheet(W, O, extra = '') {
+  if (O.msg) return `<div class="pc"><h1>The meeting</h1><p>${esc(O.msg)}</p>${extra}<div class="actions"><button class="btn" data-close="1">Done</button></div></div>`;
   return `<div class="pc"><h1>What is it about?</h1><p class="sub">You can meet once every ${LE.MEET_GAP} games. Trust is ${Math.round(LE.ensure(W).trust)} of 100.</p><ul class="pick">${Object.entries(LE.AGENDA).map(([k, [n, d]]) => `<li><button data-leadagenda="${k}"><span class="grow"><b>${esc(n)}</b><span class="sub">${esc(d)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></div>`;
 }
 // What the leaders think: three strongest voices and the overall mood. call: show the option to ring the target.
