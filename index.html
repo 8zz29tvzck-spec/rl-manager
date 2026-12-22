@@ -628,6 +628,13 @@ nav#tabs button{position:relative}
 .watch svg{width:30px;height:30px;padding:8px;border:1.5px solid currentColor;border-radius:50%;fill:currentColor;box-sizing:border-box}
 @media (max-width:639px){.match.hl-on #m-strip{display:none}}
 @media (orientation:landscape) and (max-height:520px) and (min-width:640px){.hlrow{margin-bottom:0}.hlrow .fl{display:none}.only{min-height:36px;font-size:13px;padding:0 var(--s2)}.hl-flash{font-size:32px}.hl-cap{font-size:14px}.feed li:has(.watch){grid-template-columns:36px 1fr auto}}
+/* ===== Handing decisions to staff ===== */
+.hand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding-block:var(--s2)}
+.card>.hand{width:100%;margin-top:var(--s2)}
+.duties{list-style:none;margin:0;padding:0}
+.duties li{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0}.duties li+li{border-top:1px solid var(--line)}
+.duties li>div:first-child{flex:1}
+.duties .seg{flex:none;flex-wrap:nowrap}.duties .seg button{min-height:44px}.duties .seg button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -636,6 +643,6 @@ nav#tabs button{position:relative}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=20261222020830"></script>
+<script type="module" src="app.js?v=20261222023527"></script>
 </body>
 </html>

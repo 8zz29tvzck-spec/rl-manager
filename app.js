@@ -1,37 +1,38 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222020830';
-import { buildWorld } from './world.js?v=20261222020830';
-import { resetIds } from './gen.js?v=20261222020830';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222020830';
-import * as UNI from './universe.js?v=20261222020830';
-import * as VO from './voices.js?v=20261222020830';
-import * as STORY from './stories.js?v=20261222020830';
-import * as SU from './storyui.js?v=20261222020830';
-import * as DL from './deals.js?v=20261222020830';
-import * as DU from './dealui.js?v=20261222020830';
-import * as LE from './leaders.js?v=20261222020830';
-import * as LDU from './leadui.js?v=20261222020830';
-import * as SV from './save.js?v=20261222020830';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222020830';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222020830';
-import * as LOOP from './loop.js?v=20261222020830';
-import * as MK from './market.js?v=20261222020830';
-import * as CR from './career.js?v=20261222020830';
-import * as MU from './matchui.js?v=20261222020830';
-import * as HL from './replay.js?v=20261222020830';
-import * as HK from './hooks.js?v=20261222020830';
-import * as SC from './scout.js?v=20261222020830';
-import * as REP from './rep.js?v=20261222020830';
-import * as PLAN from './plan.js?v=20261222020830';
-import * as LU from './lifeui.js?v=20261222020830';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222020830';
-import * as PLE from './people.js?v=20261222020830';
-import * as MED from './medical.js?v=20261222020830';
-import * as JOBS from './jobs.js?v=20261222020830';
-import * as STAFF from './staff.js?v=20261222020830';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222020830';
-import * as MEDIA from './media.js?v=20261222020830';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222020830';
+import { CONFIG, LABEL } from './config.js?v=20261222023527';
+import { buildWorld } from './world.js?v=20261222023527';
+import { resetIds } from './gen.js?v=20261222023527';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222023527';
+import * as UNI from './universe.js?v=20261222023527';
+import * as VO from './voices.js?v=20261222023527';
+import * as STORY from './stories.js?v=20261222023527';
+import * as SU from './storyui.js?v=20261222023527';
+import * as DL from './deals.js?v=20261222023527';
+import * as DU from './dealui.js?v=20261222023527';
+import * as LE from './leaders.js?v=20261222023527';
+import * as LDU from './leadui.js?v=20261222023527';
+import * as SV from './save.js?v=20261222023527';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222023527';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222023527';
+import * as LOOP from './loop.js?v=20261222023527';
+import * as MK from './market.js?v=20261222023527';
+import * as CR from './career.js?v=20261222023527';
+import * as MU from './matchui.js?v=20261222023527';
+import * as HL from './replay.js?v=20261222023527';
+import * as HK from './hooks.js?v=20261222023527';
+import * as SC from './scout.js?v=20261222023527';
+import * as REP from './rep.js?v=20261222023527';
+import * as PLAN from './plan.js?v=20261222023527';
+import * as LU from './lifeui.js?v=20261222023527';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222023527';
+import * as PLE from './people.js?v=20261222023527';
+import * as MED from './medical.js?v=20261222023527';
+import * as JOBS from './jobs.js?v=20261222023527';
+import * as STAFF from './staff.js?v=20261222023527';
+import * as DG from './delegate.js?v=20261222023527';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222023527';
+import * as MEDIA from './media.js?v=20261222023527';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222023527';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -191,7 +192,7 @@ function viewHome() {
   </section>
   ${homeMatchCards()}
   ${W.phase === 'post' ? previewCard() : ''}
-  <section class="card attn"><h2>Inbox</h2>${todo.length ? `<ul class="todo">${todo.slice(0, 4).map(todoRow).join('')}</ul>` : '<p class="empty">Nothing needs you right now.</p>'}<button class="link" data-tab="inbox">${todo.length > 4 ? `See all ${todo.length} in the inbox` : 'Open the inbox'}${unread() ? ` · ${unread()} new` : ''}</button></section>
+  <section class="card attn"><h2>Inbox</h2>${todo.length ? `<ul class="todo">${todo.slice(0, 4).map(todoRow).join('')}</ul>` : '<p class="empty">Nothing needs you right now.</p>'}${DG.ensure(W).new ? `<p class="sub">Your staff have handled ${DG.ensure(W).new} thing${DG.ensure(W).new === 1 ? '' : 's'} for you.</p>` : ''}<button class="link" data-tab="inbox">${todo.length > 4 ? `See all ${todo.length} in the inbox` : 'Open the inbox'}${unread() ? ` · ${unread()} new` : ''}</button></section>
   ${SU.storyCard(W)}
   ${comingCard()}
   ${objCard()}
@@ -456,9 +457,29 @@ function viewInbox() {
   const shown = filt === 'all' ? items : items.filter(x => x.cat === filt), must = shown.filter(x => x.vital), can = shown.filter(x => !x.vital);
   return `<header class="pagehead"><h1>Inbox</h1></header>
   ${cats.length > 1 ? `<div class="chips" role="group" aria-label="Filter">${[['all', 'All'], ...cats.map(c => [c, c])].map(([v, l]) => `<button data-inboxf="${esc(v)}" aria-pressed="${filt === v}">${esc(l)}</button>`).join('')}</div>` : ''}
+  <div class="inboxfoot">${handable().length ? `<button class="link" data-handall="1">Leave ${handable().length} to your staff</button>` : ''}<button class="link" data-gomore="staff">Choose who decides</button></div>
   <section class="card"><h2>Needs an answer</h2>${must.length ? `<ul class="todo inbox">${must.map(todoRow).join('')}</ul>${must.some(x => x.cat === 'Decision') ? '<p class="sub">Decisions left alone for two games take a default outcome.</p>' : ''}` : '<p class="empty">Nothing right now.</p>'}</section>
   ${can.length || gone ? `<section class="card"><h2>Can wait</h2>${can.length ? `<p class="sub">Dismiss anything you don't care about. Interviews and offers lapse, and small decisions take their default.<span class="swipetip">Swipe a message left to dismiss it.</span></p><ul class="todo inbox">${can.map(todoRow).join('')}</ul>` : ''}<div class="inboxfoot">${can.length > 1 ? `<button class="link" data-dismiss="all">Dismiss all ${can.length}</button>` : ''}${gone ? `<button class="link" data-undismiss="1">Bring back ${gone} dismissed</button>` : ''}</div></section>` : ''}
+  ${handledCard()}
   <section class="card"><h2>News${nNew ? ` <span class="tag new">${nNew} new</span>` : ''}</h2>${(W.inbox || []).length ? `<ul class="news">${W.inbox.map((n, i) => `<li class="${i < nNew ? 'unread' : ''}"><span class="sub">${esc(n.when)}</span>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="empty">No news yet.</p>'}</section>`;
+}
+
+// ---------- handing decisions to staff ----------
+const first = n => n.split(' ')[0];
+// The button that leaves one decision to the person whose job it is.
+const handTo = (duty, attr) => { const h = DG.holder(W, duty); return h ? `<button class="btn alt hand" ${attr}><span>Leave it to ${esc(h.name)}</span><span class="sub">${esc(STAFF.ROLES[h.role][0])}. ${DG.judgement(h.a)}.</span></button>` : ''; };
+const handable = () => [
+  ...PLE.pending(W).filter(e => DG.forEvent(W, e)).map(e => () => DG.decide(W, e)),
+  ...(DG.holder(W, 'media') ? MEDIA.pending(W).map(x => () => DG.interview(W, x.id)) : []),
+  ...(DG.holder(W, 'med') ? squadOf(W, W.userClub).filter(p => p.injury && !p.injury.tx).map(p => () => DG.treat(W, p)) : []),
+  ...(DG.holder(W, 'team') && W.phase !== 'post' && sheetIssues(W, W.userClub).length ? [() => DG.fixTeam(W)] : []),
+];
+const dutyCard = () => `<section class="card" id="duties"><h2>Who decides</h2><p class="sub">Hand a duty over and it stops reaching your inbox. The better the person, the better their calls. You keep contracts, trades, storylines, the leadership group and your promises to the board.</p>
+  <ul class="duties">${Object.entries(DG.DUTIES).map(([k, [n, role, d]]) => { const h = DG.holder(W, k), on = DG.isOn(W, k); return `<li><div><b>${esc(n)}</b><span class="sub">${esc(d)}</span><span class="sub">${h ? `${esc(h.name)}, ${esc(STAFF.ROLES[role][0].toLowerCase())}, ${h.a}/20. ${DG.judgement(h.a)}.` : `You have no ${esc(STAFF.ROLES[role][0].toLowerCase())}, so this stays with you.`}</span></div>
+    <div class="seg" role="group" aria-label="${esc(n)}: who decides"><button data-duty="${k}" data-v="" aria-pressed="${!on}">Me</button><button data-duty="${k}" data-v="1" aria-pressed="${on}" ${h ? '' : 'disabled'}>${h ? esc(first(h.name)) : 'Vacant'}</button></div></li>`; }).join('')}</ul></section>`;
+function handledCard() {
+  const g = DG.ensure(W), n = S.dgNew || 0;
+  return g.log.length ? `<section class="card"><h2>Handled by your staff${n ? ` <span class="tag new">${n} new</span>` : ''}</h2><ul class="news">${g.log.slice(0, Math.max(5, n)).map(l => `<li><span class="sub">${esc(l.by)} · ${esc(l.role)}</span>${esc(l.t)}</li>`).join('')}</ul></section>` : '';
 }
 
 // ---------- backroom staff ----------
@@ -469,6 +490,7 @@ function viewStaff() {
   const cands = st.pool.list.filter(x => x.role === role).sort((a, b) => b.a - a.a), cur = STAFF.head(W, role);
   return `<header class="pagehead"><button class="link back" data-more="">‹ More</button><h1>Backroom staff</h1>
    <p class="sub">One head of each department. Average staff change nothing; better ones help and poor ones hurt. Wages come from the bank balance, not the salary cap. Total ${money(STAFF.wages(W))} a season.</p></header>
+  ${dutyCard()}
   <section class="card"><ul class="pick staff">${Object.entries(STAFF.ROLES).map(([k, [t, sh]]) => { const h = STAFF.head(W, k); return `<li><button data-staffrole="${k}" aria-current="${role === k}"><span class="grow"><span class="sub">${esc(t)}</span><b>${h ? esc(h.name) : 'Vacant'}</b>${h ? meter(h.a) : ''}<span class="sub">${esc(fx[k])}</span></span><span class="stv"><b>${h ? h.a : '–'}</b><span class="sub">${h ? lvl(h.a) : 'Empty'}</span></span></button></li>`; }).join('')}</ul></section>
   <section class="card" id="staffhire"><h2>${esc(STAFF.ROLES[role][0])}</h2><p class="sub">${esc(STAFF.ROLES[role][2])}</p>
    ${cur ? `<p>Now: <b>${esc(cur.name)}</b>, ${cur.a}/20, ${money(cur.wage)} a season. <button class="link" data-stafffire="${cur.id}">Let go (${money(Math.round(cur.wage / 2))} payout)</button></p>` : '<p class="warn">This post is empty, which is worse than having an average person in it.</p>'}
@@ -558,6 +580,7 @@ function simAhead(k) {
       if (r.sacked) { W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` }; why = 'The board has made a decision about your job.'; break; }
     }
     const jw = JOBS.weekly(W); jw.news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
+    DG.run(W);
     if (jw.offer) { why = 'A club has offered you a job.'; break; }
     const stops = HK.simStops(W), healed = squadOf(W, c0).find(p => hurt.has(p.id) && !p.injury);
     if (stops.back && healed) { why = `${healed.name} is back from injury.`; break; }
@@ -756,7 +779,7 @@ function treatCard(p) {
   if (inj.tx) return `<section class="card"><h2>Treatment</h2><p><b>${esc(inj.type)}</b>, out ${inj.weeks} more week${inj.weeks > 1 ? 's' : ''}. Plan: ${esc(MED.TREAT[inj.tx][0].toLowerCase())}.</p></section>`;
   return `<section class="card"><h2>Treatment</h2><p><b>${esc(inj.type)}</b>, expected out ${inj.weeks} week${inj.weeks > 1 ? 's' : ''}. Choose how the medical staff handle it. You get one plan per injury.</p>
   <ul class="pick">${opts.map(k => { const [n, , t] = MED.TREAT[k], c = MED.cost(W, k); return `<li><button data-treat="${p.id}" data-tk="${k}"><span class="grow"><b>${esc(n)}</b><span class="sub">${esc(t)}</span></span><b>${c ? money(c) : 'Free'}</b></button></li>`; }).join('')}</ul>
-  <p class="sub">Costs come out of the club's bank balance, not the salary cap.</p></section>`;
+  ${handTo('med', `data-handtx="${p.id}"`)}<p class="sub">Costs come out of the club's bank balance, not the salary cap.</p></section>`;
 }
 function playerSheet(p) {
   const c = W.clubs[p.contract.clubId], mine = p.contract.clubId === W.userClub;
@@ -895,14 +918,14 @@ function pressSheet() {
   const P = O.press;
   return `<div class="pc"><p class="eyebrow">Press conference</p><h1>“${esc(P.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>${swipeTip(1)}
   <ul class="pick press">${P.a.map(([k, txt, fx]) => `<li><button data-press="${k}"><span class="grow"><b>“${esc(txt)}”</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>
-  <div class="actions"><button class="btn alt" data-press="skip">Skip the press conference</button></div></div>`;
+  ${handTo('media', 'data-handpress="1"')}<div class="actions"><button class="btn alt" data-press="skip">Skip the press conference</button></div></div>`;
 }
 function ivSheet() {
   const it = MEDIA.pending(W).find(x => x.id === O.id);
   if (!it) return '<div class="pc"><h1>Interview over</h1><p>That one has passed.</p></div>';
   return `<div class="pc"><p class="eyebrow">Media · ${esc(it.kind === 'post' ? 'Post-game' : it.kind === 'contract' ? 'Contracts' : 'Club news')}</p><h1>“${esc(it.q)}”</h1><p class="sub">Pick an answer. What it does is shown under each one.</p>${swipeTip(1)}
   <ul class="pick press">${it.a.map(([k, txt, fx]) => `<li><button data-ivans="${k}"><span class="grow"><b>“${esc(txt)}”</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>
-  <div class="actions"><button class="btn alt" data-ivans="skip">No comment</button></div></div>`;
+  ${handTo('media', `data-handiv="${it.id}"`)}<div class="actions"><button class="btn alt" data-ivans="skip">No comment</button></div></div>`;
 }
 function sackedSheet() {
   const offers = CR.jobOffers(W);
@@ -919,7 +942,7 @@ function overlay() {
   if (O.kind === 'pickscout') return wrapSheet(pickScoutSheet());
   if (O.kind === 'match') return matchShell();
   if (O.kind === 'prematch') return wrapSheet(prematchSheet());
-  if (O.kind === 'event') return wrapSheet(LU.eventSheet(W, PLE.pending(W).find(e => e.id === O.id) || { id: 0, title: 'Nothing to decide', text: 'This one has already been dealt with.', choices: [] }, MINOR));
+  if (O.kind === 'event') return wrapSheet(LU.eventSheet(W, PLE.pending(W).find(e => e.id === O.id) || { id: 0, title: 'Nothing to decide', text: 'This one has already been dealt with.', choices: [] }, MINOR, ev => { const d = DG.forEvent(W, ev); return d ? handTo(d, `data-handev="${ev.id}"`) : ''; }));
   if (O.kind === 'evres') return wrapSheet(LU.resultSheet(O, waiting()[0]));
   if (O.kind === 'talkto') return wrapSheet(LU.talkSheet(W, W.players[O.id], O));
   if (O.kind === 'training') return wrapSheet(LU.trainSheet(W, O.back?.fix ? (O.back.fix.home === W.userClub ? O.back.fix.away : O.back.fix.home) : nextOpp()));
@@ -1047,6 +1070,7 @@ function finishLive() {
   res.news.forEach(news);
   const ids = (club().sheet || []).slice(0, 17).filter(Boolean);
   O = { kind: 'press', press: CR.pressQuestion(W, res), res, ctx: { ids, ratings: res.ratings, won: res.for > res.against } };
+  if (DG.isOn(W, 'media')) { DG.press(W, O.press, O.ctx); return doWeek(res); }
   persist(); render();
 }
 // Finish the week: everyone else plays, then results.
@@ -1070,7 +1094,7 @@ function inboxBadge() { const n = urgent(), u = unread(); return n ? `<span clas
 function render() {
   SC.clearViewCache();
   const started = !!W.userClub;
-  if (started && S.tab === 'inbox') { const pl = PLE.ensure(W); if (S.inboxNew == null) S.inboxNew = unread(); pl.seenN = pl.newsN || 0; } else S.inboxNew = null;
+  if (started && S.tab === 'inbox') { const pl = PLE.ensure(W); if (S.inboxNew == null) S.inboxNew = unread(); pl.seenN = pl.newsN || 0; const g = DG.ensure(W); S.dgNew = (S.dgNew || 0) + (g.new || 0); g.new = 0; } else { S.inboxNew = null; S.dgNew = 0; }
   setCurrency(started ? (club().fk || club().gender) : 'M');
   clubTheme(started ? club() : null);
   document.body.classList.toggle('onboard', !started);
@@ -1096,6 +1120,7 @@ function render() {
 let saveT = 0;
 function persist(now) {
   if (!W.userClub) return;
+  DG.run(W); // staff deal with what you handed them before you see it
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     const s = SV.pack(W);
@@ -1203,7 +1228,7 @@ function act(name) {
       () => {
         if (W.pending) LOOP.week(W, W.pending), W.pending = null;
         if (W.phase === 'pre') LOOP.startSeason(W);
-        let g = 0; while (W.phase !== 'post' && g++ < 80) { const f = userFixture(W); if (f && !f.bye && sheetIssues(W, W.userClub).length) autoPick(W, W.userClub); LOOP.week(W, f && !f.bye ? LOOP.quickUser(W) : null); JOBS.weekly(W); MEDIA.weekly(W); }
+        let g = 0; while (W.phase !== 'post' && g++ < 80) { const f = userFixture(W); if (f && !f.bye && sheetIssues(W, W.userClub).length) autoPick(W, W.userClub); LOOP.week(W, f && !f.bye ? LOOP.quickUser(W) : null); JOBS.weekly(W); MEDIA.weekly(W); DG.run(W); }
         W.sacked = null; W.reports = []; const yr = LOOP.newSeason(W); (yr.news || []).forEach(news); news(`Welcome to the ${W.season} pre-season.`); O = { kind: 'market', day: true }; persist(); render();
       });
   } else if (name === 'newgame') {
@@ -1322,6 +1347,12 @@ document.addEventListener('click', e => {
     if (e.isTrusted && !e.detail) ($('#view [data-dismiss]') || $('#view [data-undismiss]'))?.focus({ preventScroll: true }); // keyboard users keep their place
     return;
   }
+  else if (d.duty) { DG.set(W, d.duty, !!d.v); const h = DG.holder(W, d.duty); toast(d.v ? `${h.name} has it from here.` : 'Back with you.'); persist(); }
+  else if (d.handall) { const L = handable(); L.forEach(f => f()); toast(`Your staff have dealt with ${L.length === 1 ? 'it' : `all ${L.length}`}.`); persist(); }
+  else if (d.handev) { const ev = PLE.pending(W).find(x => x.id === +d.handev), x = ev && DG.decide(W, ev); O = x ? { kind: 'evres', ...x } : null; persist(); }
+  else if (d.handiv) { const x = DG.interview(W, +d.handiv); O = null; if (x) toast(`${x.by.name} took that one.`); persist(); }
+  else if (d.handtx) { const x = DG.treat(W, W.players[d.handtx]); if (x) toast(x.text); persist(); }
+  else if (d.handpress) { const { press, res, ctx } = O; DG.press(W, press, ctx); return doWeek(res); }
   else if (d.undismiss) { PLE.ensure(W).hid = []; persist(); }
   else if (d.staffrole) { S.staffRole = d.staffrole; render(); document.getElementById('staffhire')?.scrollIntoView({ block: 'start' }); return; }
   else if (d.staffhire) { const r = STAFF.hire(W, d.staffhire); if (r.ok) { if (r.pay) CR.payout(W, r.pay); news(r.msg); } toast(r.msg); persist(); }

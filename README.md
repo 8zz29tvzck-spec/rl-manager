@@ -18,6 +18,10 @@ On touch screens, swipe sideways to move between pages, swipe towards one of two
 
 The inbox splits into what needs an answer and what can wait. Anything that can wait can be dismissed and brought back. The rules are `VITAL` and `MINOR` in `app.js`.
 
+## Handing decisions to staff
+
+Under More > Backroom staff you choose who decides on injuries, late team changes, media, discipline and community, Origin workload and local juniors. Single decisions can be handed over too. Better staff make better calls. Rules live in `delegate.js`.
+
 ## Data is estimated
 
 **Market.** Final-year players can talk to rivals from 1 November of the year before their deal ends (1 December in the UK). Every player has an agent (invented people) with their own style and a memory of how you treat them. Rivals bid against you over several weeks. Clubs can agree early releases and swaps, with cash or shared wages, until the mid-season deadline. Rules live in `deals.js`, screens in `dealui.js`.

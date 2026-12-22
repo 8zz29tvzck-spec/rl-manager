@@ -1,12 +1,12 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { CONFIG } from './config.js?v=20261222020830';
-import { rng } from './rng.js?v=20261222020830';
-import { squadOf, rating, money } from './club.js?v=20261222020830';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261222020830';
-import * as CR from './career.js?v=20261222020830';
-import * as UNI from './universe.js?v=20261222020830';
-import { isDerby } from './hooks.js?v=20261222020830';
+import { CONFIG } from './config.js?v=20261222023527';
+import { rng } from './rng.js?v=20261222023527';
+import { squadOf, rating, money } from './club.js?v=20261222023527';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261222023527';
+import * as CR from './career.js?v=20261222023527';
+import * as UNI from './universe.js?v=20261222023527';
+import { isDerby } from './hooks.js?v=20261222023527';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

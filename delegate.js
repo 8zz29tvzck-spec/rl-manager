@@ -1,0 +1,109 @@
+// Handing decisions to your backroom staff: one at a time, or a whole duty for good.
+// How good the calls are depends on that person's ability. An empty post hands the duty back to you.
+// No DOM here. State lives in w.pl.dg: { on: {duty: 1}, log: [{ t, by, n }], new }.
+import { rng } from './rng.js?v=20261222023527';
+import { ensurePl } from './pers.js?v=20261222023527';
+import { SLOTS, suit, available, squadOf, sheetIssues } from './club.js?v=20261222023527';
+import * as STAFF from './staff.js?v=20261222023527';
+import * as PE from './people.js?v=20261222023527';
+import * as MED from './medical.js?v=20261222023527';
+import * as MEDIA from './media.js?v=20261222023527';
+import * as CR from './career.js?v=20261222023527';
+
+// duty: [name, staff role, what it covers, decision kinds]
+export const DUTIES = {
+  med: ['Injuries', 'med', 'Treatment plans, and whether a hurt player gets an injection to play.', ['inject']],
+  team: ['Late changes to the team', 'asst', 'Replaces injured, suspended or departed players. The rest of your side stays as you picked it.', []],
+  media: ['Media', 'asst', 'Press conferences and interviews, answered in your name.', []],
+  disc: ['Discipline and community', 'well', 'Judiciary charges, players in trouble and charity requests.', ['judiciary', 'incident', 'community']],
+  load: ['Origin workload', 'perf', 'Whether your Origin players rest or train as normal.', ['origin']],
+  youth: ['Local juniors', 'youth', 'Whether to sign a junior your scouts have found.', ['find']],
+};
+const ofKind = k => Object.keys(DUTIES).find(d => DUTIES[d][3].includes(k));
+
+export function ensure(w) { const pl = ensurePl(w); return pl.dg || (pl.dg = { on: {}, log: [], new: 0 }); }
+export const holder = (w, duty) => STAFF.head(w, DUTIES[duty][1]);
+export const isOn = (w, duty) => !!ensure(w).on[duty] && !!holder(w, duty);
+export function set(w, duty, on) { const g = ensure(w); if (on) g.on[duty] = 1; else delete g.on[duty]; }
+export const forEvent = (w, ev) => { const d = ofKind(ev.kind); return d && holder(w, d) ? d : null; };
+
+// How often they make the call you would want: about half the time at 5, two in three at 10, nearly always at 20.
+export const odds = a => Math.max(0.4, Math.min(0.97, 0.37 + a * 0.03));
+export const judgement = a => (a >= 17 ? 'Rarely gets one wrong' : a >= 13 ? 'Good judgement' : a >= 9 ? 'Gets most of them right' : 'Hit and miss');
+
+function log(w, by, t) { const g = ensure(w); g.log.unshift({ t, by: by.name, role: STAFF.ROLES[by.role][1] }); g.log.length = Math.min(g.log.length, 12); g.new = Math.min(12, (g.new || 0) + 1); return t; }
+// ranked: options from best to worst. A miss lands on one of the others.
+function call(w, by, tag, ranked) {
+  const r = rng(`${w.seed}|dg|${by.id}|${tag}`);
+  return ranked.length < 2 || r.chance(odds(by.a)) ? ranked[0] : r.pick(ranked.slice(1));
+}
+
+// ---------- one decision ----------
+const RANK = {
+  inject: w => (w.phase === 'finals' ? [0, 1] : [1, 0]),
+  judiciary: () => [0, 1],
+  incident: (w, p) => (w.board?.conf < 40 ? [0, 1, 2] : p && p.morale < 8 ? [2, 1, 0] : [1, 0, 2]),
+  community: w => (w.phase === 'finals' ? [1, 2, 0] : [0, 1, 2]),
+  origin: () => [0, 1],
+  find: (w, p) => (p && p.pa >= 16 ? [0, 1] : [1, 0]),
+};
+const VERB = { back: 'backs', decline: 'declines', pass: 'passes' };
+export function decide(w, ev) {
+  const duty = forEvent(w, ev); if (!duty) return null;
+  const by = holder(w, duty), idx = call(w, by, `ev${ev.id}`, RANK[ev.kind](w, w.players[ev.pid]));
+  const r = PE.resolve(w, ev.id, idx), text = r.text.replace(/^You (\w+)/, (m, v) => (VERB[v] ? `${by.name} ${VERB[v]}` : m));
+  MEDIA.afterEvent(w, ev, idx);
+  log(w, by, `${ev.title}: ${text}`);
+  return { by, text, choice: ev.choices[idx][0], duty };
+}
+
+// ---------- injuries ----------
+export function treat(w, p) {
+  const by = holder(w, 'med'), opts = by ? MED.options(w, p) : []; if (!opts.length) return null;
+  const bal = w.fin?.bal ?? 0, ranked = ['surgery', 'prp', 'physio', 'needle', 'rest'].filter(k => opts.includes(k) && (k === 'rest' || MED.cost(w, k) * 4 <= bal)); // never gambles on a player's health or empties the bank
+  const r = MED.treat(w, p, call(w, by, `tx${p.id}${w.season}${w.week}${w.round}`, ranked));
+  return r.ok ? { by, text: log(w, by, r.msg) } : null;
+}
+
+// ---------- media ----------
+const worth = (w, fx) => (fx || []).reduce((s, [k, v]) => s + v * (k === 'conf' ? (w.board?.conf < 45 ? 1 : 0.4) : k === 'sq' ? 5 : 1), 0);
+export function interview(w, id) {
+  const by = holder(w, 'media'), it = MEDIA.pending(w).find(x => x.id === id); if (!by || !it) return null;
+  const a = MEDIA.answer(w, id, call(w, by, `iv${id}`, it.a.slice().sort((x, y) => worth(w, y[3]) - worth(w, x[3])))[0]);
+  return { by, text: log(w, by, `On ${it.topic}: “${a[1]}”`) };
+}
+export function press(w, P, ctx) {
+  const by = holder(w, 'media'); if (!by) return null;
+  const keys = P.a.map(x => x[0]), low = w.board?.conf < 40, order = ctx.won || !low ? ['praise', 'demand', 'calm', 'blame'] : ['demand', 'blame', 'praise', 'calm'];
+  const k = call(w, by, `pr${w.season}${w.round}${w.fweek || 0}`, order.filter(x => keys.includes(x)));
+  CR.pressAnswer(w, k, ctx);
+  const line = P.a.find(x => x[0] === k)[1];
+  CR.headline(w, `${w.clubs[w.userClub].short} coach: “${line}”`, 'press');
+  return { by, text: log(w, by, `After the game: “${line}”`) };
+}
+
+// ---------- the team sheet ----------
+export function fixTeam(w) {
+  const by = holder(w, 'team'), c = w.clubs[w.userClub], sh = c.sheet; if (!by || !sh || w.phase === 'post' || !sheetIssues(w, c.id).length) return null;
+  const fine = id => { const p = w.players[id]; return p && p.contract.clubId === c.id && available(p); }, swaps = [];
+  for (let i = 0; i < sh.length; i++) {
+    if (fine(sh[i])) continue;
+    const used = new Set(sh.filter((id, j) => j !== i && (j < 17 || i >= 17) && fine(id)));
+    const best = squadOf(w, c.id).filter(p => available(p) && p.contract.grade !== 'junior' && !used.has(p.id)).sort((a, b) => suit(b, SLOTS[i]) - suit(a, SLOTS[i])).slice(0, 3);
+    if (!best.length) continue; // nobody left: this one comes back to you
+    const p = call(w, by, `tm${w.season}${w.round}${w.week}${i}`, best), j = sh.indexOf(p.id), out = w.players[sh[i]];
+    if (j >= 0) sh[j] = null;
+    sh[i] = p.id;
+    if (i < 17) swaps.push(out ? `${p.name} in for ${out.name}` : `${p.name} in at ${i + 1}`);
+  }
+  return swaps.length ? { by, text: log(w, by, `Team changes: ${swaps.join(', ')}.`) } : null;
+}
+
+// Everything your staff have been told to look after. Safe to call at any time.
+export function run(w) {
+  if (!w?.userClub || w.live || w.sacked) return;
+  if (isOn(w, 'med')) squadOf(w, w.userClub).filter(p => p.injury && !p.injury.tx).forEach(p => treat(w, p));
+  for (const ev of PE.pending(w).slice()) { const d = forEvent(w, ev); if (d && isOn(w, d)) decide(w, ev); }
+  if (isOn(w, 'media')) MEDIA.pending(w).slice().forEach(x => interview(w, x.id));
+  if (isOn(w, 'team')) fixTeam(w);
+}
