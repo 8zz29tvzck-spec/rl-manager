@@ -1,11 +1,11 @@
 // Applying for other coaching jobs. State lives in w.pl.jobs so saves need no new fields.
-import { vacant, past } from './universe.js?v=20261222062418';
-import { CONFIG } from './config.js?v=20261222062418';
-import { rng } from './rng.js?v=20261222062418';
-import { squadOf, rating } from './club.js?v=20261222062418';
-import { ladderOf, posIn } from './season.js?v=20261222062418';
-import { ensurePl } from './pers.js?v=20261222062418';
-import * as CR from './career.js?v=20261222062418';
+import { vacant, past } from './universe.js?v=20261222080052';
+import { CONFIG } from './config.js?v=20261222080052';
+import { rng } from './rng.js?v=20261222080052';
+import { squadOf, rating } from './club.js?v=20261222080052';
+import { ladderOf, posIn } from './season.js?v=20261222080052';
+import { ensurePl } from './pers.js?v=20261222080052';
+import * as CR from './career.js?v=20261222080052';
 
 const PLAYABLE = ['NRL', 'NRLW', 'SL', 'CH'];
 const TIER = { NRL: 12, SL: 0, NRLW: 2, CH: -14 };
@@ -84,6 +84,9 @@ export function weekly(w) {
   j.offers = j.offers.filter(o => o.until >= j.t);
   return { news, offer };
 }
+
+// A new club asks you to be its first coach. The offer stands through pre-season.
+export function firstCoach(w, id) { const j = ensure(w); if (id !== w.userClub && !j.offers.some(o => o.c === id)) j.offers.push({ c: id, until: j.t + CONFIG.season.preWeeks }); }
 
 // After you move clubs: pending applications and offers are cleared.
 export function moved(w) { const j = ensure(w); j.apps = []; j.offers = []; ensure(w); }

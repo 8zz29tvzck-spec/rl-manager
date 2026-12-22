@@ -1,11 +1,11 @@
 // Screens for the universe: new-career set-up, storylines, the people around your club, rival coaches and your story.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222062418';
-import * as UNI from './universe.js?v=20261222062418';
-import * as VO from './voices.js?v=20261222062418';
-import * as STORY from './stories.js?v=20261222062418';
-import { esc } from './lifeui.js?v=20261222062418';
-import { swipeTip } from './swipe.js?v=20261222062418';
+import { CONFIG } from './config.js?v=20261222080052';
+import * as UNI from './universe.js?v=20261222080052';
+import * as VO from './voices.js?v=20261222080052';
+import * as STORY from './stories.js?v=20261222080052';
+import { esc } from './lifeui.js?v=20261222080052';
+import { swipeTip } from './swipe.js?v=20261222080052';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 

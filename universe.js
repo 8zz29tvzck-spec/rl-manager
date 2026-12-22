@@ -1,9 +1,9 @@
 // The universe: everything that makes one career different from the next. No DOM here.
 // Rolled from the career's seed: hidden potential, club form each season, the season's theme, rival coaches,
 // club situations, the job you walk into, and the people around your club. State lives in w.uni.
-import { CONFIG, ATTRS } from './config.js?v=20261222062418';
-import { rng } from './rng.js?v=20261222062418';
-import { overall, nameFor } from './gen.js?v=20261222062418';
+import { CONFIG, ATTRS } from './config.js?v=20261222080052';
+import { rng } from './rng.js?v=20261222080052';
+import { overall, nameFor } from './gen.js?v=20261222080052';
 
 const U = CONFIG.universe;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -62,7 +62,7 @@ export const STYLES = {
 export const TEMPERS = { gent: 'Gracious', needle: 'Loves to needle', fiery: 'Short fuse', dry: 'Dry wit' };
 const nm = (w, r, g, uk) => { for (let i = 0; i < 8; i++) { const n = nameFor(r, uk ? 'ENG' : r.weighted([['AUS', 7], ['NZL', 2], ['ENG', 1]]), g); if (!w._names?.has(n)) return n; } return nameFor(r, 'AUS', g); };
 const isUK = c => c.region === 'UK' || c.region === 'FRA';
-const senior = c => !c.parent && ['NRL', 'NRLW', 'SL', 'CH'].includes(c.comp);
+const senior = c => !c.parent && !c.joins && ['NRL', 'NRLW', 'SL', 'CH'].includes(c.comp);
 function makeCoach(w, r, c, lo = 8, hi = 17) {
   const g = r.chance(c.gender === 'F' ? 0.45 : 0.06) ? 'F' : 'M';
   return { n: nm(w, r, g, isUK(c)), g, st: r.pick(Object.keys(STYLES)), tm: r.pick(Object.keys(TEMPERS)), a: clamp(r.int(lo, hi) + Math.round(((c.rep || 12) - 14) / 4), 5, 19), since: w.season - r.weighted([[0, 3], [1, 3], [2, 3], [4, 2], [7, 1]]), heat: 0, rel: 0, w: 0, l: 0 };
@@ -240,7 +240,7 @@ function appoint(w, id, r, out) {
   if (i >= 0) { c = u.pool.splice(i, 1)[0]; delete c.from; } else { w._names = new Set(Object.values(w.players).map(p => p.name)); c = makeCoach(w, r, club, 7, 17); delete w._names; }
   Object.assign(c, { since: w.season, heat: 0, bounce: 5 }); u.coaches[id] = c;
   if (club.tac) Object.assign(club.tac, STYLES[c.st][2]);
-  out.media.push(`${club.short} turn to ${c.n}, ${i >= 0 ? 'back from the wilderness' : `a ${STYLES[c.st][0].toLowerCase()} in ${his(c)} first big job`}`);
+  out.media.push(`${club.short} turn to ${c.n}, ${i >= 0 ? 'back from the wilderness' : `${/^[AEIOU]/.test(STYLES[c.st][0]) ? 'an' : 'a'} ${STYLES[c.st][0].toLowerCase()} in ${his(c)} first big job`}`);
   if (club.comp === w.clubs[w.userClub].comp) out.news.push(`${c.n} is the new ${club.name} coach. ${STYLES[c.st][1]}.`);
   return c;
 }
@@ -262,6 +262,7 @@ export function newSeason(w) {
   const u = ensureUniverse(w), prev = u.sea?.theme, news = [], media = [];
   u.sea = rollSeason(w, prev); u.sits = rollSituations(w, rng(`${w.seed}|sits|${w.season}`));
   for (const id of Object.keys(u.vac || {})) { delete u.vac[id]; if (id !== w.userClub && !u.coaches[id]) appoint(w, id, rng(`${w.seed}|vac|${w.season}|${id}`), { news, media }); }
+  for (const c of Object.values(w.clubs)) if (senior(c) && c.id !== w.userClub && !u.coaches[c.id]) appoint(w, c.id, rng(`${w.seed}|first|${w.season}|${c.id}`), { news, media }); // a club that has just joined
   const r = rng(`${w.seed}|summer|${w.season}`), comp = w.clubs[w.userClub].comp;
   // the odd bench changes hands over summer
   for (const [id, c] of Object.entries(u.coaches)) { c.heat = Math.max(0, c.heat - 8); if (r.chance(c.a >= 16 ? 0.03 : 0.07)) { delete u.coaches[id]; appoint(w, id, r, { news: w.clubs[id].comp === comp ? news : [], media: w.clubs[id].comp === comp ? media : [] }); } }

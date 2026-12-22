@@ -1,12 +1,12 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import * as STAFF from './staff.js?v=20261222062418';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222062418';
-import { COACH } from './playbook.js?v=20261222062418';
-import { CONFIG } from './config.js?v=20261222062418';
-import { rng } from './rng.js?v=20261222062418';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222062418';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222062418';
-import { noteMood } from './pers.js?v=20261222062418';
+import * as STAFF from './staff.js?v=20261222080052';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222080052';
+import { COACH } from './playbook.js?v=20261222080052';
+import { CONFIG } from './config.js?v=20261222080052';
+import { rng } from './rng.js?v=20261222080052';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222080052';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222080052';
+import { noteMood } from './pers.js?v=20261222080052';
 
 const M = CONFIG.match;
 
@@ -72,7 +72,8 @@ export function makeFixtures(w, only) {
     const r = rng(`${w.seed}|fixtures|${w.season}|${comp.id}`);
     const ids = comp.clubs.slice().sort(() => r.next() - 0.5);
     const want = SEA.rounds[comp.id] ?? ids.length - 1;
-    let out = SEA.byes[comp.id] ? drawWithByes(ids, want, SEA.byes[comp.id], `${w.seed}|draw|${w.season}|${comp.id}`) : null;
+    const byes = SEA.byesFor?.[comp.id]?.[ids.length] || SEA.byes[comp.id];
+    let out = byes ? drawWithByes(ids, want, byes, `${w.seed}|draw|${w.season}|${comp.id}`) : null;
     if (!out && comp.groups) { // conferences play within themselves
       const parts = Object.keys(comp.groups).map(g => robin(ids.filter(id => w.clubs[id].group === g), want, r));
       out = Array.from({ length: want }, (_, k) => parts.flatMap(pt => pt[k] || []));

@@ -1,9 +1,9 @@
 // The leadership group: a captain, a vice-captain and three more. They carry the dressing room, tell you
 // what they think of a signing or a sale, and bring you things the players want sorted. No DOM here.
 // State lives in w.pl.lg: { club, cap, vice, g: [3 ids], trust 0-100, met, std, call: {pid: season}, guest, log }.
-import { rng } from './rng.js?v=20261222062418';
-import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261222062418';
-import { pers, px, mood, ensurePl } from './pers.js?v=20261222062418';
+import { rng } from './rng.js?v=20261222080052';
+import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261222080052';
+import { pers, px, mood, ensurePl } from './pers.js?v=20261222080052';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -39,7 +39,7 @@ export function ensure(w) {
   const pl = ensurePl(w), tac = w.clubs[w.userClub]?.tac;
   if (!pl.lg || pl.lg.club !== w.userClub) {
     pl.lg = { club: w.userClub, cap: null, vice: null, g: [null, null, null], trust: 55, call: {}, log: [], auto: 1 };
-    const top = eligible(w).filter(p => !(p.tags || []).includes('OVS')), c = mine(w, tac?.captain) || top[0], rest = top.filter(p => p !== c);
+    const top = eligible(w).filter(p => !(p.tags || []).includes('OVS') && !(p.next && p.next.clubId !== w.userClub)), c = mine(w, tac?.captain) || top[0], rest = top.filter(p => p !== c);
     Object.assign(pl.lg, { cap: c?.id || null, vice: rest[0]?.id || null, g: [1, 2, 3].map(i => rest[i]?.id || null) });
   }
   const g = pl.lg;
