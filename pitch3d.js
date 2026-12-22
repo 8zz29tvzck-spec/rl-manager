@@ -1,7 +1,7 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261222023527';
-import { paintField, APRON } from './pitch2d.js?v=20261222023527';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261222023829';
+import { paintField, APRON } from './pitch2d.js?v=20261222023829';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const SKIN = '#b98260', HAIR = '#2b211c', BOOT = '#17171a';
@@ -28,6 +28,10 @@ function pose(J, st, ss, v, dist, carry) {
     y += (0.24 - y) * u; lean += (1.42 - lean) * u; lL *= 1 - u; lR = lR * (1 - u) + 0.35 * u; kR = kR * (1 - u) + 0.8 * u; aL = aL * (1 - u) + 1.2 * u; aR = aR * (1 - u) + 0.9 * u; fL = 0.6; fR = 1.2; roll = 0.25 * u;
   } else if (st === ST.TACKLE) {
     const u = ease(sat(ss / 0.28)); y += (0.42 - y) * u; lean += (1.18 - lean) * u; lL = -0.1 * u; lR = 0.45 * u; kL = 0.3; kR = 0.9 * u; aL = aR = 1.75 * u; fL = fR = 0.5; oL = oR = 0.35 - 0.3 * u;
+  } else if (st === ST.HELD) { // driving on in the tackle: low, short steps, ball tucked away
+    const u = ease(sat(ss / 0.2)), q = Math.sin(ss * 17); y = 0.93 - 0.12 * u; lean = 0.2 + 0.42 * u; lL = q * 0.5; lR = -q * 0.5; kL = 0.4 + Math.max(0, -q) * 0.7; kR = 0.4 + Math.max(0, q) * 0.7; aL = 0.7; fL = 1.5;
+  } else if (st === ST.GRIP) { // shoulder in, arms around him, legs pumping
+    const u = ease(sat(ss / 0.18)), q = Math.sin(ss * 15 + dist); y = 0.93 - 0.17 * u; lean = 0.25 + 0.5 * u; lL = q * 0.45 - 0.2; lR = -q * 0.45 - 0.2; kL = kR = 0.45; aL = aR = 1.65 * u; fL = fR = 0.55; oL = 0.35; oR = 0.35;
   } else if (st === ST.DIVE) {
     const u = sat(ss / 0.42); y = 0.93 + Math.sin(u * Math.PI) * 0.12 - 0.72 * u * u; lean = 0.4 + 1.08 * ease(sat(ss / 0.25)); lL = -0.25; lR = 0.1; kL = 0.5; kR = 0.3; aL = 2.5; aR = 2.75; fL = 0.2; fR = 0.15;
   } else if (st === ST.KICK) {
