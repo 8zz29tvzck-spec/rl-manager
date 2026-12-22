@@ -1,14 +1,15 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261222012238';
-import { rng } from './rng.js?v=20261222012238';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex } from './club.js?v=20261222012238';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222012238';
-import { pers, px, mood } from './pers.js?v=20261222012238';
-import { nameFor } from './gen.js?v=20261222012238';
-import * as CR from './career.js?v=20261222012238';
-import * as UNI from './universe.js?v=20261222012238';
+import { CONFIG } from './config.js?v=20261222014328';
+import { rng } from './rng.js?v=20261222014328';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex } from './club.js?v=20261222014328';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222014328';
+import { pers, px, mood } from './pers.js?v=20261222014328';
+import { nameFor } from './gen.js?v=20261222014328';
+import * as CR from './career.js?v=20261222014328';
+import * as UNI from './universe.js?v=20261222014328';
+import * as LE from './leaders.js?v=20261222014328';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -90,6 +91,7 @@ export function appeal(w, p, id, b) {
     v += a.rel * 1.2 + Math.min(3, clients(w, a).length) * 0.7;
     if (b.pitch) v += (W[b.pitch] - 0.25) * 26; // the right pitch is worth a few per cent, the wrong one costs
     if (px(w, p).nore === w.season) v -= 25;
+    v += LE.pull(w, p);
   }
   return v;
 }
@@ -177,7 +179,8 @@ function agree(w, p, b, how) {
   w.mk.wars = w.mk.wars.filter(x => x.pid !== p.id); rel(a, 0.8);
   if (mine) { mood(w, p, 2, 'New contract'); if (rating(p) >= 14) CR.headline(w, `${p.name} re-signs with ${c.short} until ${w.season + b.years}`, 'transfer'); }
   else CR.headline(w, `${p.name} to join ${c.short} from ${w.season + 1}`, 'transfer');
-  return { ok: true, done: true, msg: mine ? `${p.name} re-signs until ${w.season + b.years} on ${money(b.wage)} a season.` : `${p.name} agrees to join ${c.name} in ${w.season + 1} on ${money(b.wage)} a season for ${b.years} year${b.years > 1 ? 's' : ''}.${how === 'first' ? ` ${a.n}: "No need to shop this one around."` : ''}` };
+  const lt = mine ? '' : LE.react(w, { in: [p.id] });
+  return { ok: true, done: true, msg: mine ? `${p.name} re-signs until ${w.season + b.years} on ${money(b.wage)} a season.` : `${p.name} agrees to join ${c.name} in ${w.season + 1} on ${money(b.wage)} a season for ${b.years} year${b.years > 1 ? 's' : ''}.${how === 'first' ? ` ${a.n}: "No need to shop this one around."` : ''}${lt ? ` ${lt}` : ''}` };
 }
 export function withdraw(w, p) {
   const x = warOf(w, p.id); if (!x?.me) return;
@@ -385,7 +388,7 @@ export function propose(w, d) {
 const names = (w, ids) => ids.map(id => w.players[id].name).join(' and ');
 function doneText(w, d) {
   const c = w.clubs[d.from], when = d.when === 'now' ? 'straight away' : `for ${w.season + 1}`;
-  return `Done. ${d.get.length ? `${names(w, d.get)} join${d.get.length > 1 ? '' : 's'} you ${when}` : ''}${d.get.length && d.give.length ? `, with ${names(w, d.give)} going to ${c.short}` : d.give.length ? `${names(w, d.give)} go${d.give.length > 1 ? '' : 'es'} to ${c.short} ${when}` : ''}.${d.cash > 0 ? ` You pay ${money(d.cash)}.` : d.cash < 0 ? ` They pay ${money(-d.cash)}.` : ''}`;
+  return `Done. ${d.get.length ? `${names(w, d.get)} join${d.get.length > 1 ? '' : 's'} you ${when}` : ''}${d.get.length && d.give.length ? `, with ${names(w, d.give)} going to ${c.short}` : d.give.length ? `${names(w, d.give)} go${d.give.length > 1 ? '' : 'es'} to ${c.short} ${when}` : ''}.${d.cash > 0 ? ` You pay ${money(d.cash)}.` : d.cash < 0 ? ` They pay ${money(-d.cash)}.` : ''}${d.said ? ` ${d.said}` : ''}`;
 }
 function move(w, p, to, wage, now) {
   const from = p.contract.clubId;
@@ -400,6 +403,7 @@ function move(w, p, to, wage, now) {
 export function execute(w, d, cons) {
   const me = w.userClub, now = d.when === 'now', c = w.clubs[d.from], M = ensure(w);
   const key = squadOf(w, me).slice().sort((a, b) => rating(b) - rating(a)).slice(0, 4).map(p => p.id);
+  const heard = LE.react(w, { in: d.get, out: d.give }); // before anyone moves, while the group is still whole
   const pay = (club, p, share) => { if (share > 0) M.dead.push({ c: club, amt: r5(p.contract.wage * share), ends: p.contract.ends, n: p.name, from: now ? w.season : w.season + 1 }); };
   for (const id of d.get) { const p = w.players[id], base = cons?.[id]?.wage ?? p.contract.wage, wage = Math.max(minWage(w.clubs[me]), r5(base - p.contract.wage * d.keep)); pay(d.from, p, d.keep); move(w, p, me, wage, now); }
   for (const id of d.give) { const p = w.players[id], base = cons?.[id]?.wage ?? p.contract.wage, wage = Math.max(minWage(c), r5(base - p.contract.wage * d.eat)); pay(me, p, d.eat); move(w, p, d.from, wage, now); }
@@ -407,6 +411,7 @@ export function execute(w, d, cons) {
   const txt = d.get.length && d.give.length ? `${names(w, d.get)} in, ${names(w, d.give)} out, with ${c.short}` : d.get.length ? `${names(w, d.get)} released early by ${c.short}` : `${names(w, d.give)} released to ${c.short}`;
   UNI.note(w, 'deal', `Trade: ${txt}.`); CR.headline(w, d.get.length && d.give.length ? `Swap deal: ${names(w, d.give)} to ${c.short}, ${names(w, d.get)} to ${w.clubs[me].short}` : `${names(w, [...d.get, ...d.give])} granted an early release`, 'transfer');
   const lost = d.give.filter(id => key.includes(id));
+  d.said = heard;
   if (lost.length) { if (w.uni) w.uni.fans = clamp((w.uni.fans ?? 55) - 5 * lost.length, 0, 100); for (const p of squadOf(w, me)) if (p.contract.grade !== 'junior' && pers(p).loy >= 13) mood(w, p, -0.5, `${names(w, lost)} traded away`); }
   log(w, txt);
 }

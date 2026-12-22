@@ -1,15 +1,16 @@
 // Storylines: branching arcs that run over weeks, cast with the people in your own save. No DOM here.
 // Each career shuffles its own deck, so no two run the same arcs in the same order, and most have endings
 // that depend on your choices, on who is involved, and on luck. Text comes from templates.
-import { CONFIG } from './config.js?v=20261222012238';
-import { rng } from './rng.js?v=20261222012238';
-import { squadOf, rating, available, money } from './club.js?v=20261222012238';
-import { genPlayer } from './gen.js?v=20261222012238';
-import { pers, mood, ensurePl, px } from './pers.js?v=20261222012238';
-import * as CR from './career.js?v=20261222012238';
-import * as STAFF from './staff.js?v=20261222012238';
-import * as UNI from './universe.js?v=20261222012238';
-import { userFixture } from './season.js?v=20261222012238';
+import { CONFIG } from './config.js?v=20261222014328';
+import { rng } from './rng.js?v=20261222014328';
+import { squadOf, rating, available, money } from './club.js?v=20261222014328';
+import { genPlayer } from './gen.js?v=20261222014328';
+import { pers, mood, ensurePl, px } from './pers.js?v=20261222014328';
+import * as CR from './career.js?v=20261222014328';
+import * as STAFF from './staff.js?v=20261222014328';
+import * as UNI from './universe.js?v=20261222014328';
+import { userFixture } from './season.js?v=20261222014328';
+import { SCANDALS } from './scandals.js?v=20261222014328';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
@@ -49,6 +50,7 @@ const deal = (w, p) => p.contract.ends > w.season || p.next?.clubId === w.userCl
 
 // go: [next step, weeks until it]. A step with ch is a decision; one without just happens.
 const ARCS = {
+  ...SCANDALS,
   farewell: { w: 3, cast(x) { const c = best(x.sq.filter(p => p.age >= 32 && rating(p) >= 11.5 && available(p))); return c[0] && { pid: x.r.pick(c.slice(0, 3)).id }; },
     a: x => ({ t: `${x.p.name} makes up ${phis(x.p)} mind`, x: `${x.p.name}, ${x.p.age}, knocks on your door before training. "This is my last year, coach. I wanted you to hear it first." ${cap1(phe(x.p))} asks how you want to handle it.`, def: 1,
       ch: [['Give ' + phim(x.p) + ' a farewell season', 'Crowds up and a lift for the squad, but every week is about one player.', () => { x.all(0.4, 'Farewell season'); x.fans(6); x.mor(x.p, 2, 'Farewell season'); x.media(`${x.p.name} announces farewell season`); return { say: `The announcement goes out with an old photo and the phones do not stop. ${x.p.name} is retiring at the end of ${x.w.season}.`, go: ['big', 8] }; }],
@@ -56,7 +58,7 @@ const ARCS = {
         ['Talk ' + phim(x.p) + ' into one more year', cap1(phe(x.p)) + ' may agree, and may resent being asked.', () => { if (x.r.chance(0.35 + pers(x.p).loy * 0.02)) { x.mor(x.p, 1.5, 'Coach wants me to stay'); x.p.attr.injProne = Math.min(20, x.p.attr.injProne + 1); return { say: `Long silence, then a grin. "One more. But you owe me." The body may have other ideas.`, note: `Talked ${x.p.name} out of retirement.` }; } x.mor(x.p, -1.5, 'Pushed to play on'); return { say: `"I asked you to listen, not to sell me something." ${x.p.name} leaves the door open on the way out.`, go: ['leak', 4] }; }]] }),
     leak: x => { x.media(`${x.press.at}: ${x.p.name} to retire at season's end`); x.all(-0.2, 'Found out from the papers'); return { say: `${x.press.n} has the ${x.p.name} retirement story on the back page. The squad read it over breakfast.`, go: ['big', 5] }; },
     big: x => ({ t: `One last thing from ${x.p.name}`, x: x.r.pick([`${x.p.name} has never captained this side. ${cap1(phis(x.p))} family will be in the stand this week, and the players have asked if ${phe(x.p)} can lead them out.`, `The veterans want ${x.p.name} to lead the team out this week, whatever the team sheet says about form.`]), def: 1,
-      ch: [['Hand ' + phim(x.p) + ' the captaincy for a week', 'A lift for the whole squad. Your captain steps aside.', () => { if (x.uc.tac) x.uc.tac.captain = x.p.id; x.all(0.7, 'Farewell captaincy'); x.fans(4); return { say: `There is not a dry eye in the sheds. ${x.p.name} leads them out.`, go: ['end', 6] }; }],
+      ch: [['Hand ' + phim(x.p) + ' the captaincy for a week', 'A lift for the whole squad. Your captain steps aside.', () => { ensurePl(x.w).lg && (x.w.pl.lg.guest = x.p.id); x.all(0.7, 'Farewell captaincy'); x.fans(4); return { say: `There is not a dry eye in the sheds. ${x.p.name} leads them out.`, go: ['end', 6] }; }],
         ['Pick on form, no sentiment', 'The board approves. Some players will not.', () => { x.conf(1.5); x.all(-0.3, 'Hard call on a veteran'); return { say: 'You tell the room that nobody is bigger than Saturday. A few heads go down.', go: ['end', 6] }; }]] }),
     end: x => { x.p.tags = [...(x.p.tags || []).filter(t => t !== 'OVS'), 'OVS']; x.p.contract.ends = Math.min(x.p.contract.ends, x.w.season); if (x.p.next) x.p.next = null; const y = STAFF.head(x.w, 'youth'); const joins = x.r.chance(0.5); if (joins && y) { y.a = Math.min(18, y.a + 2); } x.note(`${x.p.name} played out a final season under you.`); return { say: joins ? `${x.p.name} wants to stay in the game. ${cap1(phe(x.p))} has started helping the juniors on Tuesday nights, and your youth coach says the difference is already showing.` : `${x.p.name} tells the players ${phe(x.p)} will not miss the pre-seasons. Contract done at the end of the year.` }; } },
 

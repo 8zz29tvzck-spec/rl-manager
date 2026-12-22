@@ -1,21 +1,22 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as UNI from './universe.js?v=20261222012238';
-import * as VO from './voices.js?v=20261222012238';
-import * as STORY from './stories.js?v=20261222012238';
-import { CONFIG } from './config.js?v=20261222012238';
-import { weekTick, autoPick, squadOf, indexed } from './club.js?v=20261222012238';
-import { simMatch, summary } from './engine.js?v=20261222012238';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222012238';
-import { advanceYear } from './world.js?v=20261222012238';
-import * as SC from './scout.js?v=20261222012238';
-import * as HK from './hooks.js?v=20261222012238';
-import { inSeasonDev } from './dev.js?v=20261222012238';
-import { marketWeek } from './market.js?v=20261222012238';
-import * as DL from './deals.js?v=20261222012238';
-import * as CR from './career.js?v=20261222012238';
-import * as REP from './rep.js?v=20261222012238';
-import * as PLAN from './plan.js?v=20261222012238';
-import * as PE from './people.js?v=20261222012238';
+import * as UNI from './universe.js?v=20261222014328';
+import * as VO from './voices.js?v=20261222014328';
+import * as STORY from './stories.js?v=20261222014328';
+import { CONFIG } from './config.js?v=20261222014328';
+import { weekTick, autoPick, squadOf, indexed } from './club.js?v=20261222014328';
+import { simMatch, summary } from './engine.js?v=20261222014328';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222014328';
+import { advanceYear } from './world.js?v=20261222014328';
+import * as SC from './scout.js?v=20261222014328';
+import * as HK from './hooks.js?v=20261222014328';
+import { inSeasonDev } from './dev.js?v=20261222014328';
+import { marketWeek } from './market.js?v=20261222014328';
+import { madMonday } from './scandals.js?v=20261222014328';
+import * as DL from './deals.js?v=20261222014328';
+import * as CR from './career.js?v=20261222014328';
+import * as REP from './rep.js?v=20261222014328';
+import * as PLAN from './plan.js?v=20261222014328';
+import * as PE from './people.js?v=20261222014328';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -116,6 +117,7 @@ export function endSeason(w) {
   news.push(won ? `Premiers! ${w.clubs[w.userClub].name} win the ${w.season} grand final.` : `${w.clubs[mine.premiers].name} are the ${w.season} premiers.`);
   news.push(`Board review: ${rev.text}`);
   news.push(...VO.endSeason(w));
+  { const mm = w.userClub && madMonday(w); if (mm) news.push('A decision is waiting: Mad Monday.'); }
   if (rev.sacked) w.sacked = { season: w.season, why: rev.text };
   const iw = REP.intlWindow(w); news.push(...iw.news); iw.media.forEach(h => CR.headline(w, h, 'rep'));
   return news;

@@ -1,15 +1,16 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261222012238';
-import { CONFIG } from './config.js?v=20261222012238';
-import * as STAFF from './staff.js?v=20261222012238';
-import { rng } from './rng.js?v=20261222012238';
-import { squadOf, rating, autoPick, available } from './club.js?v=20261222012238';
-import { matchSeed } from './season.js?v=20261222012238';
-import * as PE from './pers.js?v=20261222012238';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222012238';
-import { marked } from './engine.js?v=20261222012238';
-import { coachOf } from './universe.js?v=20261222012238';
+import { wetChance, past } from './universe.js?v=20261222014328';
+import { CONFIG } from './config.js?v=20261222014328';
+import * as STAFF from './staff.js?v=20261222014328';
+import { rng } from './rng.js?v=20261222014328';
+import { squadOf, rating, autoPick, available } from './club.js?v=20261222014328';
+import { matchSeed } from './season.js?v=20261222014328';
+import * as PE from './pers.js?v=20261222014328';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222014328';
+import { marked } from './engine.js?v=20261222014328';
+import { coachOf } from './universe.js?v=20261222014328';
+import * as LE from './leaders.js?v=20261222014328';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -41,7 +42,7 @@ function rehearse(w, game) {
   const pl = ensure(w), on = w.clubs[w.userClub].tac?.plays || [], f = pl.train.focus === 'attack' ? 1.6 : 1; pl.pb = pl.pb || {}; pl.tape = pl.tape || {};
   const r2 = v => Math.round(v * 100) / 100;
   for (const k in PLAYS) {
-    if (on.includes(k)) { pl.pb[k] = r2(Math.min(1, known(w, k) + (game ? LEARN.game : LEARN.week) * f * STAFF.famBoost(w))); if (game) pl.tape[k] = r2(Math.min(1, tape(w, k) + LEARN.tape)); }
+    if (on.includes(k)) { pl.pb[k] = r2(Math.min(1, known(w, k) + (game ? LEARN.game : LEARN.week) * f * STAFF.famBoost(w) * LE.learnBoost(w))); if (game) pl.tape[k] = r2(Math.min(1, tape(w, k) + LEARN.tape)); }
     else { if (pl.pb[k]) pl.pb[k] = r2(Math.max(LEARN.start, pl.pb[k] - LEARN.rust)); if (pl.tape[k]) pl.tape[k] = r2(Math.max(0, pl.tape[k] - LEARN.fresh)); }
   }
 }
@@ -150,6 +151,7 @@ export function preview(w, oppId, trial) {
   if (f.mod) add(`${FOCUS[tr.focus][0]} week${tr.focus === 'opponent' && lvl === 0 ? ' (no scout report)' : ''}`, f.mod);
   if (tr.focus === 'opponent' && lvl >= 1) add('Report on them', L.reportBonus);
   if (i.mod) add(`${INTENSITY[tr.int][0]} sessions`, i.mod);
+  if (w.userClub && !trial) { const c = LE.onField(w); if (Math.abs(c.v) >= 0.0005) add(!c.p ? 'No leader in the 17' : c.how === 'stand' ? `${c.p.name} leads in the captain's absence` : `Captain ${c.p.name}`, c.v); }
   if (pl.lose) add('Charity day cost a session', -0.006);
   { const sh = STAFF.sharp(w); if (Math.abs(sh) >= 0.0005) add(sh > 0 ? 'Assistant coach' : 'Weak assistant coaching', sh); }
   const c = w.clubs[w.userClub];
@@ -169,7 +171,7 @@ export function kickoff(w, oppId, trial) {
   const pl = ensure(w), c = w.clubs[w.userClub], cur = sig(c.tac);
   const f = FOCUS[pl.train.focus][2];
   if (pl.fam.sig !== cur) switchTo(pl, cur);
-  else pl.fam.v = Math.min(1, pl.fam.v + f.fam * STAFF.famBoost(w));
+  else pl.fam.v = Math.min(1, pl.fam.v + f.fam * STAFF.famBoost(w) * LE.learnBoost(w));
   rehearse(w, true);
   const p = preview(w, oppId, trial); // after familiarity moved
   pl.mod = p.mod; pl.lose = false; pl.foc = ['attack', 'defence', 'kicking'].includes(pl.train.focus) ? pl.train.focus : '';
@@ -180,7 +182,7 @@ export function kickoff(w, oppId, trial) {
 export function quietWeek(w) {
   const pl = ensure(w), c = w.clubs[w.userClub], cur = sig(c.tac);
   if (pl.fam.sig !== cur) switchTo(pl, cur);
-  else pl.fam.v = Math.min(1, pl.fam.v + FOCUS[pl.train.focus][2].fam * STAFF.famBoost(w));
+  else pl.fam.v = Math.min(1, pl.fam.v + FOCUS[pl.train.focus][2].fam * STAFF.famBoost(w) * LE.learnBoost(w));
   rehearse(w, false);
   trainPlayers(w);
 }
@@ -199,7 +201,7 @@ export function halfTime(w, kind, lead) {
   if (kind === 'fire') d = lead < 0 ? L.talk.fire : lead <= 6 ? L.talk.fire * 0.35 : -L.talk.fire * 0.55;
   else if (kind === 'calm') d = lead < -6 ? L.talk.calm * 0.3 : lead <= 0 ? L.talk.calm * 0.65 : L.talk.calm;
   else if (kind === 'praise') d = lead > 0 ? L.talk.praise : lead === 0 ? L.talk.praise * 0.5 : 0;
-  d = d * PE.squadTalkScale(w, kind) * (1 + past(w, 'firebrand') * 0.33 - past(w, 'analyst') * 0.15);
+  d = d * PE.squadTalkScale(w, kind) * LE.talkBoost(w, kind) * (1 + past(w, 'firebrand') * 0.33 - past(w, 'analyst') * 0.15);
   const line = { fire: lead < 0 ? 'The coach is fired up at half-time, and the players know it.' : 'The coach gives them both barrels at half-time.', calm: 'The coach keeps it calm at half-time: back to the plan.', praise: 'The coach praises the effort at half-time.' }[kind];
   return { d: Math.round(d * 1000) / 1000, line };
 }

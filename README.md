@@ -14,6 +14,10 @@ Each new career rolls its own seed. That decides the draw, hidden player potenti
 
 **Tactics.** Set plays that are learned and go stale, marking a danger man, plans for the last 20 minutes, kick styles, three saved game plans and a match review. Rules live in `playbook.js` and `plan.js`.
 
+**Leadership group.** A captain, a vice-captain and three more, with influence, personality and trust in you. They give an opinion on every signing and sale, can ring a target, and bring you requests. Rules live in `leaders.js`, screens in `leadui.js`.
+
+**Scandals and Mad Monday.** `scandals.js`. Real players only get harmless mischief. Anything more serious lands on invented people, and assaults and abuse are left out.
+
 Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages, contract lengths, heights, weights and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
 
 ## Running it

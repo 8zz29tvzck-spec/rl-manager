@@ -1,12 +1,13 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222012238';
-import { TAC_UI } from './matchui.js?v=20261222012238';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222012238';
-import * as PLAN from './plan.js?v=20261222012238';
-import * as PE from './people.js?v=20261222012238';
-import * as SC from './scout.js?v=20261222012238';
-import { moraleLabel, squadOf } from './club.js?v=20261222012238';
+import { CONFIG } from './config.js?v=20261222014328';
+import { TAC_UI } from './matchui.js?v=20261222014328';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222014328';
+import * as PLAN from './plan.js?v=20261222014328';
+import * as PE from './people.js?v=20261222014328';
+import * as LE from './leaders.js?v=20261222014328';
+import * as SC from './scout.js?v=20261222014328';
+import { moraleLabel, squadOf } from './club.js?v=20261222014328';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -108,7 +109,7 @@ export function playerMood(W, p) {
   return `<section class="card"><h2>Mood and role</h2>
   <p class="mood"><i class="dot ${dotCls(p.morale)}" aria-hidden="true"></i><b>${moraleLabel(p.morale)}</b> <span class="sub">${p.morale.toFixed(1)} out of 20</span></p>
   ${rs.length || extra.length ? `<ul class="reasons">${rs.map(([l, v]) => `<li><span>${esc(l)}</span><b class="${v >= 0 ? 'good' : 'bad'}">${sgn(v)}</b></li>`).join('')}${extra.map(([l]) => `<li><span class="warn">${esc(l)}</span></li>`).join('')}</ul>` : '<p class="sub">Nothing specific lately. Mood drifts back towards normal.</p>'}
-  <dl class="kv"><div><dt>Role</dt><dd>${esc(PE.ROLES[role])}</dd></div><div><dt>Personality</dt><dd>${tw.length ? esc(tw.join(', ')) : 'Even-keeled'}</dd></div></dl>
+  <dl class="kv"><div><dt>Role</dt><dd>${esc(PE.ROLES[role])}${LE.roleName(W, p.id) ? `, ${LE.roleName(W, p.id).toLowerCase()}` : ''}</dd></div><div><dt>Personality</dt><dd>${tw.length ? esc(tw.join(', ')) : 'Even-keeled'}</dd></div></dl>
   <p class="sub">${esc(PE.expects(role))}</p>
   ${pr.length ? `<ul class="news">${pr.map(x => `<li class="warn">Promised: ${esc(PE.promiseText(W, x))}</li>`).join('')}</ul>` : ''}
   <div class="actions"><button class="btn alt" data-talkto="${p.id}">Talk to ${esc(p.name.split(' ')[0])}</button></div></section>`;

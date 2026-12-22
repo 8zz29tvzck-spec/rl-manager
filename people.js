@@ -1,16 +1,18 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222012238';
-import { CONFIG } from './config.js?v=20261222012238';
-import { rng } from './rng.js?v=20261222012238';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222012238';
-import * as CR from './career.js?v=20261222012238';
-import * as HK from './hooks.js?v=20261222012238';
-import * as REP from './rep.js?v=20261222012238';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222012238';
-import * as STAFF from './staff.js?v=20261222012238';
-import { genPlayer } from './gen.js?v=20261222012238';
-import * as DL from './deals.js?v=20261222012238';
+import * as STORY from './stories.js?v=20261222014328';
+import { CONFIG } from './config.js?v=20261222014328';
+import { rng } from './rng.js?v=20261222014328';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222014328';
+import * as CR from './career.js?v=20261222014328';
+import * as HK from './hooks.js?v=20261222014328';
+import * as REP from './rep.js?v=20261222014328';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222014328';
+import * as STAFF from './staff.js?v=20261222014328';
+import { genPlayer } from './gen.js?v=20261222014328';
+import * as DL from './deals.js?v=20261222014328';
+import * as LE from './leaders.js?v=20261222014328';
+import { madAnswer, madAfter } from './scandals.js?v=20261222014328';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -100,6 +102,7 @@ export function afterMatch(w, m) {
     else if (played && sheet.includes(p.id) && (R === 'rot' || R === 'dev')) mood(w, p, 0.3, 'Game time');
     if (x.pain && played) { delete x.pain; if (r.chance(0.35)) { p.injury = { type: 'Aggravated injury', weeks: 4 }; p.fitness = Math.min(p.fitness, 70); news.push(`${p.name} aggravated the injury that was frozen for the game. Out for four more weeks.`); mood(w, p, -0.5, 'Played through pain'); } }
   }
+  { const a = m.t[side].score, b = m.t[1 - side].score; news.push(...LE.afterMatch(w, a > b, a === b)); }
   // promises
   for (const pr of pl.promises.slice()) {
     const p = w.players[pr.pid];
@@ -110,6 +113,7 @@ export function afterMatch(w, m) {
       kept = !!(st && st.side === side && st.secs > 0 && i >= 0);
     } else kept = p.next?.clubId === w.userClub || p.contract.ends > w.season;
     broke = !kept && pl.gp >= pr.by;
+    if (kept) LE.trust(w, 2); if (broke) LE.trust(w, -6);
     if (kept) { mood(w, p, pr.kind === 'game' ? 1.5 : 1, 'Promise kept'); news.push(`You kept your promise to ${p.name}. ${cap1(he(p))} noticed.`); }
     if (broke) { mood(w, p, -3, 'Promise broken'); px(w, p).unhappy = true; news.push(`You broke your promise to ${p.name}. ${cap1(he(p))} is not happy.`); HK.queueChain(w, p); }
     if (kept || broke) pl.promises = pl.promises.filter(x => x !== pr);
@@ -140,7 +144,7 @@ const T = {
   incident(w, r) {
     const ps = senior(w); if (!ps.length) return null;
     const p = weightedPick(r, ps, q => (21 - pers(q).pro) + (21 - pers(q).tmp));
-    return { pid: p.id, title: `${p.name} in the headlines`, text: `${p.name} was involved in a late-night incident over the weekend. It will be in the papers by Monday and the board is asking what you will do.`,
+    return { pid: p.id, title: `${p.name} in the headlines`, text: `${p.name} was out well past curfew on the weekend, and there are photos. It will be in the papers by Monday and the board is asking what you will do.`,
       choices: [['Stand ' + him(p) + ' down for a week', 'Misses next game. The board approves.'], ['Fine ' + him(p) + ' and move on', 'A quiet word and a fine. ' + cap1(his(p)) + ' mood drops a little.'], ['Back ' + him(p) + ' publicly', cap1(his(p)) + ' mood rises. The board is not impressed.']], def: 1 };
   },
   approach(w, r) {
@@ -187,12 +191,13 @@ const T = {
     return { pid: p.id, title: 'A highly rated junior', text: `Your youth scout has watched a ${age}-year-old at a local club. The report rates him highly, but one game is not enough to tell how far he will go.`,
       choices: [['Offer an academy deal', 'He joins your academy on a junior contract.'], ['Pass', 'He signs with another club.']], def: 1 };
   },
+  leaders(w, r) { return w.phase === 'season' ? LE.request(w, r) : null; },
   community(w, r) {
     return { title: 'Charity day', text: 'A local charity has asked for the squad for a training day. It means good publicity and a sponsor donation, but a lost session.',
       choices: [['Send the squad', 'A donation, a board lift and a happy squad, but a flatter week.'], ['Send a few juniors', 'A smaller donation.'], ['Decline', 'Nothing changes.']], def: 2 };
   },
 };
-const WEIGHT = { judiciary: 3, incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5 };
+const WEIGHT = { judiciary: 3, incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
@@ -205,7 +210,8 @@ export function eventWeek(w, quiet) {
   }
   if (!r.chance(quiet ? 0.1 : 0.24)) return news;
   const kinds = Object.keys(T).filter(k => k !== 'origin' && (!quiet || k === 'community') && !(pl.cd[k] !== undefined && pl.gp - pl.cd[k] < COOL) && !pl.events.some(e => e.kind === k));
-  const order = kinds.map(k => [k, WEIGHT[k] * (0.5 + r.next())]).sort((a, b) => b[1] - a[1]);
+  const calm = (LE.ensure(w).std || 0) > pl.gp;
+  const order = kinds.map(k => [k, WEIGHT[k] * (calm && k === 'incident' ? 0.2 : 1) * (0.5 + r.next())]).sort((a, b) => b[1] - a[1]);
   for (const [k] of order) {
     const ev = T[k](w, r); if (!ev) continue;
     ev.id = ++pl.eid; ev.kind = k; ev.made = pl.gp; ev.by = pl.gp + 2;
@@ -253,6 +259,9 @@ export function resolve(w, id, idx, auto) {
       let hurt = 0; ps.forEach(q => { q.fitness = Math.max(40, q.fitness - 8); if (!q.injury && r.chance(0.06)) { injure(r, q); hurt++; } });
       return out(hurt ? `${hurt} player${hurt > 1 ? 's' : ''} picked up an injury in the heavy week.` : 'The Origin players do a normal week and are tired for it.');
     }
+    case 'mad': return out(madAnswer(w, ev, idx, r));
+    case 'mad2': return out(madAfter(w, idx, r));
+    case 'leaders': return out(LE.answer(w, ev, idx, r, { promise: (q, k) => makePromise(w, q, k), pay: v => CR.payout(w, v), leak: () => CR.headline(w, `Player unrest at ${uc.short}: leaders walk out of meeting`, 'press') }));
     case 'inject':
       if (idx === 0) { p.injury = null; p.fitness = Math.max(40, p.fitness - 12); px(w, p).pain = true; return out(`${p.name} gets the injection and is cleared to play.`); }
       mood(w, p, 0.3, 'Rested'); return out(`${p.name} will sit it out and heal.`);

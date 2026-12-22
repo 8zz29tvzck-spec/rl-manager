@@ -1,11 +1,11 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261222012238';
-import { buildWorld, addMissingSquads } from './world.js?v=20261222012238';
-import { simRound } from './season.js?v=20261222012238';
-import { resetIds } from './gen.js?v=20261222012238';
-import { ensureSeason, makeFixtures } from './season.js?v=20261222012238';
+import { ATTRS } from './config.js?v=20261222014328';
+import { buildWorld, addMissingSquads } from './world.js?v=20261222014328';
+import { simRound } from './season.js?v=20261222014328';
+import { resetIds } from './gen.js?v=20261222014328';
+import { ensureSeason, makeFixtures } from './season.js?v=20261222014328';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -74,6 +74,7 @@ export function unpack(s) {
   ensureSeason(w);
   // keep new ids unique after loading
   const max = Math.max(0, ...Object.keys(w.players).map(k => parseInt(k.slice(1), 36) || 0));
+  resetIds(max);
   return { w, maxId: max };
 }
 
