@@ -1,12 +1,12 @@
 // Position training: teach a player a new position, and choose which one they are rated at.
 // Per player, saved with them: p.lt = { to: position being learned, f: { WG: 0.4 } progress kept per position,
 // g: started there this week, a: season they were last asked, m: [season, old main position] }.
-import { CONFIG, ATTRS } from './config.js?v=20261222111710';
-import { posWeights, overall } from './gen.js?v=20261222111710';
-import { squadOf, rating, near, SLOTS, reindex } from './club.js?v=20261222111710';
-import { rng } from './rng.js?v=20261222111710';
-import { pers, mood } from './pers.js?v=20261222111710';
-import * as STAFF from './staff.js?v=20261222111710';
+import { CONFIG, ATTRS } from './config.js?v=20261222112245';
+import { posWeights, overall } from './gen.js?v=20261222112245';
+import { squadOf, rating, near, SLOTS, reindex } from './club.js?v=20261222112245';
+import { rng } from './rng.js?v=20261222112245';
+import { pers, mood } from './pers.js?v=20261222112245';
+import * as STAFF from './staff.js?v=20261222112245';
 
 const C = CONFIG.retrain, BACKS = ['FB', 'WG', 'CE', 'FE', 'HB'];
 const r1 = v => Math.round(v * 10) / 10;

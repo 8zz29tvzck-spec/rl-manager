@@ -1,10 +1,16 @@
 // Hidden personality: four traits per player, 1 to 20, seeded from the player so they never change.
 // Professionalism, temperament (high = level-headed), ambition and loyalty.
-import { past } from './universe.js?v=20261222111710';
-import { rng } from './rng.js?v=20261222111710';
+import { past } from './universe.js?v=20261222112245';
+import { rng } from './rng.js?v=20261222112245';
 
 const cache = new Map();
+// A mentor can shift it over time (mentors.js): that change is kept on the player as p.pm.
 export function pers(p) {
+  const v = born(p), m = p.pm; if (!m) return v;
+  const out = { ...v }; for (const k in m) out[k] = Math.max(1, Math.min(20, Math.round((v[k] + m[k]) * 10) / 10));
+  return out;
+}
+function born(p) {
   const key = `${p.id}|${p.name}`;
   let v = cache.get(key); if (v) return v;
   const r = rng(`pers|${key}`), n = (m, sd) => Math.max(1, Math.min(20, Math.round(r.normal(m, sd))));

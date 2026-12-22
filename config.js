@@ -68,6 +68,13 @@ export const CONFIG = {
     keen: 0.4, sour: -0.8, // morale when asked
     oop: 0.014, // match sharpness lost per point of out-of-position penalty
   },
+  // Mentoring groups (mentors.js)
+  mentor: {
+    groups: 3, size: 3, mentorAge: 25, menteeAge: 22,
+    bond: 2.6, close: 40, split: -0.6, lost: -0.8, // bond per week at a perfect match; morale when a close pair is broken up
+    drift: 0.016, max: 5, // share of the character gap closed a week; most a trait can move over a career
+    teach: 0.3, skills: 2, gap: 1.5, growth: 0.1, // lessons a week (each worth 0.1), skills taught at once, how much better the mentor must be, extra growth
+  },
   retire: { minAge: 31, base: 0.05, perYear: 0.1, lowCaBonus: 0.1, starBonus: -0.15, hardAge: 38 },
 
   // Regens (junior pathway intake per club per season)
