@@ -1,14 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222113059';
-import { TAC_UI } from './matchui.js?v=20261222113059';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222113059';
-import * as PLAN from './plan.js?v=20261222113059';
-import * as PE from './people.js?v=20261222113059';
-import * as LE from './leaders.js?v=20261222113059';
-import * as SC from './scout.js?v=20261222113059';
-import { moraleLabel, squadOf } from './club.js?v=20261222113059';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222113059';
+import { CONFIG } from './config.js?v=20261222115002';
+import { TAC_UI } from './matchui.js?v=20261222115002';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222115002';
+import * as PLAN from './plan.js?v=20261222115002';
+import * as PE from './people.js?v=20261222115002';
+import * as LE from './leaders.js?v=20261222115002';
+import * as SC from './scout.js?v=20261222115002';
+import { moraleLabel, squadOf } from './club.js?v=20261222115002';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222115002';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -52,7 +52,10 @@ export function prepCard(W, oppId, trial) {
 }
 
 // ---------- the report on your next opponent ----------
-export function reportCard(W, oppId, fix, trial) {
+const ideaCost = (W, g, v) => { const c = PLAN.changeCost(W, g, v); return Math.abs(c.mod) < 0.0005 ? 'No effect on how well the squad knows your system.' : `The squad knows that system ${Math.round(c.to * 100)}%, against ${Math.round(c.from * 100)}% now: sharpness <b class="${c.mod > 0 ? 'good' : 'bad'}">${c.mod > 0 ? '+' : '−'}${Math.abs(c.mod * 100).toFixed(1)}%</b>.`; };
+const ideaBtn = (W, g, v) => `<span class="sub">${ideaCost(W, g, v)}</span><button class="btn alt" data-idea="${g}" data-v="${v}">Action idea</button>`;
+// done: ideas already actioned from this report, [{ g, v, was }], so each can be undone
+export function reportCard(W, oppId, fix, trial, done = []) {
   const r = PLAN.report(W, oppId, trial ? null : fix), me = W.clubs[W.userClub];
   const head = `<p class="sub">${r.level >= 2 ? 'A scout has been watching them. This is the full report.' : 'Part of the picture. Send a scout to watch them for the rest.'}</p>`;
   if (!r.level) return `<section class="card"><h2>Their report</h2><p class="sub">You have no scouts, so all you can see is their form. Hire one in Scouting, and have them follow your next opponent for the full picture.</p>${r.wet !== undefined ? `<p><b>Forecast:</b> ${r.wet ? 'wet.' : 'dry.'}</p>` : ''}</section>`;
@@ -64,11 +67,12 @@ export function reportCard(W, oppId, fix, trial) {
     <dl class="kv">${rows.join('')}</dl>
     ${r.threats.length ? `<h3 class="h2pad">Watch out for</h3><ul class="news">${r.threats.map(x => `<li><b>${esc(W.players[x.id].name)}</b> <span class="sub">${esc(W.players[x.id].pos[0])} · ${esc(x.why)}</span></li>`).join('')}</ul>` : ''}
     ${r.wet !== undefined ? `<p><b>Forecast:</b> ${r.wet ? 'wet. Handling errors go up, kicks go shorter, and goal kicking suffers.' : 'dry.'}</p>` : ''}
-    ${r.soft ? `<h3 class="h2pad">Where to go</h3><p>Their ${r.soft.side === 'left' ? 'right' : 'left'} side is ${r.soft.big ? 'clearly' : 'slightly'} the weaker one, so attack down <b>your ${r.soft.side} edge</b>.${r.level >= 2 && r.soft.id ? ` Run at ${esc(W.players[r.soft.id].name)}.` : ''}</p>` : '<p class="sub">Their two edges defend about as well as each other.</p>'}
+    ${r.soft ? `<h3 class="h2pad">Where to go</h3><p>Their ${r.soft.side === 'left' ? 'right' : 'left'} side is ${r.soft.big ? 'clearly' : 'slightly'} the weaker one, so attack down <b>your ${r.soft.side} edge</b>.${r.level >= 2 && r.soft.id ? ` Run at ${esc(W.players[r.soft.id].name)}.` : ''}</p>${me.tac.edge === r.soft.side ? '<p class="good">Your attack is already set to go that way.</p>' : `<button class="btn alt" data-idea="edge" data-v="${r.soft.side}">Action idea</button>`}` : '<p class="sub">Their two edges defend about as well as each other.</p>'}
     ${r.extras?.plays ? `<p class="sub">Pet plays: ${r.extras.plays.map(x => PLAYS[x].n.toLowerCase()).join(' and ')}. In front late they ${ { shut: 'shut it down', foot: 'keep attacking', same: 'play the same way' }[r.extras.lead]}; behind, they ${ { throw: 'throw it around', press: 'rush up', same: 'stick to the system' }[r.extras.chase]}.</p>` : ''}
     ${k.hit.length ? `<h3 class="h2pad">Working for you</h3><ul class="news">${k.hit.map(x => `<li class="good">${esc(x)}.</li>`).join('')}</ul>` : ''}
     ${k.miss.length ? `<h3 class="h2pad">Working against you</h3><ul class="news">${k.miss.map(x => `<li class="bad">${esc(x)}.</li>`).join('')}</ul>` : ''}
-    ${k.idea.length ? `<h3 class="h2pad">Ideas</h3><ul class="news">${k.idea.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${k.idea.length ? `<h3 class="h2pad">Ideas</h3><ul class="news">${k.idea.map(x => `<li>${esc(x.t)}${ideaBtn(W, x.g, x.v)}</li>`).join('')}</ul>` : ''}
+    ${done.length ? `<h3 class="h2pad">Actioned</h3><ul class="news">${done.map((x, i) => `<li>${esc(TAC_UI[x.g][0])} set to ${esc(TAC_UI[x.g][1][x.v].toLowerCase())}, from ${esc(TAC_UI[x.g][1][x.was].toLowerCase())}. <button class="link" data-ideaundo="${i}">Undo</button></li>`).join('')}</ul>` : ''}
     ${same.length ? `<p class="warn">You have played ${same.map(g => g === 'attack' ? `${hb[g] === 'expansive' ? 'an' : 'a'} ${hb[g]} attack` : `a ${hb[g]} ruck`).join(' and ')} for weeks now. Rivals will have noticed, and some will prepare for it.</p>` : ''}
     ${r.likely.length ? `<p class="sub">Likely side: ${esc(r.likely.map(id => W.players[id].name.split(' ').slice(1).join(' ') || W.players[id].name).join(', '))}.</p>` : ''}</section>`;
 }

@@ -1,16 +1,16 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261222113059';
-import { CONFIG } from './config.js?v=20261222113059';
-import * as STAFF from './staff.js?v=20261222113059';
-import { rng } from './rng.js?v=20261222113059';
-import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261222113059';
-import { matchSeed } from './season.js?v=20261222113059';
-import * as PE from './pers.js?v=20261222113059';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222113059';
-import { marked, markGap } from './engine.js?v=20261222113059';
-import { coachOf } from './universe.js?v=20261222113059';
-import * as LE from './leaders.js?v=20261222113059';
+import { wetChance, past } from './universe.js?v=20261222115002';
+import { CONFIG } from './config.js?v=20261222115002';
+import * as STAFF from './staff.js?v=20261222115002';
+import { rng } from './rng.js?v=20261222115002';
+import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261222115002';
+import { matchSeed } from './season.js?v=20261222115002';
+import * as PE from './pers.js?v=20261222115002';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222115002';
+import { marked, markGap } from './engine.js?v=20261222115002';
+import { coachOf } from './universe.js?v=20261222115002';
+import * as LE from './leaders.js?v=20261222115002';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -81,17 +81,19 @@ export function counters(mine, theirs, level) {
       const v = table[mine[g]]?.[theirs[dg]] || 0;
       if (v) (v > 0 ? hit : miss).push(SAY[`${mine[g]}/${theirs[dg]}`]);
       const best = Object.keys(table).find(k => table[k][theirs[dg]] > 0);
-      if (v <= 0 && best && level >= 2) idea.push(`${SAY[`${best}/${theirs[dg]}`]}. Set your ${NAME[g]} to ${best}.`);
+      if (v <= 0 && best && level >= 2) idea.push({ g, v: best, t: `${SAY[`${best}/${theirs[dg]}`]}. Set your ${NAME[g]} to ${best}.` });
     }
     if (seen(g)) { // them with the ball
       const row = table[theirs[g]] || {}, v = -(row[mine[dg]] || 0);
       if (v) (v > 0 ? hit : miss).push(SAY[`${theirs[g]}/${mine[dg]}`]);
       const best = Object.keys(row).find(k => row[k] < 0);
-      if (v <= 0 && best && level >= 2) idea.push(`${SAY[`${theirs[g]}/${best}`]}. Set your ${NAME[dg]} to ${best}.`);
+      if (v <= 0 && best && level >= 2) idea.push({ g: dg, v: best, t: `${SAY[`${theirs[g]}/${best}`]}. Set your ${NAME[dg]} to ${best}.` });
     }
   }
   return { hit, miss, idea };
 }
+// What one tactical change does to how well the squad knows the system: { from, to, mod } (mod is sharpness on the day).
+export function changeCost(w, g, v) { const t = w.clubs[w.userClub].tac, from = famOf(w, t), to = famOf(w, { ...t, [g]: v }); return { from, to, mod: (to - from) * L.famPenalty }; }
 
 // Rivals watch your games too. Play the same attack or ruck speed week after week and the sharper coaches set up for it.
 const HABIT = CONFIG.life.habit;
