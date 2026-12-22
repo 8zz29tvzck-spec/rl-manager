@@ -1,40 +1,41 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222061659';
-import { buildWorld } from './world.js?v=20261222061659';
-import { resetIds } from './gen.js?v=20261222061659';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222061659';
-import * as UNI from './universe.js?v=20261222061659';
-import * as VO from './voices.js?v=20261222061659';
-import * as STORY from './stories.js?v=20261222061659';
-import * as SU from './storyui.js?v=20261222061659';
-import * as DL from './deals.js?v=20261222061659';
-import * as DU from './dealui.js?v=20261222061659';
-import * as LE from './leaders.js?v=20261222061659';
-import * as LDU from './leadui.js?v=20261222061659';
-import * as SV from './save.js?v=20261222061659';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222061659';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222061659';
-import * as LOOP from './loop.js?v=20261222061659';
-import * as MK from './market.js?v=20261222061659';
-import * as CR from './career.js?v=20261222061659';
-import * as MU from './matchui.js?v=20261222061659';
-import * as HL from './replay.js?v=20261222061659';
-import * as SND from './sound.js?v=20261222061659';
-import * as HK from './hooks.js?v=20261222061659';
-import * as SC from './scout.js?v=20261222061659';
-import * as REP from './rep.js?v=20261222061659';
-import * as PLAN from './plan.js?v=20261222061659';
-import * as LU from './lifeui.js?v=20261222061659';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222061659';
-import * as PLE from './people.js?v=20261222061659';
-import * as MED from './medical.js?v=20261222061659';
-import * as JOBS from './jobs.js?v=20261222061659';
-import * as WORKS from './works.js?v=20261222061659';
-import * as STAFF from './staff.js?v=20261222061659';
-import * as DG from './delegate.js?v=20261222061659';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222061659';
-import * as MEDIA from './media.js?v=20261222061659';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222061659';
+import { CONFIG, LABEL } from './config.js?v=20261222062133';
+import { buildWorld } from './world.js?v=20261222062133';
+import { resetIds } from './gen.js?v=20261222062133';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261222062133';
+import * as UNI from './universe.js?v=20261222062133';
+import * as VO from './voices.js?v=20261222062133';
+import * as STORY from './stories.js?v=20261222062133';
+import * as SU from './storyui.js?v=20261222062133';
+import * as DL from './deals.js?v=20261222062133';
+import * as DU from './dealui.js?v=20261222062133';
+import * as LE from './leaders.js?v=20261222062133';
+import * as LDU from './leadui.js?v=20261222062133';
+import * as SV from './save.js?v=20261222062133';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222062133';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222062133';
+import * as LOOP from './loop.js?v=20261222062133';
+import * as MK from './market.js?v=20261222062133';
+import * as CR from './career.js?v=20261222062133';
+import * as MU from './matchui.js?v=20261222062133';
+import * as HL from './replay.js?v=20261222062133';
+import * as SND from './sound.js?v=20261222062133';
+import * as HK from './hooks.js?v=20261222062133';
+import * as SC from './scout.js?v=20261222062133';
+import * as REP from './rep.js?v=20261222062133';
+import * as PLAN from './plan.js?v=20261222062133';
+import * as LU from './lifeui.js?v=20261222062133';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222062133';
+import * as PLE from './people.js?v=20261222062133';
+import * as MED from './medical.js?v=20261222062133';
+import * as XP from './expansion.js?v=20261222062133';
+import * as JOBS from './jobs.js?v=20261222062133';
+import * as WORKS from './works.js?v=20261222062133';
+import * as STAFF from './staff.js?v=20261222062133';
+import * as DG from './delegate.js?v=20261222062133';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222062133';
+import * as MEDIA from './media.js?v=20261222062133';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222062133';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -473,7 +474,7 @@ function viewClub() {
    <p class="sub">Development and reserve-grade players sit outside the cap.</p></section>
   <section class="card"><h2>Next season</h2><dl class="kv3"><div><dt>Committed</dt><dd>${money(nxt.spend)}</dd></div><div><dt>Room</dt><dd class="${nxt.room < 0 ? 'bad' : ''}">${money(nxt.room)}</dd></div><div><dt>Top list</dt><dd>${nxt.topCount}/${nxt.topMax}</dd></div></dl>
    <p class="sub">Deals that run past ${W.season}, re-signings and players who've agreed to join you.</p>
-   ${incoming.length ? `<ul class="todo">${incoming.map(p => `<li><button data-player="${p.id}">${esc(p.name)} joins from ${esc(W.clubs[p.contract.clubId].short)} · ${money(p.next.wage)}<span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : ''}
+   ${incoming.length ? `<ul class="todo">${incoming.map(p => `<li><button data-player="${p.id}">${esc(p.name)} joins from ${esc(W.clubs[p.contract.clubId]?.short || 'overseas')} · ${money(p.next.wage)}<span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : ''}
    <p class="sub">${MK.windowOpen(W) ? 'Free agents can be signed now.' : W.phase === 'finals' ? 'Free-agent signings reopen after the grand final.' : 'The mid-season signing deadline has passed. Free agents can be signed again after the grand final.'} Bidding, swaps and early releases are under Transfers.</p></section>
   ${exp.length ? `<section class="card"><h2>Ending this season</h2><p class="sub">Re-sign them, or they leave when the season ends. Other clubs can make offers now.</p><ul class="todo">${exp.map(p => `<li><button data-player="${p.id}"><span class="grow">${esc(p.name)}<span class="sub">${st(p)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>` : ''}
   <h2 class="h2pad">All contracts</h2>${table(list, cols)}`;
@@ -870,7 +871,7 @@ function playerSheet(p) {
   ${!mine || p.contract.grade === 'junior' ? '' : `<section class="card"><h2>Contract</h2><dl class="kv"><div><dt>Wage</dt><dd>${money(p.contract.wage || 0)} a season</dd></div><div><dt>Ends</dt><dd>${p.contract.ends}</dd></div><div><dt>List</dt><dd>${({ top30: 'Top 30', dev: 'Development', cup: 'Reserve grade', junior: 'Junior' })[p.contract.grade] || ''}</dd></div><div><dt>Market value</dt><dd>${money(marketWage(p))}</dd></div></dl>
   ${p.offer ? `<div class="alert" role="status">${esc(W.clubs[p.offer.clubId].name)} have offered ${money(p.offer.wage)} a season from ${W.season + 1}. See the race for where you stand.</div>` : ''}
   ${p.next ? `<p class="${p.next.clubId === p.contract.clubId ? 'good' : 'bad'}">${p.next.clubId === p.contract.clubId ? `New deal agreed: ${money(p.next.wage)} a season until ${W.season + p.next.years}.` : `Leaving for ${esc(W.clubs[p.next.clubId].name)} when the season ends.`}</p>` : ''}
-  ${(p.tags || []).includes('OVS') ? `<p class="sub">Has already agreed to a move overseas, and leaves when this deal ends in ${p.contract.ends}.</p>` : ''}<div class="actions">${p.next || (p.tags || []).includes('OVS') ? '' : `${DL.canRace(W, p) ? `<button class="btn" data-race="${p.id}">${p.offer ? 'Open the race' : 'Offer a new deal'}</button>` : `<button class="btn" data-offer="${p.id}">Extend contract</button>`}`}${DL.tradeable(W, p) && !(p.next && p.next.clubId === W.userClub) ? `<button class="btn alt" data-tradeout="${p.id}">Swap or release to a club</button><button class="btn alt" data-block="${p.id}" aria-pressed="${DL.listed(W, p)}">${DL.listed(W, p) ? 'Off the trade list' : 'Put on trade list'}</button>` : ''}${!p.next && p.contract.ends <= W.season && !toldGo(p) ? `<button class="btn alt" data-letgo="${p.id}">Won't re-sign</button>` : ''}<button class="btn alt danger-text" data-release="${p.id}">Release</button></div>${toldGo(p) && !p.next ? `<p class="sub">Told ${p.gender === 'F' ? 'she' : 'he'} won't be re-signed (${esc(LETGO[PX(W, p).noreWhy]?.[0].toLowerCase() || 'no reason given')}). ${p.gender === 'F' ? 'She' : 'He'} leaves at the end of the season.</p>` : ''}</section>`}
+  ${XP.laterDeal(W, p) ? `<p class="sub">Has signed with ${XP.laterDeal(W, p).club} from ${XP.laterDeal(W, p).from}.</p>` : (p.tags || []).includes('OVS') ? `<p class="sub">Has already agreed to a move overseas, and leaves when this deal ends in ${p.contract.ends}.</p>` : ''}<div class="actions">${p.next || (p.tags || []).includes('OVS') ? '' : `${DL.canRace(W, p) ? `<button class="btn" data-race="${p.id}">${p.offer ? 'Open the race' : 'Offer a new deal'}</button>` : `<button class="btn" data-offer="${p.id}">Extend contract</button>`}`}${DL.tradeable(W, p) && !(p.next && p.next.clubId === W.userClub) ? `<button class="btn alt" data-tradeout="${p.id}">Swap or release to a club</button><button class="btn alt" data-block="${p.id}" aria-pressed="${DL.listed(W, p)}">${DL.listed(W, p) ? 'Off the trade list' : 'Put on trade list'}</button>` : ''}${!p.next && p.contract.ends <= W.season && !toldGo(p) ? `<button class="btn alt" data-letgo="${p.id}">Won't re-sign</button>` : ''}<button class="btn alt danger-text" data-release="${p.id}">Release</button></div>${toldGo(p) && !p.next ? `<p class="sub">Told ${p.gender === 'F' ? 'she' : 'he'} won't be re-signed (${esc(LETGO[PX(W, p).noreWhy]?.[0].toLowerCase() || 'no reason given')}). ${p.gender === 'F' ? 'She' : 'He'} leaves at the end of the season.</p>` : ''}</section>`}
   ${mine && dayIds(W).includes(p.id) ? `<section class="card"><h2>Match instruction</h2>${seg3('instr', [['offload', 'Offload'], ['', 'Normal'], ['safe', 'Hold it']], (club().tac?.instr || {})[p.id] || '')}<p class="sub">Offloading creates line breaks but leads to more errors.</p></section>` : ''}
   ${p.ss && p.ss.y === W.season && p.ss.g ? `<section class="card"><h2>${W.season} season</h2><dl class="kv3"><div><dt>Games</dt><dd>${p.ss.g}</dd></div><div><dt>Tries</dt><dd>${p.ss.t}</dd></div><div><dt>Points</dt><dd>${p.ss.pts}</dd></div><div><dt>Tackles</dt><dd>${p.ss.tk}</dd></div><div><dt>Run metres</dt><dd>${p.ss.m}</dd></div><div><dt>Avg rating</dt><dd>${(p.ss.rs / p.ss.g).toFixed(1)}</dd></div></dl></section>` : ''}
   ${mids ? radar(mids) : ''}${!mine && v.attr ? '<p class="sub">Ranges are your scouts\' estimates.</p>' : ''}<div class="attrs">${groups}</div>

@@ -1,12 +1,13 @@
 // Screens for the transfer market. Pure functions that return markup; app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222061659';
-import { opinions } from './leadui.js?v=20261222061659';
-import * as DL from './deals.js?v=20261222061659';
-import * as SC from './scout.js?v=20261222061659';
-import * as MK from './market.js?v=20261222061659';
-import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222061659';
-import { esc } from './lifeui.js?v=20261222061659';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222061659';
+import { coming, signedFor } from './expansion.js?v=20261222062133';
+import { CONFIG } from './config.js?v=20261222062133';
+import { opinions } from './leadui.js?v=20261222062133';
+import * as DL from './deals.js?v=20261222062133';
+import * as SC from './scout.js?v=20261222062133';
+import * as MK from './market.js?v=20261222062133';
+import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261222062133';
+import { esc } from './lifeui.js?v=20261222062133';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222062133';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');
@@ -31,8 +32,11 @@ export function marketPage(W, badge) {
   <section class="card"><h2>Open races</h2>${rest.length ? `<ul class="pick races">${rest.map(race).join('')}</ul>` : `<p class="empty">Quiet. ${W.phase === 'post' ? `It all starts again on ${DL.openDay(W)}.` : 'New races open most weeks.'}</p>`}<div class="actions"><button class="btn alt" data-act="offlist">Everyone off contract</button><button class="btn alt" data-act="tradeclub">Swap or early release</button></div></section>
   ${M.block.length ? `<section class="card"><h2>On your trade list</h2><ul class="todo">${M.block.map(id => W.players[id]).filter(Boolean).map(p => `<li><button data-player="${p.id}">${esc(p.name)}<span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>` : ''}
   ${M.dead.some(d => d.c === me) ? `<section class="card"><h2>Still paying</h2><ul class="news">${M.dead.filter(d => d.c === me).map(d => `<li>${esc(d.n)}: ${money(d.amt)} a season until ${d.ends}. It counts on your cap.</li>`).join('')}</ul></section>` : ''}
+  ${newClubs(W)}
   <section class="card"><h2>Moves</h2>${M.log.length ? `<ul class="news">${M.log.slice(0, 6).map(l => `<li><span class="sub">${l.s} · ${esc(l.r)}</span>${esc(l.t)}</li>`).join('')}</ul>` : '<p class="empty">No trades yet this career.</p>'}<button class="link" data-act="agents">Agents and how you get on</button></section>`;
 }
+// A club that has not started yet, and who it has signed so far.
+const newClubs = W => coming(W).filter(c => c.comp === W.clubs[W.userClub].comp).map(c => { const L = signedFor(W, c.id); return `<details class="fold" data-fold="xp"><summary><span class="grow"><b>${esc(c.name)} in ${c.joins}</b><span class="sub">${L.length} signed so far</span></span><i aria-hidden="true"></i></summary><ul class="pick">${L.map(p => `<li><button data-player="${p.id}"><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(p.pos.join('/'))} · ${p.age} · ${esc(W.clubs[p.contract.clubId]?.short || 'Overseas')}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></details>`; }).join('');
 export const offerLine = (W, o) => [o.get.length ? `You get ${o.get.map(id => esc(W.players[id].name)).join(' and ')}` : '', o.cash < 0 ? `${o.get.length ? 'plus' : 'You get'} ${money(-o.cash)}` : ''].filter(Boolean).join(' ') + (o.when === 'end' ? `, from ${W.season + 1}` : ', straight away');
 
 // ---------- one race ----------

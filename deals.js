@@ -1,15 +1,16 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261222061659';
-import { rng } from './rng.js?v=20261222061659';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222061659';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222061659';
-import { pers, px, mood } from './pers.js?v=20261222061659';
-import { nameFor } from './gen.js?v=20261222061659';
-import * as CR from './career.js?v=20261222061659';
-import * as UNI from './universe.js?v=20261222061659';
-import * as LE from './leaders.js?v=20261222061659';
+import { CONFIG } from './config.js?v=20261222062133';
+import { rng } from './rng.js?v=20261222062133';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222062133';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222062133';
+import { pers, px, mood } from './pers.js?v=20261222062133';
+import { nameFor } from './gen.js?v=20261222062133';
+import { coming, signedFor } from './expansion.js?v=20261222062133';
+import * as CR from './career.js?v=20261222062133';
+import * as UNI from './universe.js?v=20261222062133';
+import * as LE from './leaders.js?v=20261222062133';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -73,7 +74,7 @@ export function wants(w, p) {
   return v;
 }
 export const topWants = (w, p) => Object.entries(wants(w, p)).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
-const standing = (w, id) => memo(w, `st${id}`, () => { const comp = w.comps.find(c => c.id === w.clubs[id].comp); const all = comp.clubs.map(x => CR.strength(w, x)).sort((a, b) => b - a), me = CR.strength(w, id); return 1 - all.findIndex(x => x <= me) / Math.max(1, all.length - 1); }); // 1 = strongest squad in the league
+const standing = (w, id) => memo(w, `st${id}`, () => { if (w.clubs[id].joins) return MK.newClub.stand; const comp = w.comps.find(c => c.id === w.clubs[id].comp); const all = comp.clubs.map(x => CR.strength(w, x)).sort((a, b) => b - a), me = CR.strength(w, id); return 1 - all.findIndex(x => x <= me) / Math.max(1, all.length - 1); }); // 1 = strongest squad in the league
 const depthAt = (w, id, p) => squadOf(w, id).filter(q => q.id !== p.id && q.contract.grade === 'top30' && q.pos.some(x => p.pos.includes(x)) && rating(q) > rating(p)).length;
 const spots = p => (['WG', 'CE', 'SR'].includes(p.pos[0]) ? 2 : p.pos[0] === 'PR' ? 4 : 1);
 // Would they start there? 1 = walks in, 0 = stuck behind others.
@@ -81,7 +82,7 @@ const roleAt = (w, id, p) => clamp(1 - depthAt(w, id, p) / (spots(p) + 1), 0, 1)
 // How good an offer looks to the player, in per cent of market wage.
 export function appeal(w, p, id, b) {
   const W = wants(w, p), mw = marketWage(p, fkOfClub(w.clubs[id])), cur = w.clubs[p.contract.clubId], c = w.clubs[id];
-  let v = 100 * (0.55 + W.money) * b.wage / mw;
+  let v = 100 * (0.55 + W.money) * b.wage / mw / (MK.taxFree[id] || 1);
   v += W.win * 34 * (standing(w, id) - 0.5) + (c.rep - (cur?.rep ?? 12)) * 0.6 + ((c.level || 0) - (cur?.level || 0)) * 4;
   v += W.role * 30 * (roleAt(w, id, p) - 0.5);
   if (id === p.contract.clubId) v += 4 + W.home * 30 + (p.morale - 12) * 0.9;
@@ -280,6 +281,7 @@ export function openMarket(w, first) {
   const mine = free.filter(p => p.contract.clubId === uc.id && !p.next);
   news.push(`${first ? `The market has been open since ${openDay(w)}` : openDay(w)}: ${free.length} ${comp.short || comp.id} players ${first ? 'are in' : 'enter'} the last year of their deals and can talk to other clubs. ${mine.length ? `${mine.length} of them are yours.` : 'None of them are yours.'}`);
   if (!first) media.push(`${openDay(w)}: the market opens, and ${free.find(p => !p.next)?.name || 'nobody'} heads the list`);
+  for (const c of coming(w)) if (c.joins === w.season + 1 && c.comp === uc.comp) news.push(`${c.name} join the ${comp.short || comp.id} in ${c.joins}. They have ${signedFor(w, c.id).length} players signed and will bid for more all year. See Transfers.`);
   M.open = w.season;
   return { news, media };
 }
@@ -451,7 +453,7 @@ function tradeWeek(w, news, media) {
   for (const o of M.tr) o.n--;
   M.tr = M.tr.filter(o => { if (o.n > 0 && !problems(w, o).out.length) return true; return false; });
   if (!canNow(w)) return;
-  const rivals = signers(w, uc.gender).filter(c => c.id !== uc.id && c.comp === uc.comp), sq = squadOf(w, uc.id).filter(p => tradeable(w, p));
+  const rivals = signers(w, uc.gender).filter(c => c.id !== uc.id && c.comp === uc.comp && !c.joins), sq = squadOf(w, uc.id).filter(p => tradeable(w, p));
   const add = o => { if (!o || M.tr.length >= 3) return; M.tr.push(o); const c = w.clubs[o.from]; news.push(`${c.name} want ${w.players[o.pid].name}. ${o.get.length ? `They offer ${names(w, o.get)}${o.cash < 0 ? ` and ${money(-o.cash)}` : ''}.` : `They offer ${money(-o.cash)}.`}`); };
   for (const id of M.block) { const p = w.players[id]; if (p && r.chance(MK.blockIn) && !M.tr.some(o => o.pid === id)) add(offerFor(w, r.fork(id), p, rivals, 'block')); }
   if (r.chance(late ? MK.tradeInDeadline : MK.tradeIn)) {

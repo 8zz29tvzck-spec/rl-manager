@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222061659';
-import { CONFIG } from './config.js?v=20261222061659';
-import * as STAFF from './staff.js?v=20261222061659';
-import { rng } from './rng.js?v=20261222061659';
-import { overall } from './gen.js?v=20261222061659';
-import { pers, noteMood } from './pers.js?v=20261222061659';
+import { past } from './universe.js?v=20261222062133';
+import { CONFIG } from './config.js?v=20261222062133';
+import * as STAFF from './staff.js?v=20261222062133';
+import { rng } from './rng.js?v=20261222062133';
+import { overall } from './gen.js?v=20261222062133';
+import { pers, noteMood } from './pers.js?v=20261222062133';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -102,6 +102,7 @@ export function asking(p, toClub) {
     const from = toClub.w.clubs[p.contract.clubId];
     mult *= 1 + CONFIG.market.moveAsk - CONFIG.market.repPull * ((toClub.c.rep || 12) - (from?.rep || 12));
   }
+  mult *= CONFIG.market.taxFree[toClub ? toClub.c.id : p.contract.clubId] || 1;
   const key = toClub ? fkOfClub(toClub.c) : fkOf(p);
   let wage = Math.round(marketWage(p, key) * mult / 5000) * 5000;
   if (p.offer && !toClub) wage = Math.max(wage, Math.round(p.offer.wage / 5000) * 5000); // to keep them you must match the rival bid

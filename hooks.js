@@ -1,17 +1,17 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261222061659';
-import { rng } from './rng.js?v=20261222061659';
-import { coachOf } from './universe.js?v=20261222061659';
-import { compRound, ladderOf } from './season.js?v=20261222061659';
-import { squadOf, rating } from './club.js?v=20261222061659';
-import * as REP from './rep.js?v=20261222061659';
-import * as MK from './market.js?v=20261222061659';
-import { ensurePl } from './pers.js?v=20261222061659';
-import * as CR from './career.js?v=20261222061659';
-import { px } from './pers.js?v=20261222061659';
+import { CONFIG } from './config.js?v=20261222062133';
+import { rng } from './rng.js?v=20261222062133';
+import { coachOf } from './universe.js?v=20261222062133';
+import { compRound, ladderOf } from './season.js?v=20261222062133';
+import { squadOf, rating } from './club.js?v=20261222062133';
+import * as REP from './rep.js?v=20261222062133';
+import * as MK from './market.js?v=20261222062133';
+import { ensurePl } from './pers.js?v=20261222062133';
+import * as CR from './career.js?v=20261222062133';
+import { px } from './pers.js?v=20261222062133';
 
 // Local and historic rivalries by club id. The women's sides share them.
-export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'PAR WST',
+export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
   'WIG STH', 'WIG WAR', 'WIG LEI', 'WAR STH', 'HFC HKR', 'LDS BRA', 'LDS CAS', 'CAS WAK', 'HUD BRA', 'CAT TOU',
   'BAT DEW', 'OLD ROC', 'WHI WOR', 'BAR WOR', 'HAL KEI', 'SAL SWI', 'WID SWI', 'DON SHE'].map(x => x.split(' '));
 const MILESTONES = [50, 100, 150, 200];
