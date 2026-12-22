@@ -1,19 +1,19 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222043151';
-import * as CR from './career.js?v=20261222043151';
-import * as HK from './hooks.js?v=20261222043151';
-import * as REP from './rep.js?v=20261222043151';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222043151';
-import * as STAFF from './staff.js?v=20261222043151';
-import { genPlayer } from './gen.js?v=20261222043151';
-import * as DL from './deals.js?v=20261222043151';
-import * as WORKS from './works.js?v=20261222043151';
-import * as LE from './leaders.js?v=20261222043151';
-import { madAnswer, madAfter } from './scandals.js?v=20261222043151';
+import * as STORY from './stories.js?v=20261222054040';
+import { CONFIG, LABEL } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261222054040';
+import * as CR from './career.js?v=20261222054040';
+import * as HK from './hooks.js?v=20261222054040';
+import * as REP from './rep.js?v=20261222054040';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222054040';
+import * as STAFF from './staff.js?v=20261222054040';
+import { genPlayer, posWeights } from './gen.js?v=20261222054040';
+import * as DL from './deals.js?v=20261222054040';
+import * as WORKS from './works.js?v=20261222054040';
+import * as LE from './leaders.js?v=20261222054040';
+import { madAnswer, madAfter } from './scandals.js?v=20261222054040';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -32,7 +32,7 @@ export function roleMap(w) {
   return out;
 }
 export const roleOf = (w, p) => roleMap(w)[p.id] || 'dev';
-export const expects = k => (k === 'key' ? 'Expects to start every week.' : k === 'first' ? 'Expects to be in the 17.' : k === 'rot' ? 'Happy to rotate in and out.' : 'Wants to develop. Does not expect first grade yet.');
+export const expects = k => (k === 'key' ? 'Expects to start every week.' : k === 'first' ? 'Expects to be in the match-day side.' : k === 'rot' ? 'Happy to rotate in and out.' : 'Wants to develop. Does not expect first grade yet.');
 
 // ---------- talks ----------
 export const TALKS = [
@@ -70,8 +70,8 @@ export function talk(w, p, kind) {
     d = (p.morale < 9 ? 1.5 : 0.8) + (P.loy >= 14 ? 0.4 : 0);
     msg = pick(LINES.reassure[p.morale < 9 ? 'low' : 'ok']);
   } else if (kind === 'gametime') {
-    const sheet = (w.clubs[w.userClub].sheet || []).slice(0, 17);
-    if (sheet.includes(p.id)) return { ok: false, msg: `${first(p)} is already in your 17.` };
+    const sheet = dayIds(w);
+    if (sheet.includes(p.id)) return { ok: false, msg: `${first(p)} is already in your match-day side.` };
     if (!makePromise(w, p, 'game')) return { ok: false, msg: `You have already promised ${first(p)} game time.` };
     d = 1.5 + (P.amb >= 14 ? 0.5 : 0); msg = pick(LINES.gametime); label = 'Promise made';
   } else return { ok: false, msg: '' };
@@ -90,14 +90,26 @@ export function makePromise(w, p, kind) {
 export const promiseText = (w, pr) => { const p = w.players[pr.pid], left = Math.max(0, pr.by - ensurePl(w).gp); return pr.kind === 'game' ? `${p?.name}: a first-grade game within ${left} match${left === 1 ? '' : 'es'}.` : `${p?.name}: a new contract within ${left} match${left === 1 ? '' : 'es'}.`; };
 
 // ---------- after each of your games ----------
+// The facts of your last match that a story or a charge can start from.
+function facts(w, m, side) {
+  const T = m.t[side], O = m.t[1 - side], ps = Object.entries(m.ps).filter(([, s]) => s.side === side && s.secs > 0), ht = m.log.find(l => l.ht)?.sc || [0, 0];
+  const own = ps.filter(([id]) => w.players[id]?.contract.clubId === w.userClub), kid = own.filter(([id, s]) => w.players[id].age <= 21 && (s.rating ?? 6) >= 8.3).sort((a, b) => b[1].rating - a[1].rating)[0];
+  return {
+    gp: ensurePl(w).gp, opp: O.clubId, home: side === 0, us: T.score, them: O.score, htU: ht[side], htT: ht[1 - side],
+    kick: T.tac.goalKicker, miss: Math.max(0, T.st.convAtt - T.st.conv), kid: kid ? [kid[0], Math.round(kid[1].rating * 10) / 10, kid[1].tries] : null,
+    ch: own.filter(([, s]) => s.sentOff || (s.binned && /high shot|shoulder charge/.test(s.why || ''))).map(([id, s]) => [id, s.sentOff ? 'a dangerous tackle' : s.why, s.sentOff ? 1 : 0]),
+  };
+}
 export function afterMatch(w, m) {
   const pl = ensurePl(w), news = [], side = m.t[0].clubId === w.userClub ? 0 : 1;
   const r = rng(`${m.seed}|people`);
   pl.gp++;
-  const sheet = (w.clubs[w.userClub].sheet || []).slice(0, 17), roles = roleMap(w);
+  pl.mt = facts(w, m, side); pl.ls = pl.mt.us < pl.mt.them ? (pl.ls || 0) + 1 : 0; // what stories and charges start from
+  const sheet = dayIds(w), roles = roleMap(w);
   for (const p of squadOf(w, w.userClub)) {
     if (p.contract.grade === 'junior') continue;
     const st = m.ps[p.id], played = !!(st && st.side === side && st.secs > 0), x = px(w, p), R = roles[p.id];
+    if (played && x.find && !x.deb) { x.deb = w.season; if (!(p.career?.g)) { mood(w, p, 1.5, 'First-grade debut'); w.uni.fans = clamp((w.uni.fans ?? 55) + 3, 0, 100); news.push(`${p.name}, found by your own scouts in ${x.find}, plays first grade for the first time.`); UNI.note(w, 'story', `${p.name} came from a local park to first grade in ${w.season - x.find || 'under a'} year${w.season - x.find > 1 ? 's' : ''}.`); } }
     if (played) x.miss = 0; else if (available(p)) x.miss = (x.miss || 0) + 1;
     if (!sheet.includes(p.id) && available(p) && (R === 'key' || R === 'first') ) mood(w, p, -0.5 * (1 + (pers(p).amb - 10) / 20), 'Left out of the team');
     else if (played && sheet.includes(p.id) && (R === 'rot' || R === 'dev')) mood(w, p, 0.3, 'Game time');
@@ -125,7 +137,7 @@ export function afterMatch(w, m) {
 }
 export function newSeason(w) {
   const pl = ensurePl(w);
-  pl.promises = []; pl.events = [];
+  pl.promises = []; pl.events = []; delete pl.tryout; delete pl.mt; pl.ls = 0;
   for (const x of Object.values(pl.px)) { x.mr = []; x.miss = 0; delete x.pain; }
 }
 
@@ -136,11 +148,12 @@ const senior = w => squadOf(w, w.userClub).filter(p => p.contract.grade !== 'jun
 const starters = w => (w.clubs[w.userClub].sheet || []).slice(0, 13).map(id => w.players[id]).filter(p => p && p.contract.clubId === w.userClub);
 const weightedPick = (r, ps, f) => r.weighted(ps.map(p => [p, Math.max(0.1, f(p))]));
 const T = {
-  judiciary(w, r) {
-    const ps = starters(w).filter(available); if (!ps.length) return null;
-    const p = weightedPick(r, ps, q => 21 - pers(q).tmp);
-    return { pid: p.id, title: `${p.name} is charged`, text: `The match review committee has charged ${p.name} over a high tackle. Take the early guilty plea for a one-match ban, or fight it at the judiciary and risk a longer one.`,
-      choices: [['Take the early plea', 'Misses one match.'], ['Fight the charge', 'Cleared about half the time. Otherwise a three-match ban.']], def: 0 };
+  // Only ever for a tackle that put your player in the bin, or sent them off, in the match just played.
+  judiciary(w, r, [id, why, off]) {
+    const p = w.players[id], n = off ? r.int(2, 4) : 1, k = CONFIG.match.fight[off ? 'off' : 'bin'], ms = x => (x === 1 ? 'one match' : `${['', '', 'two', 'three', 'four', 'five'][x]} matches`);
+    p.susp = { weeks: n };
+    return { pid: p.id, n, off, title: `${p.name} is charged`, text: `The match review committee has charged ${p.name} over ${why} that ${off ? 'got ' + him(p) + ' sent off' : 'put ' + him(p) + ' in the bin'} against ${w.clubs[ensurePl(w).mt.opp].short}. An early guilty plea means a ban of ${ms(n)}. You can fight it, but losing adds a week.`,
+      choices: [['Take the early plea', `Misses ${ms(n)}.`], ['Fight the charge', `Cleared about ${Math.round(k * 100)}% of the time, otherwise ${ms(n + 1)}. ${cap1(he(p))} will remember that you backed ${him(p)}.`]], def: 0 };
   },
   incident(w, r) {
     const ps = senior(w); if (!ps.length) return null;
@@ -164,7 +177,7 @@ const T = {
     if (!ps.length) return null;
     const p = weightedPick(r, ps, q => pers(q).amb + (px(w, q).unhappy ? 10 : 0));
     return { pid: p.id, title: `${p.name} wants out`, text: `${p.name} is not getting the football ${he(p)} wants and has asked for a release so ${he(p)} can play elsewhere.`,
-      choices: [['Grant the release', cap1(he(p)) + ' leaves and comes off your cap.'], ['Promise first-grade football', 'A game in the 17 within four matches.'], ['Refuse', cap1(his(p)) + ' mood drops and ' + he(p) + ' stays unsettled.'], ['Only for a player in return', 'Goes on the trade list. Clubs can offer a swap until the deadline.']], def: 2 };
+      choices: [['Grant the release', cap1(he(p)) + ' leaves and comes off your cap.'], ['Promise first-grade football', 'A first-grade game within four matches.'], ['Refuse', cap1(his(p)) + ' mood drops and ' + he(p) + ' stays unsettled.'], ['Only for a player in return', 'Goes on the trade list. Clubs can offer a swap until the deadline.']], def: 2 };
   },
   origin(w, r) {
     if (w.phase !== 'season') return null;
@@ -182,15 +195,15 @@ const T = {
       choices: [['Inject and play', 'Plays next game. About one in three chance of aggravating it.'], ['Rest ' + him(p), cap1(he(p)) + ' recovers properly.']], def: 1 };
   },
   find(w, r) {
-    // A local junior the youth scout has seen. Whether he is special is only known once he is signed and developed.
-    const uc = w.clubs[w.userClub], yq = STAFF.youthQuality(w), hiP = Math.min(0.6, Math.max(0.2, 0.35 + (yq - 10) * 0.02));
-    const high = r.chance(hiP);
-    const ca = high ? r.int(11, 13) : r.int(9, 11), pa = high ? r.int(17, 19) : r.int(11, 13), age = r.int(16, 17);
+    // A local junior your youth staff have seen once. Most will never play first grade, and the report says how unsure it is.
+    const F = CONFIG.finds, uc = w.clubs[w.userClub], yq = STAFF.youthQuality(w), star = clamp(F.star + (yq - 10) * F.starPer, 0.04, 0.17);
+    const tier = r.weighted([[0, star], [1, F.good], [2, 1 - star - F.good]]), t = F.tiers[tier], ca = r.int(...t.ca), pa = r.int(...t.pa), age = r.int(16, 17);
     const p = genPlayer(r, { pos: r.pick(Object.keys(CONFIG.positions)), gender: uc.gender, region: uc.region, clubId: 'FA', ca, pa, age, kind: 'regen', season: w.season });
     Object.assign(p, { morale: 12, fitness: 95, injury: null, susp: null }); p.contract = { clubId: 'FA', ends: w.season, grade: 'junior', wage: 0 };
-    w.players[p.id] = p;
-    return { pid: p.id, title: 'A highly rated junior', text: `Your youth scout has watched a ${age}-year-old at a local club. The report rates ${him(p)} highly, but one game is not enough to tell how far ${he(p)} will go.`,
-      choices: [['Offer an academy deal', `${cap1(he(p))} joins your academy on a junior contract.`], ['Pass', `${cap1(he(p))} signs with another club.`]], def: 1 };
+    w.players[p.id] = p; reindex(w);
+    const rg = guess(r, pa, yq, 1), g = goodBad(p), at = r.pick(['a schools final', 'a Sunday morning park game', 'a country carnival', 'an under-17s trial', 'a wet Tuesday night game with forty people watching', 'a sevens day']);
+    return { pid: p.id, v2: 1, rg, title: `A junior worth a look: ${p.name}`, text: `${STAFF.head(w, 'youth')?.name || 'Your youth scout'} saw ${p.name}, ${age}, a ${POSN[p.pos[0]]}, at ${at}. ${r.pick(['Best on the ground by a distance.', 'Three good moments and one very good one.', 'Quiet for an hour, then won it.'])} Strong point: ${g[0]}. Worry: ${g[1]}. Potential somewhere from ${rg[0]} to ${rg[1]}, from one look.`,
+      choices: [['Offer an academy deal now', `Costs ${costs(w, F.cost)}. Nobody else gets a look in.`], ['Invite ' + him(p) + ' to train for two weeks', `Costs ${costs(w, F.trialCost)}. A much better read, but about one time in four a rival signs ${him(p)} first.`], ['Pass', `${cap1(he(p))} signs with another club.`]], def: 2 };
   },
   leaders(w, r) { return w.phase === 'season' ? LE.request(w, r) : null; },
   community(w, r) {
@@ -198,19 +211,53 @@ const T = {
       choices: [['Send the squad', 'A donation, a board lift and a happy squad, but a flatter week.'], ['Send a few juniors', 'A smaller donation.'], ['Decline', 'Nothing changes.']], def: 2 };
   },
 };
-const WEIGHT = { judiciary: 3, incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4 };
+const POSN = { FB: 'fullback', WG: 'winger', CE: 'centre', FE: 'five-eighth', HB: 'halfback', PR: 'prop', HK: 'hooker', SR: 'second-rower', LK: 'lock' };
+const costs = (w, d) => money(Math.round(d * ({ SL: 0.5, F: 0.4, CH: 0.25, QC: 0.2 }[w.clubs[w.userClub].fk || w.clubs[w.userClub].gender] || 1) / 1000) * 1000);
+const pays = (w, d) => CR.payout(w, Math.round(d * ({ SL: 0.5, F: 0.4, CH: 0.25, QC: 0.2 }[w.clubs[w.userClub].fk || w.clubs[w.userClub].gender] || 1) / 1000) * 1000);
+// An estimate of potential. Better youth staff miss by less; a trial (near) halves the range.
+const guess = (r, pa, yq, wide) => { const mid = pa + r.normal(0, (3 - Math.min(20, yq) * 0.08) * (wide ? 1 : 0.4)), h = wide ? 3 : 1.5, lo = clamp(Math.round(mid - h), 7, 18); return [lo, clamp(Math.round(mid + h), lo + 1, 20)]; };
+const goodBad = p => { const w = posWeights[p.pos[0]], L = Object.keys(w).filter(a => a !== 'injProne' && w[a] > 0 && LABEL[a]).sort((a, b) => p.attr[b] - p.attr[a]); return [LABEL[L[0]].toLowerCase(), LABEL[L[L.length - 1]].toLowerCase()]; };
+// Two weeks later: a rival may have moved first.
+function trialWeek(w, pl) {
+  const t = pl.tryout; if (!t || --t.n > 0) return null;
+  delete pl.tryout;
+  const p = w.players[t.id], uc = w.clubs[w.userClub]; if (!p || p.contract.clubId !== 'FA') return null;
+  const r = rng(`${w.seed}|tryout|${t.id}`), rv = r.pick(w.comps.find(c => c.id === uc.comp).clubs.filter(id => id !== w.userClub && !w.clubs[id].parent));
+  if (r.chance(CONFIG.finds.snatch)) { p.contract = { clubId: rv, ends: w.season + 3, grade: 'junior', wage: 0 }; reindex(w); (pl.gone || (pl.gone = [])).push({ id: p.id, y: w.season }); return `${w.clubs[rv].name} have signed ${p.name} while ${he(p)} was on trial with you.`; }
+  const rg = guess(r, p.pa, STAFF.youthQuality(w), 0), mid = (rg[0] + rg[1]) / 2;
+  return { pid: p.id, v2: 1, rg, kind: 'find2', title: `${p.name}: the verdict`, text: `Two weeks in, your youth staff have seen ${p.name} tired, tackled and told off. They now put ${his(p)} potential from ${rg[0]} to ${rg[1]}. ${mid >= 16 ? 'They want ' + him(p) + ' signed today.' : mid >= 13.5 ? 'They would take ' + him(p) + ', without promising anything.' : 'They like ' + him(p) + ', but they have seen better.'} ${w.clubs[rv].short} have been asking about ${him(p)}.`,
+    choices: [['Offer an academy deal', `Costs ${costs(w, CONFIG.finds.cost)}.`], ['Let ' + him(p) + ' go', `${w.clubs[rv].short} will sign ${him(p)}.`]], def: 1, rival: rv };
+}
+// How your finds are going, once a year.
+export function findReport(w) {
+  const pl = ensurePl(w);
+  return Object.entries(pl.px).filter(([id, x]) => x.find && w.players[id]?.contract.clubId === w.userClub && w.players[id].age <= 22 && !x.deb).map(([id, x]) => { const p = w.players[id], up = rating(p) - (x.f1 ?? x.f0); x.f1 = rating(p); return [p, up]; }).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([p, up]) => `Academy report: ${p.name}, ${p.age}, ${up >= 1.5 ? 'has jumped ahead. Your youth staff think ' + he(p) + ' is close' : up >= 0.6 ? 'is coming along steadily' : 'has stalled. It happens at that age'}.`);
+}
+const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
   const pl = ensurePl(w), news = [];
-  if (pl.events.length >= 2 || !w.userClub) return news;
+  if (!w.userClub) return news;
+  if (!quiet && pl.mt?.ch.length) { // charges from the weekend are heard before anything else
+    const cr = rng(`${w.seed}|charge|${w.season}|${pl.gp}`), L = pl.mt.ch.filter(c => w.players[c[0]]?.contract.clubId === w.userClub && !w.players[c[0]].injury); pl.mt.ch = [];
+    L.forEach((c, i) => {
+      const ev = T.judiciary(w, cr, c);
+      if (i) { news.push(`${w.players[c[0]].name} is charged as well and takes the early plea: ${ev.n} match${ev.n > 1 ? 'es' : ''}.`); return; }
+      ev.id = ++pl.eid; ev.kind = 'judiciary'; ev.made = pl.gp; ev.by = pl.gp + 1; pl.events.push(ev); news.push(`A decision is waiting: ${ev.title}.`);
+    });
+    if (L.length) return news;
+  }
+  { const t = pl.events.length < 3 || pl.tryout?.n > 1 ? trialWeek(w, pl) : null; if (typeof t === 'string') news.push(t); else if (t) { t.id = ++pl.eid; t.made = pl.gp; t.by = pl.gp + 2; pl.events.push(t); news.push(`A decision is waiting: ${t.title}.`); return news; } }
+  if (pl.events.length >= 2) return news;
   const r = rng(`${w.seed}|event|${w.season}|${w.round}|${w.week}|${w.fweek || 0}`);
   if (!quiet && pl.cd.origin !== w.season * 100 + w.round) { // Origin week always raises the question
     const og = T.origin(w, r);
     if (og) { og.id = ++pl.eid; og.kind = 'origin'; og.made = pl.gp; og.by = pl.gp + 2; pl.events.push(og); pl.cd.origin = w.season * 100 + w.round; news.push(`A decision is waiting: ${og.title}.`); return news; }
   }
   if (!r.chance(quiet ? 0.1 : 0.24)) return news;
-  const kinds = Object.keys(T).filter(k => k !== 'origin' && (!quiet || k === 'community') && !(pl.cd[k] !== undefined && pl.gp - pl.cd[k] < COOL) && !pl.events.some(e => e.kind === k));
+  const kinds = Object.keys(T).filter(k => k !== 'origin' && k !== 'judiciary' && !(k === 'find' && pl.tryout) && (!quiet || k === 'community') && !(pl.cd[k] !== undefined && pl.gp - pl.cd[k] < COOL) && !pl.events.some(e => e.kind === k));
   const calm = (LE.ensure(w).std || 0) > pl.gp;
   const order = kinds.map(k => [k, WEIGHT[k] * (calm && k === 'incident' ? 0.2 : 1) * (0.5 + r.next())]).sort((a, b) => b[1] - a[1]);
   for (const [k] of order) {
@@ -235,9 +282,11 @@ export function resolve(w, id, idx, auto) {
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
     case 'judiciary':
-      if (idx === 0) { p.susp = { weeks: 1 }; return out(`${p.name} takes the early plea and misses a match.`); }
-      if (r.chance(0.5)) { mood(w, p, 0.5, 'Charge dismissed'); return out(`Cleared. The judiciary dismisses the charge against ${p.name}.`); }
-      p.susp = { weeks: 3 }; mood(w, p, -1, 'Suspended'); return out(`The judiciary upholds the charge. ${p.name} is banned for three matches.`);
+      if (!ev.n) ev.n = 1; // charges raised before bans were set at the time of the charge
+      if (idx === 0) { if (pl.gp === ev.made) p.susp = { weeks: ev.n }; return out(`${p.name} takes the early plea and misses ${ev.n === 1 ? 'a match' : `${ev.n} matches`}.`); }
+      px(w, p).bk = w.season;
+      if (r.chance(CONFIG.match.fight[ev.off ? 'off' : 'bin'])) { p.susp = null; mood(w, p, 1.5, 'Coach fought my charge'); return out(`Cleared. The judiciary dismisses the charge, and ${p.name} thanks you on the way out. That will count when ${he(p)} next talks contract.`); }
+      p.susp = { weeks: Math.max(1, ev.n + 1 - (pl.gp - ev.made)) }; mood(w, p, 0.5, 'Coach fought my charge'); return out(`The judiciary upholds the charge. ${p.name} is banned for ${ev.n + 1} matches, but ${he(p)} won't forget that you stood up for ${him(p)}.`);
     case 'incident':
       if (idx === 0) { p.susp = { weeks: 1 }; mood(w, p, -1, 'Stood down'); bd(1.5); return out(`${p.name} is stood down for a week. The board approves.`); }
       if (idx === 1) { mood(w, p, -1.2, 'Fined'); return out(`${p.name} cops a fine and a stern word.`); }
@@ -250,7 +299,7 @@ export function resolve(w, id, idx, auto) {
       return out(`${rv.name} table an offer of ${money(ev.wage)} a season. ${DL.agentOf(w, p).n} wants it settled within three weeks.`);
     }
     case 'release':
-      if (idx === 0) { const sh = uc.sheet || [], k = sh.indexOf(p.id); if (k >= 0) sh[k] = null; p.contract = { clubId: 'FA', ends: w.season, grade: 'top30', wage: 0 }; return out(`${p.name} is released and leaves with your best wishes.`); }
+      if (idx === 0) { const sh = uc.sheet || [], k = sh.indexOf(p.id); if (k >= 0) sh[k] = null; p.contract = { clubId: 'FA', ends: w.season, grade: 'top30', wage: 0 }; reindex(w); return out(`${p.name} is released and leaves with your best wishes.`); }
       if (idx === 1) { makePromise(w, p, 'game'); mood(w, p, 1, 'Promise made'); return out(`${p.name} agrees to stay. A first-grade game within four matches.`); }
       if (idx === 3) { if (!DL.listed(w, p)) DL.ensure(w).block.push(p.id); return out(`You tell ${DL.agentOf(w, p).n} to find a club that will send something back. ${p.name} is on the trade list.`); }
       mood(w, p, -3, 'Release refused'); px(w, p).unhappy = true; return out(`You refuse. ${p.name} will stay, but ${he(p)} is not happy.`);
@@ -267,11 +316,13 @@ export function resolve(w, id, idx, auto) {
     case 'inject':
       if (idx === 0) { p.injury = null; p.fitness = Math.max(40, p.fitness - 12); px(w, p).pain = true; return out(`${p.name} gets the injection and is cleared to play.`); }
       mood(w, p, 0.3, 'Rested'); return out(`${p.name} will sit it out and heal.`);
-    case 'find': {
+    case 'find': case 'find2': {
       const j = w.players[ev.pid]; if (!j || j.contract.clubId !== 'FA') return out('That junior has already found a club.');
-      if (idx === 0) { j.contract = { clubId: w.userClub, ends: w.season + 3, grade: 'junior', wage: 0 }; return out(`${j.name} signs a junior deal and joins the academy.`); }
-      const to = r.pick(w.comps.find(c => c.id === uc.comp).clubs.filter(id => id !== w.userClub && !w.clubs[id].parent));
-      j.contract = { clubId: to, ends: w.season + 3, grade: 'junior', wage: 0 };
+      if (idx === 0) { if (ev.v2) pays(w, CONFIG.finds.cost); j.contract = { clubId: w.userClub, ends: w.season + 3, grade: 'junior', wage: 0 }; reindex(w); Object.assign(px(w, j), { find: w.season, f0: rating(j) }); return out(`${j.name} signs a junior deal and joins the academy.`); }
+      if (ev.kind === 'find' && ev.v2 && idx === 1) { pays(w, CONFIG.finds.trialCost); pl.tryout = { id: j.id, n: 2 }; return out(`${j.name} starts on Monday. You will know more in two weeks.`); }
+      const to = ev.rival || r.pick(w.comps.find(c => c.id === uc.comp).clubs.filter(id => id !== w.userClub && !w.clubs[id].parent));
+      j.contract = { clubId: to, ends: w.season + 3, grade: 'junior', wage: 0 }; reindex(w);
+      (pl.gone || (pl.gone = [])).push({ id: j.id, y: w.season });
       return out(`You pass on ${j.name}. ${cap1(he(j))} signs with ${w.clubs[to].name}.`);
     }
     case 'community':

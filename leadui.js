@@ -1,8 +1,8 @@
 // Screens for the leadership group: the Leaders view, picking someone, calling a meeting, and what they think of a deal.
-import * as LE from './leaders.js?v=20261222043151';
-import * as PLAN from './plan.js?v=20261222043151';
-import { rating, moraleLabel, squadOf } from './club.js?v=20261222043151';
-import { esc } from './lifeui.js?v=20261222043151';
+import * as LE from './leaders.js?v=20261222054040';
+import * as PLAN from './plan.js?v=20261222054040';
+import { rating, moraleLabel, squadOf } from './club.js?v=20261222054040';
+import { esc } from './lifeui.js?v=20261222054040';
 
 const dot = v => (v >= 13 ? 'g' : v >= 10 ? '' : v >= 6 ? 'w' : 'b');
 const face = p => `<span class="mood"><i class="dot ${dot(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span>`;
@@ -14,7 +14,7 @@ export function leadersView(W) {
   return `<section class="card"><h2>What they make of you</h2><div class="meter" role="img" aria-label="Trust ${Math.round(g.trust)} out of 100"><i style="width:${g.trust}%"></i></div><p><b>${LE.trustWord(g.trust)}.</b> <span class="sub">Trust ${Math.round(g.trust)} of 100. It rises when you listen, win and keep promises.</span></p>
     <div class="actions"><button class="btn" data-act="leadmeet" ${no ? 'disabled' : ''}>Call a meeting</button>${gap ? '<button class="btn alt" data-act="leadfill">Fill the gaps for me</button>' : ''}</div>${no ? `<p class="sub">${esc(no)}</p>` : ''}</section>
   <section class="card"><h2>The group</h2>${g.auto ? '<p class="sub">Your assistant picked these five. Tap a name to change it.</p>' : ''}<ul class="pick lead">${row('cap', g.cap, 'Captain')}${row('vice', g.vice, 'Vice-captain')}${g.g.map((id, i) => row(i, id, 'Leadership group')).join('')}</ul>
-    <p class="sub">${of.p ? `${esc(of.p.name)} leads the side out this week.` : 'Nobody from the group is in your 17 this week, and the side will feel it.'}</p></section>
+    <p class="sub">${of.p ? `${esc(of.p.name)} leads the side out this week.` : 'Nobody from the group is in your side this week, and the side will feel it.'}</p></section>
   <section class="card"><h2>What they bring</h2><ul class="news">${[...new Set(LE.list(W).map(LE.voiceOf))].map(k => `<li><b>${LE.VOICES[k][0]}</b><span class="sub">${LE.VOICES[k][1]}</span></li>`).join('')}</ul></section>
   ${g.log.length ? `<section class="card"><h2>Lately</h2><ul class="news">${g.log.slice(0, 6).map(l => `<li><span class="sub">${l.s} · ${esc(l.r)}</span>${esc(l.t)}</li>`).join('')}</ul></section>` : ''}`;
 }

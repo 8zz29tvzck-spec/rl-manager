@@ -1,7 +1,7 @@
 // Hidden personality: four traits per player, 1 to 20, seeded from the player so they never change.
 // Professionalism, temperament (high = level-headed), ambition and loyalty.
-import { past } from './universe.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
+import { past } from './universe.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
 
 const cache = new Map();
 export function pers(p) {

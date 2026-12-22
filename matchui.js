@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261222043151';
-import { weight, title } from './highlights.js?v=20261222043151';
-import { SLOT_POS, TACTICS, rateAll } from './engine.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222054040';
+import { weight, title } from './highlights.js?v=20261222054040';
+import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261222054040';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,13 +107,13 @@ export function ratings(m, side) {
 // In-match changes: tactics and interchanges for your side.
 export function changes(m, us, sel) {
   const T = m.t[us];
-  const left = M.interchanges - T.used;
+  const left = icLeft(T), six = T.bn.named > T.bn.use;
   const cond = id => Math.round(m.ps[id].cond);
   const row = (id, label, attr) => `<li><button ${attr}><span class="grow"><b>${esc(m.P[id].name)}</b><span class="sub">${label}</span></span><span class="cond ${cond(id) < 65 ? 'bad' : cond(id) < 80 ? 'warn' : ''}">${cond(id)}%</span></button></li>`;
   return `<section class="card"><h2>Interchanges</h2>
-    <p class="sub">${left} of ${M.interchanges} left. ${sel ? `Now choose who comes on for ${esc(sur(m.P[sel]))}.` : 'Tap a tired player, then the player coming on. Energy is shown on the right.'}</p>
+    <p class="sub">${left} of ${T.bn.ic} left.${six ? ` ${T.came.length} of ${T.bn.use} bench players used.` : ''} ${sel ? `Now choose who comes on for ${esc(sur(m.P[sel]))}.` : 'Tap a tired player, then the player coming on. Energy is shown on the right.'}</p>
     <h3 class="h2pad">On the field</h3><ul class="pick">${T.on.map((id, s) => id ? row(id, `${s + 1} · ${SLOT_POS[s]}`, `data-suboff="${id}" ${sel === id ? 'aria-current="true"' : ''}`) : '').join('')}</ul>
-    <h3 class="h2pad">Bench</h3>${T.bench.length ? `<ul class="pick">${T.bench.map(id => row(id, esc(m.P[id].pos.join('/')), `data-subon="${id}" ${!sel || !left ? 'disabled' : ''}`)).join('')}</ul>` : '<p class="empty">Nobody left on the bench.</p>'}
+    <h3 class="h2pad">Bench</h3>${T.bench.length ? `<ul class="pick">${T.bench.map(id => row(id, esc(m.P[id].pos.join('/')) + (mayCome(m, T, id) ? '' : ` · ${T.bn.use} already used`), `data-subon="${id}" ${!sel || !left || !mayCome(m, T, id) ? 'disabled' : ''}`)).join('')}</ul>` : '<p class="empty">Nobody left on the bench.</p>'}
   </section>
   <section class="card"><h2>Tactics</h2>${tacControls(T.tac, 'ltac')}</section>`;
 }

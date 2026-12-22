@@ -1,16 +1,17 @@
 // Storylines: branching arcs that run over weeks, cast with the people in your own save. No DOM here.
 // Each career shuffles its own deck, so no two run the same arcs in the same order, and most have endings
 // that depend on your choices, on who is involved, and on luck. Text comes from templates.
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { squadOf, rating, available, money } from './club.js?v=20261222043151';
-import { genPlayer } from './gen.js?v=20261222043151';
-import { pers, mood, ensurePl, px } from './pers.js?v=20261222043151';
-import * as CR from './career.js?v=20261222043151';
-import * as STAFF from './staff.js?v=20261222043151';
-import * as UNI from './universe.js?v=20261222043151';
-import { userFixture } from './season.js?v=20261222043151';
-import { SCANDALS } from './scandals.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { squadOf, rating, available, money, reindex, dayIds, asking, capNext } from './club.js?v=20261222054040';
+import { genPlayer } from './gen.js?v=20261222054040';
+import { pers, mood, ensurePl, px } from './pers.js?v=20261222054040';
+import * as CR from './career.js?v=20261222054040';
+import * as STAFF from './staff.js?v=20261222054040';
+import * as UNI from './universe.js?v=20261222054040';
+import { userFixture, ladderOf } from './season.js?v=20261222054040';
+import * as LE from './leaders.js?v=20261222054040';
+import { SCANDALS } from './scandals.js?v=20261222054040';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
@@ -26,7 +27,10 @@ function ctx(w, s, tag) {
   const sq = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'junior');
   return {
     w, v, uc, sq, r: rng(`${w.seed}|story|${s.id}|${s.at}|${tag}`), chair: cast.chair, press: cast.press,
-    p: w.players[v.pid], q: w.players[v.qid], z: w.players[v.zid],
+    p: w.players[v.pid], q: w.players[v.qid], z: w.players[v.zid], o: w.players[v.oid],
+    best: n => best(sq.filter(p => p.age <= 24)).slice(0, n),
+    next: () => { const f = userFixture(w); return f && !f.bye ? w.clubs[f.home === w.userClub ? f.away : f.home] : null; },
+    gone: said => { const e = (w.pl.gone || []).find(e => e.id === v.oid); if (e) e.said = said; },
     conf: d => { if (w.board) w.board.conf = clamp(w.board.conf + d, 0, 100); },
     fans: d => { w.uni.fans = clamp((w.uni.fans ?? 55) + d, 0, 100); },
     mor: (p, d, l) => { if (p) mood(w, p, d, l); },
@@ -44,6 +48,8 @@ function ctx(w, s, tag) {
   };
 }
 const best = ps => ps.slice().sort((a, b) => rating(b) - rating(a));
+const num = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
+const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const inSeason = w => w.phase === 'season';
 const played = w => w.uni.tot?.g || 0;
 const deal = (w, p) => p.contract.ends > w.season || p.next?.clubId === w.userClub;
@@ -76,9 +82,9 @@ const ARCS = {
         ['Tell ' + phim(x.p) + ' everyone goes through it', 'Costs nothing today.', () => { x.mor(x.p, -1.5, 'Told to toughen up'); x.v.k = 0.35; return { say: `${cap1(phe(x.p))} nods and goes back to the gym.`, go: ['b', 5] }; }]] }),
     b: x => { if (x.r.chance(x.v.k)) { x.better(x.p, 0.6); x.mor(x.p, 1, 'Settled'); x.note(`${x.p.name} came through a hard spell and never forgot who helped.`); return { say: `${x.p.name} is the first in and last out these days. "I'd have gone home for good," ${phe(x.p)} tells the club podcast.` }; } px(x.w, x.p).unhappy = true; x.mor(x.p, -1.5, 'Still unsettled'); return { say: `${x.p.name} is going through the motions. ${cap1(phis(x.p))} manager has started asking other clubs questions.` }; } },
 
-  bolter: { w: 4, when: x => inSeason(x.w), cast(x) { const sh = new Set((x.uc.sheet || []).slice(0, 17)); const c = squadOf(x.w, x.w.userClub).filter(p => p.age <= 22 && !sh.has(p.id) && available(p) && p.contract.grade !== 'cup' && rating(p) >= 7.5); return c.length && { pid: x.r.pick(best(c).slice(0, 5)).id }; },
+  bolter: { w: 4, when: x => inSeason(x.w), cast(x) { const sh = new Set(dayIds(x.w)); const c = squadOf(x.w, x.w.userClub).filter(p => p.age <= 22 && !sh.has(p.id) && available(p) && p.contract.grade !== 'cup' && rating(p) >= 7.5); return c.length && { pid: x.r.pick(best(c).slice(0, 5)).id }; },
     a: x => ({ t: `${x.p.name} is embarrassing the seniors`, x: `Third week running, ${x.p.name}, ${x.p.age}, has been the best player at training. ${x.r.pick(['The forwards have stopped laughing.', 'Two senior players have asked who the kid is.', 'The assistant wants you to come and see for yourself.'])} First grade might be the making of ${phim(x.p)}, or far too soon.`, def: 1,
-      ch: [['Throw ' + phim(x.p) + ' in', 'Name ' + phim(x.p) + ' in your 17 in the next three weeks and see what happens.', () => { x.mor(x.p, 2, 'Told a debut is coming'); x.v.g = x.p.ss?.y === x.w.season ? x.p.ss.g : 0; if (x.p.contract.grade === 'junior') x.p.contract.grade = 'dev'; return { say: `You tell ${phim(x.p)} to ring ${phis(x.p)} parents. ${x.p.name} is eligible for first grade: put ${phim(x.p)} in the 17.`, go: ['b', 4] }; }],
+      ch: [['Throw ' + phim(x.p) + ' in', 'Name ' + phim(x.p) + ' in your side in the next three weeks and see what happens.', () => { x.mor(x.p, 2, 'Told a debut is coming'); x.v.g = x.p.ss?.y === x.w.season ? x.p.ss.g : 0; if (x.p.contract.grade === 'junior') x.p.contract.grade = 'dev'; return { say: `You tell ${phim(x.p)} to ring ${phis(x.p)} parents. ${x.p.name} is eligible for first grade: put ${phim(x.p)} in the 17.`, go: ['b', 4] }; }],
         ['Not yet. Add size first', 'Slower, safer growth.', () => { x.p.weightKg += 2; x.better(x.p, 0.2); return { say: `A gym programme and a promise to talk again next year.` }; }],
         ['Tell the seniors to lift', 'Uses the kid as a stick.', () => { x.r.chance(0.5) ? x.all(0.3, 'Fired up by a rookie') : x.all(-0.3, 'Shown up by a rookie'); return { say: 'The next session is the most physical of the year.' }; }]] }),
     b: x => { const g = (x.p.ss?.y === x.w.season ? x.p.ss.g : 0) - x.v.g; if (g <= 0) { x.mor(x.p, -2.5, 'Promised debut never came'); return { say: `${x.p.name} has stopped checking the team list. You said it was coming.` }; } if (x.r.chance(0.6)) { x.better(x.p, 1 + x.r.next() * 0.8); x.p.pa = Math.min(20, x.p.pa + 1); x.fans(5); x.media(`${x.p.name}: where has ${x.uc.short} been hiding ${phim(x.p)}?`); x.note(`Gave ${x.p.name} a chance at ${x.p.age}, and ${phe(x.p)} took it.`); return { say: `${x.p.name} belongs. ${x.press.n} calls it "the find of the season", and you can see it at training too: ${phe(x.p)} has jumped a level.` }; } x.mor(x.p, -1, 'Overwhelmed by first grade'); return { say: `The speed of first grade has rattled ${x.p.name}. ${cap1(phe(x.p))} will need time, and an arm around the shoulder.` }; } },
@@ -208,6 +214,61 @@ const ARCS = {
     a: x => ({ t: 'The fans want a word', x: `There is a protest planned for the next home game. ${x.w.uni.cast.fans[0]} has printed the banners. The supporters' club has asked you, not the board, to come and explain yourself.`, def: 2,
       ch: [['Go, alone, and take questions', 'Two hours in a hall with no exits.', () => { const ok = x.r.chance(0.7); x.fans(ok ? 18 : 6); if (ok) x.note('Faced a hall full of angry fans and walked out with their backing.'); return { say: ok ? 'They shout for an hour. Then somebody asks about the halves, and it turns into the best football conversation you have had all year.' : 'Somebody throws a pie. You eat some of it. It helps, a bit.' }; }], ['Send tickets and an apology', `About ${x.show(60000)}.`, () => { x.cash(-60000); x.fans(8); return { say: 'Free entry for members next home game. The banners are smaller.' }; }], ['Focus on the football', 'Winning fixes everything.', () => { x.fans(-6); x.conf(-2); return { say: `The banners make the evening news. ${x.chair.n} asks if you have seen them.` }; }]] }) },
 
+  // ---------- started by a match, never by the deck ----------
+  // on(x, f) looks at the facts of your last game (people.js) and returns the cast, or nothing.
+  m_split: { trig: 1, on(x) { const c = LE.list(x.w)[0]; return (x.w.pl.ls || 0) >= 3 && c && c.morale < 11 && x.sq.length > 20 && { pid: c.id, ls: x.w.pl.ls }; },
+    a: x => ({ t: 'Two ends of the dressing room', x: `${cap1(num(x.v.ls))} losses in a row, and the talking has stopped. ${x.p.name} sat with a towel over ${phis(x.p)} head while the younger players dressed at the other end. Your captain is unhappy and everyone can see it.`, def: 1,
+      ch: [['Back ' + x.p.name + ' in front of everyone', cap1(phe(x.p)) + ' stays captain and the leaders trust you more. If you keep losing, it is on you.', () => { x.mor(x.p, 2, 'Coach backed me'); LE.trust(x.w, 5); x.conf(-2); x.v.k = 'back'; x.mark(); return { say: `You say it with the whole squad in the room: ${x.p.name} is the captain, and anyone with a problem can bring it to you. Nobody does.`, go: ['b', 4] }; }],
+        ['Lock the doors and let them talk', 'It clears the air, or makes it worse.', () => { const ok = x.r.chance(0.4 + LE.ensure(x.w).trust / 250); x.all(ok ? 0.8 : -0.5, ok ? 'Cleared the air' : 'The meeting went badly'); x.v.k = 'talk'; x.mark(); return { say: ok ? 'Fifty minutes. Some of it was loud. They come out in one group, not two.' : 'Fifty minutes, and it settles nothing. Two players leave by the back door.', go: ['b', 4] }; }],
+        ['Change the captain', 'A fresh voice now. The old one still has friends.', () => { const n = LE.list(x.w).find(q => q && q.id !== x.p.id && available(q)); if (!n) return { say: 'There is nobody ready to take it on. The moment passes.' }; LE.choose(x.w, 'cap', n.id); x.conf(1.5); x.media(`${x.uc.short} change captain after ${num(x.v.ls)} straight losses`); x.v.k = 'swap'; x.v.nn = n.name; x.mark(); return { say: `${n.name} takes over as captain. ${x.p.name} shakes ${phis(n)} hand and says very little.`, go: ['b', 4] }; }]] }),
+    b: x => { const { w, g } = x.since(), ok = w * 2 >= g && w > 0, n = x.next(), rv = n && UNI.coachOf(x.w, n.id); if (!ok && rv) x.media(`${rv.n} on ${x.uc.short}: a side with plenty on its mind`);
+      if (ok) { x.all(0.6, 'The room is together'); LE.trust(x.w, x.v.k === 'back' ? 5 : 2); x.note(x.v.k === 'swap' ? `Changed captain in the middle of a losing run, and it worked.` : `Held a split dressing room together through a losing run.`); return { say: x.v.k === 'swap' ? `${x.v.nn} has them moving again. Even ${x.p.name} says so.` : `${x.p.name} has the group laughing at training again. You notice they have all moved to the same end of the room.` }; }
+      LE.trust(x.w, x.v.k === 'swap' ? -4 : -2); x.all(-0.4, 'Still divided'); return { say: `The results have not turned and neither has the mood.${rv && n ? ` ${rv.n} is already talking about it, and you play ${n.short} next.` : ''}` }; } },
+
+  m_lead: { trig: 1, on(x, f) { return f.htU - f.htT >= 10 && f.us < f.them && { h: `${f.htU}\u2013${f.htT}`, e: `${f.us}\u2013${f.them}`, o: x.w.clubs[f.opp].short }; },
+    a: x => ({ t: `${x.v.h} at half-time`, x: `You led ${x.v.o} ${x.v.h} at the break and lost ${x.v.e}. The players have gone quiet. Monday's video session is the first thing on the board.`, def: 2,
+      ch: [['Make them watch the whole second half', 'It hurts now. The better pros will learn from it.', () => { x.all(-0.5, 'The long video session'); x.v.k = 'tape'; x.mark(); return { say: 'Forty minutes, no pausing, no talking. When the lights come up, one of the props asks to see it again.', go: ['b', 4] }; }],
+        ['Tell the press it was your fault', 'The players love it. The board has questions.', () => { x.all(0.7, 'Coach took the blame'); x.conf(-3); LE.trust(x.w, 3); x.media(`${x.uc.short} coach takes the blame for second-half collapse`); x.v.k = 'me'; x.mark(); return { say: 'You tell the cameras you got the bench wrong. In the sheds they know that is only half true.', go: ['b', 4] }; }],
+        ['Bin the tape and move on', 'No drama, no lesson.', () => ({ say: 'The tape goes in the bin. Everyone is relieved, which worries you a little.' })]] }),
+    b: x => { const { w, g } = x.since(); if (w * 2 > g) { x.all(x.v.k === 'tape' ? 0.8 : 0.4, 'Learned from the collapse'); if (x.v.k === 'tape') x.best(4).forEach(p => x.better(p, 0.1)); x.note(`Threw away a ${x.v.h} lead against ${x.v.o}, then won ${w} of the next ${g}.`); return { say: `${w} wins from ${g} since the ${x.v.o} collapse. ${x.v.k === 'tape' ? 'Somebody has written the half-time score above the door.' : 'They are playing for you.'}` }; } return { say: `${w ? cap1(num(w)) : 'No'} win${w === 1 ? '' : 's'} from ${g} since the ${x.v.o} collapse. The question still comes up at every press conference.` }; } },
+
+  m_flog: { trig: 1, on(x, f) { return f.them - f.us >= 30 && { e: `${f.them}\u2013${f.us}`, o: x.w.clubs[f.opp].short }; },
+    a: x => ({ t: `Beaten ${x.v.e}`, x: `${x.v.o} put ${x.v.e.split('\u2013')[0]} on you. ${x.w.uni.cast.fans[0]} left before the end and says the car park was full by the hour mark. The squad is waiting to see what sort of week this will be.`, def: 2,
+      ch: [['Five in the morning, on the sand', 'Hard on the legs. Some will respond, some will sulk.', () => { x.fit(x.sq.filter(p => !p.injury), -4); const pro = x.sq.reduce((s, p) => s + pers(p).pro, 0) / Math.max(1, x.sq.length), ok = x.r.chance(0.3 + pro * 0.025); x.all(ok ? 0.7 : -0.6, ok ? 'The hard session' : 'Punished for the loss'); return { say: ok ? 'Nobody misses it and nobody complains. By the last hill they are dragging each other up.' : 'They do every metre of it in silence, and not the good sort.' }; }],
+        ['Let the leaders run the week', 'It works if they are with you.', () => { const ok = x.r.chance(0.15 + LE.ensure(x.w).trust / 110); x.all(ok ? 0.9 : -0.3, ok ? 'The players took charge' : 'A flat week'); LE.trust(x.w, ok ? 3 : -1); return { say: ok ? 'The leaders plan the sessions and pick the video. It is the sharpest training of the year.' : 'The leaders do their best, but half the room is waiting for you to step in.' }; }],
+        ['Normal week', 'One bad night. Nothing changes.', () => ({ say: 'Same times, same drills. A few of them look surprised.' })]] }) },
+
+  m_kid: { trig: 1, on(x, f) { const p = f.kid && x.w.players[f.kid[0]]; return p && !p.rep && (p.career?.g || 0) + (p.ss?.g || 0) <= 30 && { pid: p.id, r: f.kid[1], tr: f.kid[2], o: x.w.clubs[f.opp].short }; },
+    a: x => ({ t: `Everyone wants ${x.p.name}`, x: `${x.p.age} years old, rated ${x.v.r.toFixed(1)} against ${x.v.o}${x.v.tr ? ` with ${x.v.tr === 1 ? 'a try' : `${num(x.v.tr)} tries`}` : ''}, and ${x.press.at} wants ${phim(x.p)} on the front page. ${cap1(phe(x.p))} asks you what ${phe(x.p)} should do.`, def: 1,
+      ch: [['Put ' + phim(x.p) + ' in front of the cameras', 'The fans and the sponsors love it. The next month will be harder.', () => { x.fans(5); const m = x.cash(60000); x.mor(x.p, 1.2, 'Front page'); x.v.k = 'front'; return { say: `Two photo shoots and a radio show. A sponsor pays ${m} to be in the background.`, go: ['b', 5] }; }],
+        ['Keep ' + phim(x.p) + ' away from all of it', cap1(phe(x.p)) + ' may be annoyed now and thank you later.', () => { x.mor(x.p, pers(x.p).amb >= 13 ? -0.8 : -0.2, 'Kept away from the press'); x.v.k = 'hide'; return { say: `You tell ${x.press.at} that ${x.p.name} has homework. It is not even a lie.`, go: ['b', 5] }; }],
+        ['Give ' + phim(x.p) + ' extra sessions while it lasts', 'Faster progress, tired legs.', () => { x.better(x.p, 0.25); x.fit([x.p], -8); x.v.k = 'work'; return { say: `${x.p.name} is first in and last out all week, and yawns through the captain's run.`, go: ['b', 5] }; }]] }),
+    b: x => { const ok = (x.p.form ?? 10) >= (x.v.k === 'front' ? 13.5 : 12); if (ok) { x.better(x.p, 0.2); x.fans(2); x.note(`${x.p.name} broke through at ${x.p.age} and kept going.`); return { say: `It was not a one-off. ${x.p.name} has backed up that game against ${x.v.o}, and the crowd now stands up when ${phe(x.p)} gets the ball.` }; } x.mor(x.p, x.v.k === 'front' ? -1 : 0, 'The hype wore off'); return { say: `The noise around ${x.p.name} has died down.${x.v.k === 'front' ? ` ${cap1(phe(x.p))} took it harder than ${phe(x.p)} lets on.` : ` ${cap1(phe(x.p))} seems happier for it.`}` }; } },
+
+  m_boot: { trig: 1, on(x, f) { const p = x.w.players[f.kick], d = f.them - f.us; return p?.contract.clubId === x.w.userClub && f.miss >= 2 && d > 0 && d <= f.miss * 2 && available(p) && { pid: p.id, ms: f.miss, d, o: x.w.clubs[f.opp].short }; },
+    a: x => ({ t: `${cap1(num(x.v.ms))} missed kicks`, x: `You lost to ${x.v.o} by ${x.v.d}, and ${x.p.name} missed ${num(x.v.ms)} conversions. ${cap1(phe(x.p))} is still out on the training field with a bag of balls when you lock up.`, def: 0,
+      ch: [['Go out and hold the ball for ' + phim(x.p), 'Confidence, and a tired leg.', () => { x.mor(x.p, 1.2, 'Coach stayed back with me'); x.fit([x.p], -3); x.p.attr.kickGoal = Math.min(20, x.p.attr.kickGoal + 0.4); return { say: `It is dark when you finish. ${cap1(phe(x.p))} lands the last nine.`, go: ['b', 4] }; }],
+        ['Give someone else the tee', 'The next-best kicker takes over.', () => { const n = x.sq.filter(q => q.id !== x.p.id && dayIds(x.w).includes(q.id)).sort((a, b) => b.attr.kickGoal - a.attr.kickGoal)[0]; if (n && x.uc.tac) x.uc.tac.goalKicker = n.id; x.mor(x.p, -1.2, 'Lost the kicking job'); if (n) x.mor(n, 0.8, 'Given the kicking job'); return { say: n ? `${n.name} takes the tee. ${x.p.name} nods and hands over the lucky marker.` : 'There is nobody else who can kick. Awkward.' }; }]] }),
+    b: x => ({ say: x.r.chance(0.6) ? `${x.p.name} has stopped looking at the ground before ${phe(x.p)} kicks. The extra work has stuck.` : `${x.p.name} is still working on it. The captain has started taking the two only from in front.` }) },
+
+  m_giant: { trig: 1, on(x, f) { const L = ladderOf(x.w, x.w.userClub), at = id => L.findIndex(r => r.id === id) + 1, a = at(x.w.userClub), b = at(f.opp); return f.us > f.them && L[0]?.p >= 6 && b > 0 && b <= 3 && a - b >= 6 && { o: x.w.clubs[f.opp].short, e: `${f.us}\u2013${f.them}`, a: ord(a), b: ord(b) }; },
+    a: x => ({ t: `You beat ${x.v.o}`, x: `${x.v.a} on the ladder beat ${x.v.b} on the ladder, ${x.v.e}. The team bus is singing and somebody has rung ahead to a pub.`, def: 1,
+      ch: [['Join in', 'A night they will talk about. Monday will be slow.', () => { x.all(1, 'The night we beat ' + x.v.o); x.fit(x.sq.filter(p => !p.injury), -3); x.fans(4); x.mark(); return { say: 'You sing one song. You will hear about it for the rest of the season.', go: ['b', 4] }; }],
+        ['One drink, then home', 'A smaller lift, and fresh legs.', () => { x.all(0.4, 'Beat a top side'); x.conf(2); x.mark(); return { say: 'They grumble and they go. The board hears about it and approves.', go: ['b', 4] }; }],
+        ['Tell the press you expected it', 'The fans will love it. Rivals will pin it to the wall.', () => { x.fans(6); x.all(0.6, 'Coach believes in us'); x.v.k = 'bold'; x.media(`${x.uc.short} coach on beating ${x.v.o}: no surprise to us`); x.mark(); return { say: `The line leads every sports bulletin. ${x.v.o} have cut it out and kept it.`, go: ['b', 4] }; }]] }),
+    b: x => { const { w, g } = x.since(); if (w * 2 > g) { x.fans(3); x.note(`Beat ${x.v.o} from ${x.v.a} on the ladder, and it started something.`); return { say: `${cap1(num(w))} from ${num(g)} since you beat ${x.v.o}. People have stopped calling it a fluke.` }; } if (x.v.k === 'bold') x.fans(-4); return { say: `${w ? cap1(num(w)) : 'None'} from ${num(g)} since you beat ${x.v.o}.${x.v.k === 'bold' ? ' Your quote is being read back to you.' : ' It was a good night, at least.'}` }; } },
+
+  // A junior you turned down. The player belongs to a rival, so oid and not pid: nothing here depends on them being yours.
+  m_away: { trig: 1, world: 1, on(x) { const e = (x.w.pl.gone || []).find(e => { const p = x.w.players[e.id]; return p && !e.told && p.contract.clubId !== x.w.userClub && x.w.clubs[p.contract.clubId] && p.ss?.y === x.w.season && p.ss.g > 0; }); if (!e) return null; e.told = 1; const p = x.w.players[e.id]; return { oid: p.id, nm: p.name, sr: surname(p.name), c: x.w.clubs[p.contract.clubId].short, y: e.y, t: p.ss.t }; },
+    a: x => ({ t: `The one who got away`, x: `Remember ${x.v.nm}? Your scouts liked ${phim(x.o)} in ${x.v.y} and you said no. ${cap1(phe(x.o))} has just made ${phis(x.o)} first-grade debut for ${x.v.c}${x.v.t ? ' and scored' : ''}, and ${x.press.n} has found the old report.`, def: 1,
+      ch: [['Praise ' + phim(x.o), 'Costs you nothing but pride, and ' + phe(x.o) + ' will hear about it.', () => { x.fans(-1); x.gone('praise'); return { say: `You say ${phe(x.o)} was always good enough and you got it wrong. ${x.v.sr} sends a message that night: "Thanks, coach. See you soon."` }; }],
+        ['Stand by the call', 'The board likes a straight answer. ' + x.v.sr + ' will have a point to prove.', () => { x.conf(1.5); x.gone('stand'); return { say: `"We made the right decision for this club." ${x.v.sr} plays you soon enough, and ${phe(x.o)} has marked the date.` }; }],
+        ['Blame the scouts', 'It keeps you clean. They will remember.', () => { x.fans(1); x.gone('blame'); LE.trust(x.w, -3); return { say: 'You mention that the report could have been clearer. The scouting office is very quiet on Monday.' }; }]] }) },
+  m_home: { trig: 1, world: 1, on(x) { const e = (x.w.pl.gone || []).find(e => { const p = x.w.players[e.id]; return p && e.said === 'praise' && !e.asked && p.contract.clubId !== x.w.userClub && x.w.clubs[p.contract.clubId] && p.contract.ends === x.w.season && !p.next && !p.offer && rating(p) >= 9; }); if (!e) return null; e.asked = 1; const p = x.w.players[e.id], a = asking(p, { w: x.w, c: x.uc }); return { oid: p.id, nm: p.name, sr: surname(p.name), c: x.w.clubs[p.contract.clubId].short, wage: Math.round(a.wage * 0.88 / 5000) * 5000, yrs: 3 }; },
+    a: x => ({ t: `${x.v.nm} wants to come home`, x: `${x.v.nm} is off contract at ${x.v.c} and has asked ${phis(x.o)} manager to ring you first. ${cap1(phe(x.o))} has not forgotten what you said about ${phim(x.o)}. The price is ${money(x.v.wage)} a season for ${num(x.v.yrs)} years, a bit under the going rate.`, def: 1,
+      ch: [['Bring ' + phim(x.o) + ' home', `${money(x.v.wage)} a season from ${x.w.season + 1}.`, () => { const cap = capNext(x.w, x.w.userClub); if (x.o.next || x.o.contract.ends !== x.w.season) return { say: `You waited too long. ${x.v.nm} has settled ${phis(x.o)} future elsewhere.` }; if (cap.room < x.v.wage || cap.topCount >= cap.topMax) return { say: `You want to, but there is no room for ${phim(x.o)} next season. ${cap1(phe(x.o))} says ${phe(x.o)} understands.` }; x.o.offer = null; x.o.next = { clubId: x.w.userClub, wage: x.v.wage, years: x.v.yrs, grade: 'top30' }; x.fans(5); x.media(`${x.v.nm} to join ${x.uc.short} next season`, 'transfer'); return { say: `${x.v.nm} signs for next season. ${cap1(phe(x.o))} asks for the locker by the door.`, note: `${x.v.nm}, once turned away as a junior, came home.` }; }],
+        ['Say no again', 'Twice is a habit.', () => ({ say: `You thank ${phim(x.o)} and say no. The line goes quiet for a moment before ${phe(x.o)} hangs up.` })]] }) },
+
   record: { w: 2, when: x => inSeason(x.w) && played(x.w) >= 5, cast(x) { const c = x.sq.filter(p => p.ss?.y === x.w.season && p.ss.t >= 4).sort((a, b) => b.ss.t - a.ss.t)[0]; return c && { pid: c.id, t0: c.ss.t }; },
     a: x => ({ t: `${x.p.name} is chasing history`, x: `${x.v.t0} tries already. ${x.w.uni.cast.fans[1]} has worked out that ${x.p.name} could break the club record at this rate, and now the whole ground counts out loud. The others have started forcing passes to ${phim(x.p)}.`, def: 1,
       ch: [['Feed the beast', 'Great theatre. Bad for everyone else\'s mood.', () => { x.mor(x.p, 2, 'Chasing the record'); x.fans(5); x.p.form = Math.min(16, (x.p.form ?? 10) + 2); return { say: 'There is a counter on the scoreboard now.', go: ['b', 6] }; }], ['Team first', 'Records are for retirement.', () => { x.all(0.3, 'Team first'); return { say: `${x.p.name} says all the right things and practises ${phis(x.p)} celebration in the car park.`, go: ['b', 6] }; }]] }),
@@ -222,7 +283,7 @@ function rivalBench(x, any) {
 
 // ---------- the deck ----------
 function deck(w, st) {
-  const all = Object.keys(ARCS), round = st.cyc || 0, r = rng(`${w.seed}|deck|${round}`);
+  const all = Object.keys(ARCS).filter(k => !ARCS[k].trig), round = st.cyc || 0, r = rng(`${w.seed}|deck|${round}`);
   const cards = all.slice().sort(() => r.next() - 0.5).slice(0, Math.ceil(all.length * 0.7)); // about a third of the arcs sit out each run through the deck
   if (cards.filter(k => !st.used.includes(k)).length < 4) { st.cyc = round + 1; st.used = st.used.filter(k => ARCS[k].once || st.act.some(a => a.k === k)); }
   return cards;
@@ -241,7 +302,7 @@ function run(w, s, news) {
   settle(w, s, res, news);
 }
 function settle(w, s, res, news) {
-  const st = state(w);
+  const st = state(w); reindex(w); // someone may have joined or left
   if (res.v) Object.assign(s.v, res.v);
   if (res.note) UNI.note(w, 'story', res.note);
   if (res.say) { news?.push(res.say); s.last = res.say; }
@@ -255,7 +316,9 @@ export function week(w) {
   const st = state(w), pl = ensurePl(w), r = rng(`${w.seed}|stories|${w.season}|${w.round}|${w.week}|${st.t}`);
   st.t++;
   if (w.phase === 'finals' || w.phase === 'post') return news;
+  hotRival(w);
   for (const s of st.act.slice()) if (!s.wait && s.due <= st.t && pl.events.length < 3) run(w, s, news);
+  if (fromMatch(w, st, news)) return news;
   const first = st.t >= 2 && !st.n;
   if (st.act.length < CONFIG.universe.maxStories && pl.events.length < 2 && st.t - st.last >= 2 && (first || r.chance(CONFIG.universe.storyChance))) {
     const cards = deck(w, st).filter(k => !st.used.includes(k)), opts = [];
@@ -267,6 +330,26 @@ export function week(w) {
     if (opts.length) { const s = r.weighted(opts); st.n++; st.used.push(s.k); st.act.push(s); st.last = st.t; run(w, s, news); }
   }
   return news;
+}
+// Something in your last game may start a story: each kind at most once a season, with games between them.
+const TRIG = Object.keys(ARCS).filter(k => ARCS[k].trig);
+function fromMatch(w, st, news) {
+  const pl = ensurePl(w), f = pl.mt, mk = st.mk || (st.mk = {});
+  if (w.phase !== 'season' || pl.events.length >= 2 || st.act.filter(s => s.k.startsWith('m_')).length >= 2 || pl.gp - (st.mg ?? -9) < CONFIG.universe.matchGap) return false;
+  for (const k of TRIG) {
+    if (mk[k] === w.season || (!ARCS[k].world && f?.gp !== pl.gp) || (!ARCS[k].world && f.seen)) continue;
+    const s = { id: st.n + 1, k, v: {}, at: 'a', due: st.t, y: w.season }, v = ARCS[k].on(ctx(w, s, 'cast'), f); if (!v) continue;
+    s.v = v; st.n++; st.act.push(s); mk[k] = w.season; st.mg = pl.gp; st.last = st.t; run(w, s, news); if (f) f.seen = 1; return true;
+  }
+  if (f) f.seen = 1;
+  return false;
+}
+// Someone you turned down lifts for the week they play you.
+function hotRival(w) {
+  const L = w.pl.gone; if (!L?.length || w.phase !== 'season') return;
+  const f = userFixture(w), opp = f && !f.bye ? (f.home === w.userClub ? f.away : f.home) : null;
+  for (const e of L) { const p = w.players[e.id]; if (p && e.told && opp && p.contract.clubId === opp && e.up !== w.season * 100 + w.round) { e.up = w.season * 100 + w.round; p.form = Math.min(16, (p.form ?? 10) + (e.said === 'stand' ? 3 : 2)); } }
+  w.pl.gone = L.filter(e => w.players[e.id] && w.players[e.id].contract.clubId !== w.userClub && w.season - e.y < 9);
 }
 // Your answer to a storyline decision. Returns the line to show.
 export function choose(w, ev, idx) {
@@ -282,5 +365,5 @@ export function newSeason(w) { const st = state(w); st.act = st.act.filter(s => 
 export function reset(w) { const st = state(w); st.act = []; ensurePl(w).events = ensurePl(w).events.filter(e => e.kind !== 'story'); }
 export const active = w => (w.uni?.st?.act || []).filter(s => s.t && !s.wait);
 export const past = w => w.uni?.st?.past || [];
-export const count = Object.keys(ARCS).length;
+export const count = Object.keys(ARCS).length, fromGames = TRIG.length;
 export const _arcs = ARCS;

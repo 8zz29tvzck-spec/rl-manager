@@ -1,37 +1,39 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261222043151';
-import * as UNI from './universe.js?v=20261222043151';
-import * as VO from './voices.js?v=20261222043151';
-import * as STORY from './stories.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import { weekTick, autoPick, squadOf, indexed } from './club.js?v=20261222043151';
-import { simMatch, summary } from './engine.js?v=20261222043151';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222043151';
-import { advanceYear } from './world.js?v=20261222043151';
-import * as SC from './scout.js?v=20261222043151';
-import * as HK from './hooks.js?v=20261222043151';
-import { inSeasonDev } from './dev.js?v=20261222043151';
-import { marketWeek } from './market.js?v=20261222043151';
-import { madMonday } from './scandals.js?v=20261222043151';
-import * as DL from './deals.js?v=20261222043151';
-import * as CR from './career.js?v=20261222043151';
-import * as REP from './rep.js?v=20261222043151';
-import * as PLAN from './plan.js?v=20261222043151';
-import * as PE from './people.js?v=20261222043151';
+import * as WORKS from './works.js?v=20261222054040';
+import * as UNI from './universe.js?v=20261222054040';
+import * as VO from './voices.js?v=20261222054040';
+import * as STORY from './stories.js?v=20261222054040';
+import { CONFIG } from './config.js?v=20261222054040';
+import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261222054040';
+import { simMatch, summary } from './engine.js?v=20261222054040';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222054040';
+import { advanceYear } from './world.js?v=20261222054040';
+import * as SC from './scout.js?v=20261222054040';
+import * as HK from './hooks.js?v=20261222054040';
+import { inSeasonDev } from './dev.js?v=20261222054040';
+import { marketWeek } from './market.js?v=20261222054040';
+import { madMonday } from './scandals.js?v=20261222054040';
+import * as DL from './deals.js?v=20261222054040';
+import * as CR from './career.js?v=20261222054040';
+import * as REP from './rep.js?v=20261222054040';
+import * as PLAN from './plan.js?v=20261222054040';
+import * as PE from './people.js?v=20261222054040';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
 const userComp = w => w.clubs[w.userClub].comp;
 
 // Pre-season week (no games unless a trial).
-export function preWeek(w) {
+export const preWeek = (w) => indexed(w, () => preWeekNow(w));
+function preWeekNow(w) {
   const news = [...weekTick(w), ...SC.scoutWeek(w)];
-  if (w.userClub) { PLAN.quietWeek(w); news.push(...PE.eventWeek(w, true), ...STORY.week(w)); const d = indexed(w, () => DL.week(w)); news.push(...d.news); d.media.forEach(h => CR.headline(w, h, 'transfer')); } // pre-season sessions
+  if (w.userClub) { PLAN.quietWeek(w); news.push(...PE.eventWeek(w, true), ...STORY.week(w)); reindex(w); const d = DL.week(w); news.push(...d.news); d.media.forEach(h => CR.headline(w, h, 'transfer')); } // pre-season sessions
   CR.financeWeek(w); if (w.userClub) news.push(...WORKS.week(w));
   return news;
 }
 
-export function startSeason(w) {
+export const startSeason = (w) => indexed(w, () => startSeasonNow(w));
+function startSeasonNow(w) {
   w.phase = 'season'; w.round = 1; w.trials = [];
   CR.ensureCareer(w);
   const out = { news: [...weekTick(w), ...SC.scoutWeek(w)], media: [] };
@@ -44,7 +46,8 @@ export function startSeason(w) {
 
 // Finish the current week. res: your match ({for, against, opp, home, final}) or null for a bye or a week off.
 // Returns { news, results, sacked, ended }.
-export function week(w, res) {
+export const week = (w, res) => indexed(w, () => weekNow(w, res));
+function weekNow(w, res) {
   const news = [], fin = w.phase === 'finals';
   news.push(...HK.objWeek(w, res));
   const results = indexed(w, () => (fin ? simFinalsWeek(w) : simRound(w)));
@@ -64,7 +67,7 @@ export function week(w, res) {
   if (!fin && w.phase === 'season' && w.round % CONFIG.dev.tickEvery === 0) news.push(...inSeasonDev(w));
   if (!fin && w.phase === 'season' && w.userClub) news.push(...PE.eventWeek(w));
   if (!fin && w.phase === 'season') { const m = indexed(w, () => marketWeek(w)); news.push(...m.news); m.media.forEach(h => CR.headline(w, h, 'transfer')); }
-  if (w.userClub) { const d = indexed(w, () => DL.week(w)); news.push(...d.news); d.media.forEach(h => CR.headline(w, h, 'transfer')); }
+  if (w.userClub) { reindex(w); const d = DL.week(w); news.push(...d.news); d.media.forEach(h => CR.headline(w, h, 'transfer')); }
   CR.financeWeek(w, res && res.home ? { homeGame: true, attendance: res.att || CR.attendance(w, w.userClub, res.opp, res.final) } : {});
   if (w.userClub) news.push(...WORKS.week(w));
   const userActive = compRound(w, userComp(w)) >= 1 || fin;
@@ -133,7 +136,7 @@ export function newSeason(w) {
   const moves = promotion(w);
   const yr = advanceYear(w);
   PE.newSeason(w); STORY.newSeason(w);
-  const un = UNI.newSeason(w);
+  const un = UNI.newSeason(w); un.news.push(...PE.findReport(w));
   yr.news = [...moves.news, ...(yr.news || []), ...un.news]; yr.media = [...moves.media, ...(yr.media || []), ...un.media];
   SC.ensureScouting(w);
   yr.news.unshift(...CR.closeYear(w));
@@ -168,14 +171,16 @@ export function promotion(w) {
 }
 
 // Plays your fixture without the live screen (tests and quick results share the engine's seed).
-export function quickUser(w) {
+export const quickUser = (w) => indexed(w, () => quickUserNow(w));
+function quickUserNow(w) {
   const f = userFixture(w); if (!f || f.bye) return null;
   PLAN.kickoff(w, f.home === w.userClub ? f.away : f.home, false);
   const m = simMatch(w, { home: sideOf(w, f.home), away: sideOf(w, f.away), seed: matchSeed(w, f), kind: f.final ? 'final' : 'round' });
   return recordUser(w, f, m);
 }
 // Store your result and apply what the match did to players. Returns the res object week() wants.
-export function recordUser(w, f, m) {
+export const recordUser = (w, f, m) => indexed(w, () => recordUserNow(w, f, m));
+function recordUserNow(w, f, m) {
   const s = summary(m);
   PLAN.ensure(w).rev = { opp: f.home === w.userClub ? f.away : f.home, us: f.home === w.userClub ? s.hs : s.as, them: f.home === w.userClub ? s.as : s.hs, L: PLAN.review(w, m) };
   const news = applyMatch(w, m);

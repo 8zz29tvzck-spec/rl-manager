@@ -1,14 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222043151';
-import { TAC_UI } from './matchui.js?v=20261222043151';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222043151';
-import * as PLAN from './plan.js?v=20261222043151';
-import * as PE from './people.js?v=20261222043151';
-import * as LE from './leaders.js?v=20261222043151';
-import * as SC from './scout.js?v=20261222043151';
-import { moraleLabel, squadOf } from './club.js?v=20261222043151';
-import { pairButtons, swipeTip } from './swipe.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222054040';
+import { TAC_UI } from './matchui.js?v=20261222054040';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222054040';
+import * as PLAN from './plan.js?v=20261222054040';
+import * as PE from './people.js?v=20261222054040';
+import * as LE from './leaders.js?v=20261222054040';
+import * as SC from './scout.js?v=20261222054040';
+import { moraleLabel, squadOf } from './club.js?v=20261222054040';
+import { pairButtons, swipeTip } from './swipe.js?v=20261222054040';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;

@@ -61,6 +61,11 @@ body.onboard main{padding-bottom:var(--s6)}
 /* Surfaces: hairline borders for structure; shadows only on floating things */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4)}
 .card.muted{background:transparent;border-style:dashed}
+.fold{border-top:1px solid var(--line)}.fold:last-child{border-bottom:1px solid var(--line)}
+.fold>summary{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:var(--s2) 0;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary .grow{min-width:0}.fold>summary .sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold>summary i{flex:none;width:9px;height:9px;margin-right:var(--s2);border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}.fold[open]>summary i{transform:rotate(-135deg)}.fold[open]{padding-bottom:var(--s4)}.fold>.card{margin:var(--s3) 0}
+.card.aim p{margin:0}
 .card.muted p{color:var(--sub);margin:0}
 .hero{--c1:#0a6a3a;background:color-mix(in srgb,var(--c1) 72%,#0b120f);color:var(--on);border-radius:var(--r);padding:var(--s5) var(--s4) var(--s4)}
 .hero h1{font-size:40px}
@@ -656,6 +661,6 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:4
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=20261222043151"></script>
+<script type="module" src="app.js?v=20261222054040"></script>
 </body>
 </html>

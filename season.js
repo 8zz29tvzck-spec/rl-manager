@@ -1,12 +1,12 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import * as STAFF from './staff.js?v=20261222043151';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222043151';
-import { COACH } from './playbook.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222043151';
-import { squadOf, autoPick, available, rating, injText } from './club.js?v=20261222043151';
-import { noteMood } from './pers.js?v=20261222043151';
+import * as STAFF from './staff.js?v=20261222054040';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222054040';
+import { COACH } from './playbook.js?v=20261222054040';
+import { CONFIG } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222054040';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222054040';
+import { noteMood } from './pers.js?v=20261222054040';
 
 const M = CONFIG.match;
 
@@ -119,7 +119,7 @@ export function aiTactics(w, clubId) {
 export const sideOf = (w, clubId) => {
   const c = w.clubs[clubId];
   if (clubId !== w.userClub || !c.sheet || c.parent) autoPick(w, clubId);
-  const side = { clubId, sheet: c.sheet.slice(), tac: JSON.parse(JSON.stringify(c.tac || defaultTactics())) };
+  const side = { clubId, sheet: c.sheet.slice(), tac: JSON.parse(JSON.stringify(c.tac || defaultTactics())), bn: { ...benchOf(c) } };
   if (clubId !== w.userClub) { const x = COACH[coachOf(w, clubId)?.st]; if (x) Object.assign(side.tac, x, { plays: x.plays.slice() }); }
   else if (w.pl?.pb) { side.pb = { ...w.pl.pb }; side.tape = { ...w.pl.tape }; }
   if (clubId !== w.userClub) side.mod = clubMod(w, clubId); // the coach, the club's situation and how their season is going
@@ -181,8 +181,11 @@ export function applyMatch(w, m, { trial = false, reserve = false, rep = false }
       p.injury = { type: name, weeks: r.int(lo, hi) };
       if (user) news.push(`${p.name} will miss ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''} with ${injText(name)}.`);
     }
-    if (s.sentOff) { p.susp = { weeks: r.int(2, 5) }; if (user) news.push(`${p.name} is suspended for ${p.susp.weeks} matches after his send-off.`.replace('his ', p.gender === 'F' ? 'her ' : 'his ')); }
-    else if (s.binned && r.chance(M.binSuspend)) { p.susp = { weeks: r.int(1, 2) }; if (user) news.push(`${p.name} takes an early guilty plea: ${p.susp.weeks} match${p.susp.weeks > 1 ? 'es' : ''}.`); }
+    // Bans are set with a week to spare, because the week turns over before the next game. Your own charges in the season go to people.js.
+    const ban = n => { p.susp = { weeks: n + 1 }; return n; };
+    if ((s.sentOff || s.binned) && user && !trial && !reserve && !rep && w.phase === 'season') { /* you decide how to answer the charge */ }
+    else if (s.sentOff) { const n = ban(r.int(2, 5)); if (user) news.push(`${p.name} is suspended for ${n} matches after his send-off.`.replace('his ', p.gender === 'F' ? 'her ' : 'his ')); }
+    else if (s.binned && r.chance(M.binSuspend)) { const n = ban(r.int(1, 2)); if (user) news.push(`${p.name} takes an early guilty plea: ${n} match${n > 1 ? 'es' : ''}.`); }
     if (rep) continue; // caps are counted by rep.js
     if (!trial) {
       if (reserve) { p.rg = (p.rg?.y === w.season ? p.rg : { y: w.season, g: 0 }); p.rg.g++; continue; }

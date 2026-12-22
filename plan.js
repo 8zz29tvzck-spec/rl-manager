@@ -1,16 +1,16 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import * as STAFF from './staff.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { squadOf, rating, autoPick, available } from './club.js?v=20261222043151';
-import { matchSeed } from './season.js?v=20261222043151';
-import * as PE from './pers.js?v=20261222043151';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222043151';
-import { marked, markGap } from './engine.js?v=20261222043151';
-import { coachOf } from './universe.js?v=20261222043151';
-import * as LE from './leaders.js?v=20261222043151';
+import { wetChance, past } from './universe.js?v=20261222054040';
+import { CONFIG } from './config.js?v=20261222054040';
+import * as STAFF from './staff.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261222054040';
+import { matchSeed } from './season.js?v=20261222054040';
+import * as PE from './pers.js?v=20261222054040';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261222054040';
+import { marked, markGap } from './engine.js?v=20261222054040';
+import { coachOf } from './universe.js?v=20261222054040';
+import * as LE from './leaders.js?v=20261222054040';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -118,7 +118,7 @@ export function report(w, oppId, fix) {
   const out = { level, form: [], tac: null, threats: [], likely: [] };
   if (level >= 1) { out.tac = { ...c.tac }; const x = extras(w, oppId); if (level >= 2) out.extras = x; }
   if (level >= 2) {
-    const sheet = autoPick(w, oppId).slice(0, 17).filter(Boolean).map(id => w.players[id]);
+    const sheet = autoPick(w, oppId).slice(0, daySize(w.clubs[oppId])).filter(Boolean).map(id => w.players[id]);
     out.likely = sheet.map(p => p.id);
     out.threats = sheet.sort((a, b) => rating(b) - rating(a)).slice(0, 3).map(p => {
       const best = THREATS.map(([k, t]) => [t, p.attr[k]]).sort((a, b) => b[1] - a[1])[0];
@@ -182,7 +182,7 @@ export function preview(w, oppId, trial) {
   if (f.mod) add(`${FOCUS[tr.focus][0]} week${tr.focus === 'opponent' && lvl === 0 ? ' (no scout report)' : ''}`, f.mod);
   if (tr.focus === 'opponent' && lvl >= 1) add('Report on them', L.reportBonus);
   if (i.mod) add(`${INTENSITY[tr.int][0]} sessions`, i.mod);
-  if (w.userClub && !trial) { const c = LE.onField(w); if (Math.abs(c.v) >= 0.0005) add(!c.p ? 'No leader in the 17' : c.how === 'stand' ? `${c.p.name} leads in the captain's absence` : `Captain ${c.p.name}`, c.v); }
+  if (w.userClub && !trial) { const c = LE.onField(w); if (Math.abs(c.v) >= 0.0005) add(!c.p ? 'No leader in the side' : c.how === 'stand' ? `${c.p.name} leads in the captain's absence` : `Captain ${c.p.name}`, c.v); }
   if (pl.lose) add('Charity day cost a session', -0.006);
   { const sh = STAFF.sharp(w); if (Math.abs(sh) >= 0.0005) add(sh > 0 ? 'Assistant coach' : 'Weak assistant coaching', sh); }
   const c = w.clubs[w.userClub];

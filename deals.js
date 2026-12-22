@@ -1,15 +1,15 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex } from './club.js?v=20261222043151';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222043151';
-import { pers, px, mood } from './pers.js?v=20261222043151';
-import { nameFor } from './gen.js?v=20261222043151';
-import * as CR from './career.js?v=20261222043151';
-import * as UNI from './universe.js?v=20261222043151';
-import * as LE from './leaders.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261222054040';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261222054040';
+import { pers, px, mood } from './pers.js?v=20261222054040';
+import { nameFor } from './gen.js?v=20261222054040';
+import * as CR from './career.js?v=20261222054040';
+import * as UNI from './universe.js?v=20261222054040';
+import * as LE from './leaders.js?v=20261222054040';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -73,7 +73,7 @@ export function wants(w, p) {
   return v;
 }
 export const topWants = (w, p) => Object.entries(wants(w, p)).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
-const standing = (w, id) => { const comp = w.comps.find(c => c.id === w.clubs[id].comp); const all = comp.clubs.map(x => CR.strength(w, x)).sort((a, b) => b - a), me = CR.strength(w, id); return 1 - all.findIndex(x => x <= me) / Math.max(1, all.length - 1); }; // 1 = strongest squad in the league
+const standing = (w, id) => memo(w, `st${id}`, () => { const comp = w.comps.find(c => c.id === w.clubs[id].comp); const all = comp.clubs.map(x => CR.strength(w, x)).sort((a, b) => b - a), me = CR.strength(w, id); return 1 - all.findIndex(x => x <= me) / Math.max(1, all.length - 1); }); // 1 = strongest squad in the league
 const depthAt = (w, id, p) => squadOf(w, id).filter(q => q.id !== p.id && q.contract.grade === 'top30' && q.pos.some(x => p.pos.includes(x)) && rating(q) > rating(p)).length;
 const spots = p => (['WG', 'CE', 'SR'].includes(p.pos[0]) ? 2 : p.pos[0] === 'PR' ? 4 : 1);
 // Would they start there? 1 = walks in, 0 = stuck behind others.

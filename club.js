@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import * as STAFF from './staff.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { overall } from './gen.js?v=20261222043151';
-import { pers, noteMood } from './pers.js?v=20261222043151';
+import { past } from './universe.js?v=20261222054040';
+import { CONFIG } from './config.js?v=20261222054040';
+import * as STAFF from './staff.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { overall } from './gen.js?v=20261222054040';
+import { pers, noteMood } from './pers.js?v=20261222054040';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -15,6 +15,8 @@ let IDX = null;
 const build = w => { const by = {}; for (const p of Object.values(w.players)) (by[p.contract.clubId] || (by[p.contract.clubId] = [])).push(p); return { w, by }; };
 export function indexed(w, fn) { if (IDX) return fn(); IDX = build(w); try { return fn(); } finally { IDX = null; } }
 export const reindex = w => { if (IDX) IDX = build(w); };
+// Remember a slow answer while an index is running. Cleared by reindex(), so call that after ratings change too.
+export function memo(w, key, fn) { if (IDX?.w !== w) return fn(); const m = IDX.m || (IDX.m = {}); return key in m ? m[key] : (m[key] = fn()); }
 export const squadOf = (w, id) => (IDX?.w === w ? (IDX.by[id] || []).slice() : Object.values(w.players).filter(p => p.contract.clubId === id));
 export const counts = p => p.contract.grade === 'top30'; // counts towards the cap
 // The world the module-level helpers look players up in (set when a world is built or loaded).
@@ -95,6 +97,7 @@ export function asking(p, toClub) {
   const m = Math.max(0, CONFIG.morale.base - p.morale) * F.moraleAsk;
   let mult = (1 + m) * (1 - (pers(p).loy - 10) * 0.005); // loyal players ask a little less
   if (!toClub && WREF && p.contract.clubId === WREF.userClub) mult *= 1 - 0.04 * past(WREF, 'dealer');
+  if (!toClub && WREF?.pl?.px?.[p.id]?.bk >= WREF.season - 2 && p.contract.clubId === WREF.userClub) mult *= 0.95; // you fought a charge for them
   if (toClub) {
     const from = toClub.w.clubs[p.contract.clubId];
     mult *= 1 + CONFIG.market.moveAsk - CONFIG.market.repPull * ((toClub.c.rep || 12) - (from?.rep || 12));
@@ -133,7 +136,7 @@ export function offer(w, p, wage, years) {
 export function release(w, p) {
   const yrs = Math.max(1, p.contract.ends - w.season + 1);
   const payout = Math.round(p.contract.wage * yrs * 0.5);
-  p.contract = { clubId: 'FA', ends: w.season, grade: 'top30', wage: 0 };
+  p.contract = { clubId: 'FA', ends: w.season, grade: 'top30', wage: 0 }; reindex(w);
   return payout;
 }
 
@@ -189,37 +192,41 @@ export const available = p => !p.injury && !p.susp;
 export function moraleLabel(m) { return m >= 16 ? 'Superb' : m >= 13 ? 'Good' : m >= 10 ? 'Okay' : m >= 6 ? 'Low' : 'Very low'; }
 
 // ---------- Team sheet ----------
-// Slots 1-13 by jersey, 14-17 interchange, 18-19 reserves.
+// Slots 1-13 by jersey, then the bench (four or six, depending on the league), then reserves up to 19.
 export const SLOTS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK', 'INT', 'INT', 'INT', 'INT', 'RES', 'RES'];
 const ADJ = { FB: ['WG', 'CE', 'FE'], WG: ['FB', 'CE'], CE: ['WG', 'FB', 'SR'], FE: ['HB', 'FB', 'CE'], HB: ['FE', 'HK'], HK: ['HB', 'LK'], PR: ['LK', 'SR'], SR: ['LK', 'PR', 'CE'], LK: ['SR', 'PR', 'HK'] };
 export function suit(p, pos) {
-  if (pos === 'INT' || pos === 'RES') return Math.max(...['PR', 'SR', 'LK', 'HK', 'HB'].map(q => suit(p, q))) - 0.3;
+  if (pos === 'INT' || pos === 'RES') return Math.max(...Object.keys(ADJ).map(q => suit(p, q))) - 0.3;
   const pen = p.pos.includes(pos) ? 0 : p.pos.some(q => ADJ[q]?.includes(pos)) ? 1.5 : 3.5;
   return Math.round((overall(p.attr, pos) - pen) * 10) / 10;
 }
+// The bench rule a club plays under, how many it names on the day, and who they are.
+export const benchOf = c => (c.parent ? CONFIG.match.bench.std : CONFIG.match.bench[c.fk || c.gender] || CONFIG.match.bench.std);
+export const daySize = c => 13 + benchOf(c).named;
+export const dayIds = (w, id = w.userClub) => (w.clubs[id].sheet || []).slice(0, daySize(w.clubs[id]));
+// How well a player suits sheet slot i. Bench slots cover different jobs: a dummy half, three forwards, a back, a forward.
+const COVER = { 13: ['HK', 'HB', 'LK'], 14: ['PR', 'SR', 'LK'], 15: ['PR', 'SR', 'LK'], 16: ['PR', 'SR', 'LK'], 17: ['CE', 'WG', 'FB'], 18: ['PR', 'SR'] };
+export const slotFit = (p, i) => (i < 13 ? suit(p, SLOTS[i]) : Math.max(...COVER[i].map(q => suit(p, q))) - 0.3);
 const ORDER = [6, 0, 8, 5, 7, 9, 12, 10, 11, 2, 3, 1, 4]; // pick spine first
-// A reserve side (NSW Cup, Q Cup affiliate) picks from its NRL parent's players outside the parent's 17.
+// A reserve side (NSW Cup, Q Cup affiliate) picks from its NRL parent's players outside the parent's match-day side.
 function reservePool(w, c) {
   const par = w.clubs[c.parent]; if (!par.sheet) autoPick(w, par.id);
-  const top = new Set((par.sheet || []).slice(0, 17));
+  const top = new Set(dayIds(w, par.id));
   const sq = squadOf(w, par.id).filter(p => available(p) && !top.has(p.id));
   const seniors = sq.filter(p => p.contract.grade !== 'junior');
   if (seniors.length >= 17) return seniors;
   if (sq.length >= 17) return sq;
-  return fillPool(sq, squadOf(w, par.id)); // a thin week: borrow from the 17 rather than field a short side
+  return fillPool(sq, squadOf(w, par.id)); // a thin week: borrow from first grade rather than field a short side
 }
-// never field fewer than 17: top up with whoever is left (available first)
-const fillPool = (pool, all) => { const have = new Set(pool.map(p => p.id)); const rest = all.filter(p => !have.has(p.id)).sort((a, b) => available(b) - available(a)); return pool.concat(rest.slice(0, Math.max(0, 17 - pool.length))); };
+// never field a short side: top up with whoever is left (available first)
+const fillPool = (pool, all, n = 17) => { const have = new Set(pool.map(p => p.id)); const rest = all.filter(p => !have.has(p.id)).sort((a, b) => available(b) - available(a)); return pool.concat(rest.slice(0, Math.max(0, n - pool.length))); };
 // The strongest 19 from a pool, slot by slot (spine first). Also used for State of Origin and Test sides.
 // bonus(p) shifts a player's value, for example to rest tired legs.
 export function pickFrom(pool, bonus = () => 0) {
   const used = new Set(), sheet = Array(19).fill(null);
   const take = (i, fn) => { let best = null, bv = -Infinity; for (const p of pool) { if (used.has(p.id)) continue; const v = fn(p) + bonus(p); if (v > bv) { bv = v; best = p; } } if (best) { sheet[i] = best.id; used.add(best.id); } };
   for (const i of ORDER) take(i, p => suit(p, SLOTS[i]));
-  take(13, p => Math.max(suit(p, 'HK'), suit(p, 'HB'), suit(p, 'LK')));
-  for (const i of [14, 15, 16]) take(i, p => Math.max(suit(p, 'PR'), suit(p, 'SR'), suit(p, 'LK')));
-  take(17, p => Math.max(suit(p, 'CE'), suit(p, 'WG'), suit(p, 'FB')));
-  take(18, p => Math.max(suit(p, 'PR'), suit(p, 'SR')));
+  for (let i = 13; i < 19; i++) take(i, p => slotFit(p, i));
   return sheet;
 }
 // Tired players are worth less on the day. Rival coaches weigh that up; "Pick freshest" goes further and rests people.
@@ -227,23 +234,24 @@ const tired = k => p => -k * (100 - (p.fitness ?? 95));
 export function autoPick(w, clubId, fresh = false) {
   const c = w.clubs[clubId];
   let pool = c.parent ? reservePool(w, c) : squadOf(w, clubId).filter(available);
-  if (pool.length < 17 && !c.parent) pool = fillPool(pool, squadOf(w, clubId));
+  if (pool.length < daySize(c) && !c.parent) pool = fillPool(pool, squadOf(w, clubId), daySize(c));
   const k = fresh ? CONFIG.rotate.fresh : clubId === w.userClub ? 0 : CONFIG.rotate.rival;
-  const sheet = k ? pickFrom(pool, tired(k)) : pickFrom(pool);
+  const gone = clubId === w.userClub ? null : new Set((w.pl?.gone || []).map(e => e.id)), t = tired(k); // a rival is keen to blood the junior you turned down
+  const sheet = k ? pickFrom(pool, gone?.size ? p => t(p) + (gone.has(p.id) && p.age >= 18 ? 1.5 : 0) : t) : pickFrom(pool);
   w.clubs[clubId].sheet = sheet;
   return sheet;
 }
 // Replace only the players who can't play, and leave the rest of your side alone.
 // Returns [{ i, out, in }]; with dry set, nothing changes and you get the plan.
 export function patchSheet(w, clubId, dry = false) {
-  const c = w.clubs[clubId], sh = (c.sheet || Array(19).fill(null)).slice(), swaps = [], value = tired(CONFIG.rotate.rival);
+  const c = w.clubs[clubId], n = daySize(c), sh = (c.sheet || Array(19).fill(null)).slice(), swaps = [], value = tired(CONFIG.rotate.rival);
   const fine = id => { const p = w.players[id]; return p && p.contract.clubId === clubId && available(p); };
   const sq = squadOf(w, clubId).filter(available);
   for (let i = 0; i < 19; i++) {
     if (fine(sh[i])) continue;
-    const used = new Set(sh.filter((id, j) => j !== i && (j < 17 || i >= 17) && fine(id)));
+    const used = new Set(sh.filter((id, j) => j !== i && (j < n || i >= n) && fine(id)));
     const free = sq.filter(p => !used.has(p.id)), seniors = free.filter(p => p.contract.grade !== 'junior');
-    const best = (seniors.length ? seniors : free).map(p => [p, suit(p, SLOTS[i]) + value(p)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const best = (seniors.length ? seniors : free).map(p => [p, slotFit(p, i) + value(p)]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const j = best ? sh.indexOf(best.id) : -1, out = sh[i];
     if (j >= 0) sh[j] = null; // moved up from the reserves, which are filled last
     sh[i] = best?.id || null;
@@ -253,11 +261,11 @@ export function patchSheet(w, clubId, dry = false) {
   return swaps;
 }
 export function sheetIssues(w, clubId) {
-  const sheet = w.clubs[clubId].sheet || [];
+  const sheet = w.clubs[clubId].sheet || [], n = daySize(w.clubs[clubId]);
   const out = [];
   sheet.forEach((id, i) => {
     const p = w.players[id];
-    if (!p) { if (i < 17) out.push(`No player named at ${i + 1}.`); return; }
+    if (!p) { if (i < n) out.push(`No player named at ${i + 1}.`); return; }
     if (p.contract.clubId !== clubId) out.push(`${p.name} is no longer at the club.`);
     else if (p.injury) out.push(`${p.name} (${i + 1}) is injured.`);
     else if (p.susp) out.push(`${p.name} (${i + 1}) is suspended.`);

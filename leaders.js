@@ -1,9 +1,9 @@
 // The leadership group: a captain, a vice-captain and three more. They carry the dressing room, tell you
 // what they think of a signing or a sale, and bring you things the players want sorted. No DOM here.
 // State lives in w.pl.lg: { club, cap, vice, g: [3 ids], trust 0-100, met, std, call: {pid: season}, guest, log }.
-import { rng } from './rng.js?v=20261222043151';
-import { squadOf, rating, marketWage } from './club.js?v=20261222043151';
-import { pers, px, mood, ensurePl } from './pers.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222054040';
+import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261222054040';
+import { pers, px, mood, ensurePl } from './pers.js?v=20261222054040';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -98,7 +98,7 @@ export function fillGaps(w) { const g = ensure(w), used = new Set(ids(w)), next 
 // ---------- on the field ----------
 // Who leads the side out this week, and what it is worth. An average captain is worth nothing extra.
 export function onField(w) {
-  const g = ensure(w), in17 = (w.clubs[w.userClub].sheet || []).slice(0, 17), ok = id => id && in17.includes(id) && !w.players[id]?.injury && !w.players[id]?.susp;
+  const g = ensure(w), in17 = dayIds(w), ok = id => id && in17.includes(id) && !w.players[id]?.injury && !w.players[id]?.susp;
   const p = [g.guest, g.cap, g.vice, ...g.g].find(ok); if (!p) return { p: null, v: -0.005 };
   const q = w.players[p], v = clamp((influence(w, q) - 13.5) * 0.0015, -0.005, 0.007) * (p === g.cap || p === g.guest ? 1 : 0.5) + (q.morale < 8 ? -0.003 : 0);
   return { p: q, v: Math.round(v * 10000) / 10000, how: p === g.cap ? 'cap' : p === g.guest ? 'guest' : 'stand' };
@@ -214,7 +214,7 @@ export function meet(w, k) {
 // Returns { sub, pid, title, text, choices, def } or null.
 export function request(w, r) {
   const g = ensure(w), L = list(w), cap = w.players[g.cap] || L[0]; if (L.length < 3 || !cap) return null;
-  const sq = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'junior'), sheet = (w.clubs[w.userClub].sheet || []).slice(0, 17), circ = circles(w), opts = [];
+  const sq = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'junior'), sheet = dayIds(w), circ = circles(w), opts = [];
   const tired = sheet.map(id => w.players[id]).filter(Boolean).filter(p => p.fitness < 82).length;
   if (tired >= 5) opts.push([2, { sub: 'rest', pid: cap.id, title: 'The players are cooked', text: `${cap.name} knocks on your door. "The boys are cooked. Can we ease off this week?"`.replace('The boys are', cap.gender === 'F' ? 'The girls are' : 'The boys are'), choices: [['Ease off', 'Fresher bodies, but you go into the game a little flat.'], ['Not this week', 'They will do it. They will also remember it.']], def: 1 }]);
   const slack = sq.filter(p => pers(p).pro <= 8 && !ids(w).includes(p.id)).sort((a, b) => pers(a).pro - pers(b).pro)[0];

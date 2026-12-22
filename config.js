@@ -105,6 +105,9 @@ export const CONFIG = {
   // Match engine. Every number that shapes a match lives here.
   match: {
     half: 2400, full: 4800, goldenPoint: 600, interchanges: 8, binSecs: 600,
+    // Bench rules: players named, how many of them may come on, interchanges, and extra ones in golden point.
+    // 2026 NRL and 2027 Super League: six named, four used, eight interchanges. NRLW: four and ten. The rest keep four and eight.
+    bench: { M: { named: 6, use: 4, ic: 8 }, SL: { named: 6, use: 4, ic: 8, gp: 2 }, F: { named: 4, use: 4, ic: 10 }, std: { named: 4, use: 4, ic: 8 } }, holdOne: 2700,
     homeBoost: 0.018, // home side plays about 2% above itself
     dayForm: 0.04, // spread of each team's on-the-day form (lower: strength shows more in results)
     repSwing: 3, // Origin and Tests: multiplies dayForm, since one-off games are less predictable
@@ -119,7 +122,7 @@ export const CONFIG = {
     error: 0.04, wetError: 1.45,
     offload: 0.08, offloadErr: 0.05,
     penFor: 0.03, sixAgain: 0.02, penAgainst: 0.009,
-    binOnPen: 0.03, binRedZone: 0.08, sendOff: 0.002, binSuspend: 0.2,
+    binOnPen: 0.03, binRedZone: 0.08, sendOff: 0.002, binSuspend: 0.2, fight: { bin: 0.4, off: 0.25 }, // binSuspend: rivals' bans after a sin bin. fight: your chance of beating a charge
     injury: 0.0024, hiaShare: 0.3,
     // kicks
     kickDist: 44, attackKickFrom: 72, attackKick: { try: 0.055, dropout: 0.14, error: 0.05, inGoal: 0.25 },
@@ -255,8 +258,12 @@ export const CONFIG = {
       wild: { label: 'Anything goes', text: 'Real names, shuffled form. Nobody knows who is good this year.', ca: 0.8, pa: 2.4, club: 0.65, season: 0.025 },
     },
     breakout: { up: 0.035, down: 0.06, size: [0.6, 1.5] }, // yearly chance a player returns much better (27 and under) or worse (29 and over)
-    storyChance: 0.3, maxStories: 2, // weekly chance a new storyline starts, and how many can run at once
+    storyChance: 0.3, matchGap: 3, maxStories: 2, // weekly chance a new storyline starts, and how many can run at once. matchGap: games between stories that start from a result
   },
+
+  // Local juniors your scouts bring you. star and good are chances (starPer: per point of youth staff ability above 10), the rest are honest triers.
+  // Teenage promise is fickle, so finds lose or gain potential more often than other juniors.
+  finds: { star: 0.09, starPer: 0.008, good: 0.31, tiers: [{ ca: [10, 12], pa: [17, 19] }, { ca: [9, 11], pa: [14, 16] }, { ca: [8, 10], pa: [10, 13] }], cost: 40000, trialCost: 8000, snatch: 0.25, bust: 0.18, boom: 0.08 },
 
   // Picking the team: rating points lost per 1% of fitness missing. rival = how AI coaches weigh it, fresh = your "Pick freshest".
   rotate: { rival: 0.04, fresh: 0.06 },

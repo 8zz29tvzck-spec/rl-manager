@@ -23,9 +23,9 @@ export function rng(seed) {
       return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     },
     weighted: pairs => { // [[item, weight], ...]
-      const tot = pairs.reduce((s, p) => s + p[1], 0);
+      let tot = 0; for (let i = 0; i < pairs.length; i++) tot += pairs[i][1];
       let x = next() * tot;
-      for (const [it, w] of pairs) if ((x -= w) < 0) return it;
+      for (let i = 0; i < pairs.length; i++) if ((x -= pairs[i][1]) < 0) return pairs[i][0];
       return pairs[pairs.length - 1][0];
     },
     fork: label => rng(hash(a, label)),

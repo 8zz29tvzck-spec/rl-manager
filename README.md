@@ -20,6 +20,12 @@ The inbox splits into what needs an answer and what can wait. Anything that can 
 
 ## Handing decisions to staff
 
+Some stories start on the field: a lead thrown away, a flogging, a young star's big game, missed kicks, a giant beaten, a dressing room that splits after a losing run. A junior you turned down may debut for a rival, and may want to come home. Your players are only charged by the judiciary for a tackle that put them in the bin or got them sent off. Rules live in `stories.js` (the `m_` entries) and `people.js`.
+
+Junior finds are uncertain on purpose. The report gives a range, and you can sign the player, trial them for two weeks for a better read, or pass. Chances live in `config.js` under `finds`.
+
+Benches follow the league (`match.bench` in `config.js`): six named and four used with eight interchanges in the NRL and Super League, four named with ten interchanges in the NRLW, and four and eight elsewhere. The lower grades are an assumption.
+
 Under More > Backroom staff you choose who decides on injuries, late team changes, media, discipline and community, Origin workload and local juniors. Single decisions can be handed over too. Better staff make better calls. Rules live in `delegate.js`.
 
 ## Data is estimated

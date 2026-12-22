@@ -1,14 +1,14 @@
 // Handing decisions to your backroom staff: one at a time, or a whole duty for good.
 // How good the calls are depends on that person's ability. An empty post hands the duty back to you.
 // No DOM here. State lives in w.pl.dg: { on: {duty: 1}, log: [{ t, by, n }], new }.
-import { rng } from './rng.js?v=20261222043151';
-import { ensurePl } from './pers.js?v=20261222043151';
-import { SLOTS, suit, available, squadOf, sheetIssues } from './club.js?v=20261222043151';
-import * as STAFF from './staff.js?v=20261222043151';
-import * as PE from './people.js?v=20261222043151';
-import * as MED from './medical.js?v=20261222043151';
-import * as MEDIA from './media.js?v=20261222043151';
-import * as CR from './career.js?v=20261222043151';
+import { rng } from './rng.js?v=20261222054040';
+import { ensurePl } from './pers.js?v=20261222054040';
+import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261222054040';
+import * as STAFF from './staff.js?v=20261222054040';
+import * as PE from './people.js?v=20261222054040';
+import * as MED from './medical.js?v=20261222054040';
+import * as MEDIA from './media.js?v=20261222054040';
+import * as CR from './career.js?v=20261222054040';
 
 // duty: [name, staff role, what it covers, decision kinds]
 export const DUTIES = {
@@ -17,7 +17,7 @@ export const DUTIES = {
   media: ['Media', 'asst', 'Press conferences and interviews, answered in your name.', []],
   disc: ['Discipline and community', 'well', 'Judiciary charges, players in trouble and charity requests.', ['judiciary', 'incident', 'community']],
   load: ['Origin workload', 'perf', 'Whether your Origin players rest or train as normal.', ['origin']],
-  youth: ['Local juniors', 'youth', 'Whether to sign a junior your scouts have found.', ['find']],
+  youth: ['Local juniors', 'youth', 'Whether to sign a junior your scouts have found.', ['find', 'find2']],
 };
 const ofKind = k => Object.keys(DUTIES).find(d => DUTIES[d][3].includes(k));
 
@@ -45,12 +45,13 @@ const RANK = {
   incident: (w, p) => (w.board?.conf < 40 ? [0, 1, 2] : p && p.morale < 8 ? [2, 1, 0] : [1, 0, 2]),
   community: w => (w.phase === 'finals' ? [1, 2, 0] : [0, 1, 2]),
   origin: () => [0, 1],
-  find: (w, p) => (p && p.pa >= 16 ? [0, 1] : [1, 0]),
+  find: (w, p, ev) => (!ev.v2 ? (p?.pa >= 16 ? [0, 1] : [1, 0]) : p?.pa >= 16 ? [0, 1, 2] : p?.pa >= 14 ? [1, 0, 2] : [2, 1, 0]),
+  find2: (w, p) => (p?.pa >= 14 ? [0, 1] : [1, 0]),
 };
 const VERB = { back: 'backs', decline: 'declines', pass: 'passes' };
 export function decide(w, ev) {
   const duty = forEvent(w, ev); if (!duty) return null;
-  const by = holder(w, duty), idx = call(w, by, `ev${ev.id}`, RANK[ev.kind](w, w.players[ev.pid]));
+  const by = holder(w, duty), idx = call(w, by, `ev${ev.id}`, RANK[ev.kind](w, w.players[ev.pid], ev));
   const r = PE.resolve(w, ev.id, idx), text = r.text.replace(/^You (\w+)/, (m, v) => (VERB[v] ? `${by.name} ${VERB[v]}` : m));
   MEDIA.afterEvent(w, ev, idx);
   log(w, by, `${ev.title}: ${text}`);
@@ -87,15 +88,16 @@ export function press(w, P, ctx) {
 export function fixTeam(w) {
   const by = holder(w, 'team'), c = w.clubs[w.userClub], sh = c.sheet; if (!by || !sh || w.phase === 'post' || !sheetIssues(w, c.id).length) return null;
   const fine = id => { const p = w.players[id]; return p && p.contract.clubId === c.id && available(p); }, swaps = [];
+  const n = daySize(c);
   for (let i = 0; i < sh.length; i++) {
     if (fine(sh[i])) continue;
-    const used = new Set(sh.filter((id, j) => j !== i && (j < 17 || i >= 17) && fine(id)));
-    const best = squadOf(w, c.id).filter(p => available(p) && p.contract.grade !== 'junior' && !used.has(p.id)).sort((a, b) => suit(b, SLOTS[i]) - suit(a, SLOTS[i])).slice(0, 3);
+    const used = new Set(sh.filter((id, j) => j !== i && (j < n || i >= n) && fine(id)));
+    const best = squadOf(w, c.id).filter(p => available(p) && p.contract.grade !== 'junior' && !used.has(p.id)).sort((a, b) => slotFit(b, i) - slotFit(a, i)).slice(0, 3);
     if (!best.length) continue; // nobody left: this one comes back to you
     const p = call(w, by, `tm${w.season}${w.round}${w.week}${i}`, best), j = sh.indexOf(p.id), out = w.players[sh[i]];
     if (j >= 0) sh[j] = null;
     sh[i] = p.id;
-    if (i < 17) swaps.push(out ? `${p.name} in for ${out.name}` : `${p.name} in at ${i + 1}`);
+    if (i < n) swaps.push(out ? `${p.name} in for ${out.name}` : `${p.name} in at ${i + 1}`);
   }
   return swaps.length ? { by, text: log(w, by, `Team changes: ${swaps.join(', ')}.`) } : null;
 }

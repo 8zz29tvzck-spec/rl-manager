@@ -1,9 +1,9 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261222043151';
-import { posWeights, overall } from './gen.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import * as STAFF from './staff.js?v=20261222043151';
-import { pers } from './pers.js?v=20261222043151';
+import { CONFIG, ATTRS } from './config.js?v=20261222054040';
+import { posWeights, overall } from './gen.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import * as STAFF from './staff.js?v=20261222054040';
+import { pers } from './pers.js?v=20261222054040';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
@@ -12,13 +12,13 @@ const clamp = v => Math.max(1, Math.min(20, v));
 const lookup = (table, age) => { let v = 0; for (const [a, x] of table) if (age >= a) v = x; return v; };
 
 // Growth for one step. frac is the share of a year's growth this step carries; in-season ticks and the off-season share one year.
-function grow(r, p, mult, frac, pot) {
+function grow(r, p, mult, frac, pot, find) {
   const pos = p.pos[0], w = posWeights[pos];
   const ca = overall(p.attr, pos);
   // potential can move while young: busts and late bloomers (once a year, in the off-season)
   if (pot && p.age < 22) {
-    if (r.chance(D.paBust)) p.pa = Math.max(ca, p.pa - r.int(1, 3));
-    else if (r.chance(D.paBoom)) p.pa = Math.min(20, p.pa + r.int(1, 2));
+    if (r.chance(find ? CONFIG.finds.bust : D.paBust)) p.pa = Math.max(ca, p.pa - r.int(1, 3));
+    else if (r.chance(find ? CONFIG.finds.boom : D.paBoom)) p.pa = Math.min(20, p.pa + r.int(1, 2));
   }
   if (p.age <= D.peakEnd) {
     const rate = p.age < 17 ? 0.35 : lookup(D.growth, p.age);
@@ -38,9 +38,9 @@ function grow(r, p, mult, frac, pot) {
 export function seasonTick(r, p, mult = 1) { if (p.age <= D.peakEnd) grow(r, p, mult, D.inFrac, false); }
 
 // The off-season: the rest of the year's growth (the boost), then the decline, ageing and retirement step.
-export function developPlayer(r, p, mult = 1) {
+export function developPlayer(r, p, mult = 1, find = false) {
   const pos = p.pos[0], w = posWeights[pos];
-  grow(r, p, mult, D.offFrac, true);
+  grow(r, p, mult, D.offFrac, true, find);
   if (p.age > D.peakEnd) {
     const loss = lookup(D.declinePhys, p.age);
     for (const a of PHYS) p.attr[a] = clamp(p.attr[a] - loss * (0.5 + r.next()));

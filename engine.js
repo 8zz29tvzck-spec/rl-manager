@@ -1,10 +1,10 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222043151';
-import { overall } from './gen.js?v=20261222043151';
+import { themeOf, wetChance } from './universe.js?v=20261222054040';
+import { CONFIG } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222054040';
+import { overall } from './gen.js?v=20261222054040';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -22,7 +22,7 @@ export const TACTICS = {
 };
 export const defaultTactics = () => ({ attack: 'balanced', edge: 'both', tempo: 'balanced', kicking: 'balanced', defence: 'balanced', ruck: 'balanced', bench: 'standard', captain: null, goalKicker: null, kicker: null, instr: {}, plays: [], mark: 'none', lead: 'same', chase: 'same', kstyle: 'mixed' });
 
-const sur = p => { const n = p.name.split(' '); return n.length > 1 ? n.slice(1).join(' ') : p.name; };
+const sur = p => p.name.slice(p.name.indexOf(' ') + 1); // everything after the first name
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const mmss = s => `${Math.min(80, Math.floor(s / 60) + 1)}'`;
 
@@ -48,7 +48,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     t: [home, away].map((s, i) => {
       const T = {
         i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
-        on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 17).filter(Boolean), out: [], bin: [], used: 0, score: 0, challenge: 1,
+        on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 13 + (s.bn?.named ?? 4)).filter(Boolean), bn: { ...M.bench.std, ...(s.bn || {}) }, came: [], out: [], bin: [], used: 0, score: 0, challenge: 1,
         st: { tries: 0, conv: 0, convAtt: 0, pg: 0, fg: 0, sets: 0, comp: 0, runs: 0, metres: 0, lb: 0, tackles: 0, missed: 0, errors: 0, pens: 0, six: 0, offloads: 0, kickM: 0, possSecs: 0, bins: 0, f20: 0, dropouts: 0 },
       };
       return T;
@@ -68,7 +68,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     const on17 = [...T.on, ...T.bench].filter(Boolean);
     const best = (ids, f) => ids.slice().sort((a, b) => f(m.P[b]) - f(m.P[a]))[0];
     if (!on17.includes(T.tac.captain)) T.tac.captain = best(T.on.filter(Boolean), p => p.attr.lead * 2 + p.attr.comp);
-    if (!on17.includes(T.tac.goalKicker)) T.tac.goalKicker = best(on17, p => p.attr.kickGoal);
+    if (!on17.includes(T.tac.goalKicker)) T.tac.goalKicker = best(T.on.filter(Boolean), p => p.attr.kickGoal);
     if (!on17.includes(T.tac.kicker)) T.tac.kicker = best([T.on[6], T.on[5], T.on[0]].filter(Boolean), p => p.attr.kickGen) || on17[0];
   }
   for (const T of m.t) [...T.on, ...T.bench].forEach((id, i) => { if (id) m.num[id] = i + 1; });
@@ -90,7 +90,7 @@ function say(m, k, side, txt, extra) {
 }
 const pv = (m, id, key) => { const p = m.P[id], s = m.ps[id]; return p.attr[key] * (0.76 + 0.24 * s.cond / 100) * s.boost; };
 const onField = T => T.on.filter(Boolean);
-const men = T => onField(T).length;
+const men = T => { let n = 0; for (const id of T.on) if (id) n++; return n; };
 // The match-up between the two set-ups, from the point of view of the side with the ball: metres, line breaks, errors.
 export function clashOf(at, dt, cmA = 1, cmD = 1) {
   const o = { m: 0, lb: 1, err: 1 };
@@ -104,7 +104,7 @@ export function clashOf(at, dt, cmA = 1, cmD = 1) {
 }
 function lineQ(m, T) { const ids = onField(T); let s = 0; for (const id of ids) s += pv(m, id, 'tack') * 0.5 + pv(m, id, 'ant') * 0.25 + pv(m, id, 'work') * 0.25; return s / Math.max(1, ids.length); }
 function pickSlot(m, T, slots, wts) {
-  const opts = slots.map((s, i) => [s, wts ? wts[i] : 1]).filter(([s]) => T.on[s]);
+  const opts = []; for (let i = 0; i < slots.length; i++) if (T.on[slots[i]]) opts.push([slots[i], wts ? wts[i] : 1]);
   if (!opts.length) { const any = T.on.map((id, s) => [s, 1]).filter(([s]) => T.on[s]); return m.r.weighted(any); }
   return m.r.weighted(opts);
 }
@@ -166,11 +166,15 @@ function applyInput(m, inp) {
     say(m, 1, T.i, inp.line || `${T.name}'s coach addresses the players at half-time.`);
   }
 }
+// Six are named but only four may come on. Starters, and anyone who has already been on, can always return.
+export const mayCome = (m, T, id) => m.ps[id].started || T.came.includes(id) || T.came.length < T.bn.use;
+export const icLeft = T => T.bn.ic - T.used;
+const onNow = (m, T, id) => { if (!m.ps[id].started && !T.came.includes(id)) T.came.push(id); };
 function sub(m, T, offId, onId, auto, free) {
   const s = T.on.indexOf(offId), b = T.bench.indexOf(onId);
-  if (s < 0 || b < 0) return false;
-  if (!free && T.used >= M.interchanges) return false;
-  T.on[s] = onId; T.bench.splice(b, 1); T.bench.push(offId);
+  if (s < 0 || b < 0 || !mayCome(m, T, onId)) return false;
+  if (!free && T.used >= T.bn.ic) return false;
+  onNow(m, T, onId); T.on[s] = onId; T.bench.splice(b, 1); T.bench.push(offId);
   if (!free) T.used++;
   say(m, auto ? 0 : 1, T.i, `Interchange: ${sur(m.P[onId])} on for ${sur(m.P[offId])}.`);
   return true;
@@ -178,21 +182,24 @@ function sub(m, T, offId, onId, auto, free) {
 function autoSubs(m, T) {
   const thr = M.tac.bench[T.tac.bench] ?? 73;
   const reserve = m.clock < 4200 ? 1 : 0;
+  // keep one fresh player in hand for an injury until early in the second half, unless you rotate early
+  const hold = T.bn.named > T.bn.use && m.clock < M.holdOne && T.tac.bench !== 'early' ? 1 : 0;
+  let pos; const worth = b => overall(m.P[b].attr, pos) + (T.bn.named > T.bn.use && !m.ps[b].started && !T.came.includes(b) ? 2 : 0); // unused legs first
   for (const s of FWD_SLOTS) {
-    if (T.used >= M.interchanges - reserve) return;
+    if (T.used >= T.bn.ic - reserve) return;
     const id = T.on[s]; if (!id) continue;
     if (m.ps[id].cond >= (s === 8 ? thr - 6 : thr)) continue;
-    const pos = SLOT_POS[s];
-    const cand = T.bench.filter(b => m.ps[b].cond >= 86).sort((a, b) => overall(m.P[b].attr, pos) - overall(m.P[a].attr, pos))[0];
+    pos = SLOT_POS[s];
+    const cand = T.bench.filter(b => m.ps[b].cond >= 86 && mayCome(m, T, b) && (!hold || m.ps[b].started || T.came.includes(b) || T.came.length < T.bn.use - 1)).sort((a, b) => worth(b) - worth(a))[0];
     if (cand && overall(m.P[cand].attr, pos) > overall(m.P[id].attr, pos) - 4) sub(m, T, id, cand, true);
   }
 }
 function replaceInjured(m, T, s, hia) {
   const id = T.on[s]; T.on[s] = null; T.out.push(id);
   const pos = SLOT_POS[s];
-  const cand = T.bench.slice().sort((a, b) => overall(m.P[b].attr, pos) - overall(m.P[a].attr, pos))[0];
-  if (cand && (hia || T.used < M.interchanges)) {
-    T.on[s] = cand; T.bench.splice(T.bench.indexOf(cand), 1); if (!hia) T.used++;
+  const can = T.bench.filter(b => mayCome(m, T, b)), cand = (can.length || !hia ? can : T.bench.slice()).sort((a, b) => overall(m.P[b].attr, pos) - overall(m.P[a].attr, pos))[0];
+  if (cand && (hia || T.used < T.bn.ic)) {
+    onNow(m, T, cand); T.on[s] = cand; T.bench.splice(T.bench.indexOf(cand), 1); if (!hia) T.used++;
     say(m, 1, T.i, `${sur(m.P[cand])} comes on${hia ? ' as an HIA replacement' : ''}.`);
   } else say(m, 2, T.i, `${T.name} have no one left to bring on and play a man short.`);
 }
@@ -230,7 +237,7 @@ function checkClock(m) {
   if (m.half === 1 && m.clock >= M.half) { m.clock = M.half; m.phase = 'ht'; say(m, 2, -1, `Half-time. ${scoreLine(m)}.`, { ht: 1 }); return; }
   const end = M.full + (m.gp ? (m.kind === 'final' ? 1e9 : M.goldenPoint) : 0); // finals play on until someone scores
   if (m.half === 2 && m.clock >= end) {
-    if (m.t[0].score === m.t[1].score && !m.gp && m.kind !== 'trial') { m.gp = true; m.clock = M.full; say(m, 2, -1, `Full-time and it's level at ${m.t[0].score} all. Golden point!`); m.phase = 'kickoff'; m.kickTo = 1; return; }
+    if (m.t[0].score === m.t[1].score && !m.gp && m.kind !== 'trial') { m.gp = true; m.clock = M.full; for (const T of m.t) T.bn.ic += T.bn.gp || 0; say(m, 2, -1, `Full-time and it's level at ${m.t[0].score} all. Golden point!`); m.phase = 'kickoff'; m.kickTo = 1; return; }
     finish(m);
   }
 }
@@ -403,7 +410,7 @@ function penaltyTo(m, A, D, d) {
   let binned = false;
   if (d && r.chance(binP) && D.on.includes(d)) {
     const s = D.on.indexOf(d); D.on[s] = null; D.bin.push({ id: d, slot: s, back: m.clock + M.binSecs }); D.st.bins++; binned = true; rec(m, { t: 'bin', id: d });
-    m.ps[d].binned = (m.ps[d].binned || 0) + 1;
+    m.ps[d].binned = (m.ps[d].binned || 0) + 1; m.ps[d].why = why;
     say(m, 2, D.i, `Sin bin! ${sur(m.P[d])} is off for ten minutes for ${why}. ${D.name} down to ${men(D)}.`);
   } else if (d && r.chance(M.sendOff) && D.on.includes(d)) {
     const s = D.on.indexOf(d); D.on[s] = null; D.out.push(d); m.ps[d].sentOff = 1; rec(m, { t: 'bin', id: d, off: 1 });

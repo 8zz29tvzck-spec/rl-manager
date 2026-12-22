@@ -1,13 +1,13 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { reserve } from './works.js?v=20261222043151';
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { squadOf, rating, money } from './club.js?v=20261222043151';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261222043151';
-import * as CR from './career.js?v=20261222043151';
-import * as UNI from './universe.js?v=20261222043151';
-import { isDerby } from './hooks.js?v=20261222043151';
+import { reserve } from './works.js?v=20261222054040';
+import { CONFIG } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { squadOf, rating, money, dayIds } from './club.js?v=20261222054040';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261222054040';
+import * as CR from './career.js?v=20261222054040';
+import * as UNI from './universe.js?v=20261222054040';
+import { isDerby } from './hooks.js?v=20261222054040';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -190,7 +190,7 @@ export function opening(w, f) {
   if (u.run <= -4) L.push([5, `${uc.short} have lost ${-u.run} in a row. ${u.you?.n || 'The coach'} looks like someone who has not slept.`]);
   if (pl >= 6 && pos <= 4 && them <= 4) L.push([5, `${ord(Math.min(pos, them))} against ${ord(Math.max(pos, them))}. This is what you buy a ticket for.`]);
   if (u.fans < 30) L.push([4, `Banners in the ${uc.short} end tonight, and not the friendly kind.`]); else if (u.fans > 82) L.push([3, `The ${uc.short} fans have been singing since the gates opened.`]);
-  const kid = (uc.sheet || []).slice(0, 17).map(i => w.players[i]).find(p => p && p.age <= 20 && !(p.ss?.y === w.season && p.ss.g) && !p.career?.g && !p.history.length);
+  const kid = dayIds(w).map(i => w.players[i]).find(p => p && p.age <= 20 && !(p.ss?.y === w.season && p.ss.g) && !p.career?.g && !p.history.length);
   if (kid && !f.final && w.season > 2027) L.push([6, `A debut for ${kid.name}, ${kid.age}.`]);
   if (w.uni.sits?.[opp] === 'crisis') L.push([3, `It has been a rotten month at ${O.short}, and the empty seats in their end say so.`]);
   return L.sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1]);

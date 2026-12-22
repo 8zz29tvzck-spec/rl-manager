@@ -1,12 +1,12 @@
 // Representative football: State of Origin in mid-season and Tests after the grand finals.
 // Rep sides are picked from every eligible player (the strongest 19 by position). They are not clubs:
 // a match runs on a copy of the world with the two rep sides added as clubs for that match only.
-import { CONFIG } from './config.js?v=20261222043151';
-import { rng } from './rng.js?v=20261222043151';
-import { rating, available, pickFrom } from './club.js?v=20261222043151';
-import { simMatch, summary, defaultTactics } from './engine.js?v=20261222043151';
-import { applyMatch } from './season.js?v=20261222043151';
-import { ORIGIN } from './data/origin.js?v=20261222043151';
+import { CONFIG } from './config.js?v=20261222054040';
+import { rng } from './rng.js?v=20261222054040';
+import { rating, available, pickFrom } from './club.js?v=20261222054040';
+import { simMatch, summary, defaultTactics } from './engine.js?v=20261222054040';
+import { applyMatch } from './season.js?v=20261222054040';
+import { ORIGIN } from './data/origin.js?v=20261222054040';
 
 const R = CONFIG.rep;
 const KNOWN = {}; for (const [st, list] of Object.entries(ORIGIN)) for (const n of list.split('|')) KNOWN[n] = st;
@@ -43,16 +43,18 @@ function pickSide(w, pool, last = []) {
 }
 const repClub = (code, g, ground) => ({ id: code, name: teamName(code, g), short: nickname(code, g), colours: R.teams[code]?.[2] || ['#444', '#ddd'], ground: ground || '', rep: 20, gender: g });
 
+const repSize = g => 13 + (CONFIG.match.bench[g] || CONFIG.match.bench.std).named;
 // Plays one rep match. Returns the stored record.
 function playRep(w, { h, a, g, sheets, seed, label, ground, neutral = false }) {
   const wx = { ...w, clubs: { ...w.clubs, [h]: repClub(h, g, ground), [a]: repClub(a, g, ground) } };
-  const side = code => ({ clubId: code, sheet: sheets[code].slice(), tac: defaultTactics() });
+  const bn = CONFIG.match.bench[g] || CONFIG.match.bench.std, n = repSize(g);
+  const side = code => ({ clubId: code, bn: { ...bn }, sheet: sheets[code].slice(), tac: defaultTactics() });
   const m = simMatch(wx, { home: side(h), away: side(a), seed, kind: 'rep', neutral });
   const s = summary(m);
   const news = applyMatch(w, m, { rep: true, label });
   for (const [id, x] of Object.entries(m.ps)) if (x.secs) { const c = w.rep.caps[id] || (w.rep.caps[id] = { o: 0, t: 0 }); c[label.startsWith('Origin') ? 'o' : 't']++; }
   const tries = Object.entries(m.ps).filter(([, x]) => x.tries).map(([id, x]) => `${w.players[id].name}${x.tries > 1 ? ` ${x.tries}` : ''}`);
-  return { h, a, hs: s.hs, as: s.as, gp: s.gp ? 1 : 0, motm: s.motm || null, tries, sheets: { [h]: sheets[h].slice(0, 17), [a]: sheets[a].slice(0, 17) }, news };
+  return { h, a, hs: s.hs, as: s.as, gp: s.gp ? 1 : 0, motm: s.motm || null, tries, sheets: { [h]: sheets[h].slice(0, n), [a]: sheets[a].slice(0, n) }, news };
 }
 
 // Your players in a rep side, for the news.
@@ -66,7 +68,7 @@ export function originPool(w, g, st) {
 }
 export function likelySide(w, g, st) {
   const games = ensureRep(w).origin[g];
-  return pickSide(w, originPool(w, g, st), games.length ? games[games.length - 1].sheets[st] : []).slice(0, 17);
+  return pickSide(w, originPool(w, g, st), games.length ? games[games.length - 1].sheets[st] : []).slice(0, repSize(g));
 }
 export const originSeries = games => { let q = 0, n = 0; for (const x of games) { const qs = x.h === 'QLD' ? x.hs : x.as, ns = x.h === 'QLD' ? x.as : x.hs; if (qs > ns) q++; else if (ns > qs) n++; } return { QLD: q, NSW: n }; };
 export const nextOrigin = (w, g) => { const O = R.origin[g], rp = ensureRep(w), i = rp.origin[g].length; if (rp.skip?.[g]) return null; return i < 3 ? { i, round: O.rounds[i], when: O.when[i], venue: O.venues[i], home: O.home[i] } : null; };
@@ -80,7 +82,7 @@ function playOrigin(w, g, i) {
   rec.i = i; rec.venue = O.venues[i]; rec.when = O.when[i];
   games.push(rec);
   const news = [], media = [], tag = g === 'F' ? "Women's Origin" : 'Origin';
-  const picked = mine(w, [...sheets.QLD.slice(0, 17), ...sheets.NSW.slice(0, 17)]);
+  const picked = mine(w, [...sheets.QLD.slice(0, repSize(g)), ...sheets.NSW.slice(0, repSize(g))]);
   const W = rec.hs > rec.as ? rec.h : rec.as > rec.hs ? rec.a : null;
   const score = `${teamName(rec.h)} ${rec.hs}–${rec.as} ${teamName(rec.a)}`;
   if (picked.length) news.push(`${tag} ${i + 1}: ${score}. Your ${picked.length > 1 ? 'players' : 'player'} ${list(picked)} ${picked.length > 1 ? 'were' : 'was'} picked.`);
@@ -122,7 +124,7 @@ export function intlWindow(w) {
     const sheets = sheetsFor(g, [h, a], prev);
     const rec = playRep(w, { h, a, g, sheets, seed: `${w.seed}|${w.season}|intl|${label}|${k}`, label });
     rec.label = label;
-    const picked = mine(w, [...sheets[h].slice(0, 17), ...sheets[a].slice(0, 17)]);
+    const picked = mine(w, [...sheets[h].slice(0, repSize(g)), ...sheets[a].slice(0, repSize(g))]);
     if (picked.length) news.push(`${label}: ${teamName(h)} ${rec.hs}–${rec.as} ${teamName(a)}. Your ${picked.length > 1 ? 'players' : 'player'} ${list(picked)} played.`);
     news.push(...rec.news.map(t => `On international duty: ${t}`)); delete rec.news;
     return rec;
