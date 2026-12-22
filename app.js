@@ -1,38 +1,38 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222023829';
-import { buildWorld } from './world.js?v=20261222023829';
-import { resetIds } from './gen.js?v=20261222023829';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222023829';
-import * as UNI from './universe.js?v=20261222023829';
-import * as VO from './voices.js?v=20261222023829';
-import * as STORY from './stories.js?v=20261222023829';
-import * as SU from './storyui.js?v=20261222023829';
-import * as DL from './deals.js?v=20261222023829';
-import * as DU from './dealui.js?v=20261222023829';
-import * as LE from './leaders.js?v=20261222023829';
-import * as LDU from './leadui.js?v=20261222023829';
-import * as SV from './save.js?v=20261222023829';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222023829';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222023829';
-import * as LOOP from './loop.js?v=20261222023829';
-import * as MK from './market.js?v=20261222023829';
-import * as CR from './career.js?v=20261222023829';
-import * as MU from './matchui.js?v=20261222023829';
-import * as HL from './replay.js?v=20261222023829';
-import * as HK from './hooks.js?v=20261222023829';
-import * as SC from './scout.js?v=20261222023829';
-import * as REP from './rep.js?v=20261222023829';
-import * as PLAN from './plan.js?v=20261222023829';
-import * as LU from './lifeui.js?v=20261222023829';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222023829';
-import * as PLE from './people.js?v=20261222023829';
-import * as MED from './medical.js?v=20261222023829';
-import * as JOBS from './jobs.js?v=20261222023829';
-import * as STAFF from './staff.js?v=20261222023829';
-import * as DG from './delegate.js?v=20261222023829';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222023829';
-import * as MEDIA from './media.js?v=20261222023829';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222023829';
+import { CONFIG, LABEL } from './config.js?v=20261222035045';
+import { buildWorld } from './world.js?v=20261222035045';
+import { resetIds } from './gen.js?v=20261222035045';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage } from './club.js?v=20261222035045';
+import * as UNI from './universe.js?v=20261222035045';
+import * as VO from './voices.js?v=20261222035045';
+import * as STORY from './stories.js?v=20261222035045';
+import * as SU from './storyui.js?v=20261222035045';
+import * as DL from './deals.js?v=20261222035045';
+import * as DU from './dealui.js?v=20261222035045';
+import * as LE from './leaders.js?v=20261222035045';
+import * as LDU from './leadui.js?v=20261222035045';
+import * as SV from './save.js?v=20261222035045';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222035045';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222035045';
+import * as LOOP from './loop.js?v=20261222035045';
+import * as MK from './market.js?v=20261222035045';
+import * as CR from './career.js?v=20261222035045';
+import * as MU from './matchui.js?v=20261222035045';
+import * as HL from './replay.js?v=20261222035045';
+import * as HK from './hooks.js?v=20261222035045';
+import * as SC from './scout.js?v=20261222035045';
+import * as REP from './rep.js?v=20261222035045';
+import * as PLAN from './plan.js?v=20261222035045';
+import * as LU from './lifeui.js?v=20261222035045';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261222035045';
+import * as PLE from './people.js?v=20261222035045';
+import * as MED from './medical.js?v=20261222035045';
+import * as JOBS from './jobs.js?v=20261222035045';
+import * as STAFF from './staff.js?v=20261222035045';
+import * as DG from './delegate.js?v=20261222035045';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222035045';
+import * as MEDIA from './media.js?v=20261222035045';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222035045';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -142,7 +142,7 @@ const toldGo = p => PX(W, p).nore === W.season;
 const pending = () => squadOf(W, W.userClub).filter(p => p.contract.ends <= W.season && !p.next && p.contract.grade !== 'junior' && !toldGo(p));
 // Decisions with little at stake. Left alone, they take a harmless default. Everything else in Decisions needs an answer.
 const MINOR = new Set(['community', 'find', 'origin', 'inject']);
-const VITAL = new Set(['Decision', 'Leaders', 'Team sheet', 'Salary cap', 'Board']);
+const VITAL = new Set(['Decision', 'Leaders', 'Team sheet', 'Salary cap', 'Board', 'Save problem']);
 const hidden = () => { const pl = PLE.ensure(W); return pl.hid || (pl.hid = []); };
 // What is waiting for you, without what you dismissed. Dismissing only hides an item: nothing is decided, and it can be brought back.
 const attention = () => { const h = hidden(); return allItems().filter(x => x.vital || !h.includes(x.key)); };
@@ -155,7 +155,9 @@ function allItems() {
   const inj = sq.filter(p => p.injury), exp = pending().filter(p => p.contract.grade !== 'cup');
   const bids = sq.filter(p => p.offer && !toldGo(p)), nxt = capNext(W, c.id);
   const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
+  const bk = PLE.ensure(W).bk || '', due = !IN_CLAUDE && W.phase === 'post' && bk !== `${W.season}e`;
   return [
+    saveState.bad ? { cat: 'Save problem', t: 'Your career is not being saved. Back it up now.', a: 'data-more="export"' } : null,
     ...PLE.pending(W).map(e => ({ cat: 'Decision', t: e.title, a: `data-event="${e.id}"`, minor: MINOR.has(e.kind) })),
     LE.gaps(W) ? { cat: 'Leaders', t: `You need a new ${LE.gaps(W) === 'leadership group' ? 'member of the leadership group' : LE.gaps(W)}.`, a: 'data-seg="squadView" data-v="leaders" data-go="squad"' } : null,
     ...MEDIA.pending(W).map(m => ({ cat: 'Media', t: m.title, a: `data-iv="${m.id}"` })),
@@ -166,17 +168,18 @@ function allItems() {
     cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club', null, null, 'Salary cap'] : null,
     nxt.room < 0 ? [`Next season you're ${money(-nxt.room)} over the cap.`, 'club', null, null, 'Salary cap'] : null,
     exp.length ? [`${exp.length} player${exp.length > 1 ? 's' : ''} off contract with no decision yet. Re-sign or tell them they're not staying.`, 'club', null, null, 'Contracts', null, W.phase === 'post' ? 'post' : ''] : null,
-    ...MED.untreated(W, inj).map(p => [`${p.name} (${p.injury.type.toLowerCase()}, ${p.injury.weeks}w) needs a treatment plan.`, null, p.id, null, 'Medical']),
+    ...MED.untreated(W, inj).map(p => [`${p.name} (${p.injury.type}, ${p.injury.weeks}w) needs a treatment plan.`, null, p.id, null, 'Medical']),
     ...JOBS.ensure(W).offers.map(o => [`${W.clubs[o.c].name} have offered you their head coach job.`, null, null, 'jobs', 'Job offer']),
     !W.uni?.you ? ['Your background isn\'t set. Say who you are.', null, null, null, 'You', 'data-act="you"'] : null,
     !W.uni?.deal && W.phase === 'pre' ? [`${W.uni?.cast?.chair.n || 'The chair'} wants to know what you are promising.`, null, null, null, 'Board', 'data-act="deal"'] : null,
+    due ? { cat: 'Backup', t: `The ${W.season} season is done. Save a backup of your career.`, a: 'data-more="export"' } : null,
     W.board.conf < 30 ? [`The board is ${CR.boardMood(W.board.conf).toLowerCase()}. Results need to improve.`, null, null, 'club', 'Board'] : null,
   ].filter(Boolean).map(x => x.cat ? x : ({ cat: x[4] || '', t: x[0], a: x[5] || (x[2] ? `data-player="${x[2]}"` : x[3] ? `data-gomore="${x[3]}"` : `data-tab="${x[1]}"`), k: x[6] || '' }))
     // the board's request for a promise can wait; a warning about your job cannot
     .map(x => ({ ...x, vital: VITAL.has(x.cat) && !x.minor && x.a !== 'data-act="deal"', key: x.a.replace(/"/g, '') + (/event|iv|tradein/.test(x.a) ? '' : `|${W.season}`) + (x.k ? `|${x.k}` : '') }));
 }
 const urgent = () => attention().filter(x => x.cat !== 'Medical' || x.a.startsWith('data-player')).length;
-const unread = () => { const pl = PLE.ensure(W); return Math.max(0, Math.min(30, (pl.newsN || 0) - (pl.seenN || 0))); };
+const unread = () => { const pl = PLE.ensure(W); return Math.max(0, Math.min(60, (pl.newsN || 0) - (pl.seenN || 0))); };
 function viewHome() {
   const c = club(), cap = capInfo(W, c.id), sq = cap.squad;
   CR.ensureCareer(W);
@@ -199,7 +202,7 @@ function viewHome() {
   ${trainHome()}
   ${originCard()}
   ${W.reports?.[0] ? lastResult(W.reports[0]) : ''}
-  <section class="card"><h2>Club news</h2>${(W.inbox || []).length ? `<ul class="news">${W.inbox.slice(0, 6).map(n => `<li><span class="sub">${esc(n.when)}</span>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="empty">Quiet so far. News about injuries and contracts shows up here.</p>'}</section>
+  <section class="card"><h2>Club news</h2>${(W.inbox || []).length ? newsList(W.inbox.slice(0, 6)) : '<p class="empty">Quiet so far. News about injuries and contracts shows up here.</p>'}</section>
   ${(W.media || []).length ? `<section class="card"><h2>Headlines</h2><ul class="news">${W.media.slice(0, 3).map(m => `<li><span class="sub">${esc(m.r)}</span>${esc(m.h)}</li>`).join('')}</ul><button class="link" data-gomore="media">All headlines</button></section>` : ''}
   <div class="sticky-cta">${W.live || W.pending || W.phase === 'post' ? '' : '<button class="btn alt sim" data-simto="1">Sim ahead</button>'}${homeCta()}</div>`;
 }
@@ -356,6 +359,19 @@ function viewTrials() {
 }
 
 // ---------- team ----------
+// Tired legs: below 85% a player gives up more than half a rating point on the day.
+const legs = (p, all) => (p.injury || p.susp || (!all && p.fitness >= 85) ? '' : `<span class="st ${p.fitness < 85 ? 'warn' : 'fit'}">${Math.round(p.fitness)}% fit</span>`);
+function legsLine(c) {
+  const ps = (c.sheet || []).slice(0, 17).map(id => W.players[id]).filter(Boolean); if (!ps.length) return '';
+  const avg = Math.round(ps.reduce((s, p) => s + p.fitness, 0) / ps.length), low = ps.filter(p => p.fitness < 85).length;
+  return `Your 17 average ${avg}% fitness${low ? `, and ${low} ${low === 1 ? 'is' : 'are'} below 85%` : ''}. Strongest ignores fitness. Freshest rests tired players when the backup is close.`;
+}
+// One tap to replace only who can't play.
+function swapOffer(c) {
+  const sw = patchSheet(W, c.id, true); if (!sw.length) return '';
+  const nm = id => esc(W.players[id].name);
+  return `<p class="swapline">${sw.slice(0, 4).map(s => s.out ? `${nm(s.in)} in for ${nm(s.out)}` : `${nm(s.in)} in at ${s.i + 1}`).join('<br>')}${sw.length > 4 ? `<br>and ${sw.length - 4} more` : ''}</p><div class="actions"><button class="btn" data-act="patch">Make ${sw.length === 1 ? 'this change' : `these ${sw.length} changes`}</button></div>`;
+}
 function viewTeam() {
   const c = club(); if (!c.sheet) autoPick(W, c.id);
   const issues = sheetIssues(W, c.id);
@@ -371,11 +387,12 @@ function viewTeam() {
     }).join('')}</div>`;
   }
   const label = i => i < 13 ? POSN[SLOTS[i]] : i < 17 ? 'Interchange' : 'Reserve';
-  return head + `${issues.length ? `<div class="alert" role="status">${issues.map(esc).join('<br>')}</div>` : ''}
-  <div class="actions"><button class="btn alt" data-act="autopick">Pick strongest available</button><button class="btn alt" data-seg="teamView" data-v="depth">Depth chart</button></div>
+  return head + `${issues.length ? `<div class="alert" role="status">${issues.map(esc).join('<br>')}${swapOffer(c)}</div>` : ''}
+  <div class="actions"><button class="btn alt" data-act="autopick">Pick strongest</button><button class="btn alt" data-act="autofresh">Pick freshest</button><button class="btn alt" data-seg="teamView" data-v="depth">Depth chart</button></div>
+  <p class="sub">${legsLine(c)}</p>
   <ol class="sheetlist">${c.sheet.map((id, i) => {
     const p = W.players[id];
-    return `${i === 13 ? '<li class="gap">Bench</li>' : i === 17 ? '<li class="gap">Reserves (18th and 19th)</li>' : ''}<li><button data-slot="${i}"><span class="no">${i + 1}</span><span class="grow"><span class="sub">${label(i)}</span><b>${p ? esc(p.name) : 'Choose a player'}</b>${p ? status(p) : ''}</span>${p ? `<span class="big">${r1(suit(p, SLOTS[i]))}</span>` : ''}</button></li>`;
+    return `${i === 13 ? '<li class="gap">Bench</li>' : i === 17 ? '<li class="gap">Reserves (18th and 19th)</li>' : ''}<li><button data-slot="${i}"><span class="no">${i + 1}</span><span class="grow"><span class="sub">${label(i)}</span><b>${p ? esc(p.name) : 'Choose a player'}</b>${p ? status(p) + legs(p) : ''}</span>${p ? `<span class="big">${r1(suit(p, SLOTS[i]))}</span>` : ''}</button></li>`;
   }).join('')}</ol>`;
 }
 
@@ -461,7 +478,7 @@ function viewInbox() {
   <section class="card"><h2>Needs an answer</h2>${must.length ? `<ul class="todo inbox">${must.map(todoRow).join('')}</ul>${must.some(x => x.cat === 'Decision') ? '<p class="sub">Decisions left alone for two games take a default outcome.</p>' : ''}` : '<p class="empty">Nothing right now.</p>'}</section>
   ${can.length || gone ? `<section class="card"><h2>Can wait</h2>${can.length ? `<p class="sub">Dismiss anything you don't care about. Interviews and offers lapse, and small decisions take their default.<span class="swipetip">Swipe a message left to dismiss it.</span></p><ul class="todo inbox">${can.map(todoRow).join('')}</ul>` : ''}<div class="inboxfoot">${can.length > 1 ? `<button class="link" data-dismiss="all">Dismiss all ${can.length}</button>` : ''}${gone ? `<button class="link" data-undismiss="1">Bring back ${gone} dismissed</button>` : ''}</div></section>` : ''}
   ${handledCard()}
-  <section class="card"><h2>News${nNew ? ` <span class="tag new">${nNew} new</span>` : ''}</h2>${(W.inbox || []).length ? `<ul class="news">${W.inbox.map((n, i) => `<li class="${i < nNew ? 'unread' : ''}"><span class="sub">${esc(n.when)}</span>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="empty">No news yet.</p>'}</section>`;
+  <section class="card"><h2>News${nNew ? ` <span class="tag new">${nNew} new</span>` : ''}</h2>${(W.inbox || []).length ? newsList(W.inbox, nNew) : '<p class="empty">No news yet.</p>'}</section>`;
 }
 
 // ---------- handing decisions to staff ----------
@@ -586,7 +603,7 @@ function simAhead(k) {
     if (stops.back && healed) { why = `${healed.name} is back from injury.`; break; }
     if (stops.youth && weekNews.some(n => /Training has lifted/.test(n))) { why = 'A young player has improved.'; break; }
     if (stops.scout && weekNews.some(n => /^Full report on/.test(n))) { why = 'A scout report has come in.'; break; }
-    if (stops.milestone && HK.comingUp(W).some(x => /is set to play his/.test(x))) { why = 'A milestone game is next.'; break; }
+    if (stops.milestone && HK.comingUp(W).some(x => /is set to play (his|her) /.test(x))) { why = 'A milestone game is next.'; break; }
     const nf = W.phase === 'season' ? userFixture(W) : null;
     if (stops.derby && nf && HK.fixtureTag(W, nf)?.tag === 'Derby') { why = 'A derby is next.'; break; }
     if (waiting().length) { why = 'A decision is waiting for you on Home.'; break; }
@@ -620,11 +637,14 @@ function viewMore() {
   if (S.more === 'story') return SU.storyPage(W);
   if (S.more === 'people') return SU.peoplePage(W, badge);
   let t = ''; try { t = localStorage.getItem('rlm.theme') || ''; } catch {}
+  const home = !IN_CLAUDE && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone && /iPhone|iPad|Android/.test(navigator.userAgent);
   const ago = saveState.at ? Math.max(0, Math.round((Date.now() - saveState.at) / 60000)) : null;
   return `<header class="pagehead"><h1>More</h1></header>
   <section class="card"><h2>Saved game</h2>
-   <p>${saveState.at ? `Saved ${ago < 1 ? 'just now' : ago + ' min ago'} ${saveState.where === 'cloud' ? 'to your Claude account, so it follows you between devices.' : IN_CLAUDE ? 'on this device only. Your Claude account wasn\'t reachable, so export a copy to be safe.' : 'in this browser. Export a copy to back it up or to carry it to another device or the Claude version.'}` : 'Your career saves automatically after every change.'}</p>
-   <div class="actions"><button class="btn alt" data-more="export">Export save</button><button class="btn alt" data-more="import">Import save</button></div></section>
+   ${saveState.bad ? '<div class="alert" role="alert">The last save failed, so recent changes are only in memory. Save a backup file now, before you close the game.</div>' : ''}
+   <p>${saveState.at ? `Saved ${ago < 1 ? 'just now' : ago + ' min ago'} ${saveState.where === 'cloud' ? 'to your Claude account, so it follows you between devices.' : IN_CLAUDE ? 'on this device only. Your Claude account wasn\'t reachable, so export a copy to be safe.' : `in this browser${kept ? ', which has agreed to keep it' : ''}. A backup file protects you if the browser clears its data, and carries your career to another device.`}` : 'Your career saves automatically after every change.'}</p>
+   <div class="actions"><button class="btn alt" data-more="export">Back up</button><button class="btn alt" data-more="import">Import save</button></div>
+   ${home ? '<p class="sub">Phone browsers can clear a career you have not opened for a week or so. Adding the game to your Home Screen makes that less likely. The Home Screen version starts empty, so back up here first, then import the file there.</p>' : ''}</section>
   <section class="card"><h2>Appearance</h2>${seg('theme', [['', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], t)}</section>
   <section class="card touch"><h2>Swipe controls</h2>${seg('swipe', [['on', 'On'], ['off', 'Off']], swipeOn() ? 'on' : 'off')}<p class="sub">Swipe left or right to move between pages, and towards a choice to pick it. Every swipe has a button that does the same.</p></section>
   <section class="card"><h2>Your career</h2><ul class="todo"><li><button data-more="story">Your story<span aria-hidden="true">›</span></button></li><li><button data-more="people">People and rivals<span aria-hidden="true">›</span></button></li><li><button data-more="club">Board and finances<span aria-hidden="true">›</span></button></li><li><button data-more="staff">Backroom staff<span aria-hidden="true">›</span></button></li><li><button data-more="jobs">Coaching jobs<span aria-hidden="true">›</span></button></li><li><button data-more="media">Headlines<span aria-hidden="true">›</span></button></li><li><button data-more="honours">Awards and honours<span aria-hidden="true">›</span></button></li></ul></section>
@@ -655,7 +675,7 @@ function viewBoard() {
   return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>Board and finances</h1></header>
   ${clubProfileCard()}
   <section class="card"><h2>The board</h2><div class="capnum"><b>${Math.round(B.conf)}</b><span>confidence out of 100 · ${CR.boardMood(B.conf)}</span></div>
-   ${spark}<p><b>Goal for ${B.season}: ${esc(B.goal)}.</b> They set it from your squad ranking (${ord(B.rank)} at the start of the season).</p>
+   ${spark}<p><b>Goal for ${B.season}: ${esc(B.goal)}.</b> They set it from ${esc(B.why || 'your squad ranking')}. Your squad was ranked ${ord(B.rank)} at the start of the season.${B.miss ? ` You missed last season's goal, so another miss will hurt more.` : ''}</p>
    <p class="sub">Wins, especially upsets, lift confidence. So does sitting above the target on the ladder. Losses and debt lower it. ${W.uni?.cast ? `${esc(W.uni.cast.chair.n)} is the chair: ${esc(UNI.CHAIRS[W.uni.cast.chair.k][0].toLowerCase())}. ${esc(UNI.CHAIRS[W.uni.cast.chair.k][1])} ` : ''}Below ${CONFIG.board.sackEnd} at the season review, or below ${CONFIG.board.sackMid} mid-season, and you're out of a job.</p></section>
   <section class="card"><h2>Bank balance</h2><div class="capnum"><b class="${F.bal < 0 ? 'bad' : ''}">${money(Math.abs(F.bal))}</b><span>${F.bal < 0 ? 'in debt' : 'in the bank'}</span></div><p class="sub">All figures are estimates. Wages and running costs are paid weekly across the year; gate takings come from home games (${b.crowd.toLocaleString()} fans on a typical day).</p></section>
   <section class="card"><h2>${y.season} so far</h2><h3>Income</h3>${inc.map(line).join('')}<div class="at tot"><span>Total</span><b>${money(tot(inc))}</b></div>
@@ -854,14 +874,27 @@ function slotSheet(i) {
   const c = club(), pos = SLOTS[i], cur = c.sheet[i];
   const sq = squadOf(W, c.id).map(p => [p, suit(p, pos)]).sort((a, b) => (available(b[0]) - available(a[0])) || b[1] - a[1]);
   return `<div class="pc"><h1>${i + 1}. ${i < 13 ? POSN[pos] : i < 17 ? 'Interchange' : 'Reserve'}</h1><p class="sub">Rated for this spot. Picking someone already named swaps the two.</p>
-  <ul class="pick">${sq.map(([p, v]) => { const at = c.sheet.indexOf(p.id); return `<li><button data-choose="${p.id}" ${p.id === cur ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(p.pos.join('/'))}${at >= 0 ? ` · named at ${at + 1}` : ''}</span>${status(p)}</span><span class="big">${r1(v)}</span></button></li>`; }).join('')}</ul></div>`;
+  <ul class="pick">${sq.map(([p, v]) => { const at = c.sheet.indexOf(p.id); return `<li><button data-choose="${p.id}" ${p.id === cur ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(p.pos.join('/'))}${at >= 0 ? ` · named at ${at + 1}` : ''}</span>${status(p)}${legs(p, true)}</span><span class="big">${r1(v)}</span></button></li>`; }).join('')}</ul></div>`;
 }
 const confirmSheet = () => `<div class="pc"><h1>${esc(O.title)}</h1><p>${esc(O.body)}</p><div class="actions"><button class="btn ${O.danger ? 'danger' : ''}" data-act="confirm">${esc(O.okLabel)}</button><button class="btn alt" data-close="1">Cancel</button></div></div>`;
-const exportSheet = () => `<div class="pc"><h1>Export save</h1><p>Copy this text and keep it somewhere safe, such as Notes. Paste it into Import to restore your career on any device.</p>
+// A backup counts once it has left the game: shared, downloaded or copied.
+const backedUp = () => { PLE.ensure(W).bk = `${W.season}${W.phase === 'post' ? 'e' : ''}`; persist(); };
+async function saveFile(text) {
+  const name = `rl-manager-${club().short.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${W.season}.txt`, file = new File([text], name, { type: 'text/plain' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); backedUp(); toast('Backup saved.'); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  backedUp(); toast('Backup file saved.');
+}
+const exportSheet = () => `<div class="pc"><h1>Back up your career</h1><p>Save the file somewhere safe, such as Files or iCloud Drive. Load it under Import to pick your career up again on any device.</p>
+  <div class="actions"><button class="btn" data-act="savefile" ${O.text ? '' : 'disabled'}>Save backup file</button></div>
+  <p class="sub">Or copy the same save as text.</p>
   <textarea id="exp" readonly rows="8" aria-label="Save text">${esc(O.text || 'Preparing…')}</textarea>
-  <div class="actions"><button class="btn" data-act="copy" ${O.text ? '' : 'disabled'}>Copy</button><button class="btn alt" data-close="1">Done</button></div></div>`;
-const importSheet = () => `<div class="pc"><h1>Import save</h1><p>Paste a save you exported earlier. It replaces the career on this device and in your account.</p>
-  <label class="fl" for="imp">Save text</label><textarea id="imp" rows="8"></textarea><p class="sub">Exported saves start with RLM1:</p>
+  <div class="actions"><button class="btn alt" data-act="copy" ${O.text ? '' : 'disabled'}>Copy text</button><button class="btn alt" data-close="1">Done</button></div></div>`;
+const importSheet = () => `<div class="pc"><h1>Import save</h1><p>Choose a backup file, or paste a save you copied. It replaces the career ${IN_CLAUDE ? 'on this device and in your account' : 'in this browser'}.</p>
+  <label class="fl" for="impf">Backup file</label><input id="impf" type="file" accept=".txt,text/plain">
+  <label class="fl" for="imp">Or save text</label><textarea id="imp" rows="8"></textarea><p class="sub">Exported saves start with RLM1:</p>
   ${O.err ? `<div class="alert" role="alert">${esc(O.err)}</div>` : ''}
   <div class="actions"><button class="btn" data-act="doimport">Load career</button><button class="btn alt" data-close="1">Cancel</button></div></div>`;
 function prematchSheet() {
@@ -873,7 +906,7 @@ function prematchSheet() {
   </section>
   ${LU.reportCard(W, opp.id, f.kind === 'trial' ? null : f, f.kind === 'trial')}
   ${LU.prepCard(W, opp.id, f.kind === 'trial')}
-  ${issues.length ? `<div class="alert" role="alert">${issues.map(esc).join('<br>')}<div class="actions"><button class="btn alt" data-act="autopick">Pick strongest available</button></div></div>` : `<section class="card"><h2>Your plan</h2><p>${esc(summary)}</p><button class="link" data-act="gotactics">Change tactics</button></section>`}
+  ${issues.length ? `<div class="alert" role="alert">${issues.map(esc).join('<br>')}${swapOffer(club())}<button class="link" data-act="autopick">Or pick the strongest side again</button></div>` : `<section class="card"><h2>Your plan</h2><p>${esc(summary)}</p><button class="link" data-act="gotactics">Change tactics</button></section>`}
   <div class="actions"><button class="btn" data-act="playlive" ${issues.length ? 'disabled' : ''}>Play live</button><button class="btn alt" data-act="quick" ${issues.length ? 'disabled' : ''}>Quick result</button></div>
   ${issues.length ? '<p class="sub">Fix the team sheet before kick-off.</p>' : '<p class="sub">Live: watch, change tactics, make interchanges. Quick: straight to full-time.</p>'}</div>`;
 }
@@ -1123,19 +1156,29 @@ function persist(now) {
   DG.run(W); // staff deal with what you handed them before you see it
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
-    const s = SV.pack(W);
-    if (SV.saveLocal(s)) saveState = { where: 'local', at: Date.now() };
-    if (await SV.saveCloud(s)) saveState = { where: 'cloud', at: Date.now() };
     saveT = 0;
+    const s = SV.pack(W), ok = await SV.saveLocal(s), cloud = await SV.saveCloud(s);
+    noteSave(ok, cloud);
     if (S.tab === 'more' && !S.more && !O) render();
   }, now ? 0 : 1200);
 }
+// What happened to the last save. A failure is said out loud: losing a career quietly is the worst thing this game could do.
+function noteSave(ok, cloud) {
+  const was = saveState.bad;
+  if (ok || cloud) saveState = { where: cloud ? 'cloud' : 'local', at: Date.now() };
+  else { saveState = { ...saveState, bad: true }; if (!was) toast('Your career could not be saved. Back it up from More.'); }
+  if (!!was !== !!saveState.bad && !O) render();
+  if (ok && !asked) { asked = true; SV.keepSafe().then(x => { kept = x; }); }
+}
+let asked = false, kept = false;
 // Save straight away when the tab is hidden or closed, so a quick swipe away on a phone doesn't lose the last change.
-const flushSave = () => { if (!saveT || !W?.userClub) return; clearTimeout(saveT); saveT = 0; const s = SV.pack(W); if (SV.saveLocal(s)) saveState = { where: 'local', at: Date.now() }; SV.saveCloud(s); };
+const flushSave = () => { if (!saveT || !W?.userClub) return; clearTimeout(saveT); saveT = 0; const s = SV.pack(W); Promise.all([SV.saveLocal(s), SV.saveCloud(s)]).then(([a, b]) => noteSave(a, b)); };
 addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 function loadSave(s) { const { w, maxId } = SV.unpack(s); W = w; resetIds(maxId); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W); O = W.sacked ? { kind: 'sacked' } : null; }
-const news = text => { const pl = PLE.ensure(W); pl.newsN = (pl.newsN || 0) + 1; W.inbox = W.inbox || []; W.inbox.unshift({ when: weekLabel(), text }); W.inbox.length = Math.min(W.inbox.length, 30); };
+const news = text => { const pl = PLE.ensure(W); pl.newsN = (pl.newsN || 0) + 1; W.inbox = W.inbox || []; W.inbox.unshift({ when: weekLabel(), text }); W.inbox.length = Math.min(W.inbox.length, 60); };
+// News, newest first, with each week named once.
+const newsList = (L, fresh = 0) => `<ul class="news weeks">${L.map((n, i) => `<li class="${i < fresh ? 'unread' : ''}${i && L[i - 1].when === n.when ? ' same' : ''}">${i && L[i - 1].when === n.when ? '' : `<span class="sub wk">${esc(n.when)}</span>`}${esc(n.text)}</li>`).join('')}</ul>`;
 function takeJob(id, applied) {
   const old = club(), nc = W.clubs[id], fired = !!W.sacked;
   STORY.reset(W); if (W.uni) W.uni.deal = null;
@@ -1182,6 +1225,8 @@ function act(name) {
     const sq = squadOf(W, c.id);
     toast(n.length ? n[0] : `Week ${W.week - 1} done. ${sq.filter(available).length} of ${sq.length} available.`);
   } else if (name === 'autopick') { autoPick(W, c.id); toast('Strongest available team named.'); }
+  else if (name === 'autofresh') { const was = new Set((c.sheet || []).slice(0, 17)); autoPick(W, c.id, true); const n = c.sheet.slice(0, 17).filter(id => id && !was.has(id)).length; toast(n ? `Freshest side named, with ${n} change${n === 1 ? '' : 's'}.` : 'Freshest side named. Nobody needed a rest.'); }
+  else if (name === 'patch') { const n = patchSheet(W, c.id).length; toast(`${n} change${n === 1 ? '' : 's'} made.`); }
   else if (name === 'startseason') {
     const go = () => { const r = LOOP.startSeason(W); r.news.forEach(news); news(`Round 1 is here. ${c.name} are ready.`); toast('The season starts now.'); persist(); render(); };
     const off = CONFIG.season.offset[c.comp] || 0;
@@ -1233,18 +1278,24 @@ function act(name) {
       });
   } else if (name === 'newgame') {
     ask('Start a new career?', `This deletes your current save ${IN_CLAUDE ? 'on this device and in your Claude account' : 'in this browser'}. Export it first if you might want it back.`, 'Delete and start again',
-      async () => { SV.clearLocal(); await SV.clearCloud(); W = newWorld(); S.tab = 'home'; saveState = { where: '', at: 0 }; render(); }, true);
+      async () => { clearTimeout(saveT); saveT = 0; await SV.clearLocal(); await SV.clearCloud(); W = newWorld(); S.tab = 'home'; saveState = { where: '', at: 0 }; render(); }, true);
   } else if (name === 'copy') {
-    navigator.clipboard?.writeText(O.text).then(() => toast('Save copied.'), () => { $('#exp').select(); toast('Select all and copy the text.'); });
+    navigator.clipboard?.writeText(O.text).then(() => { backedUp(); toast('Save copied.'); }, () => { $('#exp').select(); toast('Select all and copy the text.'); });
     return;
+  } else if (name === 'savefile') { saveFile(O.text); return;
   } else if (name === 'doimport') {
-    SV.importString($('#imp').value).then(s => { loadSave(s); leagueNote(); O = null; S.tab = 'home'; SV.saveLocal(s); SV.saveCloud(s); saveState = { where: 'local', at: Date.now() }; toast(`Loaded your ${club().short} career.`); render(); })
-      .catch(e => { O.err = e.message || 'That save couldn\'t be read.'; render(); });
+    SV.importString(O.file || $('#imp').value).then(s => { loadSave(s); leagueNote(); O = null; S.tab = 'home'; Promise.all([SV.saveLocal(s), SV.saveCloud(s)]).then(([a, b]) => noteSave(a, b)); toast(`Loaded your ${club().short} career.`); render(); })
+      .catch(e => { O.file = null; O.err = e.message || 'That save couldn\'t be read.'; render(); });
     return;
   }
   persist(); render();
 }
 
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'impf' || O?.kind !== 'import') return;
+  const f = e.target.files?.[0]; if (!f) return;
+  O.file = await f.text(); act('doimport');
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('button,tr[data-player]'); if (!b || b.disabled) return;
   const d = b.dataset;
@@ -1414,7 +1465,7 @@ const leagueNote = () => { if (!W.newLeagues) return; W.newLeagues = false; news
 
 async function start(hot) {
   if (hot?.S) S = { ...S, ...hot.S };
-  const local = SV.loadLocal();
+  const local = await SV.loadLocal();
   if (local) { try { loadSave(local); saveState = { where: 'local', at: local.savedAt }; } catch { W = null; } }
   if (!W) W = newWorld();
   ensureSeason(W); SC.ensureScouting(W); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W);

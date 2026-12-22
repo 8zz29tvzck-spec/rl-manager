@@ -1,9 +1,10 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261222023829';
-import { rng, hash } from './rng.js?v=20261222023829';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261222023829';
-import { rating, squadOf, capInfo } from './club.js?v=20261222023829';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261222035045';
+import { rng, hash } from './rng.js?v=20261222035045';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261222035045';
+import { rating, squadOf, capInfo } from './club.js?v=20261222035045';
+import { ensurePl } from './pers.js?v=20261222035045';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -153,6 +154,7 @@ export function scopePlayers(w, a) {
 
 export function scoutWeek(w) {
   if (!w.userClub || !w.scouts) return [];
+  const tops = []; let watched = 0;
   const news = [], r = rng(`${w.seed}|scoutweek|${w.season}|${w.week}|${w.round || 0}`);
   for (const sc of w.scouts) {
     const a = sc.as; if (!a || a.t === 'none') { sc.last = null; continue; }
@@ -177,7 +179,16 @@ export function scoutWeek(w) {
     // the standout: best estimated potential among those seen
     const best = seen.map(p => [p, view(w, p)]).sort((x, y) => midR(y[1].pa || y[1].ca) - midR(x[1].pa || x[1].ca))[0];
     sc.last = { n: seen.length, best: best?.[0].id };
-    if (best) { const v = best[1]; news.push(`Scout report (${scopeLabel(w, a)}): ${sc.name} watched ${seen.length} players. Standout: ${best[0].name}, rated ${fmtR(v.ca)}${v.pa ? `, potential ${fmtR(v.pa)}` : ''}.`); }
+    watched += seen.length; if (best) tops.push([best[0], best[1], scopeLabel(w, a)]);
+  }
+  // one line a week for the whole scouting team, best find first
+  // and only names you have not been told about this season
+  const pl = ensurePl(w), told = pl.told?.y === w.season ? pl.told : (pl.told = { y: w.season, ids: [] });
+  const fresh = tops.filter(t => !told.ids.includes(t[0].id) && !w.short.includes(t[0].id) && !w.watch.includes(t[0].id));
+  if (fresh.length) {
+    const L = [...new Map(fresh.sort((x, y) => midR(y[1].pa || y[1].ca) - midR(x[1].pa || x[1].ca)).map(t => [t[0].id, t])).values()].slice(0, 2);
+    told.ids.push(...L.map(t => t[0].id));
+    news.push(`Scouting: ${watched} players watched. Best seen: ${L.map(([p, v, s]) => `${p.name} (${s}), rated ${fmtR(v.ca)}${v.pa ? `, potential ${fmtR(v.pa)}` : ''}`).join('; ')}.`);
   }
   // watched and shortlisted players get a look every week
   const hs = headScout(w);

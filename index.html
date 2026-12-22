@@ -6,6 +6,13 @@
 <title>RL Manager</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231d5c3a%22/%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%227%22 fill=%22%23f2c230%22 transform=%22rotate(-30 16 16)%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="A rugby league management game in the style of Football Manager, for desktop and tablet browsers in landscape as well as phones. Pick an NRL or NRLW club, manage the squad, team sheet, contracts and salary cap, set tactics, and play matches live with commentary, a field strip and stats, or quick-sim them. Fixtures, a ladder and pre-season trials. Landscape layout with a side rail on wide screens, portrait with a bottom tab bar on phones, light and dark themes, and exportable saves.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RL Manager">
+<meta name="theme-color" content="#f1efea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -635,6 +642,11 @@ nav#tabs button{position:relative}
 .duties li{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0}.duties li+li{border-top:1px solid var(--line)}
 .duties li>div:first-child{flex:1}
 .duties .seg{flex:none;flex-wrap:nowrap}.duties .seg button{min-height:44px}.duties .seg button:disabled{opacity:.5}
+.news.weeks li.same{border-top:0;padding-top:0}.news.weeks .wk{font-weight:600;margin-bottom:2px}
+.st.fit{color:var(--sub)}.st.warn{color:var(--warn)}
+.swapline{margin:var(--s3) 0 0;font-weight:600}
+input[type=file]{width:100%;min-height:44px;font:inherit}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:44px;padding:0 var(--s4);margin-right:var(--s3);border:1px solid var(--ink);border-radius:var(--r);background:transparent;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -643,6 +655,6 @@ nav#tabs button{position:relative}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=20261222023829"></script>
+<script type="module" src="app.js?v=20261222035045"></script>
 </body>
 </html>

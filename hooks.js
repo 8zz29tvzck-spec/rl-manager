@@ -1,23 +1,25 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261222023829';
-import { rng } from './rng.js?v=20261222023829';
-import { coachOf } from './universe.js?v=20261222023829';
-import { compRound } from './season.js?v=20261222023829';
-import { squadOf, rating } from './club.js?v=20261222023829';
-import * as REP from './rep.js?v=20261222023829';
-import * as MK from './market.js?v=20261222023829';
-import { ensurePl } from './pers.js?v=20261222023829';
-import * as CR from './career.js?v=20261222023829';
-import { px } from './pers.js?v=20261222023829';
+import { CONFIG } from './config.js?v=20261222035045';
+import { rng } from './rng.js?v=20261222035045';
+import { coachOf } from './universe.js?v=20261222035045';
+import { compRound, ladderOf } from './season.js?v=20261222035045';
+import { squadOf, rating } from './club.js?v=20261222035045';
+import * as REP from './rep.js?v=20261222035045';
+import * as MK from './market.js?v=20261222035045';
+import { ensurePl } from './pers.js?v=20261222035045';
+import * as CR from './career.js?v=20261222035045';
+import { px } from './pers.js?v=20261222035045';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'PAR WST',
   'WIG STH', 'WIG WAR', 'WIG LEI', 'WAR STH', 'HFC HKR', 'LDS BRA', 'LDS CAS', 'CAS WAK', 'HUD BRA', 'CAT TOU',
   'BAT DEW', 'OLD ROC', 'WHI WOR', 'BAR WOR', 'HAL KEI', 'SAL SWI', 'WID SWI', 'DON SHE'].map(x => x.split(' '));
 const MILESTONES = [50, 100, 150, 200];
-// Short-term objectives: [kind, target, games, text]. won = wins, big = one win by 13+, tight = one game conceding 12 or fewer, pts = points in total, away = an away win.
-const OBJECTIVES = [['won', 2, 3, 'Win two of the next three games'], ['won', 3, 4, 'Win three of the next four games'], ['won', 2, 2, 'Win your next two games'], ['big', 1, 3, 'Win one of the next three by 13 or more'],
-  ['tight', 1, 3, 'Hold a side to 12 points or fewer in the next three games'], ['pts', 70, 3, 'Score 70 points across the next three games'], ['away', 1, 4, 'Win away from home in the next four games'], ['won', 1, 1, 'Win this week']];
+// Short-term objectives: [kind, target, games, text, who]. won = wins, big = one win by 13+, tight = one game conceding n or fewer, pts = points in total, away = an away win.
+// who = which squads get asked: 0 the weakest third of the competition, 1 the middle, 2 the strongest.
+const OBJECTIVES = [['won', 2, 3, 'Win two of the next three games', '12'], ['won', 3, 4, 'Win three of the next four games', '2'], ['won', 2, 2, 'Win your next two games', '2'], ['big', 1, 3, 'Win one of the next three by 13 or more', '12'],
+  ['tight', 1, 3, 'Hold a side to 12 points or fewer in the next three games', '12'], ['pts', 70, 3, 'Score 70 points across the next three games', '12'], ['away', 1, 4, 'Win away from home in the next four games', '01'], ['won', 1, 1, 'Win this week', '12'],
+  ['won', 1, 3, 'Win one of the next three games', '0'], ['won', 1, 2, 'Win one of the next two games', '01'], ['pts', 50, 3, 'Score 50 points across the next three games', '0'], ['low', 1, 3, 'Hold a side to 18 points or fewer in the next three games', '0']];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const hkOf = w => { const pl = ensurePl(w); return pl.hk || (pl.hk = {}); };
 const short = (w, id) => w.clubs[id]?.short || '';
@@ -44,7 +46,7 @@ export function comingUp(w) {
   const out = [], c = w.clubs[w.userClub];
   if (!c || (w.phase !== 'season' && w.phase !== 'finals')) return out;
   const sq = squadOf(w, w.userClub), off = CONFIG.season.offset[c.comp] || 0, cr = compRound(w, c.comp);
-  for (const p of sq) { const total = careerGames(w, p) + 1; if (MILESTONES.includes(total) && p.contract.grade !== 'junior') out.push(`${p.name} is set to play his ${total}th game for ${c.short}.`); }
+  for (const p of sq) { const total = careerGames(w, p) + 1; if (MILESTONES.includes(total) && p.contract.grade !== 'junior') out.push(`${p.name} is set to play ${p.gender === 'F' ? 'her' : 'his'} ${total}th game for ${c.short}.`); }
   for (const p of sq) if (p.injury && p.injury.weeks === 1) out.push(`${p.name} is due back next week.`);
   for (const x of w.mk?.wars || []) if (x.n === 1 && (x.club === w.userClub || x.me)) out.push(`${w.players[x.pid].name} decides on a new club next week.`);
   if (w.phase === 'season') { const dl = MK.deadline(w) - w.round; if (dl >= 1 && dl <= 3) out.push(`Transfer deadline in ${dl} week${dl > 1 ? 's' : ''}.`); }
@@ -113,20 +115,22 @@ export function objWeek(w, res) {
   if (!w.userClub || w.phase !== 'season') return news;
   if (hk.obj && res && typeof res.for === 'number') {
     const o = hk.obj, m = res.for - res.against; o.n++;
-    o.got += { won: m > 0, big: m >= 13, tight: res.against <= 12, pts: res.for, away: m > 0 && !res.home }[o.k || 'won'] * 1;
-    if (o.got >= o.need) { if (w.board) w.board.conf = clamp(w.board.conf + 3, 0, 100); news.push(`Objective met: ${o.text}. The board is pleased.`); hk.obj = null; hk.objMet = (hk.objMet || 0) + 1; }
-    else if (o.n >= o.of) { news.push(`Objective missed: ${o.text}.`); hk.obj = null; }
+    o.got += { won: m > 0, big: m >= 13, tight: res.against <= 12, low: res.against <= 18, pts: res.for, away: m > 0 && !res.home }[o.k || 'won'] * 1;
+    const left = o.of - o.n, dead = o.k !== 'pts' && o.got + left < o.need, bd = d => { if (w.board) w.board.conf = clamp(w.board.conf + d, 0, 100); };
+    if (o.got >= o.need) { bd(CONFIG.board.objective); news.push(`Objective met: ${o.text}. The board is pleased.`); hk.obj = null; hk.objMet = (hk.objMet || 0) + 1; }
+    else if (left <= 0 || dead) { bd(-CONFIG.board.objMiss); news.push(`Objective missed: ${o.text}. The board expected better.`); hk.obj = null; }
   }
   if (!hk.obj) {
     const c = w.clubs[w.userClub].comp, left = CONFIG.season.rounds[c] - compRound(w, c), r = rng(`${w.seed}|obj|${hk.objN || 0}`);
-    const [k, need, of, text] = r.pick(OBJECTIVES.filter(o => o[3] !== hk.objLast));
+    const n = ladderOf(w, w.userClub).length, tier = 2 - Math.min(2, Math.floor((CR.squadRank(w, w.userClub) - 1) / n * 3));
+    const [k, need, of, text] = r.pick(OBJECTIVES.filter(o => o[3] !== hk.objLast && o[4].includes(tier)));
     if (left >= of) { hk.objN = (hk.objN || 0) + 1; hk.objLast = text; hk.obj = { k, need, of, text, n: 0, got: 0 }; }
   }
   return news;
 }
 export function objectiveText(w) {
   const o = hkOf(w).obj;
-  return o ? `${o.text}. ${o.got} of ${o.need} so far, with ${o.of - o.n} game${o.of - o.n === 1 ? '' : 's'} to go.` : '';
+  return o ? `${o.text}. ${o.got} of ${o.need} so far, with ${o.of - o.n} game${o.of - o.n === 1 ? '' : 's'} to go. Worth ${CONFIG.board.objective} board confidence, or minus ${CONFIG.board.objMiss} if you miss it.` : '';
 }
 
 // Legacy goals, shown on the Honours page. Each one reads from the save's own state.
@@ -156,13 +160,14 @@ export function toggleStop(w, k) { const h = hkOf(w), s = simStops(w); h.s = { .
 
 // Chained story: a broken promise makes the press, and three rounds later the player may go public.
 export function queueChain(w, p) { const hk = hkOf(w); (hk.chain || (hk.chain = [])).push({ pid: p.id, at: w.round + 3 }); }
-export function chainWeek(w) {
+// all: the season is over, so nothing carries into the next one.
+export function chainWeek(w, all = false) {
   const hk = hkOf(w); if (!hk.chain?.length) return;
-  const due = hk.chain.filter(c => w.round >= c.at); hk.chain = hk.chain.filter(c => w.round < c.at);
+  const due = hk.chain.filter(c => all || w.round >= c.at); hk.chain = hk.chain.filter(c => !all && w.round < c.at);
   for (const c of due) {
     const p = w.players[c.pid];
     if (!p || p.contract.clubId !== w.userClub) continue;
-    if (w.phase === 'season' || w.phase === 'finals' || w.phase === 'post') CR.headline(w, `${p.name} says his coach broke a promise and wants a clear answer`, 'press');
+    if (w.phase === 'season' || w.phase === 'finals' || w.phase === 'post') CR.headline(w, `${p.name} says ${p.gender === 'F' ? 'her' : 'his'} coach broke a promise and wants a clear answer`, 'press');
     px(w, p).unhappy = true;
   }
 }

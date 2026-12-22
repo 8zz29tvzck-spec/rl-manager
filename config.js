@@ -189,7 +189,9 @@ export const CONFIG = {
   },
 
   // The board. Confidence runs 0-100.
-  board: { start: 62, win: 1.6, loss: -1.8, upset: 1.2, ladderPull: 0.35, debt: -0.8, sackMid: 12, sackEnd: 25, afterRound: 8, review: 6 },
+  board: { start: 62, win: 1.6, loss: -1.8, upset: 1.2, ladderPull: 0.35, debt: -0.8, sackMid: 12, sackEnd: 25, afterRound: 8, review: 6,
+    squadWeight: 0.6, maxEase: 2, again: 6, // target: squad rank against last finish, most places it can ease in a year; extra cost of a second miss in a row
+    objective: 3, objMiss: 2, wear: [1, 0.6, 0.3, 0] }, // short-term target, met or missed; how much a press line counts each time you repeat it
 
   // Scouting. Knowledge of a player runs 0-100; ranges narrow as it rises.
   scouting: {
@@ -236,6 +238,9 @@ export const CONFIG = {
     breakout: { up: 0.035, down: 0.06, size: [0.6, 1.5] }, // yearly chance a player returns much better (27 and under) or worse (29 and over)
     storyChance: 0.3, maxStories: 2, // weekly chance a new storyline starts, and how many can run at once
   },
+
+  // Picking the team: rating points lost per 1% of fitness missing. rival = how AI coaches weigh it, fresh = your "Pick freshest".
+  rotate: { rival: 0.04, fresh: 0.06 },
 
   // Condition
   morale: { base: 12, drift: 0.25 },

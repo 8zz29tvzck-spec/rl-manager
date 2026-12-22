@@ -1,11 +1,11 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222023829';
-import { COACH } from './playbook.js?v=20261222023829';
-import { CONFIG } from './config.js?v=20261222023829';
-import { rng } from './rng.js?v=20261222023829';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222023829';
-import { squadOf, autoPick, available, rating } from './club.js?v=20261222023829';
-import { noteMood } from './pers.js?v=20261222023829';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222035045';
+import { COACH } from './playbook.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222035045';
+import { rng } from './rng.js?v=20261222035045';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222035045';
+import { squadOf, autoPick, available, rating, injText } from './club.js?v=20261222035045';
+import { noteMood } from './pers.js?v=20261222035045';
 
 const M = CONFIG.match;
 
@@ -176,7 +176,7 @@ export function applyMatch(w, m, { trial = false, reserve = false, rep = false }
       const list = CONFIG.injuries.filter(x => s.inj === 'hia' ? x[0] === 'Concussion' : x[0] !== 'Concussion');
       const [name, lo, hi] = r.weighted(list.map(x => [x, x[3]]));
       p.injury = { type: name, weeks: r.int(lo, hi) };
-      if (user) news.push(`${p.name} will miss ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''} with a ${name.toLowerCase()}.`);
+      if (user) news.push(`${p.name} will miss ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''} with ${injText(name)}.`);
     }
     if (s.sentOff) { p.susp = { weeks: r.int(2, 5) }; if (user) news.push(`${p.name} is suspended for ${p.susp.weeks} matches after his send-off.`.replace('his ', p.gender === 'F' ? 'her ' : 'his ')); }
     else if (s.binned && r.chance(M.binSuspend)) { p.susp = { weeks: r.int(1, 2) }; if (user) news.push(`${p.name} takes an early guilty plea: ${p.susp.weeks} match${p.susp.weeks > 1 ? 'es' : ''}.`); }

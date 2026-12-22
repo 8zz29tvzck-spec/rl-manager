@@ -1,10 +1,10 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222023829';
-import { CONFIG } from './config.js?v=20261222023829';
-import * as STAFF from './staff.js?v=20261222023829';
-import { rng } from './rng.js?v=20261222023829';
-import { overall } from './gen.js?v=20261222023829';
-import { pers, noteMood } from './pers.js?v=20261222023829';
+import { past } from './universe.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222035045';
+import * as STAFF from './staff.js?v=20261222035045';
+import { rng } from './rng.js?v=20261222035045';
+import { overall } from './gen.js?v=20261222035045';
+import { pers, noteMood } from './pers.js?v=20261222035045';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -160,10 +160,10 @@ export function weekTick(w) {
     const club = w.clubs[p.contract.clubId]; if (!club) continue;
     if (p.injury) {
       if (club.id === me && p.injury.weeks > 1 && r.chance(hc)) p.injury.weeks--; // medical staff
-      if (--p.injury.weeks <= 0) { if (club.id === w.userClub) news.push(`${p.name} is back in full training after the ${p.injury.type.toLowerCase()}.`); p.injury = null; }
+      if (--p.injury.weeks <= 0) { if (club.id === w.userClub) news.push(`${p.name} is back in full training after ${injText(p.injury.type, 'the')}.`); p.injury = null; }
     } else if (r.chance(CONFIG.trainingInjury * p.attr.injProne / 6 * (club.id === w.userClub ? im * tm : 1))) {
       injure(r, p);
-      if (club.id === w.userClub) news.push(`${p.name} picked up a ${p.injury.type.toLowerCase()} at training. Out for ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''}.`);
+      if (club.id === w.userClub) news.push(`${p.name} picked up ${injText(p.injury.type)} at training. Out for ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''}.`);
     }
     if (p.susp && --p.susp.weeks <= 0) p.susp = null;
     if (!p.injury) p.fitness = Math.min(100, Math.round(p.fitness + CONFIG.fitnessRecover * p.attr.natFit / 12 + (club.id === me ? fb : 0)));
@@ -175,6 +175,12 @@ export function weekTick(w) {
   return news;
 }
 
+// An injury inside a sentence: "an ankle sprain", "a knee injury (MCL)", "concussion".
+export function injText(type, the = '') {
+  const t = { 'Knee (MCL)': 'knee injury (MCL)', Shoulder: 'shoulder injury', 'ACL rupture': 'ACL rupture' }[type] || type.toLowerCase();
+  if (the) return `${the} ${t}`;
+  return t === 'concussion' ? t : `${/^[aeiou]/i.test(t) ? 'an' : 'a'} ${t}`;
+}
 export const available = p => !p.injury && !p.susp;
 export function moraleLabel(m) { return m >= 16 ? 'Superb' : m >= 13 ? 'Good' : m >= 10 ? 'Okay' : m >= 6 ? 'Low' : 'Very low'; }
 
@@ -201,6 +207,7 @@ function reservePool(w, c) {
 // never field fewer than 17: top up with whoever is left (available first)
 const fillPool = (pool, all) => { const have = new Set(pool.map(p => p.id)); const rest = all.filter(p => !have.has(p.id)).sort((a, b) => available(b) - available(a)); return pool.concat(rest.slice(0, Math.max(0, 17 - pool.length))); };
 // The strongest 19 from a pool, slot by slot (spine first). Also used for State of Origin and Test sides.
+// bonus(p) shifts a player's value, for example to rest tired legs.
 export function pickFrom(pool, bonus = () => 0) {
   const used = new Set(), sheet = Array(19).fill(null);
   const take = (i, fn) => { let best = null, bv = -Infinity; for (const p of pool) { if (used.has(p.id)) continue; const v = fn(p) + bonus(p); if (v > bv) { bv = v; best = p; } } if (best) { sheet[i] = best.id; used.add(best.id); } };
@@ -211,13 +218,35 @@ export function pickFrom(pool, bonus = () => 0) {
   take(18, p => Math.max(suit(p, 'PR'), suit(p, 'SR')));
   return sheet;
 }
-export function autoPick(w, clubId) {
+// Tired players are worth less on the day. Rival coaches weigh that up; "Pick freshest" goes further and rests people.
+const tired = k => p => -k * (100 - (p.fitness ?? 95));
+export function autoPick(w, clubId, fresh = false) {
   const c = w.clubs[clubId];
   let pool = c.parent ? reservePool(w, c) : squadOf(w, clubId).filter(available);
   if (pool.length < 17 && !c.parent) pool = fillPool(pool, squadOf(w, clubId));
-  const sheet = pickFrom(pool);
+  const k = fresh ? CONFIG.rotate.fresh : clubId === w.userClub ? 0 : CONFIG.rotate.rival;
+  const sheet = k ? pickFrom(pool, tired(k)) : pickFrom(pool);
   w.clubs[clubId].sheet = sheet;
   return sheet;
+}
+// Replace only the players who can't play, and leave the rest of your side alone.
+// Returns [{ i, out, in }]; with dry set, nothing changes and you get the plan.
+export function patchSheet(w, clubId, dry = false) {
+  const c = w.clubs[clubId], sh = (c.sheet || Array(19).fill(null)).slice(), swaps = [], value = tired(CONFIG.rotate.rival);
+  const fine = id => { const p = w.players[id]; return p && p.contract.clubId === clubId && available(p); };
+  const sq = squadOf(w, clubId).filter(available);
+  for (let i = 0; i < 19; i++) {
+    if (fine(sh[i])) continue;
+    const used = new Set(sh.filter((id, j) => j !== i && (j < 17 || i >= 17) && fine(id)));
+    const free = sq.filter(p => !used.has(p.id)), seniors = free.filter(p => p.contract.grade !== 'junior');
+    const best = (seniors.length ? seniors : free).map(p => [p, suit(p, SLOTS[i]) + value(p)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const j = best ? sh.indexOf(best.id) : -1, out = sh[i];
+    if (j >= 0) sh[j] = null; // moved up from the reserves, which are filled last
+    sh[i] = best?.id || null;
+    if (best) swaps.push({ i, out: w.players[out] ? out : null, in: best.id });
+  }
+  if (!dry) c.sheet = sh;
+  return swaps;
 }
 export function sheetIssues(w, clubId) {
   const sheet = w.clubs[clubId].sheet || [];

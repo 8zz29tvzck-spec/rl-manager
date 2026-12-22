@@ -47,7 +47,13 @@ Opening `index.html` straight from disk will not work, because browsers block ES
 
 ## Saves
 
-The game saves automatically in your browser (localStorage). Use **More > Export save** to copy your career as a text code and **Import save** to load it in another browser, or in the Claude artifact version of the game. The save format is the same in both versions.
+The game saves automatically in your browser, in two places: IndexedDB (plenty of room) and localStorage (small, but written at once as the page closes). The newest copy loads. If both fail, the game says so. Use **More > Back up** to save your career as a file or copy it as text, and **Import save** to load it anywhere, including the Claude artifact version. The save format is the same in both versions.
+
+You can add the game to a phone's Home Screen (`manifest.webmanifest`, `icons/`). On an iPhone that version keeps its own saves, so carry a career across with a backup file.
+
+## The board
+
+Each year's goal comes from your squad ranking, last season's finish and any promise to make the finals. It can ease by at most two places a year, and a second miss in a row costs more. Short-term targets fit the strength of your squad and count both ways. Numbers live in `CONFIG.board`.
 
 ## Deploying
 

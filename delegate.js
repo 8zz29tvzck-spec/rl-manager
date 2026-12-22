@@ -1,14 +1,14 @@
 // Handing decisions to your backroom staff: one at a time, or a whole duty for good.
 // How good the calls are depends on that person's ability. An empty post hands the duty back to you.
 // No DOM here. State lives in w.pl.dg: { on: {duty: 1}, log: [{ t, by, n }], new }.
-import { rng } from './rng.js?v=20261222023829';
-import { ensurePl } from './pers.js?v=20261222023829';
-import { SLOTS, suit, available, squadOf, sheetIssues } from './club.js?v=20261222023829';
-import * as STAFF from './staff.js?v=20261222023829';
-import * as PE from './people.js?v=20261222023829';
-import * as MED from './medical.js?v=20261222023829';
-import * as MEDIA from './media.js?v=20261222023829';
-import * as CR from './career.js?v=20261222023829';
+import { rng } from './rng.js?v=20261222035045';
+import { ensurePl } from './pers.js?v=20261222035045';
+import { SLOTS, suit, available, squadOf, sheetIssues } from './club.js?v=20261222035045';
+import * as STAFF from './staff.js?v=20261222035045';
+import * as PE from './people.js?v=20261222035045';
+import * as MED from './medical.js?v=20261222035045';
+import * as MEDIA from './media.js?v=20261222035045';
+import * as CR from './career.js?v=20261222035045';
 
 // duty: [name, staff role, what it covers, decision kinds]
 export const DUTIES = {
@@ -75,7 +75,8 @@ export function interview(w, id) {
 export function press(w, P, ctx) {
   const by = holder(w, 'media'); if (!by) return null;
   const keys = P.a.map(x => x[0]), low = w.board?.conf < 40, order = ctx.won || !low ? ['praise', 'demand', 'calm', 'blame'] : ['demand', 'blame', 'praise', 'calm'];
-  const k = call(w, by, `pr${w.season}${w.round}${w.fweek || 0}`, order.filter(x => keys.includes(x)));
+  const fresh = order.filter(x => keys.includes(x)).sort((x, y) => (CR.wornBy(w, y) >= 0.6) - (CR.wornBy(w, x) >= 0.6)); // a worn-out line goes last
+  const k = call(w, by, `pr${w.season}${w.round}${w.fweek || 0}`, fresh);
   CR.pressAnswer(w, k, ctx);
   const line = P.a.find(x => x[0] === k)[1];
   CR.headline(w, `${w.clubs[w.userClub].short} coach: “${line}”`, 'press');

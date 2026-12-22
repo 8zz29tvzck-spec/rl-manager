@@ -1,11 +1,11 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261222023829';
-import { buildWorld, addMissingSquads } from './world.js?v=20261222023829';
-import { simRound } from './season.js?v=20261222023829';
-import { resetIds } from './gen.js?v=20261222023829';
-import { ensureSeason, makeFixtures } from './season.js?v=20261222023829';
+import { ATTRS } from './config.js?v=20261222035045';
+import { buildWorld, addMissingSquads } from './world.js?v=20261222035045';
+import { simRound } from './season.js?v=20261222035045';
+import { resetIds } from './gen.js?v=20261222035045';
+import { ensureSeason, makeFixtures } from './season.js?v=20261222035045';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -79,9 +79,48 @@ export function unpack(s) {
 }
 
 // ---------- this browser ----------
-export function saveLocal(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
-export function loadLocal() { try { const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch { return null; } }
-export function clearLocal() { try { localStorage.removeItem(KEY); } catch {} }
+// Two copies: IndexedDB has plenty of room, localStorage is small but writes at once, even as the page closes.
+// Either one is enough. The newest wins on load.
+let idb = null;
+function openDb() {
+  if (!idb) idb = new Promise((yes, no) => {
+    const q = indexedDB.open('rlm', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('saves');
+    q.onsuccess = () => { q.result.onclose = q.result.onversionchange = () => { q.result.close(); idb = null; }; yes(q.result); };
+    q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
+  }).catch(e => { idb = null; throw e; });
+  return idb;
+}
+async function dbDo(mode, fn) {
+  const db = await openDb();
+  return new Promise((yes, no) => { const t = db.transaction('saves', mode), q = fn(t.objectStore('saves')); t.oncomplete = () => yes(q.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('storage timed out')), ms))]);
+let queue = Promise.resolve();
+// Resolves true when at least one copy was written. The localStorage copy is written before this returns.
+export function saveLocal(s) {
+  const txt = JSON.stringify(s); let quick = false;
+  try { localStorage.setItem(KEY, txt); quick = true; } catch {}
+  const job = queue.then(() => within(dbDo('readwrite', o => o.put(txt, KEY)), 8000)).then(() => true, e => { console.warn('database save failed', e); return false; });
+  queue = job;
+  return job.then(ok => ok || quick);
+}
+export async function loadLocal() {
+  const read = t => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
+  let a = null, b = null;
+  try { a = read(localStorage.getItem(KEY)); } catch {}
+  try { b = read(await within(dbDo('readonly', o => o.get(KEY)), 5000)); } catch (e) { console.warn('database load failed', e); }
+  return a && b ? (b.savedAt > a.savedAt ? b : a) : a || b;
+}
+export async function clearLocal() {
+  try { localStorage.removeItem(KEY); } catch {}
+  queue = queue.then(() => within(dbDo('readwrite', o => o.delete(KEY)), 8000)).catch(() => {});
+  return queue;
+}
+// Ask the browser not to clear the career when space runs low. It decides; true means it agreed.
+export async function keepSafe() {
+  try { const s = navigator.storage; if (!s?.persist) return false; return (await s.persisted()) || (await s.persist()); } catch { return false; }
+}
 
 // ---------- Claude account (artifact db, private per person) ----------
 let dbp = null;

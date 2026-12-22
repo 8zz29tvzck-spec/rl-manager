@@ -1,16 +1,16 @@
 // Storylines: branching arcs that run over weeks, cast with the people in your own save. No DOM here.
 // Each career shuffles its own deck, so no two run the same arcs in the same order, and most have endings
 // that depend on your choices, on who is involved, and on luck. Text comes from templates.
-import { CONFIG } from './config.js?v=20261222023829';
-import { rng } from './rng.js?v=20261222023829';
-import { squadOf, rating, available, money } from './club.js?v=20261222023829';
-import { genPlayer } from './gen.js?v=20261222023829';
-import { pers, mood, ensurePl, px } from './pers.js?v=20261222023829';
-import * as CR from './career.js?v=20261222023829';
-import * as STAFF from './staff.js?v=20261222023829';
-import * as UNI from './universe.js?v=20261222023829';
-import { userFixture } from './season.js?v=20261222023829';
-import { SCANDALS } from './scandals.js?v=20261222023829';
+import { CONFIG } from './config.js?v=20261222035045';
+import { rng } from './rng.js?v=20261222035045';
+import { squadOf, rating, available, money } from './club.js?v=20261222035045';
+import { genPlayer } from './gen.js?v=20261222035045';
+import { pers, mood, ensurePl, px } from './pers.js?v=20261222035045';
+import * as CR from './career.js?v=20261222035045';
+import * as STAFF from './staff.js?v=20261222035045';
+import * as UNI from './universe.js?v=20261222035045';
+import { userFixture } from './season.js?v=20261222035045';
+import { SCANDALS } from './scandals.js?v=20261222035045';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
@@ -236,7 +236,7 @@ function run(w, s, news) {
   if (res.ch) {
     const pl = ensurePl(w);
     pl.events.push({ id: ++pl.eid, kind: 'story', sid: s.id, title: res.t, text: res.x, choices: res.ch.map(c => [c[0], c[1]]), def: res.def || 0, made: pl.gp, by: pl.gp + 2 });
-    s.t = res.t; s.wait = 1; news.push(`A decision is waiting: ${res.t}.`); return;
+    s.t = res.t; s.wait = 1; news.push(`A decision is waiting: ${res.t}${/[.?!]$/.test(res.t) ? '' : '.'}`); return;
   }
   settle(w, s, res, news);
 }

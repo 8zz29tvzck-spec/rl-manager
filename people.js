@@ -1,18 +1,18 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222023829';
-import { CONFIG } from './config.js?v=20261222023829';
-import { rng } from './rng.js?v=20261222023829';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222023829';
-import * as CR from './career.js?v=20261222023829';
-import * as HK from './hooks.js?v=20261222023829';
-import * as REP from './rep.js?v=20261222023829';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222023829';
-import * as STAFF from './staff.js?v=20261222023829';
-import { genPlayer } from './gen.js?v=20261222023829';
-import * as DL from './deals.js?v=20261222023829';
-import * as LE from './leaders.js?v=20261222023829';
-import { madAnswer, madAfter } from './scandals.js?v=20261222023829';
+import * as STORY from './stories.js?v=20261222035045';
+import { CONFIG } from './config.js?v=20261222035045';
+import { rng } from './rng.js?v=20261222035045';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222035045';
+import * as CR from './career.js?v=20261222035045';
+import * as HK from './hooks.js?v=20261222035045';
+import * as REP from './rep.js?v=20261222035045';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222035045';
+import * as STAFF from './staff.js?v=20261222035045';
+import { genPlayer } from './gen.js?v=20261222035045';
+import * as DL from './deals.js?v=20261222035045';
+import * as LE from './leaders.js?v=20261222035045';
+import { madAnswer, madAfter } from './scandals.js?v=20261222035045';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -188,8 +188,8 @@ const T = {
     const p = genPlayer(r, { pos: r.pick(Object.keys(CONFIG.positions)), gender: uc.gender, region: uc.region, clubId: 'FA', ca, pa, age, kind: 'regen', season: w.season });
     Object.assign(p, { morale: 12, fitness: 95, injury: null, susp: null }); p.contract = { clubId: 'FA', ends: w.season, grade: 'junior', wage: 0 };
     w.players[p.id] = p;
-    return { pid: p.id, title: 'A highly rated junior', text: `Your youth scout has watched a ${age}-year-old at a local club. The report rates him highly, but one game is not enough to tell how far he will go.`,
-      choices: [['Offer an academy deal', 'He joins your academy on a junior contract.'], ['Pass', 'He signs with another club.']], def: 1 };
+    return { pid: p.id, title: 'A highly rated junior', text: `Your youth scout has watched a ${age}-year-old at a local club. The report rates ${him(p)} highly, but one game is not enough to tell how far ${he(p)} will go.`,
+      choices: [['Offer an academy deal', `${cap1(he(p))} joins your academy on a junior contract.`], ['Pass', `${cap1(he(p))} signs with another club.`]], def: 1 };
   },
   leaders(w, r) { return w.phase === 'season' ? LE.request(w, r) : null; },
   community(w, r) {
@@ -216,7 +216,7 @@ export function eventWeek(w, quiet) {
     const ev = T[k](w, r); if (!ev) continue;
     ev.id = ++pl.eid; ev.kind = k; ev.made = pl.gp; ev.by = pl.gp + 2;
     pl.events.push(ev); pl.cd[k] = pl.gp;
-    news.push(`A decision is waiting: ${ev.title}.`);
+    news.push(`A decision is waiting: ${ev.title}${/[.?!]$/.test(ev.title) ? '' : '.'}`);
     return news;
   }
   return news;
@@ -266,9 +266,11 @@ export function resolve(w, id, idx, auto) {
       if (idx === 0) { p.injury = null; p.fitness = Math.max(40, p.fitness - 12); px(w, p).pain = true; return out(`${p.name} gets the injection and is cleared to play.`); }
       mood(w, p, 0.3, 'Rested'); return out(`${p.name} will sit it out and heal.`);
     case 'find': {
-      const j = w.players[ev.pid]; if (!j) return out('He has already gone.');
+      const j = w.players[ev.pid]; if (!j || j.contract.clubId !== 'FA') return out('That junior has already found a club.');
       if (idx === 0) { j.contract = { clubId: w.userClub, ends: w.season + 3, grade: 'junior', wage: 0 }; return out(`${j.name} signs a junior deal and joins the academy.`); }
-      return out(`You pass on ${j.name}. He signs with another club.`);
+      const to = r.pick(w.comps.find(c => c.id === uc.comp).clubs.filter(id => id !== w.userClub && !w.clubs[id].parent));
+      j.contract = { clubId: to, ends: w.season + 3, grade: 'junior', wage: 0 };
+      return out(`You pass on ${j.name}. ${cap1(he(j))} signs with ${w.clubs[to].name}.`);
     }
     case 'community':
       if (idx === 0) { CR.income(w, 60000); bd(2); pl.lose = true; for (const q of senior(w)) mood(w, q, 0.3, 'Charity day'); return out(`The squad has a great day and the sponsor donates ${money(60000)}. It costs a training session.`); }
