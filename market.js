@@ -1,17 +1,17 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { past } from './universe.js?v=20261222005448';
-import { CONFIG } from './config.js?v=20261222005448';
-import { rng } from './rng.js?v=20261222005448';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222005448';
+import { past } from './universe.js?v=20261222012238';
+import { CONFIG } from './config.js?v=20261222012238';
+import { rng } from './rng.js?v=20261222012238';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261222012238';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
-const signers = (w, g) => Object.values(w.clubs).filter(c => !c.parent && c.gender === g);
+export const signers = (w, g) => Object.values(w.clubs).filter(c => !c.parent && c.gender === g);
 // Players drop at most about one tier (NRL to Super League, Super League to the Championship); veterans may drop further.
-const fitsMove = (w, p, to) => { const from = w.clubs[p.contract.clubId]; return !from || p.age >= 31 || (to.level || 0) >= (from.level || 0) - 2.5; };
+export const fitsMove = (w, p, to) => { const from = w.clubs[p.contract.clubId]; return !from || p.age >= 31 || (to.level || 0) >= (from.level || 0) - 2.5; };
 const fin = p => F[fkOf(p)] || F[p.gender];
-const lastRound = () => Math.max(...Object.keys(CONFIG.season.rounds).map(c => (CONFIG.season.offset[c] || 0) + CONFIG.season.rounds[c]));
+export const lastRound = () => Math.max(...Object.keys(CONFIG.season.rounds).map(c => (CONFIG.season.offset[c] || 0) + CONFIG.season.rounds[c]));
 const first = p => p.name.split(' ')[0];
 const pron = p => (p.gender === 'F' ? 'she' : 'he');
 export const offContract = (w, p) => p.contract.ends <= w.season && w.clubs[p.contract.clubId] && p.contract.grade !== 'junior';
@@ -71,35 +71,12 @@ export function signFree(w, p, wage, years) {
 // Returns { news: [...], media: [...] } (news is about your club).
 export function marketWeek(w) {
   const r = rng(`${w.seed}|market|${w.season}|${w.round}`), news = [], media = [];
-  const user = w.userClub, uc = w.clubs[user];
-  // rival bids for your off-contract players
-  for (const p of squadOf(w, user)) {
-    if (p.offer && w.round >= p.offer.until) {
-      const rival = w.clubs[p.offer.clubId];
-      p.next = { clubId: rival.id, wage: p.offer.wage, years: p.offer.years, grade: 'top30' };
-      news.push(`${p.name} has accepted ${rival.name}'s offer and will leave at the end of the season.`);
-      media.push(`${p.name} confirms ${w.season + 1} move to ${rival.short}`);
-      p.offer = null; continue;
-    }
-    if (p.offer || p.next || !offContract(w, p) || p.contract.grade !== 'top30' || w.phase !== 'season' || w.round >= lastRound()) continue;
-    const ca = rating(p); if (ca < MK.rivalMinCa) continue;
-    if (!r.chance(MK.rivalChance * (1 + 0.4 * past(w, 'dealer')) * (ca - MK.rivalMinCa + 2) / 4)) continue;
-    const cross = r.chance(MK.crossShare);
-    const bidders = signers(w, uc.gender).filter(c => c.id !== user && (cross ? c.comp !== uc.comp && fitsMove(w, p, c) : c.comp === uc.comp))
-      .map(c => [c.id, capNext(w, c.id), asking(p, { w, c }).wage]).filter(([id, c, ask]) => c.room > ask && c.topCount < c.topMax && needs(w, id, p));
-    if (!bidders.length) continue;
-    const [rid, , ask] = r.pick(bidders), bump = MK.rivalBump[0] + r.next() * (MK.rivalBump[1] - MK.rivalBump[0]);
-    const wage = Math.round(Math.max(ask, asking(p).wage) * bump / 5000) * 5000;
-    const until = Math.min(w.round + MK.respondRounds, lastRound());
-    p.offer = { clubId: rid, wage, years: asking(p).years, until };
-    news.push(`${w.clubs[rid].name} have offered ${p.name} ${money(wage)} a season from ${w.season + 1}. Match it within ${until - w.round} round${until - w.round === 1 ? '' : 's'} or ${pron(p)} goes.`);
-    media.push(`${w.clubs[rid].short} make a play for ${uc.short}'s ${p.name}`);
-  }
+  const user = w.userClub, busy = new Set((w.mk?.wars || []).map(x => x.pid)); // players in an open race are settled there (deals.js)
   // other clubs settle their off-contract players
   const caps = capNextAll(w);
   for (const comp of w.comps) {
     if (comp.kind === 'reserve') continue;
-    const pool = comp.clubs.filter(id => id !== user).flatMap(id => squadOf(w, id)).filter(p => offContract(w, p) && !p.next);
+    const pool = comp.clubs.filter(id => id !== user).flatMap(id => squadOf(w, id)).filter(p => offContract(w, p) && !p.next && !busy.has(p.id));
     const n = Math.ceil(pool.length * MK.aiShare);
     for (const p of pool.sort(() => r.next() - 0.5).slice(0, n)) {
       const res = aiDecide(w, r, p, true, caps);
@@ -113,7 +90,7 @@ export function marketWeek(w) {
 }
 
 // An AI club decides on its off-contract player. inSeason: deals start next season.
-function aiDecide(w, r, p, inSeason, caps) {
+export function aiDecide(w, r, p, inSeason, caps) {
   const next = id => (caps ? caps[id] : capNext(w, id));
   const club = w.clubs[p.contract.clubId], sq = squadOf(w, club.id);
   const ranked = sq.filter(x => x.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a));
@@ -143,7 +120,7 @@ function aiDecide(w, r, p, inSeason, caps) {
   return { moved: true };
 }
 // Would this player get into their best 24?
-function needs(w, clubId, p) {
+export function needs(w, clubId, p) {
   const sq = squadOf(w, clubId).filter(x => x.contract.grade !== 'junior' && !(x.next && x.next.clubId !== clubId)).map(rating).sort((a, b) => b - a);
   return rating(p) > (sq[23] ?? 0);
 }

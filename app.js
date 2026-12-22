@@ -1,31 +1,33 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261222005448';
-import { buildWorld } from './world.js?v=20261222005448';
-import { resetIds } from './gen.js?v=20261222005448';
-import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222005448';
-import * as UNI from './universe.js?v=20261222005448';
-import * as VO from './voices.js?v=20261222005448';
-import * as STORY from './stories.js?v=20261222005448';
-import * as SU from './storyui.js?v=20261222005448';
-import * as SV from './save.js?v=20261222005448';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222005448';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222005448';
-import * as LOOP from './loop.js?v=20261222005448';
-import * as MK from './market.js?v=20261222005448';
-import * as CR from './career.js?v=20261222005448';
-import * as MU from './matchui.js?v=20261222005448';
-import * as HK from './hooks.js?v=20261222005448';
-import * as SC from './scout.js?v=20261222005448';
-import * as REP from './rep.js?v=20261222005448';
-import * as PLAN from './plan.js?v=20261222005448';
-import * as LU from './lifeui.js?v=20261222005448';
-import * as PLE from './people.js?v=20261222005448';
-import * as MED from './medical.js?v=20261222005448';
-import * as JOBS from './jobs.js?v=20261222005448';
-import * as STAFF from './staff.js?v=20261222005448';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261222005448';
-import * as MEDIA from './media.js?v=20261222005448';
-import { px as PX, noteMood, pers } from './pers.js?v=20261222005448';
+import { CONFIG, LABEL } from './config.js?v=20261222012238';
+import { buildWorld } from './world.js?v=20261222012238';
+import { resetIds } from './gen.js?v=20261222012238';
+import { rating, squadOf, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, sheetIssues, marketWage } from './club.js?v=20261222012238';
+import * as UNI from './universe.js?v=20261222012238';
+import * as VO from './voices.js?v=20261222012238';
+import * as STORY from './stories.js?v=20261222012238';
+import * as SU from './storyui.js?v=20261222012238';
+import * as DL from './deals.js?v=20261222012238';
+import * as DU from './dealui.js?v=20261222012238';
+import * as SV from './save.js?v=20261222012238';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261222012238';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261222012238';
+import * as LOOP from './loop.js?v=20261222012238';
+import * as MK from './market.js?v=20261222012238';
+import * as CR from './career.js?v=20261222012238';
+import * as MU from './matchui.js?v=20261222012238';
+import * as HK from './hooks.js?v=20261222012238';
+import * as SC from './scout.js?v=20261222012238';
+import * as REP from './rep.js?v=20261222012238';
+import * as PLAN from './plan.js?v=20261222012238';
+import * as LU from './lifeui.js?v=20261222012238';
+import * as PLE from './people.js?v=20261222012238';
+import * as MED from './medical.js?v=20261222012238';
+import * as JOBS from './jobs.js?v=20261222012238';
+import * as STAFF from './staff.js?v=20261222012238';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261222012238';
+import * as MEDIA from './media.js?v=20261222012238';
+import { px as PX, noteMood, pers } from './pers.js?v=20261222012238';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,7 +38,7 @@ let W = null;
 // Every new career is a fresh roll of the dice: its own seed, so its own draw, potential, coaches and stories.
 const freshSeed = () => 'rlm-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
 const newWorld = () => buildWorld(freshSeed(), { mode: S.mode || 'open' });
-let S = { squadView: 'players', scView: 'scouts', scScope: '', scPos: '', q: '', mview: 'feed', fxView: 'mine', tab: 'home', comp: 'NRL', filter: 'all', sort: { k: 'rt', d: -1 }, teamView: 'sheet', more: null, browseComp: 'NRL', browseClub: null };
+let S = { squadView: 'players', scView: 'market', scScope: '', scPos: '', q: '', mview: 'feed', fxView: 'mine', tab: 'home', comp: 'NRL', filter: 'all', sort: { k: 'rt', d: -1 }, teamView: 'sheet', more: null, browseComp: 'NRL', browseClub: null };
 let O = null; // overlay: {kind, ...}
 let LM = null, liveT = 0; // the live match and its timer
 let toastT = 0, saveState = { where: '', at: 0 };
@@ -142,7 +144,9 @@ function attention() {
   return [
     ...PLE.pending(W).map(e => ({ cat: 'Decision', t: e.title, a: `data-event="${e.id}"` })),
     ...MEDIA.pending(W).map(m => ({ cat: 'Media', t: m.title, a: `data-iv="${m.id}"` })),
-    ...bids.map(p => [`${W.clubs[p.offer.clubId].short} want ${p.name}. Match ${money(p.offer.wage)} by round ${p.offer.until - CONFIG.season.offset[c.comp]}.`, null, p.id, null, 'Transfer bid']),
+    ...DL.ensure(W).tr.map(o => ({ cat: 'Trade offer', t: `${W.clubs[o.from].short} want ${W.players[o.pid].name}. ${DU.offerLine(W, o).replace(/&#39;/g, "'")}.`, a: `data-tradein="${o.id}"` })),
+    ...bids.map(p => { const x = DL.warOf(W, p.id); return { cat: 'Bidding', t: x ? `${p.name}: ${DL.whereYouStand(W, x)[0] === 'lead' ? 'you are in front' : `${W.clubs[p.offer.clubId].short} offer ${money(p.offer.wage)}`}. ${x.n} week${x.n === 1 ? '' : 's'} left.` : `${W.clubs[p.offer.clubId].short} want ${p.name}.`, a: `data-race="${p.id}"` }; }),
+    W.phase === 'post' && DL.lastChance(W).length ? [`${DL.lastChance(W).slice(0, 2).map(p => p.name).join(' and ')} can talk to rivals from ${DL.openDay(W)}. Extend now if you want to keep them.`, null, null, null, 'Contracts', 'data-tab="scout"'] : null,
     ...issues.slice(0, 3).map(t => [t, 'team', null, null, 'Team sheet']),
     cap.room < 0 ? [`You're ${money(-cap.room)} over the salary cap.`, 'club', null, null, 'Salary cap'] : null,
     nxt.room < 0 ? [`Next season you're ${money(-nxt.room)} over the cap.`, 'club', null, null, 'Salary cap'] : null,
@@ -237,7 +241,7 @@ function homeCta() {
     return `<button class="btn" data-act="bye">Play out finals week ${W.fweek}</button>`;
   }
   if (W.phase === 'pre') return W.week >= CONFIG.season.preWeeks ? `<button class="btn" data-act="startseason">Start the season</button>` : `<button class="btn" data-act="week">Continue to week ${W.week + 1}</button>`;
-  return `<button class="btn" data-act="newseason">Go to the ${W.season + 1} pre-season</button>`;
+  return `<button class="btn" data-act="newseason">Go to ${DL.openDay(W)}</button>`;
 }
 function lastResult(r) {
   const H = W.clubs[r.home], A = W.clubs[r.away], mine = r.home === W.userClub ? [r.hs, r.as] : [r.as, r.hs];
@@ -284,7 +288,8 @@ const C_KPA = ['Pot', p => SC.midR(SC.view(W, p).pa), 1, p => rngCell(SC.view(W,
 const C_KN = ['Known', p => SC.knowOf(W, p), 1, p => `${SC.knowOf(W, p)}%`];
 function viewScout() {
   SC.ensureScouting(W);
-  const head = `<header class="pagehead"><h1>Scouting</h1>${seg4('scView', [['scouts', 'Scouts'], ['search', 'Search'], ['lists', 'Lists'], ['trials', 'Trials']], S.scView)}</header>`;
+  const head = `<header class="pagehead"><h1>Transfers</h1>${seg4('scView', [['market', 'Market'], ['search', 'Search'], ['lists', 'Lists'], ['scouts', 'Scouts'], ['trials', 'Trials']], S.scView).replace('seg4', 'seg4 five')}</header>`;
+  if (S.scView === 'market') return head + DU.marketPage(W, badge);
   if (S.scView === 'search') return head + viewSearch();
   if (S.scView === 'lists') return head + viewLists();
   if (S.scView === 'trials') return head + viewTrials();
@@ -320,7 +325,7 @@ function viewSearch() {
 }
 function viewLists() {
   const mk = (ids, empty) => { const ps = ids.map(id => W.players[id]).filter(Boolean); return ps.length ? table(ps, { name: C_NAME, kn: C_KN, rt: C_KRT, pa: C_KPA }, { club: true }) : `<p class="empty">${empty}</p>`; };
-  return `<section class="card"><h2>Shortlist</h2><p class="sub">Players you'd like to sign. Transfers open in the season-loop stage; until then, your scouts keep an eye on them.</p>${mk(W.short, 'Empty. Add players from their card.')}</section>
+  return `<section class="card"><h2>Shortlist</h2><p class="sub">Players you'd like to sign. Your scouts keep an eye on them, and you hear about it when their future changes.</p>${mk(W.short, 'Empty. Add players from their card.')}</section>
   <section class="card"><h2>Watch list</h2><p class="sub">Your head scout checks in on these players every week.</p>${mk(W.watch, 'Empty. Watch players from their card.')}</section>`;
 }
 function viewTrials() {
@@ -361,9 +366,12 @@ function viewTactics() {
   const t = c.tac, named = (c.sheet || []).slice(0, 17).filter(Boolean);
   const role = (k, label) => { const p = W.players[t[k]]; return `<li><button data-role="${k}"><span class="grow"><span class="sub">${label}</span><b>${p && named.includes(p.id) ? esc(p.name) : 'Picked on the day'}</b></span><span aria-hidden="true">›</span></button></li>`; };
   const instr = Object.entries(t.instr || {}).filter(([id, v]) => v && W.players[id]?.contract.clubId === c.id);
-  return `<p class="sub">These apply to every match until you change them. You can also change them during a match.</p>
-  <section class="card">${MU.tacControls(t)}</section>
-  ${LU.famCard(W)}
+  const opp = nextOpp();
+  const top = LU.planBar(W) + seg('tacView', [['style', 'Style'], ['plays', 'Set plays'], ['late', 'Match-ups'], ['review', 'Review']], S.tacView || 'style');
+  if (S.tacView === 'plays') return top + LU.playbookCard(W, opp);
+  if (S.tacView === 'late') return top + LU.lateCard(W, opp, t);
+  if (S.tacView === 'review') return top + (LU.reviewCard(W) || '<p class="empty">After your next match, this shows which plays and edges worked, and where they hurt you.</p>') + LU.famCard(W);
+  return `${top}<section class="card">${MU.tacControls(t)}</section>
   <section class="card"><h2>Leaders and kickers</h2><ul class="todo roles">${role('captain', 'Captain')}${role('goalKicker', 'Goal kicker')}${role('kicker', 'Kicks in general play')}</ul></section>
   <section class="card"><h2>Player instructions</h2>${instr.length ? `<ul class="todo">${instr.map(([id, v]) => `<li><button data-player="${id}">${esc(W.players[id].name)}: ${v === 'offload' ? 'offload freely' : 'hold the ball'}<span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : '<p class="empty">None set. Open a player in your 17 to tell them to offload freely or to hold the ball.</p>'}</section>`;
 }
@@ -418,8 +426,8 @@ function viewClub() {
   <section class="card"><h2>Next season</h2><dl class="kv3"><div><dt>Committed</dt><dd>${money(nxt.spend)}</dd></div><div><dt>Room</dt><dd class="${nxt.room < 0 ? 'bad' : ''}">${money(nxt.room)}</dd></div><div><dt>Top list</dt><dd>${nxt.topCount}/${nxt.topMax}</dd></div></dl>
    <p class="sub">Deals that run past ${W.season}, re-signings and players who've agreed to join you.</p>
    ${incoming.length ? `<ul class="todo">${incoming.map(p => `<li><button data-player="${p.id}">${esc(p.name)} joins from ${esc(W.clubs[p.contract.clubId].short)} · ${money(p.next.wage)}<span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : ''}
-   <p class="sub">${MK.windowOpen(W) ? 'Free agents can be signed now.' : W.phase === 'finals' ? 'Free-agent signings reopen after the grand final.' : 'The mid-season signing deadline has passed. Free agents can be signed again after the grand final.'} Players off contract at other clubs can agree to join you next season at any time.</p></section>
-  ${exp.length ? `<section class="card"><h2>Ending this season</h2><p class="sub">Re-sign them, or they leave when the season ends. Other clubs can make offers from now on.</p><ul class="todo">${exp.map(p => `<li><button data-player="${p.id}"><span class="grow">${esc(p.name)}<span class="sub">${st(p)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>` : ''}
+   <p class="sub">${MK.windowOpen(W) ? 'Free agents can be signed now.' : W.phase === 'finals' ? 'Free-agent signings reopen after the grand final.' : 'The mid-season signing deadline has passed. Free agents can be signed again after the grand final.'} Bidding, swaps and early releases are under Transfers.</p></section>
+  ${exp.length ? `<section class="card"><h2>Ending this season</h2><p class="sub">Re-sign them, or they leave when the season ends. Other clubs can make offers now.</p><ul class="todo">${exp.map(p => `<li><button data-player="${p.id}"><span class="grow">${esc(p.name)}<span class="sub">${st(p)}</span></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>` : ''}
   <h2 class="h2pad">All contracts</h2>${table(list, cols)}`;
 }
 
@@ -473,7 +481,7 @@ function simTargets() {
   if (W.phase === 'pre') T.push(['season', 'Your first game', 'Plays out the rest of pre-season and any weeks before your round 1.']);
   if (W.phase === 'pre' || W.phase === 'season') {
     const n = REP.nextOrigin(W, g); if (n && n.round > W.round) T.push(['origin', `${g === 'F' ? "Women's " : ''}Origin game ${n.i + 1}`, `Stops the week of ${n.when} at ${n.venue}, so you can manage your Origin players.`]);
-    const dl = MK.deadline(W); if (W.round < dl) T.push(['deadline', 'The transfer deadline', 'Stops in the last week you can sign players mid-season.']);
+    const dl = MK.deadline(W); if (W.round < dl) T.push(['deadline', 'The transfer deadline', `Stops in the last week players can change clubs before ${DL.deadlineDay(W)}.`]);
     T.push(['finals', 'The end of the regular season', 'Stops before finals week 1.']);
   }
   T.push(['post', 'The end of the season', 'Plays through the finals.']);
@@ -508,7 +516,7 @@ function simAhead(k) {
     : k === 'post' ? W.phase === 'post'
     : k[0] === 'g' ? W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && W.round >= +k.slice(1))
     : W.phase === 'finals' || W.phase === 'post' || (W.phase === 'season' && compRound(W, comp) >= rN);
-  const bids = new Set(squadOf(W, c0).filter(p => p.offer).map(p => p.id)), out = []; let why = '', weeks = 0;
+  const bids = new Set(squadOf(W, c0).filter(p => p.offer).map(p => p.id)), out = [], trs = new Set(DL.ensure(W).tr.map(o => o.id)); let why = '', weeks = 0;
   const hurt = new Set(squadOf(W, c0).filter(p => p.injury).map(p => p.id));
   let weekNews = [];
   for (let i = 0; i < 120; i++) {
@@ -542,7 +550,8 @@ function simAhead(k) {
     const nf = W.phase === 'season' ? userFixture(W) : null;
     if (stops.derby && nf && HK.fixtureTag(W, nf)?.tag === 'Derby') { why = 'A derby is next.'; break; }
     if (PLE.pending(W).length) { why = 'A decision is waiting for you on Home.'; break; }
-    const bid = squadOf(W, c0).find(p => p.offer && !bids.has(p.id)); if (bid) { why = `${W.clubs[bid.offer.clubId].name} have made an offer for ${bid.name}.`; break; }
+    const bid = squadOf(W, c0).find(p => p.offer && !bids.has(p.id)); if (bid) { why = `${W.clubs[bid.offer.clubId].name} are bidding for ${bid.name}.`; break; }
+    const tro = W.mk.tr.find(o => !trs.has(o.id)); if (tro) { why = `${W.clubs[tro.from].name} have a trade offer for you.`; break; }
   }
   persist();
   O = W.sacked ? { kind: 'sacked' } : { kind: 'simres', out, why, weeks };
@@ -758,9 +767,9 @@ function playerSheet(p) {
   ${scoutBox}
   ${mine && p.contract.grade === 'junior' ? `<section class="card"><h2>Academy</h2><p>Juniors sit outside the cap. Moving them up gives them a ${(CONFIG.squad[club().fk || club().gender] || {}).dev ? 'development' : 'top squad'} contract.</p><div class="actions"><button class="btn" data-promote="${p.id}">Move up</button></div></section>` : ''}
   ${!mine || p.contract.grade === 'junior' ? '' : `<section class="card"><h2>Contract</h2><dl class="kv"><div><dt>Wage</dt><dd>${money(p.contract.wage || 0)} a season</dd></div><div><dt>Ends</dt><dd>${p.contract.ends}</dd></div><div><dt>List</dt><dd>${({ top30: 'Top 30', dev: 'Development', cup: 'Reserve grade', junior: 'Junior' })[p.contract.grade] || ''}</dd></div><div><dt>Market value</dt><dd>${money(marketWage(p))}</dd></div></dl>
-  ${p.offer ? `<div class="alert" role="status">${esc(W.clubs[p.offer.clubId].name)} have offered ${money(p.offer.wage)} a season from ${W.season + 1}. Match it by round ${p.offer.until - CONFIG.season.offset[club().comp]} or ${p.gender === 'F' ? 'she' : 'he'} leaves.</div>` : ''}
+  ${p.offer ? `<div class="alert" role="status">${esc(W.clubs[p.offer.clubId].name)} have offered ${money(p.offer.wage)} a season from ${W.season + 1}. See the race for where you stand.</div>` : ''}
   ${p.next ? `<p class="${p.next.clubId === p.contract.clubId ? 'good' : 'bad'}">${p.next.clubId === p.contract.clubId ? `New deal agreed: ${money(p.next.wage)} a season until ${W.season + p.next.years}.` : `Leaving for ${esc(W.clubs[p.next.clubId].name)} when the season ends.`}</p>` : ''}
-  <div class="actions">${p.next ? '' : `<button class="btn" data-offer="${p.id}">${p.offer ? 'Match the offer' : p.contract.ends <= W.season ? 'Offer a new deal' : 'Extend contract'}</button>`}${!p.next && p.contract.ends <= W.season && !toldGo(p) ? `<button class="btn alt" data-letgo="${p.id}">Won't re-sign</button>` : ''}<button class="btn alt danger-text" data-release="${p.id}">Release</button></div>${toldGo(p) && !p.next ? `<p class="sub">Told ${p.gender === 'F' ? 'she' : 'he'} won't be re-signed (${esc(LETGO[PX(W, p).noreWhy]?.[0].toLowerCase() || 'no reason given')}). ${p.gender === 'F' ? 'She' : 'He'} leaves at the end of the season.</p>` : ''}</section>`}
+  ${(p.tags || []).includes('OVS') ? `<p class="sub">Has already agreed to a move overseas, and leaves when this deal ends in ${p.contract.ends}.</p>` : ''}<div class="actions">${p.next || (p.tags || []).includes('OVS') ? '' : `${DL.canRace(W, p) ? `<button class="btn" data-race="${p.id}">${p.offer ? 'Open the race' : 'Offer a new deal'}</button>` : `<button class="btn" data-offer="${p.id}">Extend contract</button>`}`}${DL.tradeable(W, p) && !(p.next && p.next.clubId === W.userClub) ? `<button class="btn alt" data-tradeout="${p.id}">Swap or release to a club</button><button class="btn alt" data-block="${p.id}" aria-pressed="${DL.listed(W, p)}">${DL.listed(W, p) ? 'Off the trade list' : 'Put on trade list'}</button>` : ''}${!p.next && p.contract.ends <= W.season && !toldGo(p) ? `<button class="btn alt" data-letgo="${p.id}">Won't re-sign</button>` : ''}<button class="btn alt danger-text" data-release="${p.id}">Release</button></div>${toldGo(p) && !p.next ? `<p class="sub">Told ${p.gender === 'F' ? 'she' : 'he'} won't be re-signed (${esc(LETGO[PX(W, p).noreWhy]?.[0].toLowerCase() || 'no reason given')}). ${p.gender === 'F' ? 'She' : 'He'} leaves at the end of the season.</p>` : ''}</section>`}
   ${mine && (club().sheet || []).slice(0, 17).includes(p.id) ? `<section class="card"><h2>Match instruction</h2>${seg3('instr', [['offload', 'Offload'], ['', 'Normal'], ['safe', 'Hold it']], (club().tac?.instr || {})[p.id] || '')}<p class="sub">Offloading creates line breaks but leads to more errors.</p></section>` : ''}
   ${p.ss && p.ss.y === W.season && p.ss.g ? `<section class="card"><h2>${W.season} season</h2><dl class="kv3"><div><dt>Games</dt><dd>${p.ss.g}</dd></div><div><dt>Tries</dt><dd>${p.ss.t}</dd></div><div><dt>Points</dt><dd>${p.ss.pts}</dd></div><div><dt>Tackles</dt><dd>${p.ss.tk}</dd></div><div><dt>Run metres</dt><dd>${p.ss.m}</dd></div><div><dt>Avg rating</dt><dd>${(p.ss.rs / p.ss.g).toFixed(1)}</dd></div></dl></section>` : ''}
   ${mids ? radar(mids) : ''}${!mine && v.attr ? '<p class="sub">Ranges are your scouts\' estimates.</p>' : ''}<div class="attrs">${groups}</div>
@@ -774,9 +783,11 @@ function transferBox(p, fa) {
       <div class="actions">${open ? `<button class="btn" data-signfa="${p.id}">Offer a contract</button>` : ''}${W.phase === 'pre' && !W.trialled.includes(p.id) ? `<button class="btn alt" data-trial="${p.id}">${W.trials.includes(p.id) ? 'Withdraw trial invitation' : 'Invite to trial'}</button>` : ''}</div></section>`;
   }
   const from = W.clubs[p.contract.clubId];
+  const ag = DL.agentOf(W, p), now = DL.canNow(W), agl = `<p class="sub">Agent: ${esc(ag.n)}, ${esc(DL.kindOf(ag)[0].toLowerCase())}. ${esc(DL.relWord(ag))}.</p>`, swap = t => (DL.tradeable(W, p) ? `<button class="btn alt" data-tradefor="${p.id}">${t}</button>` : '');
+  if (p.next?.clubId === W.userClub) return `<section class="card"><h2>Transfer</h2><p>Joins you in ${W.season + 1}.${now ? ` ${esc(from.short)} might let ${p.gender === 'F' ? 'her' : 'him'} come early for the right price.` : ''}</p>${now ? `<div class="actions">${swap('Ask for an early release')}</div>` : ''}</section>`;
   if (p.next) return `<section class="card"><h2>Transfer</h2><p>${p.next.clubId === p.contract.clubId ? `Re-signed with ${esc(from.short)} until ${W.season + p.next.years}.` : `Has agreed to join ${esc(W.clubs[p.next.clubId].name)} in ${W.season + 1}.`}</p></section>`;
-  if (MK.canApproach(W, p)) return `<section class="card"><h2>Transfer</h2><p>Off contract at the end of ${W.season}, so ${p.gender === 'F' ? 'she' : 'he'} can agree terms with you for ${W.season + 1}. Leaving ${esc(from.short)} would cost about ${money(MK.rivalAsk(W, p).wage)} a season.</p><div class="actions"><button class="btn" data-approach="${p.id}">Approach for ${W.season + 1}</button></div></section>`;
-  return `<section class="card"><h2>Transfer</h2><p>Under contract with ${esc(from.short)} until ${p.contract.ends}. You can approach ${p.gender === 'F' ? 'her' : 'him'} in ${p.contract.ends}, the last year of the deal.</p></section>`;
+  if (DL.canRace(W, p)) { const x = DL.warOf(W, p.id), n = x ? Object.keys(x.b).length : 0; return `<section class="card"><h2>Transfer</h2><p>In the last year of ${p.gender === 'F' ? 'her' : 'his'} deal, so ${p.gender === 'F' ? 'she' : 'he'} can agree terms with you for ${W.season + 1}. ${x ? `<b>${n} club${n === 1 ? ' is' : 's are'} already bidding.</b>` : `About ${money(DL.askFor(W, p).wage)} a season.`}</p>${agl}<div class="actions"><button class="btn" data-race="${p.id}">${x ? 'Open the race' : `Make an offer for ${W.season + 1}`}</button>${now ? swap('Try to get a release now') : ''}</div></section>`; }
+  return `<section class="card"><h2>Transfer</h2><p>Under contract with ${esc(from.short)} until ${p.contract.ends}. Other clubs can talk to ${p.gender === 'F' ? 'her' : 'him'} from ${DL.openDay(W)} ${p.contract.ends - 1}. Before that you need ${esc(from.short)} to agree to a release.</p>${agl}<div class="actions">${swap('Swap or early release')}</div></section>`;
 }
 function offerSheet(p) {
   const mode = O.mode || 'renew', renew = mode === 'renew' && p.contract.ends <= W.season;
@@ -900,6 +911,12 @@ function overlay() {
   if (O.kind === 'simto') return wrapSheet(simSheet());
   if (O.kind === 'you') return wrapSheet(SU.youSheet(W, O));
   if (O.kind === 'deal') return wrapSheet(SU.dealSheet(W, O)).replace('<div class="bar"><button data-close="1">‹ Back</button></div>', O.first ? '' : '<div class="bar"><button data-close="1">‹ Back</button></div>');
+  if (O.kind === 'race') return wrapSheet(DU.raceSheet(W, O, badge));
+  if (O.kind === 'trade') return wrapSheet(DU.tradeSheet(W, O, badge));
+  if (O.kind === 'tradein') return wrapSheet(DU.tradeInSheet(W, O, badge));
+  if (O.kind === 'tradeclub') return wrapSheet(DU.clubPick(W, O, badge));
+  if (O.kind === 'market') return wrapSheet(DU.openSheet(W, O, badge));
+  if (O.kind === 'agents') return wrapSheet(DU.agentsSheet(W));
   if (O.kind === 'iv') return wrapSheet(ivSheet());
   if (O.kind === 'letgo') return wrapSheet(letgoSheet(W.players[O.id]));
   if (O.kind === 'simres') return wrapSheet(simResSheet());
@@ -923,8 +940,8 @@ function matchMain() {
   const us = usSide();
   const banner = LM.done ? ftBanner() : LM.phase === 'ht' ? `<section class="card ht"><h2>Half-time</h2><p>${esc(LM.t[0].name)} ${LM.t[0].score}, ${esc(LM.t[1].name)} ${LM.t[1].score}. Check the stats, make changes, then start the second half.</p><div class="actions"><button class="btn" data-act="secondhalf">Start the second half</button></div></section>` : '';
   const talk = !LM.done && LM.phase === 'ht' ? LU.talkCard(LM, us) : '';
-  const body = S.mview === 'stats' ? MU.stats(LM) : S.mview === 'ratings' ? `${seg('rside', [['0', LM.t[0].name], ['1', LM.t[1].name]], String(S.rside ?? us))}${MU.ratings(LM, +(S.rside ?? us))}`
-    : S.mview === 'changes' ? (LM.done ? '<p class="empty">The match is over.</p>' : MU.changes(LM, us, O.subOff)) : MU.feed(LM, MU.SPEED_LEVEL[O.speed], W);
+  const body = S.mview === 'stats' ? MU.stats(LM) + (LM.done ? LU.reviewCard(W, LM) : '') : S.mview === 'ratings' ? `${seg('rside', [['0', LM.t[0].name], ['1', LM.t[1].name]], String(S.rside ?? us))}${MU.ratings(LM, +(S.rside ?? us))}`
+    : S.mview === 'changes' ? (LM.done ? '<p class="empty">The match is over.</p>' : MU.changes(LM, us, O.subOff) + LU.lateCard(W, null, LM.t[us].tac, 'ltac')) : MU.feed(LM, MU.SPEED_LEVEL[O.speed], W);
   return talk + banner + body;
 }
 function ftBanner() {
@@ -1011,7 +1028,7 @@ function doWeek(res) {
 }
 
 // ---------- render ----------
-const TABS = [['home', 'Home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['inbox', 'Inbox', '<path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>'], ['squad', 'Squad', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/>'], ['team', 'Match', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'], ['scout', 'Scouting', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>'], ['more', 'More', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
+const TABS = [['home', 'Home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['inbox', 'Inbox', '<path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>'], ['squad', 'Squad', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/>'], ['team', 'Match', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'], ['scout', 'Transfers', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>'], ['more', 'More', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
 let lastTrigger = null;
 const IN_CLAUDE = !!window.claude?.use;
 function inboxBadge() { const n = urgent(), u = unread(); return n ? `<span class="nbadge" aria-label="${n} need you">${n > 9 ? '9+' : n}</span>` : u ? '<span class="nbadge dot" aria-label="New news"></span>' : ''; }
@@ -1026,7 +1043,7 @@ function render() {
   $('#tabs').innerHTML = started ? TABS.map(([k, l, ic], i) => `<button data-tab="${k}" title="${l} (${i + 1})" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}${k === 'inbox' ? inboxBadge() : ''}</button>`).join('') : '';
   $('#view').dataset.tab = started ? S.tab : 'start';
   $('#view').innerHTML = !started ? viewStart() : S.tab === 'home' ? viewHome() : S.tab === 'inbox' ? viewInbox() : S.tab === 'squad' ? viewSquad() : S.tab === 'team' ? viewTeam() : S.tab === 'scout' ? viewScout() : viewMore();
-  const ov = $('#overlay'), wasOpen = ov.dataset.k || '', nowKey = O ? O.kind + (O.id || O.i || '') : '';
+  const ov = $('#overlay'), wasOpen = ov.dataset.k || '', nowKey = O ? O.kind + (O.id || O.i || '') + (O.pick || '') : '';
   if (O?.kind === 'match' && wasOpen === 'match' && LM) updateMatch(true); else {
     const top = nowKey && nowKey === wasOpen ? ov.firstElementChild?.scrollTop : 0;
     ov.innerHTML = overlay(); if (top) ov.firstElementChild.scrollTop = top;
@@ -1056,13 +1073,13 @@ function persist(now) {
 const flushSave = () => { if (!saveT || !W?.userClub) return; clearTimeout(saveT); saveT = 0; const s = SV.pack(W); if (SV.saveLocal(s)) saveState = { where: 'local', at: Date.now() }; SV.saveCloud(s); };
 addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
-function loadSave(s) { const { w, maxId } = SV.unpack(s); W = w; resetIds(maxId); CR.ensureCareer(W); UNI.ensureUniverse(W); O = W.sacked ? { kind: 'sacked' } : null; }
+function loadSave(s) { const { w, maxId } = SV.unpack(s); W = w; resetIds(maxId); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W); O = W.sacked ? { kind: 'sacked' } : null; }
 const news = text => { const pl = PLE.ensure(W); pl.newsN = (pl.newsN || 0) + 1; W.inbox = W.inbox || []; W.inbox.unshift({ when: weekLabel(), text }); W.inbox.length = Math.min(W.inbox.length, 30); };
 function takeJob(id, applied) {
   const old = club(), nc = W.clubs[id], fired = !!W.sacked;
   STORY.reset(W); if (W.uni) W.uni.deal = null;
   W.userClub = nc.id; W.sacked = null; W.board = null; W.fin = null; CR.ensureCareer(W); W.short = []; W.watch = [];
-  JOBS.moved(W);
+  JOBS.moved(W); DL.changedClub(W);
   { const m = UNI.changedClub(W, old.id); m.news.forEach(news); m.media.forEach(h => CR.headline(W, h)); W.uni.brief = null; W.uni.star = null; UNI.note(W, 'job', fired ? `Sacked by ${old.name}. ${nc.name} gave you another chance.` : `Left ${old.name} for ${nc.name}.`); }
   autoPick(W, nc.id); news(`You've been appointed head coach of ${nc.name}, after leaving ${old.name}.`); CR.headline(W, applied ? `${nc.short} poach ${old.short} coach` : `${nc.short} appoint former ${old.short} coach`);
   setCurrency(nc.fk || nc.gender);
@@ -1075,7 +1092,7 @@ function beginCareer() {
   if (W.userClub) { UNI.ensureUniverse(W).you = you; O = null; toast('Noted.'); persist(); render(); return; } // a career from before backgrounds existed
   W.userClub = O.club; SC.ensureScouting(W); CR.ensureCareer(W); STAFF.ensure(W);
   setCurrency(club().fk || club().gender); // amounts in the brief and the promises are written as text
-  const lines = VO.begin(W, you); S.tab = 'home';
+  const lines = VO.begin(W, you), op = DL.openMarket(W, true); lines.push(...op.news); op.media.forEach(h => CR.headline(W, h, 'transfer')); S.tab = 'home';
   news(`You've been appointed head coach of ${club().name}.`); lines.forEach(news);
   O = { kind: 'deal', first: true, opts: VO.dealOptions(W) }; scrollTo(0, 0); persist(); render();
 }
@@ -1088,6 +1105,15 @@ function act(name) {
   if (name === 'you') { O = { kind: 'you', name: savedName(), past: 'bush' }; render(); return; }
   if (name === 'deal') { O = { kind: 'deal', opts: VO.dealOptions(W) }; render(); return; }
   if (name === 'begincareer') return beginCareer();
+  if (name === 'offlist') { O = { kind: 'market' }; render(); return; }
+  if (name === 'agents') { O = { kind: 'agents' }; render(); return; }
+  if (name === 'tradeclub') { O = { kind: 'tradeclub' }; render(); return; }
+  if (name === 'bid') { const r = DL.bid(W, W.players[O.id], O.wage, O.years, O.pitch); O.msg = r.msg; O.ok = r.ok; O.done = !!r.done; if (r.done) news(r.msg); persist(); render(); return; }
+  if (name === 'pullout') { DL.withdraw(W, W.players[O.id]); O.msg = 'You are out of the race.'; O.ok = false; persist(); render(); return; }
+  if (name === 'proposetrade') { const r = DL.propose(W, O.d); Object.assign(O, { msg: r.msg, ok: r.ok, done: !!r.done, counter: r.counter || null }); if (r.done) { news(r.msg); O.d = DL.blankDeal(O.d.from); } persist(); render(); return; }
+  if (name === 'takecounter') { O.d = O.counter; O.counter = null; O.msg = ''; render(); return; }
+  if (name === 'tradeyes' || name === 'tradeno') { const r = DL.answerTrade(W, O.id, name === 'tradeyes'); if (r.done) news(r.msg); if (r.ok && !r.done) { O = O.back || null; toast(r.msg); } else O.msg = r.msg; persist(); render(); return; }
+  if (name === 'tradecounter') { const o = W.mk.tr.find(x => x.id === O.id); O = { kind: 'trade', back: O, d: { from: o.from, get: o.get.slice(), give: o.give.slice(), cash: o.cash, keep: 0, eat: 0, when: o.when } }; render(); return; }
   if (name === 'week') {
     const n = LOOP.preWeek(W); n.forEach(news); JOBS.weekly(W).news.forEach(news); MEDIA.weekly(W);
     const sq = squadOf(W, c.id);
@@ -1105,8 +1131,8 @@ function act(name) {
   else if (name === 'newseason') {
     if (W.live || W.pending) return;
     const before = pending().length;
-    ask(`Go to the ${W.season + 1} pre-season?`, `${before ? `${before} of your players have no deal for next season and will leave. ` : ''}Players age a year, juniors arrive, veterans may retire, and agreed transfers go through.`, 'Continue',
-      () => { const yr = LOOP.newSeason(W); (yr.news || []).forEach(news); news(`Welcome to the ${W.season} pre-season. The board wants you to ${W.board.goal.toLowerCase()}.`); S.tab = 'home'; toast(`Now in ${W.season}.`); persist(); render(); });
+    ask(`Go to ${DL.openDay(W)}?`, `This closes the ${W.season} season. ${before ? `${before} of your players have no deal for next season and will leave. ` : ''}Players age a year, juniors arrive, veterans may retire, and agreed transfers go through.`, 'Continue',
+      () => { const yr = LOOP.newSeason(W); (yr.news || []).forEach(news); news(`Welcome to the ${W.season} pre-season. The board wants you to ${W.board.goal.toLowerCase()}.`); S.tab = 'home'; O = { kind: 'market', day: true }; persist(); render(); });
   }
   else if (name === 'trial') O = { kind: 'trial' };
   else if (name === 'training') O = { kind: 'training', back: O?.kind === 'prematch' ? O : null };
@@ -1134,7 +1160,7 @@ function act(name) {
         if (W.pending) LOOP.week(W, W.pending), W.pending = null;
         if (W.phase === 'pre') LOOP.startSeason(W);
         let g = 0; while (W.phase !== 'post' && g++ < 80) { const f = userFixture(W); if (f && !f.bye && sheetIssues(W, W.userClub).length) autoPick(W, W.userClub); LOOP.week(W, f && !f.bye ? LOOP.quickUser(W) : null); JOBS.weekly(W); MEDIA.weekly(W); }
-        W.sacked = null; W.reports = []; const yr = LOOP.newSeason(W); (yr.news || []).forEach(news); news(`Welcome to the ${W.season} pre-season.`); toast(`Now in ${W.season}.`); persist(); render();
+        W.sacked = null; W.reports = []; const yr = LOOP.newSeason(W); (yr.news || []).forEach(news); news(`Welcome to the ${W.season} pre-season.`); O = { kind: 'market', day: true }; persist(); render();
       });
   } else if (name === 'newgame') {
     ask('Start a new career?', `This deletes your current save ${IN_CLAUDE ? 'on this device and in your Claude account' : 'in this browser'}. Export it first if you might want it back.`, 'Delete and start again',
@@ -1172,8 +1198,21 @@ document.addEventListener('click', e => {
     O = { kind: 'you', club: d.pick, name: savedName(), past: ['legend', 'teacher', 'analyst', 'firebrand', 'bush', 'dealer'][Math.floor(Math.random() * 6)] };
   }
   else if (d.past) O.past = d.past;
+  else if (d.race) O = { kind: 'race', id: d.race, back: O && ['player', 'market'].includes(O.kind) ? O : null };
+  else if (d.tradein) O = { kind: 'tradein', id: +d.tradein };
+  else if (d.tradefor) { const p = W.players[d.tradefor]; O = { kind: 'trade', back: O?.kind === 'player' ? O : null, d: { ...DL.blankDeal(p.contract.clubId, [p.id]), when: DL.canNow(W) ? 'now' : 'end' } }; }
+  else if (d.tradeout) O = { kind: 'tradeclub', give: d.tradeout, back: O?.kind === 'player' ? O : null };
+  else if (d.tradeclub) O = { kind: 'trade', back: O.back || null, d: { ...DL.blankDeal(d.tradeclub, [], O.give ? [O.give] : []), when: DL.canNow(W) ? 'now' : 'end' } };
+  else if (d.block) { const on = DL.toggleBlock(W, W.players[d.block]); toast(on ? 'Word is out. Offers may come in the next few weeks.' : 'Taken off the trade list.'); persist(); }
+  else if (d.tpick) { O.d = { ...O.d, [O.pick]: [...O.d[O.pick], d.tpick] }; O.pick = null; O.msg = ''; O.counter = null; }
+  else if (d.tdrop) { O.d = { ...O.d, get: O.d.get.filter(x => x !== d.tdrop), give: O.d.give.filter(x => x !== d.tdrop) }; O.msg = ''; O.counter = null; O.done = false; }
+  else if (d.tcash) { const st = curStep() * 10, v = O.d.cash + (+d.tcash) * st; O.d = { ...O.d, cash: Math.abs(v) < st / 2 ? 0 : v }; O.msg = ''; O.counter = null; }
+  else if (d.dl) { if (d.dl === 'pick') O.pick = d.v; else if (d.dl === 'years') O.years = +d.v; else if (d.dl === 'pitch') O.pitch = d.v; else O.d = { ...O.d, [d.dl]: d.dl === 'when' ? d.v : +d.v }; if (d.dl !== 'pick') { O.msg = ''; O.counter = null; } }
   else if (d.deal) { VO.takeDeal(W, O.opts[+d.deal]); toast('The board will remember that.'); O = null; persist(); }
   else if (d.filter) S.filter = d.filter;
+  else if (d.play) { if (!PLAN.togglePlay(W, d.play)) toast('Two plays at most. Take one out first.'); persist(); }
+  else if (d.plan) { if (PLAN.loadPlan(W, +d.plan)) toast(`Plan ${'ABC'[+d.plan]} is in place.`); persist(); }
+  else if (d.saveplan) { PLAN.savePlan(W, +d.saveplan); toast(`Saved as Plan ${'ABC'[+d.saveplan]}.`); persist(); }
   else if (d.tac) { const t = club().tac || (club().tac = defaultTactics()); t[d.tac] = d.v; persist(); }
   else if (d.ltac) { input(LM, { type: 'tac', side: usSide(), tac: { [d.ltac]: d.v } }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; persist(); updateMatch(true); return; }
   else if (d.suboff) { O.subOff = O.subOff === d.suboff ? null : d.suboff; updateMatch(true); return; }
@@ -1237,6 +1276,7 @@ document.addEventListener('click', e => {
   else if (d.promote) { const r = SC.promoteJunior(W, W.players[d.promote]); toast(r.msg); if (r.ok) news(r.msg); persist(); }
   else if (d.sort) S.sort = { k: d.sort, d: S.sort.k === d.sort ? -S.sort.d : (d.sort === 'name' ? 1 : -1) };
   else if (d.player) O = { kind: 'player', id: d.player };
+  else if (d.close && O?.pick) O.pick = null;
   else if (d.close) { if (O?.kind === 'sacked' || O?.kind === 'press') return; O = O?.back || null; }
   else if (d.slot) O = { kind: 'slot', i: +d.slot };
   else if (d.choose) { const sh = club().sheet, i = O.i, j = sh.indexOf(d.choose); if (j >= 0) sh[j] = sh[i]; sh[i] = d.choose; O = null; persist(); }
@@ -1278,7 +1318,7 @@ async function start(hot) {
   const local = SV.loadLocal();
   if (local) { try { loadSave(local); saveState = { where: 'local', at: local.savedAt }; } catch { W = null; } }
   if (!W) W = newWorld();
-  ensureSeason(W); SC.ensureScouting(W); CR.ensureCareer(W); UNI.ensureUniverse(W);
+  ensureSeason(W); SC.ensureScouting(W); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W);
   if (W.sacked) O = { kind: 'sacked' };
   if (W.migrated) { W.migrated = false; news('The game now has a full season with byes, finals and transfers. Your save restarts at this season\'s pre-season with your squad intact.'); toast('Your save moved to the new season format.'); }
   if (W.userClub) leagueNote();

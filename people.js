@@ -1,15 +1,16 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222005448';
-import { CONFIG } from './config.js?v=20261222005448';
-import { rng } from './rng.js?v=20261222005448';
-import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222005448';
-import * as CR from './career.js?v=20261222005448';
-import * as HK from './hooks.js?v=20261222005448';
-import * as REP from './rep.js?v=20261222005448';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222005448';
-import * as STAFF from './staff.js?v=20261222005448';
-import { genPlayer } from './gen.js?v=20261222005448';
+import * as STORY from './stories.js?v=20261222012238';
+import { CONFIG } from './config.js?v=20261222012238';
+import { rng } from './rng.js?v=20261222012238';
+import { squadOf, rating, available, asking, capNext, money, injure } from './club.js?v=20261222012238';
+import * as CR from './career.js?v=20261222012238';
+import * as HK from './hooks.js?v=20261222012238';
+import * as REP from './rep.js?v=20261222012238';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222012238';
+import * as STAFF from './staff.js?v=20261222012238';
+import { genPlayer } from './gen.js?v=20261222012238';
+import * as DL from './deals.js?v=20261222012238';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -151,14 +152,14 @@ const T = {
     if (!rivals.length) return null;
     const [rid, wage] = r.pick(rivals), rv = w.clubs[rid];
     return { pid: p.id, rival: rid, wage, title: `${rv.short} want ${p.name}`, text: `${rv.name} are circling ${p.name}, whose deal ends this year. ${cap1(he(p))} has not said anything, but ${he(p)} knows.`,
-      choices: [['Refuse to let them talk', cap1(his(p)) + ' mood drops, more if ' + he(p) + ' is ambitious.'], ['Promise a new deal soon', 'Mood lifts. You must sign ' + him(p) + ' within eight matches.'], ['Let them talk to ' + rv.short, rv.short + ' make an offer. You have three rounds to match it.']], def: 0 };
+      choices: [['Ask ' + him(p) + ' not to listen', cap1(his(p)) + ' mood drops, more if ' + he(p) + ' is ambitious.'], ['Promise a new deal soon', 'Mood lifts. You must sign ' + him(p) + ' within eight matches.'], ['Let them talk to ' + rv.short, rv.short + ' open the bidding, and others may follow.']], def: 0 };
   },
   release(w, r) {
     const roles = roleMap(w), ps = senior(w).filter(p => (roles[p.id] === 'rot' || roles[p.id] === 'dev') && p.age >= 22 && p.contract.grade !== 'cup' && (pers(p).amb >= 12 || px(w, p).unhappy || (px(w, p).miss || 0) >= 3));
     if (!ps.length) return null;
     const p = weightedPick(r, ps, q => pers(q).amb + (px(w, q).unhappy ? 10 : 0));
     return { pid: p.id, title: `${p.name} wants out`, text: `${p.name} is not getting the football ${he(p)} wants and has asked for a release so ${he(p)} can play elsewhere.`,
-      choices: [['Grant the release', cap1(he(p)) + ' leaves and comes off your cap.'], ['Promise first-grade football', 'A game in the 17 within four matches.'], ['Refuse', cap1(his(p)) + ' mood drops and ' + he(p) + ' stays unsettled.']], def: 2 };
+      choices: [['Grant the release', cap1(he(p)) + ' leaves and comes off your cap.'], ['Promise first-grade football', 'A game in the 17 within four matches.'], ['Refuse', cap1(his(p)) + ' mood drops and ' + he(p) + ' stays unsettled.'], ['Only for a player in return', 'Goes on the trade list. Clubs can offer a swap until the deadline.']], def: 2 };
   },
   origin(w, r) {
     if (w.phase !== 'season') return null;
@@ -238,12 +239,13 @@ export function resolve(w, id, idx, auto) {
       const rv = w.clubs[ev.rival];
       if (idx === 0) { mood(w, p, pers(p).amb >= 14 ? -3 : pers(p).loy >= 14 ? -1 : -2, 'Move blocked'); return out(`You tell ${rv.short} to stay away. ${p.name} is not thrilled.`); }
       if (idx === 1) { makePromise(w, p, 'resign'); mood(w, p, 1, 'Promised a new deal'); return out(`You promise ${p.name} a new contract. Get it done within eight matches.`); }
-      p.offer = { clubId: ev.rival, wage: ev.wage, years: asking(p).years, until: Math.min(w.round + 3, LAST) };
-      return out(`${rv.name} table an offer of ${money(ev.wage)} a season. You have three rounds to match it.`);
+      DL.ensure(w); if (!DL.warOf(w, p.id)) DL.startWar(w, p, { first: [ev.rival, ev.wage, asking(p).years], n: 3 });
+      return out(`${rv.name} table an offer of ${money(ev.wage)} a season. ${DL.agentOf(w, p).n} wants it settled within three weeks.`);
     }
     case 'release':
       if (idx === 0) { const sh = uc.sheet || [], k = sh.indexOf(p.id); if (k >= 0) sh[k] = null; p.contract = { clubId: 'FA', ends: w.season, grade: 'top30', wage: 0 }; return out(`${p.name} is released and leaves with your best wishes.`); }
       if (idx === 1) { makePromise(w, p, 'game'); mood(w, p, 1, 'Promise made'); return out(`${p.name} agrees to stay. A first-grade game within four matches.`); }
+      if (idx === 3) { if (!DL.listed(w, p)) DL.ensure(w).block.push(p.id); return out(`You tell ${DL.agentOf(w, p).n} to find a club that will send something back. ${p.name} is on the trade list.`); }
       mood(w, p, -3, 'Release refused'); px(w, p).unhappy = true; return out(`You refuse. ${p.name} will stay, but ${he(p)} is not happy.`);
     case 'origin': {
       const ps = ev.ids.map(i => w.players[i]).filter(q => q && q.contract.clubId === w.userClub);

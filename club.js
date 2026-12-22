@@ -1,15 +1,21 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261222005448';
-import { CONFIG } from './config.js?v=20261222005448';
-import * as STAFF from './staff.js?v=20261222005448';
-import { rng } from './rng.js?v=20261222005448';
-import { overall } from './gen.js?v=20261222005448';
-import { pers, noteMood } from './pers.js?v=20261222005448';
+import { past } from './universe.js?v=20261222012238';
+import { CONFIG } from './config.js?v=20261222012238';
+import * as STAFF from './staff.js?v=20261222012238';
+import { rng } from './rng.js?v=20261222012238';
+import { overall } from './gen.js?v=20261222012238';
+import { pers, noteMood } from './pers.js?v=20261222012238';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
 export const rating = p => overall(p.attr, p.pos[0]);
-export const squadOf = (w, id) => Object.values(w.players).filter(p => p.contract.clubId === id);
+// Finding a squad means scanning every player. indexed() keeps a by-club list while a block of work runs in which nobody
+// changes club (call reindex() after a move), which makes a simulated week about twice as fast.
+let IDX = null;
+const build = w => { const by = {}; for (const p of Object.values(w.players)) (by[p.contract.clubId] || (by[p.contract.clubId] = [])).push(p); return { w, by }; };
+export function indexed(w, fn) { if (IDX) return fn(); IDX = build(w); try { return fn(); } finally { IDX = null; } }
+export const reindex = w => { if (IDX) IDX = build(w); };
+export const squadOf = (w, id) => (IDX?.w === w ? (IDX.by[id] || []).slice() : Object.values(w.players).filter(p => p.contract.clubId === id));
 export const counts = p => p.contract.grade === 'top30'; // counts towards the cap
 // The world the module-level helpers look players up in (set when a world is built or loaded).
 let WREF = null;
@@ -45,17 +51,19 @@ export function assignWages(w, only) {
   }
 }
 
+// Wages a club still pays for players it has traded away (deals.js) count on its cap until the old deal runs out.
+export const deadCap = (w, id, season) => (w.mk?.dead || []).reduce((s, d) => s + (d.c === id && d.ends >= season ? d.amt : 0), 0);
 export function capInfo(w, clubId) {
   const club = w.clubs[clubId], f = F[fkOfClub(club)], sq = squadOf(w, clubId);
   const top = sq.filter(counts);
-  const spend = top.reduce((s, p) => s + p.contract.wage, 0);
+  const spend = top.reduce((s, p) => s + p.contract.wage, 0) + deadCap(w, clubId, w.season);
   return { cap: f.cap, spend, room: f.cap - spend, topCount: top.length, topMax: CONFIG.squad[fkOfClub(club)].top, squad: sq };
 }
 
 // Top-list spend and size for next season: deals that run on, plus agreed signings, minus agreed departures.
 export function capNext(w, clubId) {
   const club = w.clubs[clubId], f = F[fkOfClub(club)];
-  let spend = 0, n = 0;
+  let spend = deadCap(w, clubId, w.season + 1), n = 0;
   for (const p of Object.values(w.players)) {
     const stays = p.contract.clubId === clubId && p.contract.ends > w.season && !p.next;
     const joins = p.next?.clubId === clubId;
@@ -70,6 +78,7 @@ export function capNext(w, clubId) {
 export function capNextAll(w) {
   const out = {};
   for (const c of Object.values(w.clubs)) { const cap = F[fkOfClub(c)].cap; out[c.id] = { cap, spend: 0, room: cap, topCount: 0, topMax: CONFIG.squad[fkOfClub(c)].top }; }
+  for (const d of w.mk?.dead || []) if (d.ends > w.season && out[d.c]) { out[d.c].spend += d.amt; out[d.c].room -= d.amt; }
   const add = (id, wage) => { const o = out[id]; if (o) { o.spend += wage; o.room -= wage; o.topCount++; } };
   for (const p of Object.values(w.players)) {
     if (p.next) { if (p.next.grade === 'top30') add(p.next.clubId, p.next.wage); } else if (p.contract.ends > w.season && p.contract.grade === 'top30') add(p.contract.clubId, p.contract.wage);

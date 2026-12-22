@@ -98,7 +98,7 @@ export const CONFIG = {
     finals: { NRL: 8, NRLW: 6, SL: 7, CH: 8, NSWC: 5, QCUP: 8 }, byePoints: { NRL: 2, NRLW: 2, SL: 0, CH: 0, NSWC: 0, QCUP: 0 },
     squeeze: { SL: 0.35 }, // pulls club strengths towards the league average at the start (0 = as rated)
     lift: { PAR: 0.9 }, // rating points added to every player of a club at the start (club-level data correction)
-    deadline: { NRL: 17, NRLW: 6, SL: 18, CH: 10 }, // last round of the competition for mid-season signings
+    deadline: { NRL: 17, NRLW: 6, SL: 27, CH: 16 }, // last round of the competition for mid-season signings and trades (NRL 30 June, UK late August)
     weeks: 37, // weeks the club's year is spread over for running costs
   },
 
@@ -106,7 +106,7 @@ export const CONFIG = {
   match: {
     half: 2400, full: 4800, goldenPoint: 600, interchanges: 8, binSecs: 600,
     homeBoost: 0.018, // home side plays about 2% above itself
-    dayForm: 0.075, // spread of each team's on-the-day form
+    dayForm: 0.04, // spread of each team's on-the-day form (lower: strength shows more in results)
     repSwing: 3, // Origin and Tests: multiplies dayForm, since one-off games are less predictable
     wetChance: 0.18,
     // seconds of clock per event
@@ -129,6 +129,8 @@ export const CONFIG = {
     videoNo: 0.06,
     // fatigue, % per minute on field
     drain: { fwd: 0.95, back: 0.42, involve: 0.35 }, recover: 1.3,
+    // set plays (use = chance per eligible tackle) and marking a danger man, in rating points
+    play: { use: 0.24, m: 2.4, lb: 0.68, pe: 1.6 }, mark: { on: 2, off: 0.24, kick: 1.6 },
     // tactic effects (multipliers unless noted)
     tac: {
       attack: { structured: { err: 0.82, lb: 0.8, off: 0.7, m: -0.25 }, expansive: { err: 1.25, lb: 1.3, off: 1.5, m: 0.25, edge: 1.4 } },
@@ -164,8 +166,12 @@ export const CONFIG = {
     },
   },
   market: {
-    rivalChance: 0.05, crossShare: 0.25, // share of other clubs' moves that cross between leagues // a week, for a good player of yours who is off contract (scaled by rating)
-    rivalMinCa: 11, rivalBump: [1.05, 1.25], respondRounds: 2,
+    rivalChance: 0.05, // weekly chance a rival opens the bidding for a good player of yours who is off contract (scaled by rating)
+    crossShare: 0.25, // share of other clubs' moves that cross between leagues
+    rivalMinCa: 11,
+    raceStars: 9, raceMax: 14, // races opened on opening day per league, and the most that run at once
+    tradeIn: 0.07, tradeInDeadline: 0.4, blockIn: 0.45, // weekly chance of a trade offer: normal weeks, the last two before the deadline, and for a player you have listed
+    aiTrade: 0.1, aiTradeDeadline: 0.85, // weekly chance two other clubs in your league trade
     aiShare: 0.06, // share of other clubs' off-contract players who settle their future each week
     aiResign: 0.72, // chance a club keeps a player it wants
     moveAsk: 0.08, // extra a player asks to switch clubs

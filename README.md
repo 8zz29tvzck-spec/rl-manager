@@ -10,6 +10,10 @@ Each new career rolls its own seed. That decides the draw, hidden player potenti
 
 ## Data is estimated
 
+**Market.** Final-year players can talk to rivals from 1 November of the year before their deal ends (1 December in the UK). Every player has an agent (invented people) with their own style and a memory of how you treat them. Rivals bid against you over several weeks. Clubs can agree early releases and swaps, with cash or shared wages, until the mid-season deadline. Rules live in `deals.js`, screens in `dealui.js`.
+
+**Tactics.** Set plays that are learned and go stale, marking a danger man, plans for the last 20 minutes, kick styles, three saved game plans and a match review. Rules live in `playbook.js` and `plan.js`.
+
 Squads are based on publicly reported 2027 squad lists and 2026 team lists as at December 2026, but **player ratings, attributes, potential, wages, contract lengths, heights, weights and personalities are estimates** made for the game. They are not official figures and do not reflect any club's, league's or player's real assessments. Salary cap rules use estimated figures. Some fringe players are generated.
 
 ## Running it

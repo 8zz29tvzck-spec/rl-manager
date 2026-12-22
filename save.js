@@ -1,11 +1,11 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261222005448';
-import { buildWorld, addMissingSquads } from './world.js?v=20261222005448';
-import { simRound } from './season.js?v=20261222005448';
-import { resetIds } from './gen.js?v=20261222005448';
-import { ensureSeason, makeFixtures } from './season.js?v=20261222005448';
+import { ATTRS } from './config.js?v=20261222012238';
+import { buildWorld, addMissingSquads } from './world.js?v=20261222012238';
+import { simRound } from './season.js?v=20261222012238';
+import { resetIds } from './gen.js?v=20261222012238';
+import { ensureSeason, makeFixtures } from './season.js?v=20261222012238';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -26,12 +26,12 @@ export function pack(w) {
     p.rg ? [p.rg.y, p.rg.g] : 0,
   ]);
   const sheets = {}, tacs = {}; for (const c of Object.values(w.clubs)) { if (c.sheet) sheets[c.id] = c.sheet; if (c.tac) tacs[c.id] = c.tac; }
-  return { v: 1, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, sheets, tacs, P };
+  return { v: 1, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, mk: w.mk || null, sheets, tacs, P };
 }
 
 export function unpack(s) {
   const w = buildWorld(s.seed, { players: false });
-  Object.assign(w, { season: s.season, week: s.week, phase: s.phase || 'pre', round: s.round || 0, fx: s.fx || null, live: s.live || null, reports: s.reports || [], trialWeek: s.trialWeek || 0, finals: s.finals || null, fweek: s.fweek || 0, fin: s.fin || null, board: s.board || null, media: s.media || [], honours: s.honours || [], sacked: s.sacked || null, pending: s.pending || null, rep: s.rep || null, userClub: s.userClub, scouts: s.sc?.scouts || null, scoutPool: s.sc?.pool || null, know: s.sc?.know || {}, watch: s.sc?.watch || [], short: s.sc?.short || [], trials: s.sc?.trials || [], trialled: s.sc?.trialled || [], trialPool: s.sc?.tp || null, academyInit: s.sc?.ai || 0, log: s.log || [], inbox: s.inbox || [], pl: s.pl || null, uni: s.uni || null });
+  Object.assign(w, { season: s.season, week: s.week, phase: s.phase || 'pre', round: s.round || 0, fx: s.fx || null, live: s.live || null, reports: s.reports || [], trialWeek: s.trialWeek || 0, finals: s.finals || null, fweek: s.fweek || 0, fin: s.fin || null, board: s.board || null, media: s.media || [], honours: s.honours || [], sacked: s.sacked || null, pending: s.pending || null, rep: s.rep || null, userClub: s.userClub, scouts: s.sc?.scouts || null, scoutPool: s.sc?.pool || null, know: s.sc?.know || {}, watch: s.sc?.watch || [], short: s.sc?.short || [], trials: s.sc?.trials || [], trialled: s.sc?.trialled || [], trialPool: s.sc?.tp || null, academyInit: s.sc?.ai || 0, log: s.log || [], inbox: s.inbox || [], pl: s.pl || null, uni: s.uni || null, mk: s.mk || null });
   for (const r of s.P) {
     const [id, name, nat, gender, age, pos, h, wt, at, pa, tags, form, mor, fit, clubId, ends, grade, wage, fl, inj, susp, hist, ss, nx, of, car, rg] = r;
     const attr = {}; ATTRS.forEach((a, i) => { attr[a] = at[i] / 10; });

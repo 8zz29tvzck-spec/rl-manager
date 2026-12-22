@@ -1,11 +1,12 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261222005448';
-import { TAC_UI } from './matchui.js?v=20261222005448';
-import * as PLAN from './plan.js?v=20261222005448';
-import * as PE from './people.js?v=20261222005448';
-import * as SC from './scout.js?v=20261222005448';
-import { moraleLabel, squadOf } from './club.js?v=20261222005448';
+import { CONFIG } from './config.js?v=20261222012238';
+import { TAC_UI } from './matchui.js?v=20261222012238';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261222012238';
+import * as PLAN from './plan.js?v=20261222012238';
+import * as PE from './people.js?v=20261222012238';
+import * as SC from './scout.js?v=20261222012238';
+import { moraleLabel, squadOf } from './club.js?v=20261222012238';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -61,6 +62,8 @@ export function reportCard(W, oppId, fix, trial) {
     <dl class="kv">${rows.join('')}</dl>
     ${r.threats.length ? `<h3 class="h2pad">Watch out for</h3><ul class="news">${r.threats.map(x => `<li><b>${esc(W.players[x.id].name)}</b> <span class="sub">${esc(W.players[x.id].pos[0])} · ${esc(x.why)}</span></li>`).join('')}</ul>` : ''}
     ${r.wet !== undefined ? `<p><b>Forecast:</b> ${r.wet ? 'wet. Handling errors go up, kicks go shorter, and goal kicking suffers.' : 'dry.'}</p>` : ''}
+    ${r.soft ? `<h3 class="h2pad">Where to go</h3><p>Their ${r.soft.side === 'left' ? 'right' : 'left'} side is ${r.soft.big ? 'clearly' : 'slightly'} the weaker one, so attack down <b>your ${r.soft.side} edge</b>.${r.level >= 2 && r.soft.id ? ` Run at ${esc(W.players[r.soft.id].name)}.` : ''}</p>` : '<p class="sub">Their two edges defend about as well as each other.</p>'}
+    ${r.extras?.plays ? `<p class="sub">Pet plays: ${r.extras.plays.map(x => PLAYS[x].n.toLowerCase()).join(' and ')}. In front late they ${ { shut: 'shut it down', foot: 'keep attacking', same: 'play the same way' }[r.extras.lead]}; behind, they ${ { throw: 'throw it around', press: 'rush up', same: 'stick to the system' }[r.extras.chase]}.</p>` : ''}
     ${k.hit.length ? `<h3 class="h2pad">Working for you</h3><ul class="news">${k.hit.map(x => `<li class="good">${esc(x)}.</li>`).join('')}</ul>` : ''}
     ${k.idea.length ? `<h3 class="h2pad">Ideas</h3><ul class="news">${k.idea.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${r.likely.length ? `<p class="sub">Likely side: ${esc(r.likely.map(id => W.players[id].name.split(' ').slice(1).join(' ') || W.players[id].name).join(', '))}.</p>` : ''}</section>`;
@@ -69,10 +72,9 @@ export function reportCard(W, oppId, fix, trial) {
 // ---------- tactical familiarity ----------
 export function famCard(W) {
   const pl = PLAN.ensure(W), c = W.clubs[W.userClub];
-  const sigNow = ['attack', 'tempo', 'kicking', 'defence', 'ruck'].map(g => c.tac?.[g] || 'balanced').join('/');
-  const v = pl.fam.sig === sigNow ? pl.fam.v : CONFIG.life.famStart;
+  const v = PLAN.famOf(W, c.tac);
   return `<section class="card"><h2>Familiarity</h2><div class="meter" role="img" aria-label="Familiarity ${Math.round(v * 100)}%"><i style="width:${Math.round(v * 100)}%"></i></div>
-  <p class="sub">${v >= 0.995 ? 'The squad knows this system inside out.' : `The squad is ${Math.round(v * 100)}% comfortable with this style. It grows each game and training week, faster with an attack, defence or kicking focus. Changing attack, ruck speed, kicking, defence or ruck defence resets it.`}</p></section>`;
+  <p class="sub">${v >= 0.995 ? 'The squad knows this system inside out.' : `The squad is ${Math.round(v * 100)}% comfortable with this style. It grows each game and training week, faster with an attack, defence or kicking focus. Changing attack, ruck speed, kicking, defence or ruck defence sets it back, but they remember systems they have played.`}</p></section>`;
 }
 
 // ---------- half-time team talk ----------
@@ -137,4 +139,30 @@ export function moodView(W) {
   <section class="card"><h2>Promises</h2>${pl.promises.length ? `<ul class="news">${pl.promises.map(x => `<li>${esc(PE.promiseText(W, x))}</li>`).join('')}</ul>` : '<p class="empty">You have not promised anyone anything.</p>'}</section>
   ${pl.done.length ? `<section class="card"><h2>Recent decisions</h2><ul class="news">${pl.done.slice(0, 5).map(d => `<li><b>${esc(d.title)}</b><span class="sub">${esc(d.text)}</span></li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Whole squad</h2><ul class="pick">${ps.map(row).join('')}</ul></section>`;
+}
+
+// ---------- the playbook, marking and late plans ----------
+const opt = (attr, g, map, cur) => `<div class="seg" role="group" aria-label="${g}">${Object.entries(map).map(([k, v]) => `<button data-${attr}="${g}" data-v="${k}" aria-pressed="${(cur || Object.keys(map)[0]) === k}">${v[0]}</button>`).join('')}</div><p class="sub">${esc((map[cur] || Object.values(map)[0])[1])}</p>`;
+export function planBar(W) {
+  const pl = PLAN.ensure(W), t = W.clubs[W.userClub].tac, P = pl.plans || [null, null, null];
+  return `<div class="plans">${[0, 1, 2].map(i => { const p = P[i], on = PLAN.samePlan(p, t); return `<div><button class="chip2" data-plan="${i}" aria-pressed="${on}" ${p ? '' : 'disabled'}><b>Plan ${'ABC'[i]}</b><span class="sub">${p ? on ? 'In use' : `${Math.round(PLAN.famOf(W, p) * 100)}% learned` : 'Empty'}</span></button><button class="link" data-saveplan="${i}">${p ? 'Replace' : 'Save here'}</button></div>`; }).join('')}</div>`;
+}
+export function playbookCard(W, opp) {
+  const t = W.clubs[W.userClub].tac, on = t.plays || [], foe = opp && PLAN.reportLevel(W, opp) >= 1 ? W.clubs[opp].tac : null;
+  return `<section class="card"><h2>Set plays</h2><p class="sub">Pick up to two. They grow with games and an attack focus, but rivals study the tape, so rest a play before it goes stale.</p><ul class="pick plays">${Object.entries(PLAYS).map(([k, p]) => {
+    const kn = Math.round(PLAN.known(W, k) * 100), tp = PLAN.tape(W, k), s = PLAN.suits(W, k), who = PLAN.runner(W, k).map(x => x.name.split(' ').slice(1).join(' ') || x.name);
+    const tag = foe ? foe[p.beats[0]] === p.beats[1] ? '<span class="tag go">Suits this week</span>' : foe[p.fails[0]] === p.fails[1] ? '<span class="tag">They defend it well</span>' : '' : '';
+    return `<li><button data-play="${k}" aria-pressed="${on.includes(k)}"><span class="ck" aria-hidden="true">${on.includes(k) ? '✓' : ''}</span><span class="grow"><b>${p.n}</b> ${tag}<span class="sub">${esc(p.d)}</span><span class="sub">${who.length ? `${esc(who.join(', '))}: ${s >= 15.5 ? 'made for it' : s >= 13 ? 'can do it' : 'not a natural fit'}. ` : ''}${kn}% learned${tp >= 0.5 ? ', <span class="warn">rivals have seen it</span>' : tp >= 0.25 ? ', on some tapes' : ''}</span></span></button></li>`; }).join('')}</ul></section>`;
+}
+export function lateCard(W, opp, tac, attr = 'tac') {
+  const who = opp && tac.mark && tac.mark !== 'none' && PLAN.reportLevel(W, opp) >= 1 ? PLAN.markTarget(W, opp, tac.mark) : null;
+  return `<section class="card"><h2>Danger man</h2>${opt(attr, 'mark', MARK, tac.mark)}${who ? `<p>This week: <b>${esc(who.name)}</b>, ${esc(W.clubs[opp].short)}.</p>` : ''}</section>
+  <section class="card"><h2>Last 20 minutes</h2><div class="tacrow"><span class="fl">When in front</span>${opt(attr, 'lead', LEAD, tac.lead)}</div><div class="tacrow"><span class="fl">When behind</span>${opt(attr, 'chase', CHASE, tac.chase)}</div></section>
+  <section class="card"><h2>Attacking kicks</h2>${opt(attr, 'kstyle', KSTYLE, tac.kstyle)}</section>`;
+}
+const revList = L => `<ul class="news rev">${L.map(([g, t]) => `<li><span class="${g > 0 ? 'good' : g < 0 ? 'bad' : 'sub'}" aria-label="${g > 0 ? 'Worked' : g < 0 ? 'Problem' : 'Note'}">${g > 0 ? '▲' : g < 0 ? '▼' : '•'}</span> ${esc(t)}</li>`).join('')}</ul>`;
+export function reviewCard(W, m) {
+  if (m) { const L = PLAN.review(W, m); return L.length ? `<section class="card"><h2>What worked</h2>${revList(L)}</section>` : ''; }
+  const r = PLAN.ensure(W).rev; if (!r?.L?.length || !W.clubs[r.opp]) return '';
+  return `<section class="card"><h2>Last match review</h2><p class="sub">${esc(W.clubs[r.opp].short)}, ${r.us > r.them ? 'won' : r.us < r.them ? 'lost' : 'drew'} ${r.us}–${r.them}</p>${revList(r.L)}</section>`;
 }
