@@ -1,23 +1,23 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261223213913';
-import { rng } from './rng.js?v=20261223213913';
-import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261223213913';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261223213913';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261223213913';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261223213913';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261223213913';
-import { createMatch, step, input, summary } from './engine.js?v=20261223213913';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261223213913';
-import { advanceYear } from './world.js?v=20261223213913';
-import { inSeasonDev } from './dev.js?v=20261223213913';
-import { marketWeek, needs } from './market.js?v=20261223213913';
-import { lastRound, promotion } from './loop.js?v=20261223213913';
-import * as UNI from './universe.js?v=20261223213913';
-import * as AW from './awards.js?v=20261223213913';
-import * as CR from './career.js?v=20261223213913';
-import * as REP from './rep.js?v=20261223213913';
+import { CONFIG, ATTRS } from './config.js?v=20261223220559';
+import { rng } from './rng.js?v=20261223220559';
+import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261223220559';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261223220559';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261223220559';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261223220559';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261223220559';
+import { createMatch, step, input, summary } from './engine.js?v=20261223220559';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261223220559';
+import { advanceYear } from './world.js?v=20261223220559';
+import { inSeasonDev } from './dev.js?v=20261223220559';
+import { marketWeek, needs } from './market.js?v=20261223220559';
+import { lastRound, promotion } from './loop.js?v=20261223220559';
+import * as UNI from './universe.js?v=20261223220559';
+import * as AW from './awards.js?v=20261223220559';
+import * as CR from './career.js?v=20261223220559';
+import * as REP from './rep.js?v=20261223220559';
 const MOMENTS = [...BASE, ...MORE], EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 

@@ -1,15 +1,15 @@
 // Screens for the transfer market. Pure functions that return markup; app.js owns state and clicks.
-import { coming, signedFor } from './expansion.js?v=20261223213913';
-import { CONFIG } from './config.js?v=20261223213913';
-import { opinions } from './leadui.js?v=20261223213913';
-import * as DL from './deals.js?v=20261223213913';
-import * as SC from './scout.js?v=20261223213913';
-import * as MK from './market.js?v=20261223213913';
-import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261223213913';
-import { esc } from './lifeui.js?v=20261223213913';
-import * as DOF from './director.js?v=20261223213913';
-import { handCard } from './directorui.js?v=20261223213913';
-import { pairButtons, swipeTip } from './swipe.js?v=20261223213913';
+import { coming, signedFor } from './expansion.js?v=20261223220559';
+import { CONFIG } from './config.js?v=20261223220559';
+import { opinions } from './leadui.js?v=20261223220559';
+import * as DL from './deals.js?v=20261223220559';
+import * as SC from './scout.js?v=20261223220559';
+import * as MK from './market.js?v=20261223220559';
+import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261223220559';
+import { esc } from './lifeui.js?v=20261223220559';
+import * as DOF from './director.js?v=20261223220559';
+import { handCard } from './directorui.js?v=20261223220559';
+import { pairButtons, swipeTip } from './swipe.js?v=20261223220559';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');
@@ -47,18 +47,17 @@ export function raceSheet(W, O, badge) {
   if (can && !O.wage) Object.assign(O, { wage: x?.me?.wage || ask.wage, years: x?.me?.years || ask.years, pitch: x?.me?.pitch || 'money' });
   const br = DL.bidRoom(W, p.id), sent = x?.me && x.me.t === W.mk.t, L = x ? DL.ranked(W, x) : [];
   return `<div class="pc"><p class="eyebrow">${mine ? 'Your player' : clubName(W, p.contract.clubId)} · deal ends ${p.contract.ends}</p><h1>${esc(p.name)}</h1><p class="sub">${pline(W, p)} · <button class="link inl" data-player="${p.id}">Player card</button></p>
-  <section class="card"><h2>${esc(a.n)}, agent</h2><p><b>${esc(k[0])}.</b> ${esc(k[1])} <span class="sub">${esc(DL.relWord(a))}.${DL.clients(W, a).length ? ` Looks after ${DL.clients(W, a).length} of your players.` : ''}</span></p><p>${known ? `${esc(p.name.split(' ')[0])} cares most about <b>${esc(DL.PITCH[tw[0]][0].toLowerCase())}</b>, then <b>${esc(DL.PITCH[tw[1]][0].toLowerCase())}</b>.` : 'Scout this player to 40% to learn what matters to them.'}</p></section>
   ${x ? `<section class="card"><h2>The race <span class="sub">${weeks(x.n)} left</span></h2><ul class="pick who">${L.map(([id, b], i) => `<li>${badge(W.clubs[id])}<span class="grow"><b>${id === W.userClub ? 'You' : clubName(W, id)}</b><span class="sub">${id === W.userClub ? `${money(b.wage)} · ${b.years} yr` : `${DL.shownWage(W, x, b)}${id === x.club ? ' · current club' : ''}`}</span></span>${i === 0 && a.rel > -3 ? '<span class="tag">In front</span>' : ''}</li>`).join('')}</ul>
     <p><b>${esc(DL.whereYouStand(W, x)[1])}</b></p>${x.h.length ? `<p class="sub">${x.h.slice(0, 4).map(esc).join(' ')}</p>` : ''}</section>` : ''}
   ${O.done ? '' : !can ? `<p class="empty">${p.next ? 'Already settled.' : 'No talks are possible right now.'}</p>` : DL.blackout(W, p) ? '<p class="empty">NRLW players cannot talk to other clubs during the finals.</p>' : run ? handCard(W, p) : sent ? '<p class="sub">Your offer is with the agent. You can change it next week.</p>' : `<section class="card"><h2>${x?.me ? 'Change your offer' : 'Your offer'}</h2><p class="sub">${esc(a.n)} is talking about <b>${money(ask.wage)}</b> over ${ask.years} year${ask.years > 1 ? 's' : ''}, from ${W.season + 1}.${x ? '' : ' An offer well above that can end it before a race starts.'}</p>
     <div class="stepper" role="group" aria-label="Wage per season"><button data-step="-1" aria-label="Lower the offer">−</button><output aria-live="polite">${money(O.wage)}</output><button data-step="1" aria-label="Raise the offer">+</button></div>
     ${seg('years', [1, 2, 3, 4, 5].map(y => [y, `${y} yr`]), O.years)}
-    <span class="fl">What you sell</span>${seg('pitch', Object.entries(DL.PITCH).map(([v, l]) => [v, l[0].replace('The ', '').replace(/^./, c => c.toUpperCase())]), O.pitch)}<p class="sub">${esc(DL.PITCH[O.pitch][1])} The right pitch is worth more than a small rise.</p>
+    <span class="fl">What you sell</span><p class="sub">${known ? `${esc(p.name.split(' ')[0])} cares most about <b>${esc(DL.PITCH[tw[0]][0].toLowerCase())}</b>, then <b>${esc(DL.PITCH[tw[1]][0].toLowerCase())}</b>.` : 'Scout this player to 40% to learn what matters to them.'}</p>${seg('pitch', Object.entries(DL.PITCH).map(([v, l]) => [v, l[0].replace('The ', '').replace(/^./, c => c.toUpperCase())]), O.pitch)}<p class="sub">${esc(DL.PITCH[O.pitch][1])} The right pitch is worth more than a small rise.</p>
     <p class="sub">${W.season + 1} cap room left after this: <b class="${br.room - O.wage < 0 ? 'bad' : ''}">${money(br.room - O.wage)}</b></p></section>`}
+  <section class="card"><h2>${esc(a.n)}, agent</h2><p><b>${esc(k[0])}.</b> ${esc(k[1])} <span class="sub">${esc(DL.relWord(a))}.${DL.clients(W, a).length ? ` Looks after ${DL.clients(W, a).length} of your players.` : ''}</span></p><p>${known ? `${esc(p.name.split(' ')[0])} cares most about <b>${esc(DL.PITCH[tw[0]][0].toLowerCase())}</b>, then <b>${esc(DL.PITCH[tw[1]][0].toLowerCase())}</b>.` : 'Scout this player to 40% to learn what matters to them.'}</p></section>
   ${O.done || p.next || !can ? '' : opinions(W, mine ? { out: [p.id] } : { in: [p.id] }, mine ? null : p.id).replace('What the leaders think', mine ? 'If you lose ' + (p.gender === 'F' ? 'her' : 'him') : 'What the leaders think')}
   ${!O.done && can && !run && !p.next && !DL.blackout(W, p) ? handCard(W, p) : ''}
-  ${O.msg ? `<div class="alert ${O.ok ? 'ok' : ''}" role="status">${esc(O.msg)}</div>` : ''}
-  <div class="actions dock">${!O.done && can && !run && !sent && !DL.blackout(W, p) ? `<button class="btn" data-act="bid">${x?.me ? 'Update offer' : 'Make offer'}</button>` : ''}${x?.me && !run ? '<button class="btn alt danger-text" data-act="pullout">Pull out</button>' : ''}<button class="btn alt" data-close="1">${O.done ? 'Done' : 'Close'}</button></div></div>`;
+  <div class="dock">${O.msg ? `<div class="alert ${O.ok ? 'ok' : ''}" role="status">${esc(O.msg)}</div>` : ''}<div class="actions">${!O.done && can && !run && !sent && !DL.blackout(W, p) ? `<button class="btn" data-act="bid">${x?.me ? 'Change to' : 'Offer'} ${money(O.wage)}, ${O.years} yr</button>` : ''}${x?.me && !run ? '<button class="btn alt danger-text" data-act="pullout">Pull out</button>' : ''}<button class="btn alt" data-close="1">${O.done ? 'Done' : 'Close'}</button></div></div></div>`;
 }
 
 // ---------- building a swap or a release ----------
@@ -79,8 +78,8 @@ export function tradeSheet(W, O, badge) {
    ${d.give.length ? `<span class="fl">You keep paying part of the wage</span>${seg('eat', [[0, 'None'], [0.25, '25%'], [0.5, '50%']], d.eat)}` : ''}
    <p class="sub">${now ? 'Cap room' : `${W.season + 1} cap room`} after this: <b class="${pr.after < 0 ? 'bad' : ''}">${money(pr.after)}</b>${now ? `. Moves close on ${esc(DL.deadlineDay(W))}.` : ''}</p></section>
   ${O.done ? '' : opinions(W, { in: d.get, out: d.give })}
-  ${O.msg ? `<div class="alert ${O.ok ? 'ok' : ''}" role="status">${esc(O.msg)}${O.counter ? '<div class="actions"><button class="btn alt" data-act="takecounter">Put it in</button></div>' : ''}</div>` : pr.out.length && (d.get.length || d.give.length) ? `<div class="alert" role="status">${esc(pr.out[0])}</div>` : ''}
-  <div class="actions">${O.done ? '' : `<button class="btn" data-act="proposetrade" ${pr.out.length ? 'disabled' : ''}>Put it to them</button>`}<button class="btn alt" data-close="1">${O.done ? 'Done' : 'Cancel'}</button></div></div>`;
+  <div class="dock">${O.msg ? `<div class="alert ${O.ok ? 'ok' : ''}" role="status">${esc(O.msg)}${O.counter ? '<div class="actions"><button class="btn alt" data-act="takecounter">Add it to the deal</button></div>' : ''}</div>` : pr.out.length && (d.get.length || d.give.length) ? `<div class="alert" role="status">${esc(pr.out[0])}</div>` : ''}
+  <div class="actions">${O.done ? '' : `<button class="btn" data-act="proposetrade" ${pr.out.length ? 'disabled' : ''}>Put it to them</button>`}<button class="btn alt" data-close="1">${O.done ? 'Done' : 'Cancel'}</button></div></div></div>`;
 }
 export function tradeInSheet(W, O, badge) {
   const o = W.mk.tr.find(x => x.id === O.id); if (!o) return `<div class="pc"><h1>${O.msg ? 'Done' : 'Offer gone'}</h1><p>${esc(O.msg || 'They have moved on.')}</p><div class="actions"><button class="btn" data-close="1">Okay</button></div></div>`;

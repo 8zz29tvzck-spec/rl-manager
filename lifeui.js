@@ -1,14 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261223213913';
-import { TAC_UI } from './matchui.js?v=20261223213913';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261223213913';
-import * as PLAN from './plan.js?v=20261223213913';
-import * as PE from './people.js?v=20261223213913';
-import * as LE from './leaders.js?v=20261223213913';
-import * as SC from './scout.js?v=20261223213913';
-import { moraleLabel, squadOf } from './club.js?v=20261223213913';
-import { pairButtons, swipeTip } from './swipe.js?v=20261223213913';
+import { CONFIG } from './config.js?v=20261223220559';
+import { TAC_UI } from './matchui.js?v=20261223220559';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261223220559';
+import * as PLAN from './plan.js?v=20261223220559';
+import * as PE from './people.js?v=20261223220559';
+import * as LE from './leaders.js?v=20261223220559';
+import * as SC from './scout.js?v=20261223220559';
+import { moraleLabel, squadOf } from './club.js?v=20261223220559';
+import { pairButtons, swipeTip } from './swipe.js?v=20261223220559';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -86,8 +86,9 @@ export function famCard(W) {
 }
 
 // ---------- half-time team talk ----------
-export function talkCard(LM, us) {
+export function talkCard(LM, us, brief) {
   if (LM.phase !== 'ht' || LM.inputs.some(x => x.type === 'talk' && x.side === us)) return '';
+  if (brief) return '<button class="link" data-seg="mview" data-v="feed">You have not given a team talk yet</button>';
   const lead = LM.t[us].score - LM.t[1 - us].score;
   return `<section class="card"><h2>Team talk</h2><p class="sub">${lead > 0 ? `You lead by ${lead}.` : lead < 0 ? `You trail by ${-lead}.` : 'Scores are level.'} One word before the second half.</p>
   <ul class="pick">${PLAN.TALKS.map(([k, l, h]) => `<li><button data-talk="${k}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(h)}</span></span></button></li>`).join('')}</ul></section>`;
@@ -140,7 +141,7 @@ export function talkSheet(W, p, O) {
 }
 
 // ---------- the dressing room ----------
-export function moodView(W, extra = '') {
+export function moodView(W, extra = '', open) {
   const s = PE.summary(W), pl = PE.ensure(W), roles = PE.roleMap(W);
   const ps = squadOf(W, W.userClub).filter(p => p.contract.grade !== 'junior').sort((a, b) => a.morale - b.morale);
   const row = p => `<li><button data-player="${p.id}"><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(PE.ROLES[roles[p.id]])}${PE.traitWords(p).length ? ' · ' + esc(PE.traitWords(p).join(', ')) : ''}</span></span><span class="mood"><i class="dot ${dotCls(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span></button></li>`;
@@ -149,7 +150,7 @@ export function moodView(W, extra = '') {
   ${s.low.length ? `<section class="card"><h2>Unsettled</h2><ul class="pick">${s.low.slice(0, 8).map(p => `<li><button data-player="${p.id}"><span class="grow"><b>${esc(p.name)}</b><span class="sub">${esc(PE.whyLow(W, p))}</span></span><span class="mood"><i class="dot ${dotCls(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span></button></li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Promises</h2>${pl.promises.length ? `<ul class="news">${pl.promises.map(x => `<li>${esc(PE.promiseText(W, x))}</li>`).join('')}</ul>` : '<p class="empty">You have not promised anyone anything.</p>'}</section>
   ${extra}${pl.done.length ? `<section class="card"><h2>Recent decisions</h2><ul class="news">${pl.done.slice(0, 5).map(d => `<li><b>${esc(d.title)}</b><span class="sub">${esc(d.text)}</span></li>`).join('')}</ul></section>` : ''}
-  <section class="card"><h2>Whole squad</h2><ul class="pick">${ps.map(row).join('')}</ul></section>`;
+  <details class="fold" data-fold="moodall" ${open ? 'open' : ''}><summary><span class="grow"><b>Whole squad</b><span class="sub">${ps.length} players, least happy first</span></span><i aria-hidden="true"></i></summary><ul class="pick">${ps.map(row).join('')}</ul></details>`;
 }
 
 // ---------- the playbook, marking and late plans ----------

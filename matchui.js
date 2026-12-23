@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261223213913';
-import { weight, title } from './highlights.js?v=20261223213913';
-import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261223213913';
+import { CONFIG } from './config.js?v=20261223220559';
+import { weight, title } from './highlights.js?v=20261223220559';
+import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261223220559';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -109,16 +109,19 @@ export function changes(m, us, sel) {
   const T = m.t[us];
   const left = icLeft(T), six = T.bn.named > T.bn.use;
   const cond = id => Math.round(m.ps[id].cond);
-  const row = (id, label, attr) => `<li><button ${attr}><span class="grow"><b>${esc(m.P[id].name)}</b><span class="sub">${label}</span></span><span class="cond ${cond(id) < 65 ? 'bad' : cond(id) < 80 ? 'warn' : ''}">${cond(id)}%</span></button></li>`;
-  return `<section class="card"><h2>Interchanges</h2>
-    <p class="sub">${left} of ${T.bn.ic} left.${six ? ` ${T.came.length} of ${T.bn.use} bench players used.` : ''} ${sel ? `Now choose who comes on for ${esc(sur(m.P[sel]))}.` : 'Tap a tired player, then the player coming on. Energy is shown on the right.'}</p>
-    <h3 class="h2pad">On the field</h3><ul class="pick">${T.on.map((id, s) => id ? row(id, `${s + 1} · ${SLOT_POS[s]}`, `data-suboff="${id}" ${sel === id ? 'aria-current="true"' : ''}`) : '').join('')}</ul>
-    <h3 class="h2pad">Bench</h3>${T.bench.length ? `<ul class="pick">${T.bench.map(id => row(id, esc(m.P[id].pos.join('/')) + (mayCome(m, T, id) ? '' : ` · ${T.bn.use} already used`), `data-subon="${id}" ${!sel || !left || !mayCome(m, T, id) ? 'disabled' : ''}`)).join('')}</ul>` : '<p class="empty">Nobody left on the bench.</p>'}
-  </section>
-  <section class="card"><h2>Tactics</h2>${tacControls(T.tac, 'ltac')}</section>`;
+  const row = (id, label, attr) => `<li><button ${attr}><span class="grow"><b>${esc(m.P[id].name)}</b> <span class="sub">${label}</span></span><span class="cond ${cond(id) < 65 ? 'bad' : cond(id) < 80 ? 'warn' : ''}">${cond(id)}%</span></button></li>`;
+  const on = T.on.map((id, s) => [id, s]).filter(x => x[0]).sort((a, b) => cond(a[0]) - cond(b[0]));
+  const used = `${left} of ${T.bn.ic} interchanges left${six ? `, ${T.came.length} of ${T.bn.use} bench players used` : ''}.`;
+  const bench = T.bench.length ? `<ul class="pick tight">${T.bench.map(id => row(id, esc(m.P[id].pos.join('/')) + (mayCome(m, T, id) ? '' : ` · ${T.bn.use} already used`), `data-subon="${id}" ${!sel || !left || !mayCome(m, T, id) ? 'disabled' : ''}`)).join('')}</ul>` : '<p class="empty">Nobody left on the bench.</p>';
+  if (sel) return `<section class="card"><h2>Who comes on for ${esc(sur(m.P[sel]))}?</h2><p class="sub">${used}</p>${bench}<button class="btn alt" data-suboff="${sel}">Keep ${esc(sur(m.P[sel]))} on</button></section>`;
+  return `<section class="card"><h2>Who comes off?</h2><p class="sub">${used} Most tired first. Your assistant makes changes too as players tire.</p>
+    <ul class="pick tight">${on.map(([id, s]) => row(id, `${s + 1} · ${SLOT_POS[s]}`, `data-suboff="${id}"`)).join('')}</ul>
+    <h3 class="h2pad">Bench</h3>${bench}</section>`;
 }
 
 // ---------- highlights ----------
+// Highlights sit behind one button beside the speeds, so the match keeps the room.
+export const hlBtn = (p, open) => `<button class="only" data-act="hlopen" aria-expanded="${!!open}">Highlights: ${p.mode === 'off' ? 'off' : p.mode.toUpperCase()}</button>`;
 export function hlRow(p, seg) {
   return `<div class="hlrow"><span class="fl" id="hl-l">Highlights</span>${seg('hl', [['off', 'Off'], ['2d', '2D'], ['3d', '3D']], p.mode).replace('role="group"', 'role="group" aria-labelledby="hl-l"')}<button class="only" data-act="hlscores" aria-pressed="${p.scores}" ${p.mode === 'off' ? 'disabled' : ''}>Scores only</button></div>`;
 }

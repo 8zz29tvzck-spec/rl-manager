@@ -25,6 +25,9 @@ The inbox splits into what needs an answer and what can wait. Anything that can 
 The magnifying glass at the top (or the `/` key) finds any player, club or page. `find.js` holds the list of pages, and More is built from the same list, so a new page only needs adding there. The next step of the week sits at the top of every page except Home, from `nextStep()` in `app.js`.
 
 A link that jumps to another page calls `goTo()` or `leave()`, which remembers the page, sheet and scroll position, so Back returns to it. `nav.js` makes the phone's own back gesture do the same. A sheet keeps the one underneath in `O.back`. A player card opened from a list can step through that list. Put the main buttons of a long sheet in `.actions.dock` to keep them on screen.
+- Replies and reasons sit in the docked bar beside the buttons (`.dock > .alert`), so an answer is never below the fold.
+- Opening Changes in a live match pauses it; leaving Changes plays on (`O.held`).
+- Long lists go through `older()` (newest first, the rest folded).
 
 ## Handing decisions to staff
 

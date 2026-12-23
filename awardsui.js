@@ -1,9 +1,9 @@
 // Screens for the medal race, stat leaders, medal night and the record book. Both games use them, so nothing here knows how taps are handled:
 // each caller passes its own attribute for buttons.
-import { CONFIG } from './config.js?v=20261223213913';
-import { compRound } from './season.js?v=20261223213913';
-import * as AW from './awards.js?v=20261223213913';
-import * as BK from './records.js?v=20261223213913';
+import { CONFIG } from './config.js?v=20261223220559';
+import { compRound } from './season.js?v=20261223220559';
+import * as AW from './awards.js?v=20261223220559';
+import * as BK from './records.js?v=20261223220559';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const POSN = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1);
@@ -38,7 +38,7 @@ export function night(W, step, mine, tap, btn) {
   <ol class="lead10 count">${top.map((x, i) => { const o = old[x.p.id], up = step ? x.v - (o?.[1] || 0) : 0; return `<li class="${mine(x.p) ? 'me' : ''}"><span class="rk">${rk[i]}</span><span class="grow"><b>${esc(x.p.name)}</b><span class="sub">${esc(clubOf(W, x.p))}${last && AW.barred(x.p) ? ' · <span class="bad">ruled out by suspension</span>' : ''}</span><i class="vb" aria-hidden="true"><i style="width:${(x.v - up) / max * 100}%"></i><em style="width:${up / max * 100}%"></em></i></span><b class="lv">${x.v}</b><span class="sub up">${up ? `+${up}` : ''}</span></li>`; }).join('')}</ol>
   ${you >= 8 ? `<p class="sub">${T[you].p.id === 'pro' ? 'You are' : `Your best is ${esc(T[you].p.name)},`} ${ord(you + 1)} with ${T[you].v}.</p>` : ''}
   ${last ? `<section class="card"><h2>Team of the year</h2>${xiii(W, AW.teamOfYear(W, comp).map(([, p], i) => [i, p, r1(p.ss.rs / p.ss.g)]), mine, tap)}<p class="sub">Average match rating, helped by votes.</p></section>` : ''}
-  <div class="actions">${btn(last ? 'Done' : step === S.length - 2 ? 'Open the last envelope' : 'Open the next envelope', last)}</div></div>`;
+  <div class="actions dock">${btn(last ? 'Done' : step === S.length - 2 ? 'Open the last envelope' : 'Open the next envelope', last)}</div></div>`;
 }
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 

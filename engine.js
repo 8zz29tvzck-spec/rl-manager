@@ -1,11 +1,11 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261223213913';
-import { CONFIG } from './config.js?v=20261223213913';
-import { rng } from './rng.js?v=20261223213913';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261223213913';
-import { strange } from './club.js?v=20261223213913';
-import { rateAt, knowHow } from './gen.js?v=20261223213913';
+import { themeOf, wetChance } from './universe.js?v=20261223220559';
+import { CONFIG } from './config.js?v=20261223220559';
+import { rng } from './rng.js?v=20261223220559';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261223220559';
+import { strange } from './club.js?v=20261223220559';
+import { rateAt, knowHow } from './gen.js?v=20261223220559';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];

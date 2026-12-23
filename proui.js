@@ -1,15 +1,15 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261223213913';
-import * as AU from './awardsui.js?v=20261223213913';
-import { CONFIG } from './config.js?v=20261223213913';
-import * as P from './pro.js?v=20261223213913';
-import * as UNI from './universe.js?v=20261223213913';
-import * as REP from './rep.js?v=20261223213913';
-import { TOWNS } from './data/prolife.js?v=20261223213913';
-import { rating, money, squadOf } from './club.js?v=20261223213913';
-import { overall } from './gen.js?v=20261223213913';
-import { ladderOf, compRound, posIn } from './season.js?v=20261223213913';
-import { esc } from './lifeui.js?v=20261223213913';
+import * as AW from './awards.js?v=20261223220559';
+import * as AU from './awardsui.js?v=20261223220559';
+import { CONFIG } from './config.js?v=20261223220559';
+import * as P from './pro.js?v=20261223220559';
+import * as UNI from './universe.js?v=20261223220559';
+import * as REP from './rep.js?v=20261223220559';
+import { TOWNS } from './data/prolife.js?v=20261223220559';
+import { rating, money, squadOf } from './club.js?v=20261223220559';
+import { overall } from './gen.js?v=20261223220559';
+import { ladderOf, compRound, posIn } from './season.js?v=20261223220559';
+import { esc } from './lifeui.js?v=20261223220559';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -183,13 +183,15 @@ export function review(W) {
 export function simMenu(W) { return `<div class="pc"><h1>Sim ahead</h1><p>Your games play themselves, with sensible choices. Contracts and the biggest choices always stop it.</p><div class="choices">${P.simPoints(W).map(([k, t, x]) => `<button class="choice" data-p="sim:${k}"><b>${esc(t)}</b><span class="sub">${esc(x)}</span></button>`).join('')}</div></div>`; }
 export function moveList(W) {
   const L = P.moves(W), G = [...new Set(L.map(m => m.g))];
-  return `<div class="pc"><h1>Make a move</h1><p>One a week. Some take time before you can do them again.</p>${G.map(g => `<h2 class="h2pad">${esc(g)}</h2><div class="choices">${L.filter(m => m.g === g).map(m => `<button class="choice" data-p="move:${m.id}" ${m.why ? 'disabled' : ''}><b>${esc(m.n)}</b><span class="sub">${esc(m.why || m.d)}</span></button>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="pc"><h1>Make a move</h1><p>One a week. Some take time before you can do them again.</p>${G.map(g => `<h2 class="h2pad">${esc(g)}</h2><div class="choices">${L.filter(m => m.g === g).sort((a, b) => !!a.why - !!b.why).map(m => `<button class="choice" data-p="move:${m.id}" ${m.why ? 'disabled' : ''}><b>${esc(m.n)}</b><span class="sub">${esc(m.why || m.d)}</span></button>`).join('')}</div>`).join('')}</div>`;
 }
 export function archList(W) { const pos = W.pro.pos0; return `<div class="pc"><h1>What kind of player?</h1><p>This moves your ceilings and gives you a signature that always works. You choose once.</p><div class="parents">${P.archetypes(pos).map(a => archCard(a, 'setarch', false)).join('')}</div></div>`; }
 export function abilityList(W) {
-  const A = W.pro.ab, n = P.points(W), L = P.abilities(), sl = P.slots(W), nx = P.nextSlot(W);
+  const A = W.pro.ab, n = P.points(W), sl = P.slots(W), nx = P.nextSlot(W), rank = a => A.own.includes(a.id) ? 0 : P.buyBlock(W, a.id) ? 2 : 1, L = P.abilities(), top = L.filter(a => rank(a) < 2).sort((a, b) => rank(a) - rank(b)), rest = L.filter(a => rank(a) === 2);
+  const perk = a => { const own = A.own.includes(a.id), on = A.on.includes(a.id), why = own ? (on || A.on.length < sl ? '' : 'No free slot') : P.buyBlock(W, a.id).replace(/^Costs.*/, ''); return `<div class="perk"><span class="grow"><b>${esc(a.n)}</b><span class="sub">${esc(a.x)}.</span>${why ? `<span class="sub warnish">${esc(why)}</span>` : ''}</span>${own ? `<button class="btn ${on ? '' : 'alt'}" data-p="equip:${a.id}" aria-pressed="${on}" aria-label="${on ? 'Stop using' : 'Use'} ${esc(a.n)}" ${why ? 'disabled' : ''}>${on ? 'In use' : 'Use'}</button>` : `<button class="btn alt" data-p="buy:${a.id}" aria-label="Learn ${esc(a.n)} for ${a.cost} point${a.cost > 1 ? 's' : ''}" ${rank(a) === 2 ? 'disabled' : ''}>${a.cost} pt${a.cost > 1 ? 's' : ''}</button>`}</div>`; };
   return `<div class="pc"><h1>Abilities</h1><div class="facts"><div><b>${n}</b><span>Points to spend</span></div><div><b>${A.on.length}/${sl}</b><span>In use</span></div><div><b>${W.pro.xp % 100}/100</b><span>Next point</span></div></div><p class="sub">Every game earns experience. ${nx ? `You get another slot at ${nx} first-grade games.` : 'You have every slot.'} You can swap what is in use at any time between games.</p>
-  ${[...new Set(L.map(a => a.g))].map(g => `<section class="card"><h2>${g}</h2>${L.filter(a => a.g === g).map(a => { const own = A.own.includes(a.id), on = A.on.includes(a.id), why = own ? (on || A.on.length < sl ? '' : 'No free slot') : P.buyBlock(W, a.id); return `<div class="perk"><span class="grow"><b>${esc(a.n)}</b><span class="sub">${esc(a.x)}.</span>${why ? `<span class="sub warnish">${esc(why)}</span>` : ''}</span>${own ? `<button class="btn ${on ? '' : 'alt'}" data-p="equip:${a.id}" aria-pressed="${on}" aria-label="${on ? 'Stop using' : 'Use'} ${esc(a.n)}" ${why ? 'disabled' : ''}>${on ? 'In use' : 'Use'}</button>` : `<button class="btn alt" data-p="buy:${a.id}" aria-label="Learn ${esc(a.n)} for ${a.cost} point${a.cost > 1 ? 's' : ''}" ${why ? 'disabled' : ''}>${a.cost} pt${a.cost > 1 ? 's' : ''}</button>`}</div>`; }).join('')}</section>`).join('')}</div>`;
+  ${top.length ? `<section class="card"><h2>Yours or ready to learn</h2>${top.map(perk).join('')}</section>` : ''}
+  ${[...new Set(rest.map(a => a.g))].map(g => `<section class="card"><h2>${g}</h2>${rest.filter(a => a.g === g).map(perk).join('')}</section>`).join('')}</div>`;
 }
 export function people(W) {
   const X = W.pro, pay = P.weekPay(W), out = P.staffCost(W);
