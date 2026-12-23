@@ -1,14 +1,14 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261223203503';
-import { TAC_UI } from './matchui.js?v=20261223203503';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261223203503';
-import * as PLAN from './plan.js?v=20261223203503';
-import * as PE from './people.js?v=20261223203503';
-import * as LE from './leaders.js?v=20261223203503';
-import * as SC from './scout.js?v=20261223203503';
-import { moraleLabel, squadOf } from './club.js?v=20261223203503';
-import { pairButtons, swipeTip } from './swipe.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223213913';
+import { TAC_UI } from './matchui.js?v=20261223213913';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261223213913';
+import * as PLAN from './plan.js?v=20261223213913';
+import * as PE from './people.js?v=20261223213913';
+import * as LE from './leaders.js?v=20261223213913';
+import * as SC from './scout.js?v=20261223213913';
+import { moraleLabel, squadOf } from './club.js?v=20261223213913';
+import { pairButtons, swipeTip } from './swipe.js?v=20261223213913';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -106,7 +106,7 @@ export function eventSheet(W, ev, minor, hand = () => '') {
   return `<div class="pc"><p class="eyebrow">Decision</p><h1>${esc(ev.title)}</h1><p>${esc(ev.text)}</p>${ev.choices.length ? swipeTip(1) : ''}
   <ul class="pick">${ev.choices.map(([l, fx], i) => `<li><button data-evc="${ev.id}:${i}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(fx)}</span></span></button></li>`).join('')}</ul>${hand(ev)}${wait}</div>`;
 }
-export const resultSheet = (O, next, extra = '') => `<div class="pc"><p class="eyebrow">${O.by ? `${esc(O.by.name)}'s call` : 'Decision made'}</p><h1>${O.by ? esc(O.choice) : esc(O.head || 'Done')}</h1><p>${esc(O.text)}</p>${extra}<div class="actions">${next ? `<button class="btn" data-event="${next.id}">Next decision</button><button class="btn alt" data-close="1">Later</button>` : '<button class="btn" data-close="1">Okay</button>'}</div></div>`;
+export const resultSheet = (O, next, extra = '') => `<div class="pc"><p class="eyebrow">${O.by ? `${esc(O.by.name)}'s call` : 'Decision made'}</p><h1>${O.by ? esc(O.choice) : esc(O.head || 'Done')}</h1><p>${esc(O.text)}</p>${extra}<div class="actions dock">${next ? `<button class="btn" ${next.a}>Next: ${esc(next.cat.toLowerCase())}${next.n > 1 ? ` (${next.n} waiting)` : ''}</button><button class="btn alt" data-close="1">Later</button>` : '<button class="btn" data-close="1">Okay</button>'}</div></div>`;
 
 // ---------- player card pieces ----------
 const dotCls = m => (m >= 13 ? 'g' : m >= 10 ? '' : m >= 6 ? 'w' : 'b');

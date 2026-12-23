@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261223203503';
-import * as MG from './mentors.js?v=20261223203503';
-import { squadOf, dayIds } from './club.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223213913';
+import * as MG from './mentors.js?v=20261223213913';
+import { squadOf, dayIds } from './club.js?v=20261223213913';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -36,8 +36,9 @@ const FEATURES = [
   { k: 'plan', t: 'Saved game plans', d: 'Save your tactics as a plan, then switch back to them in one tap.', sel: '[data-saveplan]', used: d => d.saveplan, has: w => w.pl?.plans?.some(Boolean), when: w => (w.pl?.gp || 0) >= 4, go: go({ tab: 'team', teamView: 'tactics' }) },
   { k: 'short', t: 'Shortlist', d: 'Shortlist a player and you hear about it when their future changes.', sel: '#overlay [data-short]', used: d => d.short, has: w => w.short?.length, go: go({ tab: 'scout', scView: 'search' }), to: '#q', where: 'On the card of any player at another club.' },
   { k: 'dof', t: 'Director of football', d: 'A lot of contracts are running out. Your director can handle the talks for you.', about: 'Your director can handle contract talks, inside limits you set.', sel: '[data-seg="squadView"][data-v="contracts"]', used: d => d.duty === 'con' && d.v, has: w => w.pl?.dg?.on?.con, when: w => squadOf(w, w.userClub).filter(p => p.contract.ends <= w.season && !p.next && p.contract.grade === 'top30').length >= 6, go: go({ tab: 'more', more: 'staff' }), to: '[data-duty="con"][data-v="1"]' },
-  { k: 'works', t: 'Building projects', d: 'Spend spare money on a better training centre, academy or stadium.', sel: '[data-more="club"]', used: d => d.build, has: w => w.fin?.on || Object.values(w.fin?.lv || {}).some(Boolean), go: go({ tab: 'more', more: 'club' }), to: '#works' },
-  { k: 'race', t: 'Medal race', d: 'The best three in every match earn votes. See who leads, and who tops the league for tries and tackles.', about: 'Votes for the best three in every match, and the league leaders for tries, tackles and more.', sel: '[data-gomore="race"]', used: d => d.gomore === 'race' || d.more === 'race' || d.act === 'night', when: w => w.phase === 'season', go: go({ tab: 'more', more: 'race' }) },
+  { k: 'works', t: 'Building projects', d: 'Spend spare money on a better training centre, academy or stadium.', sel: '[data-page="board"]', used: d => d.build, has: w => w.fin?.on || Object.values(w.fin?.lv || {}).some(Boolean), go: go({ tab: 'more', more: 'club' }), to: '#works' },
+  { k: 'race', t: 'Medal race', d: 'The best three in every match earn votes. See who leads, and who tops the league for tries and tackles.', about: 'Votes for the best three in every match, and the league leaders for tries, tackles and more.', sel: '[data-gomore="race"],[data-page="race"]', used: d => d.gomore === 'race' || d.page === 'race' || d.act === 'night', when: w => w.phase === 'season', go: go({ tab: 'more', more: 'race' }) },
+  { k: 'find', t: 'Find anything', d: 'Type a surname, a club or a page. It also lists every page in the game.', sel: '[data-act="find"]', used: d => d.act === 'find', go: go({ tab: 'home' }) },
   { k: 'swipe', t: 'Swipe between pages', d: 'Swipe left or right to move between pages.', sel: '#tabs', used: () => false, when: (w, c) => c.swipe && matchMedia('(pointer: coarse)').matches, quiet: true },
 ];
 const BY = Object.fromEntries(FEATURES.map(f => [f.k, f]));
@@ -108,8 +109,8 @@ const STEPS = [
   { t: 'Pick your side', d: 'Tap a jersey to change who wears it, or let the game pick the strongest side.', go: { tab: 'team', teamView: 'sheet' }, sel: '#view [data-act="autopick"]', up: '.actions' },
   { t: 'Set your tactics', d: 'Each setting says what it is good and bad against. Balanced is a safe start.', go: { tab: 'team', teamView: 'tactics', tacView: 'style' }, sel: '#view .tacrow' },
   { t: 'Find players', d: 'Scouts learn about players over time. Search the leagues, bid, or swap here.', go: { tab: 'scout', scView: 'market' }, sel: '#view .pagehead' },
-  { t: 'Get some help', d: 'Hand injuries, media and contract talks to your staff if you would rather coach.', go: { tab: 'more' }, sel: '#view [data-more="staff"]' },
-  { t: 'Ready to go', d: 'This button always moves you on. Sim ahead plays several weeks at once. You can replay this tour from More, under Help.', go: { tab: 'home' }, sel: '#view .sticky-cta' },
+  { t: 'Get some help', d: 'Hand injuries, media and contract talks to your staff if you would rather coach.', go: { tab: 'more' }, sel: '#view [data-page="staff"]' },
+  { t: 'Ready to go', d: 'This button always moves you on, and sits at the top of every other page. Lost something? The magnifying glass finds any player, club or page.', go: { tab: 'home' }, sel: '#view .sticky-cta' },
 ];
 export const touring = () => tour >= 0;
 function step(i) {

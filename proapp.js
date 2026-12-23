@@ -1,13 +1,14 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261223203503';
-import { resetIds } from './gen.js?v=20261223203503';
-import { setCurrency, bindWorld } from './club.js?v=20261223203503';
-import * as UNI from './universe.js?v=20261223203503';
-import * as SV from './save.js?v=20261223203503';
-import * as AW from './awards.js?v=20261223203503';
-import * as P from './pro.js?v=20261223203503';
-import * as U from './proui.js?v=20261223203503';
-import { clubTheme, applyTheme } from './theme.js?v=20261223203503';
+import { buildWorld } from './world.js?v=20261223213913';
+import { resetIds } from './gen.js?v=20261223213913';
+import { setCurrency, bindWorld } from './club.js?v=20261223213913';
+import * as UNI from './universe.js?v=20261223213913';
+import * as SV from './save.js?v=20261223213913';
+import * as AW from './awards.js?v=20261223213913';
+import * as P from './pro.js?v=20261223213913';
+import * as U from './proui.js?v=20261223213913';
+import { initBack, syncBack } from './nav.js?v=20261223213913';
+import { clubTheme, applyTheme } from './theme.js?v=20261223213913';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -43,9 +44,10 @@ function render() {
   $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
   const sheet = live && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
   const same = key === shown && ['abilities', 'people', 'contract', 'race'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
-  $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : '<span class="sub">&nbsp;</span>'}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
+  $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
   if (top) { const s = $('#overlay .sheet'); if (s) s.scrollTop = top; }
   $('#view').inert = !!sheet; $('#tabs').inert = !!sheet;
+  syncBack();
   if (key !== shown) { shown = key; if (sheet) $('#sheet-title')?.focus({ preventScroll: true }); else scrollTo(0, 0); }
 }
 function drawSheet() {
@@ -116,7 +118,8 @@ const DO = {
   export() { SV.exportString(packed()).then(t => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = `be-a-pro-${W.season}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }); },
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const [k, v] = b.dataset.p.split(/:(.*)/); if (busy && k !== 'simstop') return;
+  const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; clearTimeout(toastT); $('#toast').hidden = true; // the next tap puts a message away
+  const [k, v] = b.dataset.p.split(/:(.*)/); if (busy && k !== 'simstop') return;
   const f = document.activeElement?.dataset?.p, r = DO[k]?.(v); if (r === 'async' || busy) return; render();
   if (f) document.querySelector(`[data-p="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
 });
@@ -129,6 +132,9 @@ document.addEventListener('change', async e => {
   try { const s = await SV.importString(await f.text()); if (!s.pro) throw new Error('That is a save from the coach\'s game.'); open(s); persist(true); next(); toast('Career loaded.'); } catch (x) { toast(x.message); } render();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && O?.shut) { O = null; render(); } });
+
+// The phone's back gesture: back a step while creating, put a sheet away, or return to Home. A match or a decision stays open.
+initBack(() => !!D || (W?.pro?.stage === 'play' && (!!O || tab !== 'home')), () => { if (busy) return; if (D) DO.back(); else if (O) { if (O.shut) O = null; } else tab = 'home'; render(); });
 
 applyTheme();
 SV.loadLocal(SV.PRO_KEY).then(s => { if (s?.pro) { kept = s; try { open(s); if (W.pro.stage === 'play') next(); saved = 'Saved in this browser.'; } catch (x) { console.error(x); W = null; } } render(); });

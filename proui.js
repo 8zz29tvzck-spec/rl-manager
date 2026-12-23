@@ -1,15 +1,15 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261223203503';
-import * as AU from './awardsui.js?v=20261223203503';
-import { CONFIG } from './config.js?v=20261223203503';
-import * as P from './pro.js?v=20261223203503';
-import * as UNI from './universe.js?v=20261223203503';
-import * as REP from './rep.js?v=20261223203503';
-import { TOWNS } from './data/prolife.js?v=20261223203503';
-import { rating, money, squadOf } from './club.js?v=20261223203503';
-import { overall } from './gen.js?v=20261223203503';
-import { ladderOf, compRound, posIn } from './season.js?v=20261223203503';
-import { esc } from './lifeui.js?v=20261223203503';
+import * as AW from './awards.js?v=20261223213913';
+import * as AU from './awardsui.js?v=20261223213913';
+import { CONFIG } from './config.js?v=20261223213913';
+import * as P from './pro.js?v=20261223213913';
+import * as UNI from './universe.js?v=20261223213913';
+import * as REP from './rep.js?v=20261223213913';
+import { TOWNS } from './data/prolife.js?v=20261223213913';
+import { rating, money, squadOf } from './club.js?v=20261223213913';
+import { overall } from './gen.js?v=20261223213913';
+import { ladderOf, compRound, posIn } from './season.js?v=20261223213913';
+import { esc } from './lifeui.js?v=20261223213913';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -154,12 +154,12 @@ export const outcome = (W, o) => `<div class="pc"><p class="eyebrow">${esc(P.fil
 export function after(W, x) { const [q, L] = P.AFTER[x.id]; return `<div class="pc"><p class="eyebrow">After the game</p><h1>In front of the cameras</h1><p class="lead">${esc(q)}</p><div class="choices">${L.map(([t, e], i) => `<button class="choice" data-p="after:${i}"><b>${esc(t)}</b><span class="sub">${esc(P.hint(e))}</span></button>`).join('')}</div></div>`; }
 export function match(W, O) {
   const M = O.M, m = M.m, [h, a] = m.t, mo = M.now, min = Math.min(80, Math.floor(m.clock / 60) + 1), L = m.log.filter(l => l.k >= 2 && l.txt).slice(-7).reverse(), last = O.last;
-  const mine = m.ps.pro, sc = `${mine.tries ? `${mine.tries} tr${mine.tries > 1 ? 'ies' : 'y'}, ` : ''}${mine.metres} m, ${mine.tk} tackles`;
+  const mine = m.ps.pro, sc = `${mine.tries ? `${mine.tries} tr${mine.tries > 1 ? 'ies' : 'y'}, ` : ''}${mine.metres} m, ${mine.tk} tackle${mine.tk === 1 ? '' : 's'}`;
   return `<div class="pc promatch"><div class="pscore">${badge(W.clubs[h.clubId])}<b>${h.score}</b><span>${m.done ? 'Full-time' : `${min}'`}</span><b>${a.score}</b>${badge(W.clubs[a.clubId])}</div>
   <h1 class="sr">Match</h1><p class="sub center">${esc(h.name)} v ${esc(a.name)} · You: ${sc}</p>
-  ${last ? `<section class="card result ${last.ok ? 'win' : 'miss'}"><p class="eyebrow">${last.ok ? 'It comes off' : 'It does not come off'}</p><p class="lead">${esc(last.txt)}</p>${last.feel?.length ? `<p class="genes">${last.feel.map(([k, v]) => `<span class="gene ${v > 0 ? 'up' : 'dn'}">${k} ${v > 0 ? 'up' : 'down'}</span>`).join('')}</p>` : ''}${btn('playon', 'Play on')}</section>`
+  ${last ? `<section class="card result ${last.ok ? 'win' : 'miss'}"><p class="eyebrow">${last.ok ? 'It comes off' : 'It does not come off'}</p><p class="lead">${esc(last.txt)}</p>${last.feel?.length ? `<p class="genes">${last.feel.map(([k, v]) => `<span class="gene ${v > 0 ? 'up' : 'dn'}">${k} ${v > 0 ? 'up' : 'down'}</span>`).join('')}</p>` : ''}</section>`
     : mo ? `<section class="card moment"><p class="eyebrow">${mo.on === 'x' ? 'In the middle of it' : mo.on === 'd' ? 'Defending' : mo.on === 'late' ? 'The game is on the line' : 'With the ball'}</p><p class="lead">${esc(mo.t)}</p><div class="choices">${mo.ch.map((ch, i) => { const c = Math.round(P.chance(W, M, mo, ch) * 100); return `<button class="choice odds" data-p="moment:${i}"><span class="grow"><b>${esc(ch[0])}</b><span class="sub">${esc(ch[1].map(P.attrName).join(', '))}</span>${P.boosts(W, mo, ch).length ? `<span class="sub good">${P.boosts(W, mo, ch).map(([n, v]) => `${esc(n)} +${Math.round(v * 100)}%`).join(', ')}</span>` : ''}<span class="sub">${WIN[ch[3]]}. ${LOSE[ch[4]]}${touches(ch[7])}</span></span><span class="pct ${c >= 65 ? 'good' : c < 35 ? 'bad' : ''}">${c}%</span></button>`; }).join('')}</div></section>` : ''}
-  <h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>${mo && !last ? `<h2 class="h2pad">Sim to</h2><div class="chips"><button data-p="msim:skip">The next moment</button>${m.clock < 2400 ? '<button data-p="msim:half">The second half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">The last 15 minutes</button>' : ''}<button data-p="simrest">Full-time</button></div><p class="sub">Sensible choices are made for you. It stops at your next moment after that point.</p>` : ''}</div>`;
+  <h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>${last ? `<div class="actions dock">${btn('playon', 'Play on')}</div>` : ''}${mo && !last ? `<h2 class="h2pad">Sim to</h2><div class="chips"><button data-p="msim:skip">The next moment</button>${m.clock < 2400 ? '<button data-p="msim:half">The second half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">The last 15 minutes</button>' : ''}<button data-p="simrest">Full-time</button></div><p class="sub">Sensible choices are made for you. It stops at your next moment after that point.</p>` : ''}</div>`;
 }
 const FEEL = { coach: 'coach', mates: 'teammates', fans: 'fans', fam: 'family', body: 'body' };
 const touches = f => { const k = [...new Set((f || []).flatMap(Object.keys))]; return k.length ? `. Also: ${k.map(x => FEEL[x]).join(', ')}` : ''; };
@@ -170,7 +170,7 @@ export function result(W, s) {
   return `<div class="pc"><p class="eyebrow">${s.reserve ? 'Reserve grade' : s.final ? esc(s.final) : 'Full-time'}</p><h1>${s.won ? 'Win' : s.lost ? 'Loss' : 'Draw'}, ${s.us}–${s.them}</h1>
   ${s.played ? `<div class="facts"><div><b>${r1(s.rating)}</b><span>Your rating</span></div><div><b>${s.s.tries}</b><span>Tries</span></div><div><b>${s.s.ta}</b><span>Try assists</span></div><div><b>${s.s.metres}</b><span>Metres</span></div><div><b>${s.s.tk}</b><span>Tackles</span></div><div><b>${s.mins}</b><span>Minutes</span></div></div>${s.best ? '<p class="good lead">Best player on the field.</p>' : ''}${s.votes ? `<p><b>${s.votes} medal vote${s.votes > 1 ? 's' : ''}.</b></p>` : ''}<p class="sub">+${s.xp} experience. ${100 - W.pro.xp % 100} more for your next ability point.</p>` : '<p>You did not get on the field.</p>'}
   ${s.inj ? `<div class="alert" role="status">You are injured: ${esc(s.inj.type.toLowerCase())}. Out for ${s.inj.weeks} week${s.inj.weeks === 1 ? '' : 's'}.</div>` : ''}
-  <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section>${btn('week', 'Continue')}</div>`;
+  <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section><div class="actions dock">${btn('week', 'Continue')}</div></div>`;
 }
 export function review(W) {
   const r = W.pro.review, c = W.clubs[r.club];

@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261223203503';
-import { weight, title } from './highlights.js?v=20261223203503';
-import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223213913';
+import { weight, title } from './highlights.js?v=20261223213913';
+import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261223213913';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -126,5 +126,5 @@ export function hlRow(p, seg) {
 export function clipCtl(a, p, seg) {
   const many = a.plays.length > 1 && a.i < a.plays.length - 1;
   return `<div class="hlrow">${seg('hl', [...(a.live ? [['off', 'Off']] : []), ['2d', '2D'], ['3d', '3D']], p.mode === '3d' ? '3d' : '2d').replace('role="group"', 'role="group" aria-label="Highlight view"')}<button class="only" data-act="hlcam" ${p.mode === '3d' && !a.again ? '' : 'disabled'}>Camera: ${p.cam === 'tv' ? 'side' : 'behind'}</button></div>
-    <div class="actions"><button class="btn" data-act="hlpause">${a.paused ? 'Play' : 'Pause'}</button><button class="btn alt" data-act="hlskip">${a.again ? 'Skip replay' : many ? 'Next' : a.live ? 'Skip highlight' : 'Skip'}</button>${a.live ? '' : '<button class="btn alt" data-act="hlclose">Close</button>'}</div>`;
+    <div class="actions"><button class="btn" data-act="hlpause">${a.paused ? 'Play' : 'Pause'}</button><button class="btn alt" data-act="hlskip">${a.again ? 'Skip replay' : many ? 'Next' : a.live ? 'Skip highlight' : 'Skip'}</button>${a.live ? '<button class="btn alt" data-act="simend">Full-time</button>' : '<button class="btn alt" data-act="hlclose">Close</button>'}</div>`;
 }
