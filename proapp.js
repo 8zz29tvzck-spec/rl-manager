@@ -1,17 +1,18 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261223220559';
-import { resetIds } from './gen.js?v=20261223220559';
-import { setCurrency, bindWorld } from './club.js?v=20261223220559';
-import * as UNI from './universe.js?v=20261223220559';
-import * as SV from './save.js?v=20261223220559';
-import * as AW from './awards.js?v=20261223220559';
-import * as P from './pro.js?v=20261223220559';
-import * as U from './proui.js?v=20261223220559';
-import { initBack, syncBack } from './nav.js?v=20261223220559';
-import { clubTheme, applyTheme } from './theme.js?v=20261223220559';
+import { buildWorld } from './world.js?v=20261223235323';
+import { rng } from './rng.js?v=20261223235323';
+import { resetIds, nameFor } from './gen.js?v=20261223235323';
+import { setCurrency, bindWorld } from './club.js?v=20261223235323';
+import * as UNI from './universe.js?v=20261223235323';
+import * as SV from './save.js?v=20261223235323';
+import * as AW from './awards.js?v=20261223235323';
+import * as P from './pro.js?v=20261223235323';
+import * as U from './proui.js?v=20261223235323';
+import { initBack, syncBack } from './nav.js?v=20261223235323';
+import { clubTheme, applyTheme } from './theme.js?v=20261223235323';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
-let W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
+let allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
 // D: a player being created. O: the sheet on top, { kind, ... }. kept: a saved career not opened yet.
 
 // ---------- saving ----------
@@ -38,10 +39,10 @@ let shown = '';
 function render() {
   const on = !!W?.pro && !D && W.pro.stage !== 'done', c = on || W?.pro ? P.clubOf(W) : null; setCurrency(c?.fk || c?.gender || 'M'); clubTheme(c);
   const live = on && W.pro.stage === 'play'; document.body.classList.add('pro'); document.body.classList.toggle('onboard', !live);
-  $('#top').innerHTML = live && c ? `${U.badge(c)}<span class="grow"><b>${c.short}</b><span class="sub">${W.season} · ${P.when(W)}</span></span>` : '<b>Be a pro</b>';
+  $('#top').innerHTML = live && c ? `${U.badge(c)}<span class="grow"><b>${c.short}</b><span class="sub">${W.season} · ${P.when(W)}</span></span>${tab === 'home' ? '' : (([a, l]) => `<button class="topgo" data-p="${a}">${l}</button>`)(U.step(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null))}` : '<b>Be a pro</b>';
   $('#tabs').innerHTML = live ? TABS.map(([k, l, ic]) => `<button data-p="tab:${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('') : '';
   let theme = ''; try { theme = localStorage.getItem('rlm.theme') || ''; } catch {}
-  $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
+  $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W, allFx) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
   const sheet = live && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
   const same = key === shown && ['abilities', 'people', 'contract', 'race'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
@@ -97,11 +98,12 @@ const DO = {
   resume() { open(kept); next(); }, new() { begin(); }, coach() { flush().then(() => { try { localStorage.setItem('rlm.mode', ''); } catch {} location.reload(); }); },
   back() { if (D.step === 1) { D = null; if (kept) W = null; } else D.step--; }, next() { if (D.step < 8) D.step++; else return born(); },
   g(v) { D.g = v; }, pos(v) { D.pos = v; D.arch = null; }, arch(v) { D.arch = v; }, state(v) { D.state = v; D.town = U.towns(v)[0]; }, town() { const L = U.towns(D.state); D.town = L[(L.indexOf(D.town) + 1) % L.length]; },
-  dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall()); D[side] = null; }, youth(i) { D.youth[D.step - 5] = +i; },
+  dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall()); D[side] = null; }, youth(i) { D.youth[D.step - 5] = +i; if (D.step < 8) D.step++; }, // the last one waits for Turn 18
+  anyname() { [D.first, D.last] = nameFor(rng(seedOf()), 'AUS', D.g).split(/ (.*)/); }, allfx() { allFx = true; },
   sign(i) { const first = W.pro.stage === 'offers'; P.sign(W, +i); if (!first) W.pro.q.shift(); persist(); toast(first ? `Welcome to ${P.clubOf(W).name}.` : 'Signed.'); next(); },
   push(i) { const r = P.push(W, +i); O = { ...(O || {}), msg: r.t }; persist(); }, wait() { W.pro.q.shift(); W.pro.offers = null; persist(); next(); }, stay() { W.pro.q.shift(); W.pro.offers = null; delete W.pro.f.market; persist(); next(); },
   span(v) { span = v; },
-  tab(v) { tab = v; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
+  tab(v) { tab = v; allFx = false; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
   play() { const g = P.game(W); if (!g?.fix) return; W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
   moment(i) { O.last = P.play(W, O.M, +i); }, playon() { O.last = null; $('#overlay .sheet')?.scrollTo(0, 0); if (!P.toMoment(W, O.M)) { O = { kind: 'result', s: P.endMatch(W, O.M) }; persist(); } },
   simrest() { const M = O.M; P.play(W, M, P.auto(W, M)); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); },

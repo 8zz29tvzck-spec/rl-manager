@@ -1,10 +1,10 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261223220559';
-import { rng, hash } from './rng.js?v=20261223220559';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261223220559';
-import { rating, squadOf, capInfo } from './club.js?v=20261223220559';
-import { ensurePl } from './pers.js?v=20261223220559';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261223235323';
+import { rng, hash } from './rng.js?v=20261223235323';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261223235323';
+import { rating, squadOf, capInfo } from './club.js?v=20261223235323';
+import { ensurePl } from './pers.js?v=20261223235323';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -240,11 +240,16 @@ export function signFA(w, p) {
   w.trialled = w.trialled.filter(x => x !== p.id);
   return { ok: true, msg: `${p.name} signs a ${p.contract.grade === 'dev' ? 'development' : 'top ' + cap.topMax} deal through ${p.contract.ends}.` };
 }
+// Where a junior goes if you move them up now: 'dev', 'top30', or nothing when both lists are full.
+export function juniorSpot(w) {
+  const club = w.clubs[w.userClub], g = club.fk || club.gender, f = CONFIG.finance[g], cap = capInfo(w, club.id);
+  if (squadOf(w, club.id).filter(x => x.contract.grade === 'dev').length < CONFIG.squad[g].dev) return 'dev';
+  return cap.topCount < cap.topMax && cap.room >= f.minWage ? 'top30' : null;
+}
 export function promoteJunior(w, p) {
-  const club = w.clubs[w.userClub], g = club.fk || club.gender, f = CONFIG.finance[g], sz = CONFIG.squad[g];
-  const sq = squadOf(w, club.id), dev = sq.filter(x => x.contract.grade === 'dev').length, cap = capInfo(w, club.id);
-  if (dev < sz.dev) Object.assign(p.contract, { grade: 'dev', wage: f.devWage, ends: w.season + 2 });
-  else if (cap.topCount < cap.topMax && cap.room >= f.minWage) Object.assign(p.contract, { grade: 'top30', wage: f.minWage, ends: w.season + 2 });
+  const club = w.clubs[w.userClub], g = club.fk || club.gender, f = CONFIG.finance[g], cap = capInfo(w, club.id), spot = juniorSpot(w);
+  if (spot === 'dev') Object.assign(p.contract, { grade: 'dev', wage: f.devWage, ends: w.season + 2 });
+  else if (spot) Object.assign(p.contract, { grade: 'top30', wage: f.minWage, ends: w.season + 2 });
   else return { ok: false, msg: 'No room on the development or top lists.' };
   p.academyGrad = true;
   return { ok: true, msg: `${p.name} moves up to the ${p.contract.grade === 'dev' ? 'development list' : `top ${cap.topMax}`}.` };
