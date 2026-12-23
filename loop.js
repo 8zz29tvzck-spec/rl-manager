@@ -1,26 +1,28 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261222201226';
-import * as UNI from './universe.js?v=20261222201226';
-import * as VO from './voices.js?v=20261222201226';
-import * as STORY from './stories.js?v=20261222201226';
-import { CONFIG } from './config.js?v=20261222201226';
-import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261222201226';
-import { simMatch, summary } from './engine.js?v=20261222201226';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261222201226';
-import { advanceYear } from './world.js?v=20261222201226';
-import * as SC from './scout.js?v=20261222201226';
-import * as HK from './hooks.js?v=20261222201226';
-import { inSeasonDev } from './dev.js?v=20261222201226';
-import { marketWeek } from './market.js?v=20261222201226';
-import { madMonday } from './scandals.js?v=20261222201226';
-import * as DL from './deals.js?v=20261222201226';
-import { firstCoach } from './jobs.js?v=20261222201226';
-import * as CR from './career.js?v=20261222201226';
-import * as REP from './rep.js?v=20261222201226';
-import * as MG from './mentors.js?v=20261222201226';
-import * as PT from './positions.js?v=20261222201226';
-import * as PLAN from './plan.js?v=20261222201226';
-import * as PE from './people.js?v=20261222201226';
+import * as WORKS from './works.js?v=20261223203503';
+import * as UNI from './universe.js?v=20261223203503';
+import * as VO from './voices.js?v=20261223203503';
+import * as STORY from './stories.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223203503';
+import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261223203503';
+import { simMatch, summary } from './engine.js?v=20261223203503';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261223203503';
+import { advanceYear } from './world.js?v=20261223203503';
+import * as SC from './scout.js?v=20261223203503';
+import * as HK from './hooks.js?v=20261223203503';
+import { inSeasonDev } from './dev.js?v=20261223203503';
+import { marketWeek } from './market.js?v=20261223203503';
+import { madMonday } from './scandals.js?v=20261223203503';
+import * as DL from './deals.js?v=20261223203503';
+import { firstCoach } from './jobs.js?v=20261223203503';
+import * as CR from './career.js?v=20261223203503';
+import * as REP from './rep.js?v=20261223203503';
+import * as MG from './mentors.js?v=20261223203503';
+import * as PT from './positions.js?v=20261223203503';
+import * as PLAN from './plan.js?v=20261223203503';
+import * as AW from './awards.js?v=20261223203503';
+import * as BK from './records.js?v=20261223203503';
+import * as PE from './people.js?v=20261223203503';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -65,6 +67,8 @@ function weekNow(w, res) {
     news.push(`Reserves (${w.comps.find(c => c.id === rs.comp).short}): ${rs.name} ${f > a ? 'beat' : f < a ? 'lost to' : 'drew with'} ${opp.name} ${f}–${a}.${rr.motm && w.players[rr.motm]?.contract.clubId === w.userClub ? ` Best on ground: ${w.players[rr.motm].name}.` : ''}`);
   }
   if (!fin && w.phase === 'season') { const rp = REP.repWeek(w); news.push(...rp.news); rp.media.forEach(h => CR.headline(w, h, 'rep')); }
+  if (!fin) { const t = AW.week(w), mine = (t?.L || []).map(([id]) => w.players[id]).filter(p => p?.contract.clubId === w.userClub).map(p => p.name); if (mine.length) news.push(`Team of the round: ${mine.length > 1 ? `${mine.slice(0, -1).join(', ')} and ${mine.at(-1)}` : mine[0]}.`); }
+  { const b = BK.week(w); news.push(...b.news); b.media.forEach(h => CR.headline(w, h, 'award')); }
   news.push(...weekTick(w), ...PT.week(w), ...MG.week(w), ...SC.scoutWeek(w), ...HK.dripWeek(w));
   HK.chainWeek(w);
   if (!fin && w.phase === 'season' && w.round % CONFIG.dev.tickEvery === 0) news.push(...inSeasonDev(w));
@@ -101,7 +105,7 @@ function followNext(w) { const f = userFixture(w); PLAN.followNext(w, f && !f.by
 // Grand final done: honours, prize money, the board's verdict.
 export function endSeason(w) {
   const news = [], comp = userComp(w);
-  HK.bankSeason(w);
+  HK.bankSeason(w); BK.bank(w);
   w.phase = 'post';
   HK.chainWeek(w, true);
   const hon = [];
@@ -112,7 +116,7 @@ export function endSeason(w) {
     hon.push(a);
     const mine = c.id === comp || w.clubs[a.premiers].parent === w.userClub;
     if (mine || c.kind === 'senior') CR.headline(w, `${w.clubs[a.premiers].name} are the ${w.season} ${c.short || c.id} ${c.id === 'SL' || c.id === 'CH' ? 'champions' : 'premiers'}`, 'award');
-    if (a.poy && c.id === comp) CR.headline(w, `${a.poy.name} named ${c.short || c.id} player of the year`, 'award');
+    if (a.poy && c.id === comp) CR.headline(w, AW.nightReady(w) ? `The ${c.short || c.id} medal votes are in, and still sealed` : `${a.poy.name} named ${c.short || c.id} player of the year`, 'award');
   }
   const rs = Object.values(w.clubs).find(x => x.parent === w.userClub);
   if (rs && hon.some(h => h.premiers === rs.id)) news.push(`Your reserves, ${rs.name}, won the grand final.`);
@@ -139,6 +143,7 @@ export function newSeason(w) {
   const moves = promotion(w);
   const yr = advanceYear(w);
   PE.newSeason(w); STORY.newSeason(w);
+  const bye = BK.farewell(w, yr.retired);
   const un = UNI.newSeason(w); un.news.push(...PE.findReport(w));
   yr.news = [...moves.news, ...(yr.news || []), ...un.news]; yr.media = [...moves.media, ...(yr.media || []), ...un.media];
   SC.ensureScouting(w);
@@ -147,7 +152,7 @@ export function newSeason(w) {
   const last = [];
   for (const id of yr.joined) { firstCoach(w, id); last.push(...yr.intro, `${w.clubs[id].name} want you as their first coach. The offer stands until the season starts. See Coaching jobs.`); }
   const op = indexed(w, () => DL.openMarket(w));
-  yr.news = [...op.news, ...races.news, ...yr.news, ...last]; // the newest line shows on top
+  yr.news = [...op.news, ...races.news, ...yr.news, ...last, ...bye]; // the newest line shows on top
   yr.media = [...yr.media, ...races.media, ...op.media];
   autoPick(w, w.userClub);
   (yr.media || []).forEach(h => CR.headline(w, h, 'transfer'));

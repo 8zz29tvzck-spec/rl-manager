@@ -1,19 +1,20 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261222201226';
-import { CONFIG, LABEL } from './config.js?v=20261222201226';
-import { rng } from './rng.js?v=20261222201226';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261222201226';
-import * as CR from './career.js?v=20261222201226';
-import * as HK from './hooks.js?v=20261222201226';
-import * as REP from './rep.js?v=20261222201226';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261222201226';
-import * as STAFF from './staff.js?v=20261222201226';
-import { genPlayer, posWeights } from './gen.js?v=20261222201226';
-import * as DL from './deals.js?v=20261222201226';
-import * as WORKS from './works.js?v=20261222201226';
-import * as LE from './leaders.js?v=20261222201226';
-import { madAnswer, madAfter } from './scandals.js?v=20261222201226';
+import * as STORY from './stories.js?v=20261223203503';
+import { CONFIG, LABEL } from './config.js?v=20261223203503';
+import { rng } from './rng.js?v=20261223203503';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261223203503';
+import * as CR from './career.js?v=20261223203503';
+import * as HK from './hooks.js?v=20261223203503';
+import * as REP from './rep.js?v=20261223203503';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261223203503';
+import { honour } from './records.js?v=20261223203503';
+import * as STAFF from './staff.js?v=20261223203503';
+import { genPlayer, posWeights } from './gen.js?v=20261223203503';
+import * as DL from './deals.js?v=20261223203503';
+import * as WORKS from './works.js?v=20261223203503';
+import * as LE from './leaders.js?v=20261223203503';
+import { madAnswer, madAfter } from './scandals.js?v=20261223203503';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -281,6 +282,10 @@ export function resolve(w, id, idx, auto) {
   if (ev.kind === 'story') return out(STORY.choose(w, ev, idx));
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
+    case 'great': { // a retired player: they are off the books, so nothing here needs them on a contract
+      if (idx === 0) { pays(w, CONFIG.finds.cost); honour(w, ev.rec); if (w.uni) w.uni.fans = clamp((w.uni.fans ?? 55) + 6, 0, 100); squadOf(w, w.userClub).forEach(q => { if (q.contract.grade !== 'junior') mood(w, q, 0.4, 'Club looks after its own'); }); return out(`${ev.rec.n} walks out to a full house with the family. The name goes up on the wall, and into the record book.`); }
+      if (idx === 1) { const y = STAFF.head(w, 'youth'); if (!y) return out(`${ev.rec.n} would love to, but you have no youth coach to work with.`); y.a = Math.min(18, y.a + 1); return out(`${ev.rec.n} starts with the juniors on Tuesday. ${y.n} has never had so many of them turn up early.`); }
+      bd(1); return out(`You shake hands and wish ${ev.rec.n} well.`); }
     case 'judiciary':
       if (!ev.n) ev.n = 1; // charges raised before bans were set at the time of the charge
       if (idx === 0) { if (pl.gp === ev.made) p.susp = { weeks: ev.n }; return out(`${p.name} takes the early plea and misses ${ev.n === 1 ? 'a match' : `${ev.n} matches`}.`); }

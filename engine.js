@@ -1,11 +1,11 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261222201226';
-import { CONFIG } from './config.js?v=20261222201226';
-import { rng } from './rng.js?v=20261222201226';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261222201226';
-import { strange } from './club.js?v=20261222201226';
-import { rateAt, knowHow } from './gen.js?v=20261222201226';
+import { themeOf, wetChance } from './universe.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223203503';
+import { rng } from './rng.js?v=20261223203503';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261223203503';
+import { strange } from './club.js?v=20261223203503';
+import { rateAt, knowHow } from './gen.js?v=20261223203503';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -357,6 +357,7 @@ function runPlay(m) {
     let scorer = c, assist = bp;
     if (type === 'edge' && cs !== 1 && cs !== 4 && r.chance(0.2)) { const wg = A.on[side === 'left' ? 4 : 1]; if (wg) { assist = c; scorer = wg; } }
     const where = type === 'edge' ? (scorer === A.on[1] || scorer === A.on[4] ? 'wide' : r.pick(['wide', 'mid'])) : r.pick(['centre', 'centre', 'mid']);
+    const mate = support(m, A, scorer); if (mate) { assist = scorer; scorer = mate; }
     if (call) say(m, 1, A.i, `${PLAYS[call].n}, straight off the training paddock.`);
     run.end = 'try'; run.x1 = 100; run.sc = scorer;
     A.ed[lane][3]++; if (call) A.used2[call][3]++;
@@ -470,6 +471,17 @@ function maybeInjure(m, T, id) {
 }
 function bestKicker(m, T, key) { return onField(T).sort((a, b) => pv(m, b, key) - pv(m, a, key))[0]; }
 
+// Defences crowd a danger man, more so once he has scored, so some of his tries go to a team-mate in support.
+// This has its own dice, so who gets the four points never changes the score.
+const FINISH = [2.4, 4, 2.4, 2.4, 4, 0.9, 0.9, 0.35, 0.4, 0.35, 1, 1, 0.35];
+function support(m, A, id) {
+  const quick = x => { const a = m.P[x].attr; return (a.pace + a.acc + a.run) / 3; }, slot = A.on.indexOf(id), backs = [0, 1, 2, 3, 4].map(s => A.on[s]).filter(Boolean);
+  const above = quick(id) - backs.reduce((t, x) => t + quick(x), 0) / Math.max(1, backs.length), S = M.share, ss = m.P[id].ss;
+  const p = clamp((S.slot[SLOT_POS[slot]] || 0) + m.ps[id].tries * S.done + Math.max(0, above) * S.above + (ss?.g >= 5 ? Math.max(0, ss.t / ss.g - S.par) * S.lead : 0) + (id === 'pro' ? S.pro : 0), 0, S.max), r = rng(`${m.seed}|finish|${m.clock}|${A.score}`);
+  if (!r.chance(p)) return null;
+  const L = A.on.map((x, s) => [x, FINISH[s] / (1 + m.ps[x]?.tries)]).filter(([x]) => x && x !== id);
+  return L.length ? r.weighted(L) : null;
+}
 function tryScored(m, A, D, scorer, assist, where, how) {
   const r = m.r;
   tick(m, M.secs.video);

@@ -82,6 +82,13 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 `match.clash` in `config.js` is the one table for how set-ups meet: expansive beats rush, rush beats structured, structured beats drift, drift beats expansive; fast beats clean, clean beats patient, patient beats wrestle, wrestle beats fast. The engine and the scouting report both read it, so the advice is always true. Measured over 1,200 matches each: attack against defence is worth 2.5 to 4 points a match, ruck speed against ruck defence 1 to 2, with an error of about 0.8. Rivals prepare for you if you play the same attack or ruck speed four games running.
 
+## Medal race, records and goals
+
+- Every match gives 3, 2 and 1 votes to its best three players. The count is sealed halfway through the season and opened in envelopes on medal night. Rules are in `awards.js`.
+- The record book tracks club and league season records, starting from the real ones, and the club greats you honour when they retire. Rules are in `records.js`.
+- In Be a pro you pick a season goal each year: safe, solid or bold.
+- `awardsui.js` holds the screens for both modes. The numbers are under `awards`, `records`, `match.share` and `pro.goal` in `config.js`.
+
 ## Deploying
 
 Run `python3 tools/stamp.py` before each commit. It adds a version to every module import so browsers load the new files straight away instead of a cached copy.

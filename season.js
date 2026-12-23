@@ -1,13 +1,14 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261222201226';
-import * as STAFF from './staff.js?v=20261222201226';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261222201226';
-import { COACH } from './playbook.js?v=20261222201226';
-import { CONFIG } from './config.js?v=20261222201226';
-import { rng } from './rng.js?v=20261222201226';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261222201226';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261222201226';
-import { noteMood } from './pers.js?v=20261222201226';
+import { played } from './positions.js?v=20261223203503';
+import * as STAFF from './staff.js?v=20261223203503';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261223203503';
+import { COACH } from './playbook.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223203503';
+import { rng } from './rng.js?v=20261223203503';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261223203503';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261223203503';
+import * as AW from './awards.js?v=20261223203503';
+import { noteMood } from './pers.js?v=20261223203503';
 
 const M = CONFIG.match;
 
@@ -196,6 +197,7 @@ export function applyMatch(w, m, { trial = false, reserve = false, rep = false }
       ss.g++; ss.t += s.tries; ss.pts += s.tries * 4 + s.goals * 2 + s.fg; ss.tk += s.tk; ss.m += s.metres; ss.rs = Math.round((ss.rs + (s.rating ?? 6)) * 10) / 10;
     }
   }
+  if (!trial && !reserve && !rep) AW.count(w, m);
   return news;
 }
 

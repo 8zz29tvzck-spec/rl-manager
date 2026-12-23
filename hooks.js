@@ -1,14 +1,15 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261222201226';
-import { rng } from './rng.js?v=20261222201226';
-import { coachOf } from './universe.js?v=20261222201226';
-import { compRound, ladderOf } from './season.js?v=20261222201226';
-import { squadOf, rating } from './club.js?v=20261222201226';
-import * as REP from './rep.js?v=20261222201226';
-import * as MK from './market.js?v=20261222201226';
-import { ensurePl } from './pers.js?v=20261222201226';
-import * as CR from './career.js?v=20261222201226';
-import { px } from './pers.js?v=20261222201226';
+import { CONFIG } from './config.js?v=20261223203503';
+import { rng } from './rng.js?v=20261223203503';
+import { coachOf } from './universe.js?v=20261223203503';
+import { compRound, ladderOf } from './season.js?v=20261223203503';
+import { squadOf, rating } from './club.js?v=20261223203503';
+import * as BK from './records.js?v=20261223203503';
+import * as REP from './rep.js?v=20261223203503';
+import * as MK from './market.js?v=20261223203503';
+import { ensurePl } from './pers.js?v=20261223203503';
+import * as CR from './career.js?v=20261223203503';
+import { px } from './pers.js?v=20261223203503';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
@@ -47,20 +48,13 @@ export function comingUp(w) {
   if (!c || (w.phase !== 'season' && w.phase !== 'finals')) return out;
   const sq = squadOf(w, w.userClub), off = CONFIG.season.offset[c.comp] || 0, cr = compRound(w, c.comp);
   for (const p of sq) { const total = careerGames(w, p) + 1; if (MILESTONES.includes(total) && p.contract.grade !== 'junior') out.push(`${p.name} is set to play ${p.gender === 'F' ? 'her' : 'his'} ${total}th game for ${c.short}.`); }
+  out.push(...BK.chases(w));
   for (const p of sq) if (p.injury && p.injury.weeks === 1) out.push(`${p.name} is due back next week.`);
   for (const x of w.mk?.wars || []) if (x.n === 1 && (x.club === w.userClub || x.me)) out.push(`${w.players[x.pid].name} decides on a new club next week.`);
   if (w.phase === 'season') { const dl = MK.deadline(w) - w.round; if (dl >= 1 && dl <= 3) out.push(`Transfer deadline in ${dl} week${dl > 1 ? 's' : ''}.`); }
   const n = REP.nextOrigin(w, c.gender);
   if (n && n.round > w.round && n.round <= w.round + 3) { const k = n.round - w.round; out.push(k === 1 ? `Origin game ${n.i + 1} is next week at ${n.venue}.` : `Origin game ${n.i + 1} is in ${k} weeks at ${n.venue}.`); }
   return out.slice(0, 5);
-}
-
-// Career to date in this save for the squad: games and tries, best first.
-export function records(w) {
-  const sq = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'cup');
-  const tries = p => (p.career?.t || 0) + (p.ss?.y === w.season && !p.ss.banked ? p.ss.t : 0);
-  const top = f => sq.map(p => ({ name: p.name, v: f(p) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
-  return { games: top(p => careerGames(w, p)), tries: top(tries) };
 }
 
 // Games for the club so far in this save: banked seasons plus this season.

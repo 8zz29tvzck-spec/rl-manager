@@ -1,12 +1,13 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261222201226';
-import { resetIds } from './gen.js?v=20261222201226';
-import { setCurrency, bindWorld } from './club.js?v=20261222201226';
-import * as UNI from './universe.js?v=20261222201226';
-import * as SV from './save.js?v=20261222201226';
-import * as P from './pro.js?v=20261222201226';
-import * as U from './proui.js?v=20261222201226';
-import { clubTheme, applyTheme } from './theme.js?v=20261222201226';
+import { buildWorld } from './world.js?v=20261223203503';
+import { resetIds } from './gen.js?v=20261223203503';
+import { setCurrency, bindWorld } from './club.js?v=20261223203503';
+import * as UNI from './universe.js?v=20261223203503';
+import * as SV from './save.js?v=20261223203503';
+import * as AW from './awards.js?v=20261223203503';
+import * as P from './pro.js?v=20261223203503';
+import * as U from './proui.js?v=20261223203503';
+import { clubTheme, applyTheme } from './theme.js?v=20261223203503';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -41,7 +42,7 @@ function render() {
   let theme = ''; try { theme = localStorage.getItem('rlm.theme') || ''; } catch {}
   $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
   const sheet = live && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
-  const same = key === shown && ['abilities', 'people', 'contract'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
+  const same = key === shown && ['abilities', 'people', 'contract', 'race'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : '<span class="sub">&nbsp;</span>'}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
   if (top) { const s = $('#overlay .sheet'); if (s) s.scrollTop = top; }
   $('#view').inert = !!sheet; $('#tabs').inert = !!sheet;
@@ -49,7 +50,7 @@ function render() {
 }
 function drawSheet() {
   const x = W.pro.q[0];
-  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'confirm' ? U.confirm(O) : '';
+  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'confirm' ? U.confirm(O) : '';
 }
 function createView() {
   if (D.step === 1) return U.who(D); if (D.step === 2) return U.archetype(D); if (D.step === 3) return U.parent(D, 'dad', D.dads); if (D.step === 4) return U.parent(D, 'mum', D.mums);
@@ -58,7 +59,7 @@ function createView() {
 // Opens whatever is waiting for an answer, or shows Home.
 function next() {
   O = null; const q = W.pro.q;
-  while (q.length && ((q[0].k === 'contract' && !W.pro.offers?.length) || (q[0].k === 'review' && !W.pro.review))) q.shift();
+  while (q.length && ((q[0].k === 'contract' && !W.pro.offers?.length) || (q[0].k === 'review' && !W.pro.review) || (q[0].k === 'night' && !AW.nightReady(W)))) q.shift();
   if (q.length) { O = { kind: q[0].k, id: q[0].id }; return; }
   const why = P.mustRetire(W); if (why) finish(why);
 }
@@ -106,6 +107,7 @@ const DO = {
   moves() { O = { kind: 'moves', shut: 1 }; }, move(v) { if (P.startMove(W, v)) next(); }, archs() { O = { kind: 'archs', shut: 1 }; }, setarch(v) { P.setArch(W, v); persist(true); O = null; toast(`${P.archOf(W).n}. It suits you.`); },
   abilities() { O = { kind: 'abilities', shut: 1 }; }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
   msim(v) { const M = O.M, at = { skip: M.m.clock + 1, half: 2400, late: 3900 }[v]; if (!P.simTo(W, M, at)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } }, after(i) { const r = P.answerAfter(W, +i); toast(r.ch.map(([k, v]) => `${k} ${v > 0 ? 'up' : 'down'}`).join(', ') || 'Said.'); persist(); next(); },
+  race() { O = { kind: AW.nightReady(W) ? 'night' : 'race', shut: 1 }; }, night() { O = { kind: 'night', shut: 1 }; }, stat(v) { O.stat = v; }, envelope() { O.step = (O.step || 0) + 1; if (O.step >= AW.nightSteps(W.aw.c).length - 1) { W.aw.open = 1; persist(); } $('#overlay .sheet')?.scrollTo(0, 0); }, nightdone() { if (W.pro.q[0]?.k === 'night') W.pro.q.shift(); persist(); next(); },
   nextq() { W.pro.q.shift(); persist(); next(); }, close() { if (O?.shut) O = null; else next(); },
   simmenu() { O = { kind: 'simmenu', shut: 1 }; }, sim(v) { sim(v); return 'async'; }, simstop() { stop = true; },
   nextseason() { P.newSeason(W); persist(); next(); }, askretire() { O = { kind: 'confirm', shut: 1, t: 'Retire?', x: 'This ends your career for good.', yes: 'retire', label: 'Retire', danger: 1 }; }, retire() { finish('You chose the moment yourself.'); },

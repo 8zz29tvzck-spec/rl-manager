@@ -163,6 +163,7 @@ export const MOVE_EVENTS = [
   { id: 'mv_brandback', w: 0, t: 'The first accounts', x: 'Your business has been open for a while. The accountant slides the page across the table.', ch: [
     ['Sell my share', { p: 0.6, cash: 85000, bad: { cash: 30000 } }, 'Somebody wanted it more than you did.', 'You get some of it back.'],
     ['Keep it and grow', { p: 0.5, cash: 140000, fans: 4, bad: { cash: -15000, mor: -0.5 } }, 'There is a second one by Christmas.', 'It needs more money, and then it closes.']] },
+  { id: 'goal', w: 0, t: 'A goal for the season', x: '{k} asks every player the same question on the first day back. "What are you going to give me this year?" Whatever you say goes on the wall.', build: 'goals', ch: [] },
   { id: 'summer', w: 0, t: 'The off-season', x: 'Eight weeks with no alarm. What do you do with them?', ch: [
     ['Train through it', { cap: { work: 0.3 }, att: { stam: 0.5, str: 0.4 }, body: -8, fam: -4 }, 'You are the fittest person at the first session, and the most tired.'],
     ['Rest properly', { body: 18, mor: 2, fam: 4 }, 'By week five you miss it.'],

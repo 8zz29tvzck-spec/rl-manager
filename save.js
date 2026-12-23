@@ -1,12 +1,12 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261222201226';
-import { addExpansion, signDeals } from './expansion.js?v=20261222201226';
-import { buildWorld, addMissingSquads } from './world.js?v=20261222201226';
-import { simRound } from './season.js?v=20261222201226';
-import { resetIds } from './gen.js?v=20261222201226';
-import { ensureSeason, makeFixtures } from './season.js?v=20261222201226';
+import { ATTRS } from './config.js?v=20261223203503';
+import { addExpansion, signDeals } from './expansion.js?v=20261223203503';
+import { buildWorld, addMissingSquads } from './world.js?v=20261223203503';
+import { simRound } from './season.js?v=20261223203503';
+import { resetIds } from './gen.js?v=20261223203503';
+import { ensureSeason, makeFixtures } from './season.js?v=20261223203503';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -20,7 +20,7 @@ export function pack(w) {
     (p.isFiller ? 1 : 0) | (p.isRegen ? 2 : 0) | (p.real ? 4 : 0),
     p.injury ? (p.injury.tx ? [p.injury.type, p.injury.weeks, p.injury.tx] : [p.injury.type, p.injury.weeks]) : 0, p.susp ? p.susp.weeks : 0,
     p.history.map(h => [h.season, h.clubId, Math.round(h.ca * 10), h.g || 0, h.t || 0, h.pts || 0]),
-    p.ss ? [p.ss.y, p.ss.g, p.ss.t, p.ss.pts, p.ss.tk, Math.round(p.ss.m), p.ss.rs, p.ss.banked ? 1 : 0] : 0,
+    p.ss ? [p.ss.y, p.ss.g, p.ss.t, p.ss.pts, p.ss.tk, Math.round(p.ss.m), p.ss.rs, p.ss.banked ? 1 : 0, ...(p.ss.v || p.ss.sw ? [p.ss.v || 0, p.ss.sw || 0] : [])] : 0,
     p.next ? [p.next.clubId, p.next.wage, p.next.years, p.next.grade] : 0,
     p.offer ? [p.offer.clubId, p.offer.wage, p.offer.years, p.offer.until] : 0,
     p.career || p.academyGrad ? [p.career?.g || 0, p.career?.t || 0, p.career?.pts || 0, p.academyGrad ? 1 : 0] : 0,
@@ -28,12 +28,12 @@ export function pack(w) {
     ...(p.lt || p.pm ? [p.lt || 0, p.pm || 0] : []),
   ]);
   const sheets = {}, tacs = {}; for (const c of Object.values(w.clubs)) { if (c.sheet) sheets[c.id] = c.sheet; if (c.tac) tacs[c.id] = c.tac; }
-  return { v: 1, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, mk: w.mk || null, xp: w.xp || null, sheets, tacs, P };
+  return { v: 1, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, mk: w.mk || null, xp: w.xp || null, aw: w.aw || null, bk: w.bk || null, sheets, tacs, P };
 }
 
 export function unpack(s) {
   const w = buildWorld(s.seed, { players: false });
-  Object.assign(w, { season: s.season, week: s.week, phase: s.phase || 'pre', round: s.round || 0, fx: s.fx || null, live: s.live || null, reports: s.reports || [], trialWeek: s.trialWeek || 0, finals: s.finals || null, fweek: s.fweek || 0, fin: s.fin || null, board: s.board || null, media: s.media || [], honours: s.honours || [], sacked: s.sacked || null, pending: s.pending || null, rep: s.rep || null, userClub: s.userClub, scouts: s.sc?.scouts || null, scoutPool: s.sc?.pool || null, know: s.sc?.know || {}, watch: s.sc?.watch || [], short: s.sc?.short || [], trials: s.sc?.trials || [], trialled: s.sc?.trialled || [], trialPool: s.sc?.tp || null, academyInit: s.sc?.ai || 0, log: s.log || [], inbox: s.inbox || [], pl: s.pl || null, uni: s.uni || null, mk: s.mk || null });
+  Object.assign(w, { season: s.season, week: s.week, phase: s.phase || 'pre', round: s.round || 0, fx: s.fx || null, live: s.live || null, reports: s.reports || [], trialWeek: s.trialWeek || 0, finals: s.finals || null, fweek: s.fweek || 0, fin: s.fin || null, board: s.board || null, media: s.media || [], honours: s.honours || [], sacked: s.sacked || null, pending: s.pending || null, rep: s.rep || null, userClub: s.userClub, scouts: s.sc?.scouts || null, scoutPool: s.sc?.pool || null, know: s.sc?.know || {}, watch: s.sc?.watch || [], short: s.sc?.short || [], trials: s.sc?.trials || [], trialled: s.sc?.trialled || [], trialPool: s.sc?.tp || null, academyInit: s.sc?.ai || 0, log: s.log || [], inbox: s.inbox || [], pl: s.pl || null, uni: s.uni || null, mk: s.mk || null, aw: s.aw || null, bk: s.bk || null });
   addExpansion(w, s.xp || null);
   for (const r of s.P) {
     const [id, name, nat, gender, age, pos, h, wt, at, pa, tags, form, mor, fit, clubId, ends, grade, wage, fl, inj, susp, hist, ss, nx, of, car, rg, lt, pm] = r;
@@ -44,7 +44,7 @@ export function unpack(s) {
       isFiller: !!(fl & 1), isRegen: !!(fl & 2), real: !!(fl & 4),
       injury: inj ? (inj[2] ? { type: inj[0], weeks: inj[1], tx: inj[2] } : { type: inj[0], weeks: inj[1] }) : null, susp: susp ? { weeks: susp } : null,
       history: hist.map(([season, clubId, ca, g, t, pts]) => ({ season, clubId, ca: ca / 10, g: g || 0, t: t || 0, pts: pts || 0 })),
-      ss: ss ? { y: ss[0], g: ss[1], t: ss[2], pts: ss[3], tk: ss[4], m: ss[5], rs: ss[6], ...(ss[7] ? { banked: true } : {}) } : null,
+      ss: ss ? { y: ss[0], g: ss[1], t: ss[2], pts: ss[3], tk: ss[4], m: ss[5], rs: ss[6], ...(ss[7] ? { banked: true } : {}), ...(ss[8] ? { v: ss[8] } : {}), ...(ss[9] ? { sw: ss[9] } : {}) } : null,
       next: nx ? { clubId: nx[0], wage: nx[1], years: nx[2], grade: nx[3] } : null,
       offer: of ? { clubId: of[0], wage: of[1], years: of[2], until: of[3] } : null,
       ...(car ? { career: { g: car[0], t: car[1], pts: car[2] }, ...(car[3] ? { academyGrad: true } : {}) } : {}),

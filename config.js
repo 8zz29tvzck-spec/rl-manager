@@ -78,8 +78,13 @@ export const CONFIG = {
     ceil: { S: 17, N: 13.8, W: 9.5 }, gap: { S: 6.4, N: 5, W: 3 }, gene: 0.75, luck: 0.6, // natural ceilings before parents, how far below them an 18-year-old starts
     grow: [[17, 0.36], [20, 0.32], [23, 0.24], [26, 0.14], [29, 0.07], [31, 0.03]], focus: 2.4, rest: 0.7, // share of the gap closed in a year, for what you focus on and for the rest
     base: { a: 0.5, d: 0.74, late: 0.42, x: 0.6 }, slope: 0.055, // chance of a match moment for a player level with the opposition, and what each point is worth
+    goal: { per: { FB: ['t', 0.45], WG: ['t', 0.7], CE: ['t', 0.45], FE: ['t', 0.3], HB: ['t', 0.25], PR: ['m', 100], HK: ['tk', 23], SR: ['tk', 24], LK: ['tk', 24] }, votes: { HB: 0.4, FE: 0.3, FB: 0.33, WG: 0.4, CE: 0.33, PR: 0.16, HK: 0.19, SR: 0.28, LK: 0.24 }, xp: [40, 80, 150], miss: [6, 3, 1] }, // season goals: what is counted for each position and its usual rate per game
     marked: 0.1, tryKnee: 0.36, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
   },
+  // Medal votes (awards.js): the count is sealed after this share of the season and opened in this many envelopes; ban = most games suspended before a player is ruled out.
+  awards: { sealed: 0.5, envelopes: 4, ban: 1 },
+  // Record book (records.js). near = how close a record must be to get a mention, great = games for a send-off, or fewer games with at least this rating, keep = past players remembered.
+  records: { near: { T: 4, P: 25 }, great: [40, 18, 14], keep: 80 },
   // Mentoring groups (mentors.js)
   mentor: {
     groups: 3, size: 3, mentorAge: 25, menteeAge: 22,
@@ -162,6 +167,7 @@ export const CONFIG = {
     conv: { centre: 0.94, mid: 0.76, wide: 0.5 }, goalAdj: 0.025,
     challenge: { use: 0.3, win: 0.35 },
     videoNo: 0.06,
+    share: { slot: { HK: 0.4 }, done: 0.27, above: 0.12, par: 0.75, lead: 0.7, max: 0.8, pro: 0.4 }, // how often a try goes to a team-mate instead: by position, per try already scored today, per point of pace above the other backs, and for a season try rate past par. pro: Be a pro, where your match moments already bring you tries
     // fatigue, % per minute on field
     drain: { fwd: 0.95, back: 0.42, involve: 0.35 }, recover: 1.3,
     // set plays (use = chance per eligible tackle) and marking a danger man, in rating points

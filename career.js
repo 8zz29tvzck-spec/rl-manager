@@ -1,13 +1,14 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { chairX, past } from './universe.js?v=20261222201226';
-import { CONFIG } from './config.js?v=20261222201226';
-import * as STAFF from './staff.js?v=20261222201226';
-import { rng } from './rng.js?v=20261222201226';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261222201226';
-import { ladder, ladderOf, posIn } from './season.js?v=20261222201226';
-import { wealth, history } from './clubprofile.js?v=20261222201226';
+import { winner } from './awards.js?v=20261223203503';
+import { chairX, past } from './universe.js?v=20261223203503';
+import { CONFIG } from './config.js?v=20261223203503';
+import * as STAFF from './staff.js?v=20261223203503';
+import { rng } from './rng.js?v=20261223203503';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261223203503';
+import { ladder, ladderOf, posIn } from './season.js?v=20261223203503';
+import { wealth, history } from './clubprofile.js?v=20261223203503';
 
-import * as WORKS from './works.js?v=20261222201226';
+import * as WORKS from './works.js?v=20261223203503';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -161,14 +162,14 @@ export function seasonAwards(w, compId) {
   const n = w.comps.find(c => c.id === compId).clubs.length, minG = compId === 'NRLW' ? 6 : compId === 'CH' ? 8 : 12;
   const avg = p => p.ss.rs / p.ss.g;
   const best = (list, f) => list.slice().sort((a, b) => f(b) - f(a))[0] || null;
-  const poy = best(ps.filter(p => p.ss.g >= minG), avg);
+  const W1 = winner(w, compId), poy = W1 ? W1.p : best(ps.filter(p => p.ss.g >= minG), avg); // votes decide it; seasons begun before votes existed go on average rating
   const rookie = best(ps.filter(p => p.ss.g >= Math.round(minG * 0.6) && p.age <= 21), avg);
   const tries = best(ps, p => p.ss.t + p.ss.g * 0.001), points = best(ps, p => p.ss.pts + p.ss.g * 0.001);
   const L = ladder(w, compId);
   const rec = p => p ? { id: p.id, name: p.name, club: p.contract.clubId, v: 0 } : null;
   return {
     season: w.season, comp: compId, minor: L[0].id, spoon: L[n - 1].id,
-    poy: poy && { ...rec(poy), v: Math.round(avg(poy) * 100) / 100 }, rookie: rookie && { ...rec(rookie), v: Math.round(avg(rookie) * 100) / 100 },
+    poy: poy && { ...rec(poy), v: Math.round(avg(poy) * 100) / 100, ...(W1 ? { votes: W1.v } : {}) }, rookie: rookie && { ...rec(rookie), v: Math.round(avg(rookie) * 100) / 100 },
     tries: tries && { ...rec(tries), v: tries.ss.t }, points: points && { ...rec(points), v: points.ss.pts },
   };
 }

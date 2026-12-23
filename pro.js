@@ -1,22 +1,23 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261222201226';
-import { rng } from './rng.js?v=20261222201226';
-import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261222201226';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261222201226';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261222201226';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261222201226';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261222201226';
-import { createMatch, step, input, summary } from './engine.js?v=20261222201226';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261222201226';
-import { advanceYear } from './world.js?v=20261222201226';
-import { inSeasonDev } from './dev.js?v=20261222201226';
-import { marketWeek, needs } from './market.js?v=20261222201226';
-import { lastRound, promotion } from './loop.js?v=20261222201226';
-import * as UNI from './universe.js?v=20261222201226';
-import * as CR from './career.js?v=20261222201226';
-import * as REP from './rep.js?v=20261222201226';
+import { CONFIG, ATTRS } from './config.js?v=20261223203503';
+import { rng } from './rng.js?v=20261223203503';
+import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261223203503';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261223203503';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261223203503';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261223203503';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261223203503';
+import { createMatch, step, input, summary } from './engine.js?v=20261223203503';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261223203503';
+import { advanceYear } from './world.js?v=20261223203503';
+import { inSeasonDev } from './dev.js?v=20261223203503';
+import { marketWeek, needs } from './market.js?v=20261223203503';
+import { lastRound, promotion } from './loop.js?v=20261223203503';
+import * as UNI from './universe.js?v=20261223203503';
+import * as AW from './awards.js?v=20261223203503';
+import * as CR from './career.js?v=20261223203503';
+import * as REP from './rep.js?v=20261223203503';
 const MOMENTS = [...BASE, ...MORE], EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -354,6 +355,7 @@ export function endMatch(w, M) {
       P.tot.g++; P.tot.t += s.tries; P.tot.pts += pts; if ([50, 100, 150, 200, 250, 300, 350].includes(P.tot.g)) { log(w, `Played game number ${P.tot.g}.`); P.st.fans = clamp(P.st.fans + 5, 0, 100); }
       if (s.tries >= 3) log(w, `Scored ${s.tries} tries in a game against ${w.clubs[fix.home === M.id ? fix.away : fix.home].short}.`);
     }
+    if (!reserve && !fix.final && w.aw?.y === w.season && !AW.sealed(w, compId(w))) { const L = w.aw.log.at(-1), i = L ? L.indexOf('pro', 1) : -1; if (i > 0) M.votes = 4 - i; }
     P.tot.best = Math.max(P.tot.best, rt);
     bump(w, { coach: clamp((rt - 6.2) * (reserve ? 1.8 : 2.4), -5, 6) + (won ? 0.5 : -0.3), fans: reserve ? 0.2 : clamp((rt - 6) * 1.3, -3, 5) + (best ? 1.5 : 0), mates: won ? 0.8 : -0.4, body: -times(w, 'wear') * (C.wear + Math.max(0, p.age - 27) * 0.12) * (s.secs / 4800) * (['PR', 'SR', 'LK', 'HK'].includes(p.pos[0]) ? 1.25 : 0.9) });
     if (!reserve && (best || rt >= 8.2)) P.q.push({ k: 'after', id: press(w, 'star') }); else if (!reserve && rt <= 4.8) P.q.push({ k: 'after', id: press(w, 'bad') });
@@ -361,7 +363,7 @@ export function endMatch(w, M) {
   if (won && played) for (const s of working(w)) if (s.e.won) bump(w, s.e.won);
   const xp = played ? addXp(w, reserve ? 5 + Math.max(0, rt - 5) * 2 : 10 + Math.max(0, rt - 5) * 4 + (best ? 10 : 0) + (fix.final ? 8 : 0)) : 0;
   const opp = w.clubs[fix.home === M.id ? fix.away : fix.home];
-  M.sum = { xp, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.final ? fix.tag : '' };
+  M.sum = { xp, votes: M.votes || 0, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.final ? fix.tag : '' };
   say(w, `${reserve ? 'Reserves: ' : ''}${won ? 'Beat' : lost ? 'Lost to' : 'Drew with'} ${opp.short} ${us}–${them}. ${played ? `You rated ${rt.toFixed(1)}${s.tries ? ` and scored ${s.tries === 1 ? 'a try' : `${s.tries} tries`}` : ''}.` : 'You did not get on.'}`);
   if (M.sum.inj) { say(w, `You are out for ${p.injury.weeks} week${p.injury.weeks === 1 ? '' : 's'}: ${p.injury.type.toLowerCase()}.`); if (p.injury.weeks >= 8) log(w, `Injured: ${p.injury.type.toLowerCase()}, ${p.injury.weeks} weeks.`); }
   P.played = 1; if (!reserve) P.lost = lost ? (P.lost || 0) + 1 : 0; return M.sum;
@@ -420,6 +422,7 @@ export function eventOf(id, w) { const e = EVENTS.find(x => x.id === id) || MOVE
 const NOT_NOW = ['Leave it for now', { none: 1 }, ''];
 const BUILD = {
   positions(w) { const p = me(w), all = Object.keys(CONFIG.positions).filter(k => !p.pos.includes(k) && p.pos.some(q => near(q, k) || near(k, q))).map(k => [k, overall(p.attr, k) + (near(p.pos[0], k) ? 0.8 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 4); return [...all.map(([k]) => [CONFIG.positions[k], { do: ['learn', k], h: `You would rate about ${overall(p.attr, k).toFixed(1)} there` }, 'Extra sessions, twice a week. You start again at the bottom.']), NOT_NOW]; },
+  goals(w) { return goalsFor(w).map(g => [g.t, { do: ['goal', g], h: g.h }, g.say]); },
   main(w) { const p = me(w); return [...p.pos.slice(1).map(k => [CONFIG.positions[k], { do: ['main', k], h: `You rate ${overall(p.attr, k).toFixed(1)} there, and ${rating(p).toFixed(1)} now` }, '{k} changes one word on the whiteboard, and that is that.']), NOT_NOW]; },
   session(w) { const p = me(w), P = w.pro, pr = CONFIG.posProfile[p.pos[0]]; const L = ATTRS.filter(a => a !== 'injProne' && P.cap[a] - P.at[a] > 0.5).map(a => [a, (P.cap[a] - P.at[a]) * (pr.S.includes(a) ? 2 : pr.W.includes(a) ? 0.5 : 1)]).sort((a, b) => b[1] - a[1]).slice(0, 4); return [...L.map(([a]) => [attrName(a), { cash: -3000, fit: -4, att: { [a]: 0.4 } }, 'Two hours, and four hundred repeats. It starts to feel natural.']), NOT_NOW]; },
 };
@@ -459,6 +462,7 @@ const DOES = {
     if (!r.chance(odds)) { if (how === 'threat') bump(w, { coach: -5 }); return 'They will not move. The old contract stands.'; }
     const wage = r5(how === 'years' ? Math.max(now, v * 0.85) : how === 'threat' ? v * 1.08 : v); p.contract.wage = wage; p.contract.grade = 'top30'; p.contract.ends += how === 'years' ? 2 : 1; delete P.f.market; log(w, `Signed a new deal with ${clubOf(w).name}.`); return `They agree. You are on ${money(wage)} a season until ${p.contract.ends}.`;
   },
+  goal(w, [g]) { const { t, h, say: s, ...x } = g; w.pro.goal = { ...x, t, y: w.season }; return ''; },
   chance(w) { w.pro.f.chance = w.season; return ''; },
   learn(w, [pos]) { w.pro.learn = { pos, n: 10 }; return ''; },
   main(w, [pos]) { const p = me(w); p.pos = [pos, ...p.pos.filter(x => x !== pos)]; log(w, `Became a ${CONFIG.positions[pos].toLowerCase()}.`); return ''; },
@@ -517,11 +521,12 @@ function endWeekNow(w) {
   } else if (w.phase === 'season' || w.phase === 'finals') {
     const fin = w.phase === 'finals', results = offField(w, () => (fin ? simFinalsWeek(w, false) : simRound(w, false)));
     if (!fin) { heads(UNI.worldWeek(w, results, { ladder, strength: CR.strength }).media); const o0 = capsOf(w), rp = REP.repWeek(w); heads(rp.media); repNews(w, o0); }
+    if (!fin) AW.week(w);
     weekTick(w); train(w, role);
     if (!fin && w.round % CONFIG.dev.tickEvery === 0) without(w, () => inSeasonDev(w));
     if (!fin) heads(without(w, () => marketWeek(w)).media);
     if (fin) { w.fweek++; if (w.fweek > 4) seasonOver(w); else for (const c of w.comps) buildFinals(w, c.id); }
-    else { w.round++; if (w.round > lastRound(w)) { startFinals(w); say(w, inFinals(w, p.contract.clubId) ? `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and make the finals.` : `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and miss the finals.`); } }
+    else { w.round++; if (w.round > lastRound(w)) { startFinals(w); if (AW.nightReady(w) && AW.countTo(w, 99).slice(0, 10).some(x => x.p.id === 'pro')) P.q.push({ k: 'night' }); say(w, inFinals(w, p.contract.clubId) ? `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and make the finals.` : `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and miss the finals.`); } }
   }
   if (P.kn !== coachName(w) && clubOf(w)) { const old = P.kn; P.kn = coachName(w); P.st.coach = 45; delete P.f.captain; if (UNI.coachOf(w, p.contract.clubId)) { say(w, `${P.kn} replaces ${old} as coach.`); P.q.push({ k: 'event', id: 'newcoach', v: { ...cast(w, dice(w, 'nc')), k: P.kn } }); } }
   P.lastRole = P.role; P.played = 0; P.role = null; P.wk++; delete P.f.chance;
@@ -539,6 +544,27 @@ function repNews(w, was) {
   addXp(w, (now.o - was.o + now.t - was.t) * 15); P.caps = now;
 }
 
+// ---------- a goal for the season ----------
+// Three to choose from each pre-season: safe, solid and bold. You tell the coach, so missing a safe one costs you more than missing a bold one.
+const GOAL_KEYS = { g: 'games', t: 'tries', tk: 'tackles', m: 'metres', v: 'medal votes' };
+function goalsFor(w) {
+  const p = me(w), k = p.pos[0], L = w.pro.rows?.[0] || {}, G = C.goal, women = w.pro.g === 'F' ? 0.42 : 1, full = Math.max(0.75, Math.min(1.35, rating(p) / 14));
+  const games = Math.round(clamp((L.g || 0) + 6, 6, 22) * women), key = G.per[k][0], per = L.g >= 8 && L.per?.[key] ? (L.per[key] + G.per[k][1] * full) / 2 : G.per[k][1] * full, need = v => Math.max(2, Math.round(v));
+  const big = key === 't' ? need(per * games * 0.95) : Math.max(20, Math.round(per * games * 0.9 / 10) * 10), votes = Math.max(3, Math.round(games * G.votes[k] * Math.max(0.4, 1 + (rating(p) - 14) * 0.22)));
+  const mk = (tier, key, n, say) => ({ tier, key, n, t: `${key === 'g' ? `Play ${n} first-grade games` : key === 'v' ? `Win ${n} medal votes` : key === 't' ? `Score ${n} tries` : key === 'tk' ? `Make ${n} tackles` : `Run ${n.toLocaleString('en-AU')} metres`}`, h: `${G.xp[tier]} experience if you get there${tier === 0 ? '. The coach will expect it' : tier === 2 ? '. Few would hold a miss against you' : ''}`, say });
+  return [mk(0, 'g', Math.max(3, Math.round(games * 0.85)), 'You tell the coach you will be there every week. {k} writes it down.'), mk(1, key, big, 'You say the number out loud. {k} raises an eyebrow, then nods.'), mk(2, 'v', votes, 'You write it on a card and tape it inside your locker.')];
+}
+export function goalNow(w) { // the goal and how it is going, votes hidden once the count is sealed
+  const g = w.pro.goal; if (!g || g.y !== w.season) return null; const ss = me(w).ss?.y === w.season ? me(w).ss : null, got = Math.round(ss?.[g.key] || 0);
+  const hide = g.key === 'v' && AW.hidden(w, compId(w)), seen = hide ? AW.standing(w, compId(w)).find(x => x[0].id === 'pro')?.[1] : got;
+  return { ...g, got, hide, seen, word: GOAL_KEYS[g.key], done: !hide && got >= g.n };
+}
+function settleGoal(w) {
+  const g = w.pro.goal; if (!g || g.y !== w.season) return null; const x = goalNow(w), ok = x.got >= g.n, G = C.goal, xp = ok ? addXp(w, G.xp[g.tier]) : 0;
+  bump(w, ok ? { coach: 3 + g.tier * 2, fans: g.tier * 3 } : { coach: -G.miss[g.tier] }); say(w, ok ? `Season goal met: ${g.t.toLowerCase()}.` : `Season goal missed: ${g.t.toLowerCase()}. You got to ${x.got.toLocaleString('en-AU')}.`);
+  return { t: g.t, got: x.got, n: g.n, ok, xp, coach: ok ? 3 + g.tier * 2 : -G.miss[g.tier] };
+}
+
 // ---------- the end of a season ----------
 function seasonOver(w) {
   const P = w.pro, p = me(w), id = p.contract.clubId, rs = reserveClub(w); w.phase = 'post';
@@ -548,7 +574,7 @@ function seasonOver(w) {
   const give = t => { addXp(w, 30); won.push(t); P.aw.push({ s: w.season, t }); log(w, `${t}.`); };
   if (mine) {
     if (mine.premiers === id && ss?.g) { P.titles++; give(`${nm} premiers with ${w.clubs[id].name}`); bump(w, { fans: 8, mates: 8, fam: 4 }); }
-    if (mine.poy?.id === 'pro') { give(`${nm} player of the year`); bump(w, { fans: 10 }); }
+    if (mine.poy?.id === 'pro') { give(`${nm} player of the year${mine.poy.votes ? `, on ${mine.poy.votes} votes` : ''}`); bump(w, { fans: 10 }); }
     if (mine.rookie?.id === 'pro' && w.season === P.debut) give(`${nm} rookie of the year`);
     if (mine.tries?.id === 'pro' && ss?.t >= 5) give(`${nm} top try-scorer`);
     if (mine.points?.id === 'pro') give(`${nm} top points-scorer`);
@@ -556,7 +582,8 @@ function seasonOver(w) {
   if (rs && P.sea.rg >= 5 && hon.some(h => h.premiers === rs.id)) give(`${w.comps.find(c => c.id === rs.comp).short} premiers with ${rs.name}`);
   if (ss?.g >= 10) { const best = squadOf(w, id).filter(q => q.ss?.y === w.season && q.ss.g >= 8).sort((a, b) => b.ss.rs / b.ss.g - a.ss.rs / a.ss.g)[0]; if (best?.id === 'pro') give(`${w.clubs[id].name} player of the year`); }
   const c0 = capsOf(w); REP.intlWindow(w); repNews(w, c0);
-  P.review = { s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms, up: gains(w, 'season').d };
+  const goal = settleGoal(w);
+  P.review = { goal, s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, per: ss?.g ? { t: ss.t / ss.g, tk: ss.tk / ss.g, m: ss.m / ss.g } : null, votes: ss?.v || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms, up: gains(w, 'season').d };
   P.q = P.q.filter(x => x.k === 'event'); P.q.push({ k: 'review' }); if (!P.f.last) P.q.push({ k: 'event', id: 'summer', v: cast(w, dice(w, 'summer')) });
   if (p.age >= 30 && !P.f.last) P.q.push({ k: 'event', id: 'farewell', v: cast(w, dice(w, 'fw')) });
   if (!P.f.last && ((p.contract.ends <= w.season && !p.next) || P.f.market)) { P.offers = offers(w); P.q.push({ k: 'contract', last: true }); }
@@ -581,7 +608,7 @@ function newSeasonNow(w) {
   p.age++; bump(w, { body: 14 - Math.max(0, p.age - 28), fam: 6 }); P.miss = 0; P.review = null; P.offers = null; P.sea = freshSeason(); P.sea.rt0 = rating(p); delete P.f.playOn;
   if (p.contract.clubId !== from) arrive(w); sync(w); P.sea.at = shownNow(w); P.kn = coachName(w); if (P.f.last) P.lastY = w.season;
   for (const t of heads) P.media.unshift({ s: w.season, r: 'Pre-season', t }); P.media.length = Math.min(P.media.length, 40); reindex(w);
-  say(w, `Pre-season ${w.season}. You are ${p.age}, rated ${rating(p).toFixed(1)}.`);
+  say(w, `Pre-season ${w.season}. You are ${p.age}, rated ${rating(p).toFixed(1)}.`); delete P.goal; if (!P.f.last || P.lastY === w.season) add(w, 'goal', r);
 }
 
 // ---------- how you are remembered ----------

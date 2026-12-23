@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261222201226';
-import * as MG from './mentors.js?v=20261222201226';
-import { squadOf, dayIds } from './club.js?v=20261222201226';
+import { CONFIG } from './config.js?v=20261223203503';
+import * as MG from './mentors.js?v=20261223203503';
+import { squadOf, dayIds } from './club.js?v=20261223203503';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -37,6 +37,7 @@ const FEATURES = [
   { k: 'short', t: 'Shortlist', d: 'Shortlist a player and you hear about it when their future changes.', sel: '#overlay [data-short]', used: d => d.short, has: w => w.short?.length, go: go({ tab: 'scout', scView: 'search' }), to: '#q', where: 'On the card of any player at another club.' },
   { k: 'dof', t: 'Director of football', d: 'A lot of contracts are running out. Your director can handle the talks for you.', about: 'Your director can handle contract talks, inside limits you set.', sel: '[data-seg="squadView"][data-v="contracts"]', used: d => d.duty === 'con' && d.v, has: w => w.pl?.dg?.on?.con, when: w => squadOf(w, w.userClub).filter(p => p.contract.ends <= w.season && !p.next && p.contract.grade === 'top30').length >= 6, go: go({ tab: 'more', more: 'staff' }), to: '[data-duty="con"][data-v="1"]' },
   { k: 'works', t: 'Building projects', d: 'Spend spare money on a better training centre, academy or stadium.', sel: '[data-more="club"]', used: d => d.build, has: w => w.fin?.on || Object.values(w.fin?.lv || {}).some(Boolean), go: go({ tab: 'more', more: 'club' }), to: '#works' },
+  { k: 'race', t: 'Medal race', d: 'The best three in every match earn votes. See who leads, and who tops the league for tries and tackles.', about: 'Votes for the best three in every match, and the league leaders for tries, tackles and more.', sel: '[data-gomore="race"]', used: d => d.gomore === 'race' || d.more === 'race' || d.act === 'night', when: w => w.phase === 'season', go: go({ tab: 'more', more: 'race' }) },
   { k: 'swipe', t: 'Swipe between pages', d: 'Swipe left or right to move between pages.', sel: '#tabs', used: () => false, when: (w, c) => c.swipe && matchMedia('(pointer: coarse)').matches, quiet: true },
 ];
 const BY = Object.fromEntries(FEATURES.map(f => [f.k, f]));
