@@ -1,8 +1,8 @@
 // What the day is like: wet, windy, hot, or none of them. Rules only, no DOM. A wet ball is drawn by the match itself (m.wet); the rest is worked out here, from the same
 // seed, so the forecast is always right. w.uni.wx turns it on: weekTick() in club.js sets it, so a match already under way in an older save carries on as it was.
-import { CONFIG } from './config.js?v=20261224235221';
-import { rng } from './rng.js?v=20261224235221';
-import { themeX, wetChance } from './universe.js?v=20261224235221';
+import { CONFIG } from './config.js?v=20261224235522';
+import { rng } from './rng.js?v=20261224235522';
+import { themeX, wetChance } from './universe.js?v=20261224235522';
 
 const C = CONFIG.weather;
 // Weeks count from the start of February. An Australian summer is at the start of the season, and a British one is near the end.
@@ -17,6 +17,8 @@ export function sky(w, seed, ids, tacs = []) {
   const want = tacs[toss]?.toss || (ids[toss] === w.userClub ? 'first' : like); return { k: 'wind', toss, first: want === 'first' ? toss : 1 - toss };
 }
 export function forecast(w, f, seed) { return rng(seed).chance(wetChance(w)) ? 'wet' : sky(w, seed, [f.home, f.away])?.k || 'dry'; }
+// The light a game is drawn in: 'wet', 'night', 'day' or 'dusk'. Only for the eye. Hot games are in the afternoon, and finals are at night.
+export function light(m) { if (m.wet) return 'wet'; if (m.sky?.k === 'heat') return 'day'; const x = rng(m.seed + '|light').next(); return m.kind !== 'round' ? 'night' : x < C.day ? 'day' : x < C.day + C.dusk ? 'dusk' : 'night'; }
 export const SAY = {
   wet: ['Wet', 'More handling errors, shorter kicks and harder goals.'],
   wind: ['Windy', `One side has the wind before half-time and the other has it after. Long kicks go about ${C.kick} metres further with it, and goals are easier.`],

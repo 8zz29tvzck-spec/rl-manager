@@ -1,6 +1,6 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224235221';
+import { esc } from './lifeui.js?v=20261224235522';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
@@ -9,6 +9,7 @@ const NEWS = [{ id: 2, both: [
   ['The Nines', 'A nine-a-side weekend before the season. Send the kids or the big names, or play in it yourself.'],
   ['Derby trophies', 'Every derby is for something now: a dented kettle, a wooden leg, a lemon. Whoever holds yours will let you know.'],
   ['Votes on the rules', 'Fewer interchanges? No golden point? The clubs can change the game between seasons, and a coach gets a vote.'],
+  ['Afternoons and sunsets', 'Not every game is at night now. Look up.'],
   ['Wind and heat', 'Check the forecast. In a wind it matters which half you have it in. Hot games are played in daylight, and the forwards tire first.'],
   ['Real jerseys', 'Hoops, a big V, thin hoops: clubs now wear their own style in the 3D matches.'],
 ], coach: [

@@ -97,8 +97,8 @@ export const CONFIG = {
     // watch: the more tries you score, the closer defences watch you. par = usual tries a game, early = games before it bites, k and max = what it takes off the odds of a try
   },
   // Wind and heat (weather.js), when it is not wet. heat: chance in the hot months, by where the ground is (png: all year). kick: metres on a long kick, goal: chance of a goal, with the wind or against it.
-  // err: handling errors in a wind. hotFwd, hotBack: how much faster forwards and backs tire in the heat.
-  weather: { heat: { QLD: 0.35, WA: 0.3, NSW: 0.2, ACT: 0.15, VIC: 0.15, NZ: 0.05, UK: 0.08, FRA: 0.3, std: 0.2 }, png: 0.4, wind: { UK: 0.14, NZ: 0.18, WA: 0.18, std: 0.09 }, kick: 9, goal: 0.06, err: 1.08, hotFwd: 1.18, hotBack: 1.1 },
+  // err: handling errors in a wind. hotFwd, hotBack: how much faster forwards and backs tire in the heat. day, dusk: share of other dry games drawn in daylight or at sunset.
+  weather: { heat: { QLD: 0.35, WA: 0.3, NSW: 0.2, ACT: 0.15, VIC: 0.15, NZ: 0.05, UK: 0.08, FRA: 0.3, std: 0.2 }, png: 0.4, wind: { UK: 0.14, NZ: 0.18, WA: 0.18, std: 0.09 }, kick: 9, goal: 0.06, err: 1.08, hotFwd: 1.18, hotBack: 1.1, day: 0.3, dusk: 0.2 },
   // Medal votes (awards.js): the count is sealed after this share of the season and opened in this many envelopes; ban = most games suspended before a player is ruled out.
   awards: { sealed: 0.5, envelopes: 4, ban: 1, coach: { above: 12, wins: 14, first: 1.5 } },
   // Record book (records.js). near = how close a record must be to get a mention, great = games for a send-off, or fewer games with at least this rating, keep = past players remembered.

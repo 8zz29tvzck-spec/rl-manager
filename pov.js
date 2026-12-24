@@ -2,8 +2,9 @@
 // sits on the field, and moves everyone when the choice is made. No DOM here, and nothing here can change a result:
 // pro.js decides what happened, this file only shows it. pitch3d.js draws it, povui.js runs the screen.
 // Metres, as in highlights.js: x runs 0 to 100 from your own try line, y runs 0 to 68 from your left touchline.
-import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224235221';
-import { rng } from './rng.js?v=20261224235221';
+import { light } from './weather.js?v=20261224235522';
+import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224235522';
+import { rng } from './rng.js?v=20261224235522';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -82,7 +83,7 @@ export function build(M, mo, { calm = false } = {}) {
   if (S.hands === 'ball') S.ball.by = me;
   S.yaw = S.men[me].h; S.eye = S.eye0;
   if (look === 'mate' && S.men[mate]) S.yaw = Math.atan2(S.men[mate].y - S.Y, S.men[mate].x - S.X) * 0.8;
-  S.clip = { n: 1, dur: 0, men: new Float32Array(MEN * F).fill(-1), ball: new Float32Array(4), cam: new Float32Array(2), cuts: [], marks: [], who, wet: m.wet, hot: m.sky?.k === 'heat', k: { poss: 0 }, pov: { me, look: [0, 0, 0], hands: S.hands, eye: S.eye, roll: 0 } };
+  S.clip = { n: 1, dur: 0, men: new Float32Array(MEN * F).fill(-1), ball: new Float32Array(4), cam: new Float32Array(2), cuts: [], marks: [], who, wet: m.wet, light: light(m), k: { poss: 0 }, pov: { me, look: [0, 0, 0], hands: S.hands, eye: S.eye, roll: 0 } };
   S.pins = mo.ch.map(ch => pinFor(S, ch, pins, names, mo)); S.mo = mo;
   // the last second before the choice: everyone starts where they came from
   if (!calm) { for (const p of S.men) if (p) { p.x -= Math.cos(p.h) * p.v; p.y -= Math.sin(p.h) * p.v; } if (S.air) S.ball.z += 5; if (S.loose) S.ball.x -= 3; } S.lead = calm ? 0 : 1;

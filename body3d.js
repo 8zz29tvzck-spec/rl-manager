@@ -4,9 +4,9 @@
 // on a man, on his hips), then his feet, which stay where they were put down. When he changes what he is doing the difference
 // from the old pose fades out, so nothing snaps.
 import * as T from './vendor/three-2.mjs';
-import * as LOOK from './looks.js?v=20261224235221';
-import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224235221';
-import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224235221';
+import * as LOOK from './looks.js?v=20261224235522';
+import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224235522';
+import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224235522';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sat = v => clamp(v, 0, 1), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
 const LOW = [ST.DOWN, ST.UP, ST.TACKLE, ST.DIVE], GAITS = [MOVES.walk, MOVES.jog, MOVES.run, MOVES.sprint], strideOf = m => m.speed * m.time;

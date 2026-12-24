@@ -1,26 +1,26 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as RB from './rulebook.js?v=20261224235221';
-import * as STORY from './stories.js?v=20261224235221';
-import * as PTM from './parttime.js?v=20261224235221';
-import * as TOWN from './town.js?v=20261224235221';
-import * as VN from './venue.js?v=20261224235221';
-import * as BET from './bet.js?v=20261224235221';
-import { CONFIG, LABEL } from './config.js?v=20261224235221';
-import { rng } from './rng.js?v=20261224235221';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224235221';
-import * as UNI from './universe.js?v=20261224235221';
-import * as CR from './career.js?v=20261224235221';
-import * as HK from './hooks.js?v=20261224235221';
-import * as REP from './rep.js?v=20261224235221';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224235221';
-import { honour } from './records.js?v=20261224235221';
-import * as STAFF from './staff.js?v=20261224235221';
-import { genPlayer, posWeights } from './gen.js?v=20261224235221';
-import * as DL from './deals.js?v=20261224235221';
-import * as WORKS from './works.js?v=20261224235221';
-import * as LE from './leaders.js?v=20261224235221';
-import { madAnswer, madAfter } from './scandals.js?v=20261224235221';
+import * as RB from './rulebook.js?v=20261224235522';
+import * as STORY from './stories.js?v=20261224235522';
+import * as PTM from './parttime.js?v=20261224235522';
+import * as TOWN from './town.js?v=20261224235522';
+import * as VN from './venue.js?v=20261224235522';
+import * as BET from './bet.js?v=20261224235522';
+import { CONFIG, LABEL } from './config.js?v=20261224235522';
+import { rng } from './rng.js?v=20261224235522';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224235522';
+import * as UNI from './universe.js?v=20261224235522';
+import * as CR from './career.js?v=20261224235522';
+import * as HK from './hooks.js?v=20261224235522';
+import * as REP from './rep.js?v=20261224235522';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224235522';
+import { honour } from './records.js?v=20261224235522';
+import * as STAFF from './staff.js?v=20261224235522';
+import { genPlayer, posWeights } from './gen.js?v=20261224235522';
+import * as DL from './deals.js?v=20261224235522';
+import * as WORKS from './works.js?v=20261224235522';
+import * as LE from './leaders.js?v=20261224235522';
+import { madAnswer, madAfter } from './scandals.js?v=20261224235522';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');

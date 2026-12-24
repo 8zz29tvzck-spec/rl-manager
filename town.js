@@ -1,14 +1,14 @@
 // Small decisions: life at a Championship club, and life at the bigger clubs, away trips and weeks without a game for everybody. Rules only, no DOM. State: w.pl.town, w.pl.home, w.pl.trips and w.pl.byes = [ids met lately].
-import { squadOf, money } from './club.js?v=20261224235221';
-import { CONFIG } from './config.js?v=20261224235221';
-import { mood, ensurePl } from './pers.js?v=20261224235221';
-import * as CR from './career.js?v=20261224235221';
-import * as GR from './grading.js?v=20261224235221';
-import { userFixture } from './season.js?v=20261224235221';
-import { TOWN } from './data/town.js?v=20261224235221';
-import { HOME } from './data/home.js?v=20261224235221';
-import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224235221';
-import { BYES } from './data/byes.js?v=20261224235221';
+import { squadOf, money } from './club.js?v=20261224235522';
+import { CONFIG } from './config.js?v=20261224235522';
+import { mood, ensurePl } from './pers.js?v=20261224235522';
+import * as CR from './career.js?v=20261224235522';
+import * as GR from './grading.js?v=20261224235522';
+import { userFixture } from './season.js?v=20261224235522';
+import { TOWN } from './data/town.js?v=20261224235522';
+import { HOME } from './data/home.js?v=20261224235522';
+import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224235522';
+import { BYES } from './data/byes.js?v=20261224235522';
 
 const KEEP = 6, KEEPS_HOME = 4, PILLAR = { fan: 'fans', fin: 'money', sta: 'stadium', com: 'community' };
 const unit = w => { const c = w.clubs[w.userClub]; return (CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]).unit; };
