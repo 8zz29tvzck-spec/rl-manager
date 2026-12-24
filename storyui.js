@@ -1,11 +1,11 @@
 // Screens for the universe: new-career set-up, storylines, the people around your club, rival coaches and your story.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261224132609';
-import * as UNI from './universe.js?v=20261224132609';
-import * as VO from './voices.js?v=20261224132609';
-import * as STORY from './stories.js?v=20261224132609';
-import { esc } from './lifeui.js?v=20261224132609';
-import { swipeTip } from './swipe.js?v=20261224132609';
+import { CONFIG } from './config.js?v=20261224132747';
+import * as UNI from './universe.js?v=20261224132747';
+import * as VO from './voices.js?v=20261224132747';
+import * as STORY from './stories.js?v=20261224132747';
+import { esc } from './lifeui.js?v=20261224132747';
+import { swipeTip } from './swipe.js?v=20261224132747';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
@@ -55,6 +55,7 @@ export function storyPage(W) {
   return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>Your story</h1><p class="sub">${you ? `${esc(you.n)}, ${esc(UNI.PASTS[you.past][0].toLowerCase())}. ` : ''}Written as you go.</p></header>
   <div class="facts"><div><b>${T.w}</b><span>Wins in ${T.g} game${T.g === 1 ? '' : 's'}</span></div><div><b>${R.run || Math.max(0, u.run || 0)}</b><span>Best run</span></div><div><b>${u.kept || 0}</b><span>Promises kept</span></div></div>
   ${R.big || R.bad ? `<p class="sub">${R.big ? `Biggest win ${esc(R.big[1])}, ${R.big[2]}.` : ''} ${R.bad ? `Heaviest defeat ${esc(R.bad[1])}, ${R.bad[2]}.` : ''}</p>` : ''}
+  <div class="actions"><button class="btn alt" data-pic="coach">Make a picture</button></div>
   ${act.length ? `<section class="card"><h2>Still unfolding</h2><ul class="news">${act.map(s => `<li><b>${esc(s.t)}.</b> ${esc(s.last || '')}</li>`).join('')}</ul></section>` : ''}
   ${seasons.map(y => { const ls = u.log.filter(l => l.s === y), ch = ls.find(l => l.k === 'chapter'); return `<section class="card"><h2>${y}</h2>${ch ? `<p class="chapter">${esc(ch.t)}</p>` : ''}<ul class="news chron">${ls.filter(l => l !== ch).map(l => `<li class="k-${esc(l.k)}"><span class="sub">${esc(l.r)}</span>${esc(l.t)}</li>`).join('')}</ul></section>`; }).join('') || '<p class="empty">Nothing written yet. Play a few weeks.</p>'}`;
 }
