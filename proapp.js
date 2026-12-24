@@ -1,29 +1,30 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224174433';
-import * as PWU from './powerui.js?v=20261224174433';
-import * as NEW from './whatsnew.js?v=20261224174433';
-import * as KK from './kick.js?v=20261224174433';
-import * as CARD from './card.js?v=20261224174433';
-import * as TR from './trophies.js?v=20261224174433';
-import * as TRU from './trophyui.js?v=20261224174433';
-import { buildWorld } from './world.js?v=20261224174433';
-import { rng } from './rng.js?v=20261224174433';
-import { resetIds, nameFor } from './gen.js?v=20261224174433';
-import { setCurrency, bindWorld } from './club.js?v=20261224174433';
-import * as UNI from './universe.js?v=20261224174433';
-import * as SV from './save.js?v=20261224174433';
-import * as AW from './awards.js?v=20261224174433';
-import * as SW from './proshow.js?v=20261224174433';
-import * as CH from './chat.js?v=20261224174433';
-import * as SWU from './proshowui.js?v=20261224174433';
-import * as SH from './shelf.js?v=20261224174433';
-import * as SP from './prospend.js?v=20261224174433';
-import * as P from './pro.js?v=20261224174433';
-import * as U from './proui.js?v=20261224174433';
-import * as SEC from './second.js?v=20261224174433';
-import * as PV from './povui.js?v=20261224174433';
-import { initBack, syncBack } from './nav.js?v=20261224174433';
-import { clubTheme, applyTheme } from './theme.js?v=20261224174433';
+import * as DR from './drills.js?v=20261224174902';
+import * as PWU from './powerui.js?v=20261224174902';
+import * as NEW from './whatsnew.js?v=20261224174902';
+import * as KK from './kick.js?v=20261224174902';
+import * as CARD from './card.js?v=20261224174902';
+import * as TR from './trophies.js?v=20261224174902';
+import * as TRU from './trophyui.js?v=20261224174902';
+import { buildWorld } from './world.js?v=20261224174902';
+import { rng } from './rng.js?v=20261224174902';
+import { resetIds, nameFor } from './gen.js?v=20261224174902';
+import { setCurrency, bindWorld } from './club.js?v=20261224174902';
+import * as UNI from './universe.js?v=20261224174902';
+import * as SV from './save.js?v=20261224174902';
+import * as AW from './awards.js?v=20261224174902';
+import * as SW from './proshow.js?v=20261224174902';
+import * as RH from './rehab.js?v=20261224174902';
+import * as CH from './chat.js?v=20261224174902';
+import * as SWU from './proshowui.js?v=20261224174902';
+import * as SH from './shelf.js?v=20261224174902';
+import * as SP from './prospend.js?v=20261224174902';
+import * as P from './pro.js?v=20261224174902';
+import * as U from './proui.js?v=20261224174902';
+import * as SEC from './second.js?v=20261224174902';
+import * as PV from './povui.js?v=20261224174902';
+import { initBack, syncBack } from './nav.js?v=20261224174902';
+import { clubTheme, applyTheme } from './theme.js?v=20261224174902';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -130,6 +131,7 @@ const big = id => { const e = P.eventOf(id); return !!e.once || !e.w; };
 
 // ---------- taps ----------
 const DO = {
+  rehab(id) { if (RH.pick(W, id)) persist(); },
   chat() { O = { kind: 'chat', shut: 1 }; }, chatsay(i) { if (CH.answer(W, +i)) persist(); },
   show() { O = { kind: 'show', shut: 1 }; }, showname(i) { if (SW.start(W, +i)) persist(); }, showguest(v) { O.guest = v; O.back = { kind: 'show', shut: 1 }; }, showgo(k) { const r = SW.episode(W, O.guest, k); if (r) { O = { kind: 'show', shut: 1, r }; persist(); } },
   showstop() { O = { kind: 'confirm', shut: 1, t: 'End the show?', x: `"${W.pro.show.n}" stops for good, and the listeners go with it.`, yes: 'showend', label: 'End it', danger: 1, back: { kind: 'show', shut: 1 } }; }, showend() { SW.stop(W); O = null; persist(); },
