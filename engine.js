@@ -1,11 +1,12 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261223220559';
-import { CONFIG } from './config.js?v=20261223220559';
-import { rng } from './rng.js?v=20261223220559';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261223220559';
-import { strange } from './club.js?v=20261223220559';
-import { rateAt, knowHow } from './gen.js?v=20261223220559';
+import { themeOf, wetChance } from './universe.js?v=20261224001206';
+import { CONFIG } from './config.js?v=20261224001206';
+import { rng } from './rng.js?v=20261224001206';
+import { compileAll, flip } from './design.js?v=20261224001206';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224001206';
+import { strange } from './club.js?v=20261224001206';
+import { rateAt, knowHow } from './gen.js?v=20261224001206';
 
 const M = CONFIG.match;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -48,7 +49,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
     t: [home, away].map((s, i) => {
       const T = {
-        i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
+        i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, book: { ...PLAYS, ...compileAll(s.mine) }, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
         on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 13 + (s.bn?.named ?? 4)).filter(Boolean), bn: { ...M.bench.std, ...(s.bn || {}) }, came: [], out: [], bin: [], used: 0, score: 0, challenge: 1,
         st: { tries: 0, conv: 0, convAtt: 0, pg: 0, fg: 0, sets: 0, comp: 0, runs: 0, metres: 0, lb: 0, tackles: 0, missed: 0, errors: 0, pens: 0, six: 0, offloads: 0, kickM: 0, possSecs: 0, bins: 0, f20: 0, dropouts: 0 },
       };
@@ -296,7 +297,8 @@ function runPlay(m) {
   if (!c) { m.tackle++; tick(m, M.secs.run); return; }
   const run = { t: 'run', type, side: type === 'edge' ? side : '', c, d: d || null, bp, x0: m.x, x1: m.x, off: false, broke: false, cover: false, end: 'tackle' };
   rec(m, run);
-  const lane = type === 'edge' ? side : 'middle', pe = call ? playEdge(m, A, D, call, c, bp, d) : 0, pl = call ? PLAYS[call] : null;
+  const lane = type === 'edge' ? side : 'middle', pe = call ? playEdge(m, A, D, call, c, bp, d) : 0, pl = call ? A.book[call] : null;
+  if (pl?.path) run.dz = drawn(A, pl, side); // so a highlight can show it the way you drew it
   const P = k => pv(m, c, k), Q = k => (d ? pv(m, d, k) : 6);
   let av = type === 'hitup' ? P('run') * 0.4 + P('str') * 0.35 + P('acc') * 0.15 + P('work') * 0.1
     : type === 'dummy' ? P('acc') * 0.4 + P('agi') * 0.3 + P('dec') * 0.3
@@ -358,13 +360,13 @@ function runPlay(m) {
     if (type === 'edge' && cs !== 1 && cs !== 4 && r.chance(0.2)) { const wg = A.on[side === 'left' ? 4 : 1]; if (wg) { assist = c; scorer = wg; } }
     const where = type === 'edge' ? (scorer === A.on[1] || scorer === A.on[4] ? 'wide' : r.pick(['wide', 'mid'])) : r.pick(['centre', 'centre', 'mid']);
     const mate = support(m, A, scorer); if (mate) { assist = scorer; scorer = mate; }
-    if (call) say(m, 1, A.i, `${PLAYS[call].n}, straight off the training paddock.`);
+    if (call) say(m, 1, A.i, `${pl.n}, straight off the training paddock.`);
     run.end = 'try'; run.x1 = 100; run.sc = scorer;
     A.ed[lane][3]++; if (call) A.used2[call][3]++;
     return tryScored(m, A, D, scorer, assist, where, broke ? 'break' : type);
   }
   m.x = clamp(m.x, 1, 99);
-  if (call && !m.quiet) say(m, broke ? 1 : 0, A.i, `${PLAYS[call].n} to the ${side}${broke ? ', and it works a treat' : gain < 5 ? ', and they read it' : ''}.`);
+  if (call && !m.quiet) say(m, broke ? 1 : 0, A.i, `${pl.n} to the ${side}${broke ? ', and it works a treat' : gain < 5 ? ', and they read it' : ''}.`);
   if (broke) say(m, 2, A.i, r.pick([`Line break! ${sur(m.P[c])} is through and away to the ${Math.round(100 - m.x)}.`, `Gone! ${sur(m.P[c])} finds a gap you could park a bus in.`, `${sur(m.P[c])} steps, steps again, and there is nobody home. ${A.name} pour through.`, `Oh, that is lovely from ${sur(m.P[c])}. Clean through the line.`, `${sur(m.P[c])} busts the line${d ? ` past ${sur(m.P[d])}` : ''}. ${A.name} are on the attack.`]));
   else if (offload) say(m, 1, A.i, `${sur(m.P[c])} gets the offload away. ${Math.round(gain)} metres.`);
   else if (gain >= 14) say(m, 1, A.i, `Strong run from ${sur(m.P[c])}, ${Math.round(gain)} metres.`);
@@ -375,19 +377,25 @@ function runPlay(m) {
 
 // Does this side call a set play now? No plays set means no random draw, so older matches replay the same.
 function callPlay(m, A) {
-  const ps = (A.tac.plays || []).filter(k => PLAYS[k]);
+  const ps = (A.tac.plays || []).filter(k => A.book[k]);
   if (!ps.length || !USED.includes(m.tackle) || m.x < 35 || !m.r.chance(M.play.use)) return null;
   return m.r.pick(ps);
 }
 function setPlay(m, A, D, k, side) {
-  const cs = PLAYS[k].slots[side].find(s => A.on[s]) ?? pickSlot(m, A, EDGE[side]), hb = side === 'left' ? [5, 6] : [6, 5];
+  const p = A.book[k];
+  if (p.path) { // one you drew: the last man in the chain carries it at the defender in front of him
+    const [x] = p.slots[side], cs = A.on[x] ? x : pickSlot(m, A, EDGE[side]), from = p.path.length > 1 ? p.path.at(-2) : 8, bp = A.on[side === 'left' ? flip(from) : from];
+    return [cs, D.on[p.spot[side]] ? p.spot[side] : pickSlot(m, D, [2, 3, 10, 11, 12]), bp && bp !== A.on[cs] ? bp : null];
+  }
+  const cs = p.slots[side].find(s => A.on[s]) ?? pickSlot(m, A, EDGE[side]), hb = side === 'left' ? [5, 6] : [6, 5];
   const bp = A.on[hb[0]] || A.on[hb[1]] || null, spot = { sweep: side === 'left' ? 2 : 3, inside: 12, crash: MIRROR[cs], short: side === 'left' ? 9 : 7, block: MIRROR[cs] }[k];
-  return [cs, D.on[spot] ? spot : pickSlot(m, D, [2, 3, 10, 11, 12]), PLAYS[k].feed && bp && bp !== A.on[cs] ? bp : null];
+  return [cs, D.on[spot] ? spot : pickSlot(m, D, [2, 3, 10, 11, 12]), p.feed && bp && bp !== A.on[cs] ? bp : null];
 }
+const drawn = (T, p, side) => { const id = s => T.on[side === 'left' ? flip(s) : s]; return { path: p.path.map(s => [id(s), s]), run: p.run, decoys: Object.keys(p.run).map(Number).filter(s => !p.path.includes(s)).map(s => [id(s), s]) }; };
 function playEdge(m, A, D, k, c, bp, d) {
-  const p = PLAYS[k], own = p.use.reduce((s, a) => s + pv(m, c, a), 0) / p.use.length, feed = p.feed && bp ? pv(m, bp, p.feed) : own;
+  const p = A.book[k], own = p.use.reduce((s, a) => s + pv(m, c, a), 0) / p.use.length, feed = p.feed && bp ? pv(m, bp, p.feed) : own;
   const foe = d ? (pv(m, d, 'tack') + pv(m, d, 'ant')) / 2 : 6;
-  return edgeOf(k, { skill: own * 0.6 + feed * 0.4 - foe, known: A.pb ? A.pb[k] ?? 0.35 : undefined, tape: A.tape[k] || 0, used: A.used2[k]?.[0] || 0, foe: D.tac });
+  return edgeOf(p, { skill: own * 0.6 + feed * 0.4 - foe, known: A.pb ? A.pb[k] ?? 0.35 : undefined, tape: A.tape[k] || 0, used: A.used2[k]?.[0] || 0, foe: D.tac });
 }
 
 function error(m, A, D, c, offload) {

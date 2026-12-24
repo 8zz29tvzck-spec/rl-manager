@@ -1,59 +1,60 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261223220559';
-import { buildWorld } from './world.js?v=20261223220559';
-import { resetIds } from './gen.js?v=20261223220559';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261223220559';
-import * as UNI from './universe.js?v=20261223220559';
-import * as VO from './voices.js?v=20261223220559';
-import * as STORY from './stories.js?v=20261223220559';
-import * as SU from './storyui.js?v=20261223220559';
-import * as DL from './deals.js?v=20261223220559';
-import * as DU from './dealui.js?v=20261223220559';
-import * as LE from './leaders.js?v=20261223220559';
-import * as LDU from './leadui.js?v=20261223220559';
-import * as SV from './save.js?v=20261223220559';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261223220559';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261223220559';
-import * as LOOP from './loop.js?v=20261223220559';
-import * as MK from './market.js?v=20261223220559';
-import * as CR from './career.js?v=20261223220559';
-import * as MU from './matchui.js?v=20261223220559';
-import * as HL from './replay.js?v=20261223220559';
-import * as SND from './sound.js?v=20261223220559';
-import * as HK from './hooks.js?v=20261223220559';
-import * as SC from './scout.js?v=20261223220559';
-import * as REP from './rep.js?v=20261223220559';
-import * as PLAN from './plan.js?v=20261223220559';
-import * as LU from './lifeui.js?v=20261223220559';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261223220559';
-import * as PLE from './people.js?v=20261223220559';
-import * as MED from './medical.js?v=20261223220559';
-import * as XP from './expansion.js?v=20261223220559';
-import * as JOBS from './jobs.js?v=20261223220559';
-import * as WORKS from './works.js?v=20261223220559';
-import * as STAFF from './staff.js?v=20261223220559';
-import * as DG from './delegate.js?v=20261223220559';
-import * as PR from './press.js?v=20261223220559';
-import * as SS from './simstop.js?v=20261223220559';
-import * as IMP from './impact.js?v=20261223220559';
-import * as CF from './capfix.js?v=20261223220559';
-import * as CFU from './capui.js?v=20261223220559';
-import { clubTheme, applyTheme } from './theme.js?v=20261223220559';
-import * as GUIDE from './guide.js?v=20261223220559';
-import * as MG from './mentors.js?v=20261223220559';
-import * as MGU from './mentorui.js?v=20261223220559';
-import * as PT from './positions.js?v=20261223220559';
-import * as PTU from './posui.js?v=20261223220559';
-import * as IMU from './impactui.js?v=20261223220559';
-import * as DOF from './director.js?v=20261223220559';
-import * as DOFU from './directorui.js?v=20261223220559';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261223220559';
-import * as MEDIA from './media.js?v=20261223220559';
-import * as AW from './awards.js?v=20261223220559';
-import * as AU from './awardsui.js?v=20261223220559';
-import * as FIND from './find.js?v=20261223220559';
-import { initBack, syncBack } from './nav.js?v=20261223220559';
-import { px as PX, noteMood, pers } from './pers.js?v=20261223220559';
+import { CONFIG, LABEL } from './config.js?v=20261224001206';
+import { buildWorld } from './world.js?v=20261224001206';
+import { resetIds } from './gen.js?v=20261224001206';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261224001206';
+import * as UNI from './universe.js?v=20261224001206';
+import * as VO from './voices.js?v=20261224001206';
+import * as STORY from './stories.js?v=20261224001206';
+import * as SU from './storyui.js?v=20261224001206';
+import * as DL from './deals.js?v=20261224001206';
+import * as DU from './dealui.js?v=20261224001206';
+import * as LE from './leaders.js?v=20261224001206';
+import * as LDU from './leadui.js?v=20261224001206';
+import * as SV from './save.js?v=20261224001206';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224001206';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261224001206';
+import * as LOOP from './loop.js?v=20261224001206';
+import * as MK from './market.js?v=20261224001206';
+import * as CR from './career.js?v=20261224001206';
+import * as MU from './matchui.js?v=20261224001206';
+import * as HL from './replay.js?v=20261224001206';
+import * as SND from './sound.js?v=20261224001206';
+import * as HK from './hooks.js?v=20261224001206';
+import * as SC from './scout.js?v=20261224001206';
+import * as REP from './rep.js?v=20261224001206';
+import * as PLAN from './plan.js?v=20261224001206';
+import * as LU from './lifeui.js?v=20261224001206';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224001206';
+import * as PLE from './people.js?v=20261224001206';
+import * as MED from './medical.js?v=20261224001206';
+import * as XP from './expansion.js?v=20261224001206';
+import * as JOBS from './jobs.js?v=20261224001206';
+import * as WORKS from './works.js?v=20261224001206';
+import * as STAFF from './staff.js?v=20261224001206';
+import * as DG from './delegate.js?v=20261224001206';
+import * as PR from './press.js?v=20261224001206';
+import * as SS from './simstop.js?v=20261224001206';
+import * as IMP from './impact.js?v=20261224001206';
+import * as CF from './capfix.js?v=20261224001206';
+import * as CFU from './capui.js?v=20261224001206';
+import { clubTheme, applyTheme } from './theme.js?v=20261224001206';
+import * as GUIDE from './guide.js?v=20261224001206';
+import * as MG from './mentors.js?v=20261224001206';
+import * as MGU from './mentorui.js?v=20261224001206';
+import * as PT from './positions.js?v=20261224001206';
+import * as PTU from './posui.js?v=20261224001206';
+import * as IMU from './impactui.js?v=20261224001206';
+import * as DOF from './director.js?v=20261224001206';
+import * as DOFU from './directorui.js?v=20261224001206';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261224001206';
+import * as MEDIA from './media.js?v=20261224001206';
+import * as AW from './awards.js?v=20261224001206';
+import * as AU from './awardsui.js?v=20261224001206';
+import * as FIND from './find.js?v=20261224001206';
+import * as DZU from './designui.js?v=20261224001206';
+import { initBack, syncBack } from './nav.js?v=20261224001206';
+import { px as PX, noteMood, pers } from './pers.js?v=20261224001206';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -417,6 +418,7 @@ function viewTeam() {
   }).join('')}</ol>`;
 }
 
+const foeTac = opp => (opp && PLAN.reportLevel(W, opp) >= 1 ? W.clubs[opp].tac : null); // only what your scouts can tell you
 function viewTactics() {
   const c = club(); if (!c.tac) c.tac = defaultTactics();
   const t = c.tac, named = dayIds(W, c.id).filter(Boolean);
@@ -424,7 +426,7 @@ function viewTactics() {
   const instr = Object.entries(t.instr || {}).filter(([id, v]) => v && W.players[id]?.contract.clubId === c.id);
   const opp = nextOpp();
   const plans = LU.planBar(W), top = seg('tacView', [['style', 'Style'], ['plays', 'Set plays'], ['late', 'Match-ups'], ['review', 'Review']], S.tacView || 'style');
-  if (S.tacView === 'plays') return top + LU.playbookCard(W, opp) + plans;
+  if (S.tacView === 'plays') return top + DZU.mineCard(W, foeTac(opp)) + LU.playbookCard(W, opp) + plans;
   if (S.tacView === 'late') return top + LU.lateCard(W, opp, t) + plans;
   if (S.tacView === 'review') return top + (LU.reviewCard(W) || '<p class="empty">After your next match, this shows which plays and edges worked, and where they hurt you.</p>') + LU.famCard(W);
   return `${top}${plans}<section class="card">${MU.tacControls(t)}</section>
@@ -1097,6 +1099,7 @@ function overlay() {
   if (O.kind === 'evres') return wrapSheet(LU.resultSheet(O, O.back ? null : nextItem(), IMU.card(W, O.imp)));
   if (O.kind === 'talkto') return wrapSheet(LU.talkSheet(W, W.players[O.id], O));
   if (O.kind === 'night') return wrapSheet(AU.night(W, O.step, isMine, null, nightBtn));
+  if (O.kind === 'design') return wrapSheet(DZU.sheet(W, O, foeTac(nextOpp()), W.clubs[nextOpp()]?.short));
   if (O.kind === 'training') return wrapSheet(LU.trainSheet(W, O.back?.fix ? (O.back.fix.home === W.userClub ? O.back.fix.away : O.back.fix.home) : nextOpp()));
   if (O.kind === 'trial') return wrapSheet(trialSheet());
   if (O.kind === 'role') return wrapSheet(roleSheet());
@@ -1534,6 +1537,14 @@ document.addEventListener('click', e => {
   else if (d.dl) { if (d.dl === 'pick') O.pick = d.v; else if (d.dl === 'years') O.years = +d.v; else if (d.dl === 'pitch') O.pitch = d.v; else O.d = { ...O.d, [d.dl]: d.dl === 'when' ? d.v : +d.v }; if (d.dl !== 'pick') { O.msg = ''; O.counter = null; } }
   else if (d.deal) { VO.takeDeal(W, O.opts[+d.deal]); toast('The board will remember that.'); O = null; persist(); }
   else if (d.filter) S.filter = d.filter;
+  else if (d.design) { O = DZU.start(W, d.design, O, S.draft); }
+  else if (d.dz) {
+    if (d.dz === 'watch' && DZU.watching()) { DZU.stop(); render(); return; }
+    const r = DZU.act(W, O, d.dz, d.v, foeTac(nextOpp()));
+    if (r.saved || r.gone) { S.draft = null; O = O.back || null; persist(); } else if (r.kept) { S.draft = null; persist(); }
+    if (O?.kind === 'design' && !O.full) S.draft = O.d.id ? null : O.d; // half a drawing is still there if you leave and come back
+    render(); if (r.msg) toast(r.msg); if (r.watch) DZU.watch(O, render); return;
+  }
   else if (d.play) { if (!PLAN.togglePlay(W, d.play)) toast('Two plays at most. Take one out first.'); persist(); }
   else if (d.plan) { if (PLAN.loadPlan(W, +d.plan)) toast(`Plan ${'ABC'[+d.plan]} is in place.`); persist(); }
   else if (d.saveplan) { PLAN.savePlan(W, +d.saveplan); toast(`Saved as Plan ${'ABC'[+d.saveplan]}.`); persist(); }
@@ -1694,6 +1705,7 @@ document.addEventListener('keydown', e => {
 
 // ---------- boot ----------
 initSwipe();
+DZU.init(() => O, () => { if (O?.kind === 'design') S.draft = O.d.id ? null : O.d; render(); }, toast);
 GUIDE.init(() => ({ W, S, O, busy: !!SIM, todo: W?.userClub ? attention().length : 0, swipe: swipeOn(), render, toast, seg, close: () => { O = null; } }));
 const leagueNote = () => { if (!W.newLeagues) return; W.newLeagues = false; news('Super League, the Championship, the NSW Cup and the Queensland Cup now run alongside your competition. Players can move between hemispheres, and your reserve players get games in the NSW Cup. See More, Other competitions.'); toast('New leagues added to your save.'); };
 

@@ -1,7 +1,7 @@
 // Find: one box for any player, club or page. PAGES also builds the More page, so a new page only needs adding here.
-import { rating } from './club.js?v=20261223220559';
-import * as SC from './scout.js?v=20261223220559';
-import { esc } from './lifeui.js?v=20261223220559';
+import { rating } from './club.js?v=20261224001206';
+import * as SC from './scout.js?v=20261224001206';
+import { esc } from './lifeui.js?v=20261224001206';
 
 const more = m => ({ tab: 'more', more: m });
 // key: [name, group, other words people might type, where it is]
@@ -27,7 +27,7 @@ export const PAGES = {
   sheet: ['Team sheet', '', 'lineup pick side selection jersey bench', { tab: 'team', teamView: 'sheet' }],
   depth: ['Depth chart', '', 'positions cover backup', { tab: 'team', teamView: 'depth' }],
   tactics: ['Tactics', '', 'style attack defence ruck kicking game plan', { tab: 'team', teamView: 'tactics', tacView: 'style' }],
-  plays: ['Set plays', '', 'playbook practise', { tab: 'team', teamView: 'tactics', tacView: 'plays' }],
+  plays: ['Set plays', '', 'playbook practise design draw create your own play designer', { tab: 'team', teamView: 'tactics', tacView: 'plays' }],
   fixtures: ['Fixtures and results', '', 'draw schedule games calendar', { tab: 'team', teamView: 'fixtures' }],
   ladder: ['Ladder', '', 'table standings', { tab: 'team', teamView: 'ladder' }],
   market: ['Transfer market', '', 'bids races swaps trades', { tab: 'scout', scView: 'market' }],

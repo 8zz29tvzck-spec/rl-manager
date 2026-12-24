@@ -1,16 +1,17 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261223220559';
-import { CONFIG } from './config.js?v=20261223220559';
-import * as STAFF from './staff.js?v=20261223220559';
-import { rng } from './rng.js?v=20261223220559';
-import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261223220559';
-import { matchSeed } from './season.js?v=20261223220559';
-import * as PE from './pers.js?v=20261223220559';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261223220559';
-import { marked, markGap } from './engine.js?v=20261223220559';
-import { coachOf } from './universe.js?v=20261223220559';
-import * as LE from './leaders.js?v=20261223220559';
+import { wetChance, past } from './universe.js?v=20261224001206';
+import { CONFIG } from './config.js?v=20261224001206';
+import * as STAFF from './staff.js?v=20261224001206';
+import { rng } from './rng.js?v=20261224001206';
+import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261224001206';
+import { matchSeed } from './season.js?v=20261224001206';
+import * as PE from './pers.js?v=20261224001206';
+import * as DZ from './design.js?v=20261224001206';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261224001206';
+import { marked, markGap } from './engine.js?v=20261224001206';
+import { coachOf } from './universe.js?v=20261224001206';
+import * as LE from './leaders.js?v=20261224001206';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -31,25 +32,44 @@ function switchTo(pl, cur) {
 }
 const PLAN_KEYS = [...SIG, 'edge', 'bench', 'plays', 'mark', 'lead', 'chase', 'kstyle'];
 export function savePlan(w, i) { const pl = ensure(w), t = w.clubs[w.userClub].tac; pl.plans = pl.plans || [null, null, null]; pl.plans[i] = Object.fromEntries(PLAN_KEYS.filter(k => t[k] !== undefined).map(k => [k, Array.isArray(t[k]) ? t[k].slice() : t[k]])); }
-export function loadPlan(w, i) { const p = ensure(w).plans?.[i]; if (!p) return false; const t = w.clubs[w.userClub].tac; for (const k of Object.keys(p)) t[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return true; }
+export function loadPlan(w, i) { const p = ensure(w).plans?.[i]; if (!p) return false; const t = w.clubs[w.userClub].tac; for (const k of Object.keys(p)) t[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; if (t.plays) { const b = book(w); t.plays = t.plays.filter(x => b[x]); } return true; }
 export const samePlan = (p, t) => !!p && PLAN_KEYS.every(k => p[k] === undefined || String(p[k]) === String(t[k] ?? ''));
 
 // ---------- the playbook ----------
+// Every play you can practise: the five standard ones and any you have designed.
+export const book = w => ({ ...PLAYS, ...DZ.compileAll(ensure(w).mine) });
 export const known = (w, k) => ensure(w).pb?.[k] ?? LEARN.start;
 export const tape = (w, k) => ensure(w).tape?.[k] || 0;
 export function togglePlay(w, k) { const t = w.clubs[w.userClub].tac, l = t.plays || []; if (l.includes(k)) t.plays = l.filter(x => x !== k); else if (l.length < 2) t.plays = [...l, k]; else return false; return true; }
+// ---------- plays you design ----------
+export function saveDesign(w, d) {
+  const pl = ensure(w), L = pl.mine = pl.mine || [], x = DZ.copy(d); if (!DZ.valid(x)) return null;
+  x.n = DZ.cleanName(x.n) || DZ.freshName(L);
+  const i = L.findIndex(y => y.id === x.id && x.id);
+  if (i >= 0) { // a changed play is partly new to your squad, and partly new to rivals who have studied it
+    if (!DZ.sameCall(L[i], x)) { if (pl.pb?.[x.id]) pl.pb[x.id] = Math.max(LEARN.start, Math.round(pl.pb[x.id] * 60) / 100); if (pl.tape?.[x.id]) pl.tape[x.id] = Math.round(pl.tape[x.id] * 60) / 100; }
+    L[i] = x;
+  } else { if (L.length >= DZ.MAX) return null; pl.mineN = (pl.mineN || 0) + 1; x.id = 'd' + pl.mineN; L.push(x); }
+  return x.id;
+}
+export function dropDesign(w, id) {
+  const pl = ensure(w), t = w.clubs[w.userClub].tac; pl.mine = (pl.mine || []).filter(d => d.id !== id);
+  if (t?.plays) t.plays = t.plays.filter(k => k !== id);
+  for (const p of pl.plans || []) if (p?.plays) p.plays = p.plays.filter(k => k !== id);
+  if (pl.pb) delete pl.pb[id]; if (pl.tape) delete pl.tape[id];
+}
 function rehearse(w, game) {
   const pl = ensure(w), on = w.clubs[w.userClub].tac?.plays || [], f = pl.train.focus === 'attack' ? 1.6 : 1; pl.pb = pl.pb || {}; pl.tape = pl.tape || {};
   const r2 = v => Math.round(v * 100) / 100;
-  for (const k in PLAYS) {
+  for (const k in book(w)) {
     if (on.includes(k)) { pl.pb[k] = r2(Math.min(1, known(w, k) + (game ? LEARN.game : LEARN.week) * f * STAFF.famBoost(w) * LE.learnBoost(w))); if (game) pl.tape[k] = r2(Math.min(1, tape(w, k) + LEARN.tape)); }
     else { if (pl.pb[k]) pl.pb[k] = r2(Math.max(LEARN.start, pl.pb[k] - LEARN.rust)); if (pl.tape[k]) pl.tape[k] = r2(Math.max(0, pl.tape[k] - LEARN.fresh)); }
   }
 }
 // The attackers who would run a play for you, by name.
-export function runner(w, k) { const sh = w.clubs[w.userClub].sheet || [], s = PLAYS[k].slots; return [...new Set([...s.left, ...s.right])].map(i => w.players[sh[i]]).filter(Boolean); }
+export function runner(w, k) { const sh = w.clubs[w.userClub].sheet || [], s = book(w)[k].slots; return [...new Set([...s.left, ...s.right])].map(i => w.players[sh[i]]).filter(Boolean); }
 const fit = p => p.use;
-export function suits(w, k) { const r = runner(w, k); if (!r.length) return 0; return r.reduce((s, p) => s + fit(PLAYS[k]).reduce((a, x) => a + p.attr[x], 0) / 2, 0) / r.length; }
+export function suits(w, k) { const r = runner(w, k); if (!r.length) return 0; return r.reduce((s, p) => s + fit(book(w)[k]).reduce((a, x) => a + p.attr[x], 0) / 2, 0) / r.length; }
 
 // ---------- scouting the next opponent ----------
 // Level 0: form only. Level 1: any scout on the staff, so you see their attack, defence and tempo.
@@ -155,7 +175,7 @@ export function review(w, m) {
   const us = m.t[0].clubId === w.userClub ? 0 : 1, T = m.t[us], O = m.t[1 - us], out = [], pc = (x, n) => (n ? x / n : 0);
   for (const [k, [n, mt, lb, tr, er]] of Object.entries(T.used2 || {})) {
     const good = tr + lb * 0.6 - er * 0.7 + (pc(mt, n) - 9) * n * 0.04;
-    out.push([n < 2 ? 0 : good > 0.6 ? 1 : good < -0.5 ? -1 : 0, `${PLAYS[k].n}: run ${n} time${n === 1 ? '' : 's'}, ${Math.round(pc(mt, n))} m a carry${lb ? `, ${lb} break${lb === 1 ? '' : 's'}` : ''}${tr ? `, ${tr} ${tr === 1 ? 'try' : 'tries'}` : ''}${er ? `, ${er} dropped` : ''}.`]);
+    out.push([n < 2 ? 0 : good > 0.6 ? 1 : good < -0.5 ? -1 : 0, `${(T.book?.[k] || PLAYS[k])?.n || 'A designed play'}: run ${n} time${n === 1 ? '' : 's'}, ${Math.round(pc(mt, n))} m a carry${lb ? `, ${lb} break${lb === 1 ? '' : 's'}` : ''}${tr ? `, ${tr} ${tr === 1 ? 'try' : 'tries'}` : ''}${er ? `, ${er} dropped` : ''}.`]);
   }
   const adj = ensure(w).adj; if (adj?.id === O.clubId) out.push([-1, `They had prepared for you. Their ${Object.keys(adj).filter(k => k !== 'id').map(k => `${NAME[k]} was set to ${adj[k]}`).join(' and their ')}, because you have played the same way for weeks.`]);
   const E = Object.entries(T.ed).filter(x => x[1][0] >= 8).map(([k, v]) => [k, v, v[3] * 4 + v[2] * 2 + pc(v[1], v[0]) - 8]).sort((a, b) => b[2] - a[2]);

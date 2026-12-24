@@ -1,14 +1,14 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261223220559';
-import * as STAFF from './staff.js?v=20261223220559';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261223220559';
-import { COACH } from './playbook.js?v=20261223220559';
-import { CONFIG } from './config.js?v=20261223220559';
-import { rng } from './rng.js?v=20261223220559';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261223220559';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261223220559';
-import * as AW from './awards.js?v=20261223220559';
-import { noteMood } from './pers.js?v=20261223220559';
+import { played } from './positions.js?v=20261224001206';
+import * as STAFF from './staff.js?v=20261224001206';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224001206';
+import { COACH } from './playbook.js?v=20261224001206';
+import { CONFIG } from './config.js?v=20261224001206';
+import { rng } from './rng.js?v=20261224001206';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224001206';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224001206';
+import * as AW from './awards.js?v=20261224001206';
+import { noteMood } from './pers.js?v=20261224001206';
 
 const M = CONFIG.match;
 
@@ -125,6 +125,7 @@ export const sideOf = (w, clubId) => {
   const side = { clubId, sheet: c.sheet.slice(), tac: JSON.parse(JSON.stringify(c.tac || defaultTactics())), bn: { ...benchOf(c) } };
   if (clubId !== w.userClub) { const x = COACH[coachOf(w, clubId)?.st]; if (x) Object.assign(side.tac, x, { plays: x.plays.slice() }); }
   else if (w.pl?.pb) { side.pb = { ...w.pl.pb }; side.tape = { ...w.pl.tape }; }
+  if (clubId === w.userClub && w.pl?.mine?.length) side.mine = JSON.parse(JSON.stringify(w.pl.mine)); // plays you designed, as they are at kick-off
   if (clubId !== w.userClub) side.mod = clubMod(w, clubId); // the coach, the club's situation and how their season is going
   if (clubId === w.userClub && w.pl) side.cm = STAFF.counterMult(w);
   if (w.pl?.adj?.id === clubId) { const { id, ...set } = w.pl.adj; Object.assign(side.tac, set); } // they have prepared for how you usually play

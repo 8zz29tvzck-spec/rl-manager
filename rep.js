@@ -1,12 +1,12 @@
 // Representative football: State of Origin in mid-season and Tests after the grand finals.
 // Rep sides are picked from every eligible player (the strongest 19 by position). They are not clubs:
 // a match runs on a copy of the world with the two rep sides added as clubs for that match only.
-import { CONFIG } from './config.js?v=20261223220559';
-import { rng } from './rng.js?v=20261223220559';
-import { rating, available, pickFrom } from './club.js?v=20261223220559';
-import { simMatch, summary, defaultTactics } from './engine.js?v=20261223220559';
-import { applyMatch } from './season.js?v=20261223220559';
-import { ORIGIN } from './data/origin.js?v=20261223220559';
+import { CONFIG } from './config.js?v=20261224001206';
+import { rng } from './rng.js?v=20261224001206';
+import { rating, available, pickFrom } from './club.js?v=20261224001206';
+import { simMatch, summary, defaultTactics } from './engine.js?v=20261224001206';
+import { applyMatch } from './season.js?v=20261224001206';
+import { ORIGIN } from './data/origin.js?v=20261224001206';
 
 const R = CONFIG.rep;
 const KNOWN = {}; for (const [st, list] of Object.entries(ORIGIN)) for (const n of list.split('|')) KNOWN[n] = st;

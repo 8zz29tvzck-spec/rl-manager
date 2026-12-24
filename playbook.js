@@ -16,8 +16,8 @@ export const LEARN = { start: 0.35, game: 0.14, week: 0.08, rust: 0.02, tape: 0.
 // How good a play is right now, around 0 for an average side that half knows it.
 // skill: carrier and passer over their opponents. known: 0 to 1. tape: how much rivals have seen it. used: calls so far today.
 export function edgeOf(key, { skill = 0, known = LEARN.coach, tape = 0, used = 0, foe = {} }) {
-  const p = PLAYS[key]; if (!p) return 0;
-  let v = skill * 0.05 + (known - 0.6) * 0.7 - tape * 0.35 - Math.max(0, used - 2) * 0.06;
+  const p = typeof key === 'string' ? PLAYS[key] : key; if (!p) return 0; // a designed play is passed in whole
+  let v = skill * 0.05 + (known - 0.6) * 0.7 + (p.q || 0) - tape * 0.35 - Math.max(0, used - 2) * 0.06;
   if (foe[p.beats[0]] === p.beats[1]) v += 0.3;
   if (foe[p.fails[0]] === p.fails[1]) v -= 0.3;
   return Math.max(-0.7, Math.min(0.7, v));

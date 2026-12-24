@@ -3,7 +3,8 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import { rng } from './rng.js?v=20261223220559';
+import { rng } from './rng.js?v=20261224001206';
+import { START, legs } from './design.js?v=20261224001206';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -269,6 +270,28 @@ const tryY = (where, side, r) => { const y = where === 'wide' ? 4 + r.next() * 5
 function halfBack(S, busy) { return S.att(8) && !busy.includes(S.att(8)) ? S.att(8) : [12, 6, 5, 7, 9, 10, 11, 0].map(i => S.att(i)).find(q => q && !busy.includes(q)); }
 function ptb(S, busy) { return [7, 9, 12, 10, 11, 2, 3, 0, 1, 4].map(i => S.att(i)).find(q => q && !busy.includes(q)); }
 
+// A play you designed, run the way you drew it: everyone starts and runs where the drawing says, and the ball goes along the
+// chain. Returns null if too many of the men in it are off the field, and then it is shown as a normal shift.
+function drawnPlay(S, dz, rx, ry, sgn, dh, c) {
+  const k = Math.min(1, ((sgn > 0 ? WIDE - ry : ry) - 2) / 32), P = ([x, y]) => [Math.min(rx + y, 99), clamp(ry + sgn * x * k, 2, WIDE - 2)];
+  const chain = legs({ path: dz.path.map(p => p[1]), run: dz.run }).map(g => ({ g, q: S.of((dz.path.find(p => p[1] === g.s) || [])[0]) })).filter(o => o.q && o.q !== dh); if (!chain.length || chain.at(-1).q !== c) return null;
+  const dec = dz.decoys.map(([id, s]) => ({ s, q: S.of(id) })).filter(o => o.q && o.q !== dh && !chain.some(x => x.q === o.q)), men = [...chain.map(o => o.q), ...dec.map(o => o.q)];
+  const line = () => { for (const { g, q } of chain) S.go(q, ...P(START[g.s]), 7.5); for (const { s, q } of dec) S.go(q, ...P(START[s]), 7.5); };
+  const put = () => { for (const { g, q } of chain) S.put(q, ...P(START[g.s])); for (const { s, q } of dec) S.put(q, ...P(START[s])); };
+  return { men, line, put, go(roll) {
+    let T0 = 0, on = 0; const eta = i => 0.25 + (i - on) * 0.75;
+    const others = t => { for (const { s, q } of dec) S.go(q, ...P(dz.run[s]), 6.4); for (let i = on; i < chain.length; i++) bring(S, chain[i].q, 0, ...P(chain[i].g.get), Math.max(0.2, eta(i) - t)); };
+    const stage = (secs, f) => { S.run(secs, t => { roll(T0 + t); others(t); f?.(t); }); T0 += secs; };
+    stage(0.35, null); let pr = dh;
+    for (const { g, q } of chain) {
+      const T = passT(pr, q), from = pr; S.send(q, T, 0.3);
+      stage(T + 0.04, () => { if (from !== dh) S.go(from, from.x + 3, from.y, 4); else S.go(dh, rx + 1, ry + sgn * 2, 4); }); S.give(q); on++; pr = q;
+      if (g.give) { const [x, y] = P(g.give); let t0 = 0; S.until(() => q.x >= x - 0.4, 0.9, t => { roll(T0 + t); others(t); S.go(q, x + 1, y, 6.5, true); t0 = t; }); T0 += t0; }
+    }
+    return T0;
+  } };
+}
+
 // One tackle of the set. Returns where it ended.
 function runScene(S, k, e, tr, st) {
   const r = S.r, rx = clamp(e.x0, 1, 99), c = S.of(e.c), d = S.of(e.d);
@@ -279,15 +302,18 @@ function runScene(S, k, e, tr, st) {
   const dh = dummy ? c : halfBack(S, [c, bp, st.who]);
   const who = st.who && st.who !== c && st.who !== dh && st.who !== bp ? st.who : ptb(S, [c, bp, dh, scorer]);
   const ry = st.y, side = e.side || (r.chance(0.5) ? 'left' : 'right'), sgn = side === 'left' ? -1 : 1;
+  const drawn = e.dz && !dummy ? drawnPlay(S, e.dz, rx, ry, sgn, dh, c) : null;
   const y1 = tr ? tryY(tr.where, side, r) : e.side ? (st.soft ? (side === 'left' ? Math.min(ry - 6, 25) : Math.max(ry + 6, 43)) : laneY(side, c.slot, ry, r)) : clamp(ry + sgn * (3 + r.next() * 5), 6, 62);
   const x1 = tr ? 100 : clamp(Math.max(e.x1, rx - 1), 0.6, 99.2);
   if (st.fresh) setScene(S, rx, ry);
+  if (drawn && st.fresh) drawn.put();
   const startY = e.side ? clamp(y1 - sgn * 3, 4, 64) : ry + sgn * 3.5;
-  playBall(S, rx, ry, who, dh, st.fresh ? 1 : 2, () => { if (!dummy) S.go(c, rx - (e.side ? 11 : 9), startY, 6.5); if (bp) S.go(bp, rx - 6, ry + sgn * 8, 6); if (scorer && scorer !== c && scorer !== dh) S.go(scorer, rx - 10, clamp(y1, 4, 64), 6.5); });
+  playBall(S, rx, ry, who, dh, st.fresh ? 1 : 2, () => { if (drawn) return drawn.line(); if (!dummy) S.go(c, rx - (e.side ? 11 : 9), startY, 6.5); if (bp) S.go(bp, rx - 6, ry + sgn * 8, 6); if (scorer && scorer !== c && scorer !== dh) S.go(scorer, rx - 10, clamp(y1, 4, 64), 6.5); });
   const busy = [c, d, dh, bp, scorer];
   c.mark = d; if (d) d.mark = c; S.push = !!(tr || e.broke); S.backup = null; // support runners sense a gap opening
   let T0 = 0; const roll = t => flow(S, rx, ry, busy, T0 + t);
-  if (!dummy) {
+  if (drawn) T0 = drawn.go(t => flow(S, rx, ry, [...busy, ...drawn.men], t));
+  else if (!dummy) {
     const first = bp || c;
     const lead = () => { S.go(c, rx - 3.5, startY, bp ? 5 : 6, true); if (d) S.go(d, Math.max(rx + 5, lineOf(rx) - 3), y1, 4.5); if (scorer && scorer !== c) S.go(scorer, S.ball.x - 4, y1, 5.5); };
     S.run(0.12, roll); let T = passT(dh, first); S.send(first, T, 0.25);

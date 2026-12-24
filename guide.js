@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261223220559';
-import * as MG from './mentors.js?v=20261223220559';
-import { squadOf, dayIds } from './club.js?v=20261223220559';
+import { CONFIG } from './config.js?v=20261224001206';
+import * as MG from './mentors.js?v=20261224001206';
+import { squadOf, dayIds } from './club.js?v=20261224001206';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -33,6 +33,7 @@ const FEATURES = [
   { k: 'talk', t: 'Talk to a player', d: 'This player is not happy. A word from you can help, if you pick the right one.', about: 'A word from you can lift an unhappy player, if you pick the right one.', sel: '#overlay [data-talkto]', used: d => d.talk, when: (w, c) => (w.players[c.O?.id]?.morale ?? 20) < 9, where: 'On the card of any of your players.' },
   { k: 'lead', t: 'Leadership group', d: 'Your senior players run the dressing room. Call a meeting when something needs fixing.', sel: '[data-seg="squadView"][data-v="leaders"]', used: d => d.leadagenda, when: w => w.phase === 'season', go: go({ tab: 'squad', squadView: 'leaders' }), to: '[data-act="leadmeet"]' },
   { k: 'plays', t: 'Set plays', d: 'Pick two plays to practise. They get better with every game.', sel: '[data-seg="tacView"][data-v="plays"]', used: d => d.play, has: w => at(w, 'plays')?.length, go: go({ tab: 'team', teamView: 'tactics', tacView: 'style' }) },
+  { k: 'design', t: 'Design a play', d: 'Tap who gets the ball, drag where they run, and your side will use it.', sel: '[data-design="new"]', used: d => d.design, has: w => w.pl?.mine?.length, go: go({ tab: 'team', teamView: 'tactics', tacView: 'plays' }) },
   { k: 'plan', t: 'Saved game plans', d: 'Save your tactics as a plan, then switch back to them in one tap.', sel: '[data-saveplan]', used: d => d.saveplan, has: w => w.pl?.plans?.some(Boolean), when: w => (w.pl?.gp || 0) >= 4, go: go({ tab: 'team', teamView: 'tactics' }) },
   { k: 'short', t: 'Shortlist', d: 'Shortlist a player and you hear about it when their future changes.', sel: '#overlay [data-short]', used: d => d.short, has: w => w.short?.length, go: go({ tab: 'scout', scView: 'search' }), to: '#q', where: 'On the card of any player at another club.' },
   { k: 'dof', t: 'Director of football', d: 'A lot of contracts are running out. Your director can handle the talks for you.', about: 'Your director can handle contract talks, inside limits you set.', sel: '[data-seg="squadView"][data-v="contracts"]', used: d => d.duty === 'con' && d.v, has: w => w.pl?.dg?.on?.con, when: w => squadOf(w, w.userClub).filter(p => p.contract.ends <= w.season && !p.next && p.contract.grade === 'top30').length >= 6, go: go({ tab: 'more', more: 'staff', staffView: 'who' }), to: '[data-duty="con"][data-v="1"]' },

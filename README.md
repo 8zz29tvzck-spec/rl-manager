@@ -14,6 +14,10 @@ Big moments in a live match play out in 2D or 3D, and any of them can be watched
 
 Each half opens with its kick-off. Tries, and tries the Bunker checks, are shown again in slow motion from behind the posts (closer in for 2D). `sound.js` makes the crowd, whistle and contact sounds as it plays, so there are no audio files; the speaker button in the match bar turns it off (`rlm.sound`).
 
+## Designing plays
+
+Match > Tactics > Set plays > Design a play. Tap players in the order they get the ball, drag anyone to draw a run, and save. `design.js` holds the rules (who stands where, legal passes, what a drawing is worth) and `designui.js` the screen. `compile()` turns a drawing into the same shape as a play in `playbook.js`, so training, scouting tags, reviews and the engine treat it like any other. Outside a match use `PLAN.book(w)`, inside one `m.t[i].book`. Designs live in `w.pl.mine` with keys `d1`, `d2` and so on, and a match keeps the copy it kicked off with. Values were set by simulation so a good drawing is worth about the same as, or a little more than, a standard play. Highlights run the play the way it was drawn (`drawnPlay` in `highlights.js`).
+
 ## Swipes and the inbox
 
 On touch screens, swipe sideways to move between pages, swipe towards one of two choices, or slide one of several choices to the right. Every swipe ends by clicking a button that is on screen, and More has an off switch. Put `data-noswipe` on anything that needs its own drag. Gestures live in `swipe.js`.

@@ -751,6 +751,24 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
  #top .topfind{position:fixed;top:auto;left:0;right:auto;bottom:0;width:var(--rail);height:40px;border-radius:0}
  #toast{top:var(--s2)}
 }
+/* play designer */
+.dz{gap:var(--s3);padding-top:var(--s3)}.dz h1{margin:0}.dzc{margin:0;min-height:44px}.dzc b{display:block}.dzc .sub{display:block}
+.dzf{display:block;width:calc(100% + 2*var(--s4));margin:0 calc(-1*var(--s4));max-height:50vh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#2f6a38}
+.dzf .turf,.dzt .turf{fill:#2f6a38}.dzf .ln,.dzt .ln{stroke:#ffffff59;stroke-width:2;fill:none}
+.dzf .foe{fill:#17211c;stroke:#ffffffa6;stroke-width:2}
+.dzf .man{cursor:pointer}.dzf .man circle{stroke-width:3}.dzf .man text{font:800 17px 'Archivo',system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.dzf .man:not(.on)>circle{stroke-width:2}.dzf .man.sel>circle{stroke:#ffd84a;stroke-width:5}.dzf .man:focus{outline:none}.dzf .man:focus-visible>circle{stroke:#ffd84a;stroke-width:6}
+.dzf .ord circle{fill:#ffd84a;stroke:none}.dzf .ord text{font-size:12px;fill:#17211c}
+.dzf .run,.dzt .run{stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round}.dzf .runh,.dzt .runh{fill:#fff}
+.dzf .dec,.dzt .dec{stroke:#ffffffb8;stroke-width:3;stroke-dasharray:3 8;fill:none;stroke-linecap:round}.dzf .dech,.dzt .dech{fill:#ffffffb8}
+.dzf .pass,.dzt .pass{stroke:#ffd84a;stroke-width:3.5;stroke-dasharray:9 5;fill:none}.dzf .catch,.dzt .catch{fill:#ffd84a}
+#dz-ball{fill:#fff;stroke:#17211c;stroke-width:1.5}.dzf.playing #dz-routes{opacity:.3}.dzf.playing .ord{display:none}
+.dztools{display:flex;justify-content:space-between;margin:calc(-1*var(--s2)) 0}.dztools button{min-height:44px;font-weight:600;color:var(--accent)}.dztools button:disabled{opacity:.4}
+.dzsel{display:grid;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s2)}.dzrow{display:flex;gap:var(--s5)}.dzrow .link:disabled{opacity:.4}
+.dzv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-block:1px solid var(--line);padding:var(--s2) 0}.dzv>div+div{border-left:1px solid var(--line);padding-left:var(--s3)}.dzv dt{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dzv dd{margin:0;font-weight:700}.dzv .good,.dzs .good{color:var(--good)}.dzv .bad,.dzs .bad{color:var(--bad)}
+.dzs{margin:0;font-size:14px;line-height:1.4}.dzn{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--s3)}.dzdel{justify-self:start;color:var(--bad)}
+.mine li{display:flex;align-items:stretch}.mine li>button:first-child{flex:1 1 auto;min-width:0}.mine .dzedit{flex:none;width:92px;display:grid;justify-items:center;align-content:center;gap:2px;padding:var(--s2) 0;font-size:12px;font-weight:600;color:var(--accent)}.dzt{width:88px;height:auto;border-radius:3px}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){.pc.dz{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px var(--s4);max-width:none;align-content:start}.dz>*{grid-column:2}.dz h1{display:none}.dz .dzf{grid-column:1;grid-row:1/span 9;width:100%;margin:0;max-height:calc(100vh - 84px);position:sticky;top:64px;align-self:start}.dztools{margin:0;font-size:14px}}
 </style>
 </head>
 <body>
@@ -759,6 +777,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261223220559"></script>
+<script type="module" src="boot.js?v=20261224001206"></script>
 </body>
 </html>
