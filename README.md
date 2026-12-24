@@ -148,7 +148,11 @@ A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro
 
 ## Playing with no connection
 
-`sw.js` keeps a copy of the game on the phone, so it opens and plays with no signal. The page comes from the network whenever there is one, so a new version still shows at once; files are kept by version. `tools/stamp.py` writes the version and the file list into it. The 3D library, player model and font are kept after they are first used. It only registers on the live site.
+`sw.js` keeps a copy of the game on the phone, so it opens and plays with no signal. The page comes from the network whenever there is one, so a new version still shows at once; files are kept by version. `tools/stamp.py` writes the version and the file list into it. The 3D library, player model and font are kept after they are first used. It only registers on the live site. The same script lists the files each game needs in `boot.js`, which asks for them together; on a slow connection with a slow phone simulated, the first page came up 10 to 20% sooner.
+
+## New in this version
+
+`whatsnew.js` shows a short list once on Home to anyone who already has a career, and keeps it under Help (coach) or More (Be a pro). To announce something, add to the top of `NEWS` with a higher number.
 
 ## Trophy room and challenge careers
 

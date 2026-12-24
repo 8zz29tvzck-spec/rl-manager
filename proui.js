@@ -1,21 +1,22 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as KK from './kick.js?v=20261224125157';
-import * as AW from './awards.js?v=20261224125157';
-import * as AU from './awardsui.js?v=20261224125157';
-import { CONFIG } from './config.js?v=20261224125157';
-import * as P from './pro.js?v=20261224125157';
-import * as UNI from './universe.js?v=20261224125157';
-import * as CP from './cup.js?v=20261224125157';
-import { badgeInk, badgeText } from './theme.js?v=20261224125157';
-import * as SEC from './second.js?v=20261224125157';
-import * as REP from './rep.js?v=20261224125157';
-import { TOWNS } from './data/prolife.js?v=20261224125157';
-import { rating, money, squadOf } from './club.js?v=20261224125157';
-import { overall } from './gen.js?v=20261224125157';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224125157';
-import { esc } from './lifeui.js?v=20261224125157';
-import * as RV from './prorival.js?v=20261224125157';
-import { champsSheet } from './yearui.js?v=20261224125157';
+import * as NEW from './whatsnew.js?v=20261224125420';
+import * as KK from './kick.js?v=20261224125420';
+import * as AW from './awards.js?v=20261224125420';
+import * as AU from './awardsui.js?v=20261224125420';
+import { CONFIG } from './config.js?v=20261224125420';
+import * as P from './pro.js?v=20261224125420';
+import * as UNI from './universe.js?v=20261224125420';
+import * as CP from './cup.js?v=20261224125420';
+import { badgeInk, badgeText } from './theme.js?v=20261224125420';
+import * as SEC from './second.js?v=20261224125420';
+import * as REP from './rep.js?v=20261224125420';
+import { TOWNS } from './data/prolife.js?v=20261224125420';
+import { rating, money, squadOf } from './club.js?v=20261224125420';
+import { overall } from './gen.js?v=20261224125420';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224125420';
+import { esc } from './lifeui.js?v=20261224125420';
+import * as RV from './prorival.js?v=20261224125420';
+import { champsSheet } from './yearui.js?v=20261224125420';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -103,6 +104,7 @@ export function home(W, g) {
   return `<section class="hero" style="--c1:${c?.colours[0] || '#333'}"><h1>${esc(p.name)}</h1><p>${esc(D[p.pos[0]])} · ${p.age} · ${esc(c?.name || 'No club')}${X.f.captain ? ' · Captain' : ''}</p><div class="kpis"><div><b>${r1(rating(p))}</b><span>Rating</span></div><div><b>${X.tot.g}</b><span>First-grade games</span></div><div><b>${money(X.cash)}</b><span>In the bank</span></div></div></section>
   ${post ? '' : W.phase === 'pre' ? `<section class="card next"><p class="eyebrow">Pre-season week ${W.week} of ${CONFIG.season.preWeeks}</p><h2>Getting ready</h2><p>Training only. The season starts after week ${CONFIG.season.preWeeks}.</p></section>`
     : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.tag ? ` · ${esc(g.fix.tag)}` : g?.fix?.occ ? ` · ${esc(g.fix.occ.name)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${g.fix.neutral ? 'Against' : at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.fix.lead ? 'A lead-in to the NRLW season' : g.reserve ? 'Reserve grade' : g.fix.cup ? `${esc(g.fix.ground)}. Midweek, with a league game to follow` : g.fix.ground ? esc(g.fix.ground) : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div><p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? !eliminated(W, c.id) ? 'A week off before your next final' : 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
+  ${NEW.card('pro', 'data-p="seennew"')}
   ${post ? '' : `<section class="card"><div class="actions">${btn('moves', 'Make a move', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
   ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}
   ${rivalCard(W, g?.reserve ? null : opp?.id)}
@@ -169,6 +171,7 @@ export function more(theme, saved) {
   <section class="card"><h2>Saved game</h2><p>${esc(saved)}</p><div class="actions">${btn('export', 'Back up', 'alt')}<label class="btn alt filebtn">Load a backup<input type="file" id="p-file" accept=".txt,text/plain"></label></div></section>
   <section class="card"><h2>Appearance</h2>${seg('theme', [['', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], theme)}</section>
   <section class="card"><h2>Coach's game</h2><p>Your coaching career has its own save and is waiting where you left it.</p>${btn('coach', 'Go to the coach\'s game', 'alt')}</section>
+  ${NEW.page('pro')}
   <section class="card"><h2>Start again</h2><p class="sub">This ends the current career for good.</p>${btn('asknew', 'New pro', 'danger')}</section>`;
 }
 

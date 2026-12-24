@@ -1,17 +1,17 @@
 // Handing decisions to your backroom staff: one at a time, or a whole duty for good.
 // How good the calls are depends on that person's ability. An empty post hands the duty back to you.
 // No DOM here. State lives in w.pl.dg: { on: {duty: 1}, log: [{ t, by, n }], new }.
-import { rng } from './rng.js?v=20261224125157';
-import { ensurePl } from './pers.js?v=20261224125157';
-import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261224125157';
-import * as STAFF from './staff.js?v=20261224125157';
-import * as PE from './people.js?v=20261224125157';
-import * as MED from './medical.js?v=20261224125157';
-import * as MEDIA from './media.js?v=20261224125157';
-import * as CR from './career.js?v=20261224125157';
-import * as PR from './press.js?v=20261224125157';
-import * as IMP from './impact.js?v=20261224125157';
-import * as DOF from './director.js?v=20261224125157';
+import { rng } from './rng.js?v=20261224125420';
+import { ensurePl } from './pers.js?v=20261224125420';
+import { SLOTS, suit, available, squadOf, sheetIssues, daySize, slotFit } from './club.js?v=20261224125420';
+import * as STAFF from './staff.js?v=20261224125420';
+import * as PE from './people.js?v=20261224125420';
+import * as MED from './medical.js?v=20261224125420';
+import * as MEDIA from './media.js?v=20261224125420';
+import * as CR from './career.js?v=20261224125420';
+import * as PR from './press.js?v=20261224125420';
+import * as IMP from './impact.js?v=20261224125420';
+import * as DOF from './director.js?v=20261224125420';
 
 // duty: [name, staff role, what it covers, decision kinds]
 export const DUTIES = {
