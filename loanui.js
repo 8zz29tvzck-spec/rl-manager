@@ -1,9 +1,9 @@
 // Screens for loans and game time. Markup only.
-import { CONFIG } from './config.js?v=20261224131415';
-import { esc } from './lifeui.js?v=20261224131415';
-import { rating, money } from './club.js?v=20261224131415';
-import { compRound } from './season.js?v=20261224131415';
-import * as LN from './loans.js?v=20261224131415';
+import { CONFIG } from './config.js?v=20261224132238';
+import { esc } from './lifeui.js?v=20261224132238';
+import { rating, money } from './club.js?v=20261224132238';
+import { compRound } from './season.js?v=20261224132238';
+import * as LN from './loans.js?v=20261224132238';
 
 const n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, POSN = CONFIG.positions;
 const tot = (W, p) => (p.ss?.y === W.season ? p.ss : { g: 0, t: 0, rs: 0 });

@@ -1,18 +1,18 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import * as CH from './challenge.js?v=20261224131415';
-import { allBack } from './loans.js?v=20261224131415';
-import { CONFIG } from './config.js?v=20261224131415';
-import { rng } from './rng.js?v=20261224131415';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224131415';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224131415';
-import { pers, px, mood } from './pers.js?v=20261224131415';
-import { nameFor } from './gen.js?v=20261224131415';
-import { coming, signedFor } from './expansion.js?v=20261224131415';
-import * as CR from './career.js?v=20261224131415';
-import * as UNI from './universe.js?v=20261224131415';
-import * as LE from './leaders.js?v=20261224131415';
+import * as CH from './challenge.js?v=20261224132238';
+import { allBack } from './loans.js?v=20261224132238';
+import { CONFIG } from './config.js?v=20261224132238';
+import { rng } from './rng.js?v=20261224132238';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224132238';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224132238';
+import { pers, px, mood } from './pers.js?v=20261224132238';
+import { nameFor } from './gen.js?v=20261224132238';
+import { coming, signedFor } from './expansion.js?v=20261224132238';
+import * as CR from './career.js?v=20261224132238';
+import * as UNI from './universe.js?v=20261224132238';
+import * as LE from './leaders.js?v=20261224132238';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

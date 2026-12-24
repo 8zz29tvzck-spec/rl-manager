@@ -1,6 +1,6 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224131415';
+import { esc } from './lifeui.js?v=20261224132238';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.

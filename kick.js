@@ -1,8 +1,8 @@
 // Kicking for goal yourself in Be a pro. The rules and the picture; the match decides when (engine.js m.tee, pro.js kicked()).
 // A marker sweeps across the posts and you stop it. The wind then moves the ball, so aim to the other side of it.
 // The gap between the posts comes from the same chance the match would have used, tuned so that a steady hand gets about that chance.
-import { CONFIG } from './config.js?v=20261224131415';
-import * as SND from './sound.js?v=20261224131415';
+import { CONFIG } from './config.js?v=20261224132238';
+import * as SND from './sound.js?v=20261224132238';
 
 const K = CONFIG.pro.kick, W = 360, H = 250, MID = W / 2, BASE = 150, TEE = 226, SPAN = 150; // SPAN: pixels for an aim of 1
 export const gap = p => K.gap[0] + K.gap[1] * p * p; // half the space between the posts, on the scale of the sweep (-1 to 1)

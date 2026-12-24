@@ -95,6 +95,7 @@ body.onboard main{padding-bottom:var(--s6)}
 .back{justify-self:start;text-decoration:none}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
 .actions .btn{flex:1 1 auto}
+.actions.three{flex-wrap:nowrap}.actions.three .btn{padding-inline:var(--s2)}.actions+.sub{margin-top:var(--s2)}
 .seg,.chips{display:flex;gap:var(--s2);flex-wrap:wrap}
 .seg button,.chips button{min-height:44px;padding:0 var(--s4);border-radius:22px;background:var(--card2);font-weight:600;font-size:15px;transition:background-color 120ms ease,color 120ms ease}
 .seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -855,6 +856,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261224131415"></script>
+<script type="module" src="boot.js?v=20261224132238"></script>
 </body>
 </html>
