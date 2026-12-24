@@ -148,6 +148,8 @@ A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro
 
 Add a trophy: one line in `LIST`. Add a challenge: one line in `LIST` in `challenge.js` and its number of seasons in the config; its trophy comes with it.
 
+`data/procareer.js` holds stories that belong to one competition (NRLW, England), to a kicker, a captain or a veteran, and two other summers; one summer is dealt each year in turn.
+
 ## Kicking for goal in Be a pro
 
 When your pro is the goal kicker in a game played by hand, the match waits for each conversion and penalty goal: `m.tee` in the engine names the kicker, `m.kick` is the kick it is waiting on, and `takeKick()` carries on. `kick.js` draws it: a marker sweeps across the posts, you stop it, and the wind moves the ball. The gap comes from the same chance the match would have used, tuned so a steady hand gets close to that chance (`CONFIG.pro.kick`). Anyone can leave a kick to chance instead. Simulated games never wait.
