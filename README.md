@@ -166,6 +166,10 @@ Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime
 
 A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the NRL since 2021 and across the English professional game from 2027. Rival coaches try one on the half-time siren and when they are one or two behind late on. Player lines keep `fg` as the number kicked and `fg2` as how many of those were worth two.
 
+## A pro's money
+
+`prospend.js`: what a pro can buy (homes, gifts, two businesses, savings). `THINGS` holds the prices and effects; prices follow wages, so they are lower in the NRLW and in England (`CONFIG.pro.spend`). Nothing here changes how a match is decided, apart from the usual body, morale and family numbers. What you own is listed when you retire.
+
 ## Player draft
 
 `playerdraft.js` and `playerdraftui.js`: a way to start a coach's career, chosen on the sheet where you take a job. Every club in the competition gives up its senior players and they pick again, in an order that turns around each round. You make 17 picks (`CONFIG.draft`). Clubs weigh how good a player is, youth, age and the positions they still need, and they misjudge a little. Afterwards every list has as many players as it had, and wages are worked out again so each club sits under its cap. What is kept: `w.uni.draft`.

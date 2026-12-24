@@ -1,11 +1,11 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224161527';
-import { CONFIG } from './config.js?v=20261224161527';
-import * as STAFF from './staff.js?v=20261224161527';
-import { rng } from './rng.js?v=20261224161527';
-import { rateAt } from './gen.js?v=20261224161527';
-import { pers, noteMood } from './pers.js?v=20261224161527';
-import * as CO from './coach.js?v=20261224161527';
+import { past } from './universe.js?v=20261224162217';
+import { CONFIG } from './config.js?v=20261224162217';
+import * as STAFF from './staff.js?v=20261224162217';
+import { rng } from './rng.js?v=20261224162217';
+import { rateAt } from './gen.js?v=20261224162217';
+import { pers, noteMood } from './pers.js?v=20261224162217';
+import * as CO from './coach.js?v=20261224162217';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -30,6 +30,8 @@ export const fkOf = p => { const c = WREF?.clubs[p.contract.clubId]; return c ? 
 let CUR = ['$', 1];
 export const setCurrency = fk => { CUR = CONFIG.currency[fk] || ['$', 1]; };
 export const money = v => { const x = v * CUR[1], s = x < 0 ? '-' : ''; const a = Math.abs(x); return a < 500 ? `${CUR[0]}0` : a >= 1e6 ? `${s}${CUR[0]}${(a / 1e6).toFixed(2)}m` : `${s}${CUR[0]}${Math.round(a / 1e3)}k`; };
+// The same, to the last few coins: for a pro's weekly money and price tags.
+export const exact = v => { const x = Math.abs(v) * CUR[1], k = CUR[1] === 1 ? 1 : x >= 2000 ? 100 : 10; return `${v < 0 ? '-' : ''}${CUR[0]}${(Math.round(x / k) * k).toLocaleString('en-AU')}`; };
 export const toA = v => v / CUR[1]; // a shown amount back to A$
 export const curStep = () => (CUR[1] < 1 ? 5000 / CUR[1] : 5000);
 

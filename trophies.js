@@ -1,12 +1,13 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224161527';
-import * as CO from './coach.js?v=20261224161527';
-import * as CP from './cup.js?v=20261224161527';
-import * as SN from './scenario.js?v=20261224161527';
-import * as CH from './challenge.js?v=20261224161527';
-import { careerGames } from './hooks.js?v=20261224161527';
-import { games } from './yearbook.js?v=20261224161527';
+import { rating, squadOf } from './club.js?v=20261224162217';
+import * as CO from './coach.js?v=20261224162217';
+import * as CP from './cup.js?v=20261224162217';
+import * as SP from './prospend.js?v=20261224162217';
+import * as SN from './scenario.js?v=20261224162217';
+import * as CH from './challenge.js?v=20261224162217';
+import { careerGames } from './hooks.js?v=20261224162217';
+import { games } from './yearbook.js?v=20261224162217';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -68,6 +69,8 @@ export const LIST = {
   p_drill: ['pro', 'Extra session', 'Get ten in a row in any drill', w => Object.values(w.pro.best || {}).some(n => n >= 10)],
   p_combo: ['pro', 'Signature play', 'Combine two abilities', w => (w.pro.ab?.mix || []).length > 0],
   p_mill: ['pro', 'Set for life', 'Have $1 million in the bank', w => w.pro.cash >= 1e6],
+  p_house: ['pro', 'For Mum and Dad', 'Buy your parents a house', w => (w.pro.own || []).some(o => o.id === 'folks')],
+  p_rich: ['pro', 'Good with money', 'Be worth two million', w => SP.worth(w) >= 2e6, w => [Math.round(SP.worth(w) / 1000), 2000]],
   p_riv: ['pro', 'Number one', 'Finish three seasons ahead of your rival', w => (w.pro.riv?.years[0] || 0) >= 3],
   p_hof: ['pro', 'Hall of fame', 'Retire as a hall of famer', w => /hall of famer|Immortal/i.test(w.pro.end?.tier || '')],
   p_imm: ['pro', 'Immortal', 'Retire as an Immortal', w => w.pro.end?.tier === 'Immortal'],

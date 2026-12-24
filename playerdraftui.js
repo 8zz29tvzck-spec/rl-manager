@@ -1,8 +1,8 @@
 // Screens for the player draft. Markup only.
-import { esc } from './lifeui.js?v=20261224161527';
-import { rating } from './club.js?v=20261224161527';
-import * as PD from './playerdraft.js?v=20261224161527';
-import { CONFIG } from './config.js?v=20261224161527';
+import { esc } from './lifeui.js?v=20261224162217';
+import { rating } from './club.js?v=20261224162217';
+import * as PD from './playerdraft.js?v=20261224162217';
+import { CONFIG } from './config.js?v=20261224162217';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const POS = { FB: 'Fullback', WG: 'Wing', CE: 'Centre', FE: 'Five-eighth', HB: 'Halfback', PR: 'Prop', HK: 'Hooker', SR: 'Second row', LK: 'Lock' }, r1 = v => (Math.round(v * 10) / 10).toFixed(1);
