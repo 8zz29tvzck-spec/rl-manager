@@ -1,6 +1,6 @@
 // Presentation night on the screen: two awards, a speech and what the room made of it. Markup only; app.js owns the taps.
-import { esc } from './lifeui.js?v=20261224182436';
-import * as CN from './clubnight.js?v=20261224182436';
+import { esc } from './lifeui.js?v=20261224182656';
+import * as CN from './clubnight.js?v=20261224182656';
 
 const chips = L => `<span class="fxs">${L.map(([t, s]) => `<span class="fx ${s > 0 ? 'up' : s < 0 ? 'dn' : ''}">${esc(t)}</span>`).join('')}</span>`;
 const POSN = { FB: 'Fullback', WG: 'Winger', CE: 'Centre', FE: 'Five-eighth', HB: 'Halfback', PR: 'Prop', HK: 'Hooker', SR: 'Second row', LK: 'Lock' };

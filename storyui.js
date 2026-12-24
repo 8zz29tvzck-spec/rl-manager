@@ -1,12 +1,12 @@
 // Screens for the universe: new-career set-up, storylines, the people around your club, rival coaches and your story.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261224182436';
-import * as LASTU from './lastdayui.js?v=20261224182436';
-import * as UNI from './universe.js?v=20261224182436';
-import * as VO from './voices.js?v=20261224182436';
-import * as STORY from './stories.js?v=20261224182436';
-import { esc } from './lifeui.js?v=20261224182436';
-import { swipeTip } from './swipe.js?v=20261224182436';
+import { CONFIG } from './config.js?v=20261224182656';
+import * as LASTU from './lastdayui.js?v=20261224182656';
+import * as UNI from './universe.js?v=20261224182656';
+import * as VO from './voices.js?v=20261224182656';
+import * as STORY from './stories.js?v=20261224182656';
+import { esc } from './lifeui.js?v=20261224182656';
+import { swipeTip } from './swipe.js?v=20261224182656';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
@@ -47,7 +47,7 @@ export const voices = V => `<ul class="voices">${V.map(([who, sub, t]) => `<li><
 export function rivalCard(W, opp) {
   const c = UNI.coachOf(W, opp); if (!c) return '';
   const s = UNI.SITS[W.uni.sits?.[opp]], rel = c.rel <= -3 ? 'No love lost between you.' : c.rel >= 3 ? 'An old friend.' : '';
-  return `<p class="sub">Coach: <b>${esc(c.n)}</b>, ${esc(UNI.STYLES[c.st][0].toLowerCase())}. ${esc(UNI.STYLES[c.st][1])}.${c.w + c.l ? ` You lead ${c.l}–${c.w}.`.replace(/You lead (\d+)–(\d+)/, (m, a, b) => (+a > +b ? m : +a < +b ? `They lead you ${b}–${a}` : `${a}–${b} between you`)) : ''} ${rel}${s ? ` Club: ${esc(s[0].toLowerCase())}.` : ''}</p>`;
+  return `<p class="sub">Coach: <b>${esc(c.n)}</b>, ${esc(UNI.STYLES[c.st][0].toLowerCase())}. ${esc(UNI.STYLES[c.st][1])}.${c.pupil ? ' <b>Learned the job from you.</b>' : ''}${c.w + c.l ? ` You lead ${c.l}–${c.w}.`.replace(/You lead (\d+)–(\d+)/, (m, a, b) => (+a > +b ? m : +a < +b ? `They lead you ${b}–${a}` : `${a}–${b} between you`)) : ''} ${rel}${s ? ` Club: ${esc(s[0].toLowerCase())}.` : ''}</p>`;
 }
 
 // ---------- More > Your story ----------
@@ -67,9 +67,10 @@ export function peoplePage(W, badge) {
   const u = W.uni, c = W.clubs[W.userClub], th = UNI.themeOf(W), k = u.cast, comp = W.comps.find(x => x.id === c.comp);
   const kv = (l, n, t) => `<li><span class="grow"><span class="sub cap">${esc(l)}</span><b>${esc(n)}</b><span class="sub">${esc(t)}</span></span></li>`;
   const pressMood = k.press.rel <= -2 ? ' Not on speaking terms with you.' : k.press.rel >= 2 ? ' On your side, for now.' : '';
-  return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>People and rivals</h1><p class="sub">Coaches, chairs, journalists and fans are invented, and different in every career.</p></header>
+  return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>People and rivals</h1><p class="sub">Chairs, journalists, fans and nearly all coaches are invented, and different in every career.</p></header>
   <section class="card"><h2>${W.season}: ${esc(th[0])}</h2><p>${esc(th[1])}</p></section>
   <section class="card"><h2>Around you</h2><ul class="pick who">${kv('Chair', k.chair.n, `${UNI.CHAIRS[k.chair.k][0]}. ${UNI.CHAIRS[k.chair.k][1]}`)}${kv(k.press.at, k.press.n, `${UNI.PRESS[k.press.k]}.${pressMood}`)}${kv('Loudest fans', k.fans.join(', '), `${VO.fanWord(u.fans)} (${Math.round(u.fans)} of 100). Fan mood moves your crowds.`)}</ul></section>
+  ${UNI.pupils(W).length ? `<section class="card"><h2>Learning from you</h2><ul class="news">${UNI.pupils(W).map(p => `<li><b>${esc(p.n)}</b><span class="sub">${p.games} games for you. ${W.season >= p.y + 2 ? 'Ready for a club.' : `Ready for a club in ${p.y + 2}.`}</span></li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>${esc(comp.short || comp.name)} coaches</h2><ul class="pick who">${comp.clubs.filter(id => id !== W.userClub).map(id => { const x = u.coaches[id], o = W.clubs[id], s = UNI.SITS[u.sits?.[id]];
-    return `<li>${badge(o)}<span class="grow"><b>${x ? esc(x.n) : 'Vacant'}</b><span class="sub">${x ? `${esc(UNI.STYLES[x.st][0])} · ${esc(UNI.TEMPERS[x.tm])}${x.w + x.l ? ` · you ${x.l}, them ${x.w}` : ''}` : 'Looking for a coach'}</span>${s || (x && (x.heat > 11 || x.rel <= -3 || x.rel >= 3)) ? `<span class="sub">${[s ? esc(s[0]) : '', x?.heat > 11 ? '<span class="bad">Under pressure</span>' : '', x?.rel <= -3 ? '<span class="bad">Rival</span>' : x?.rel >= 3 ? '<span class="good">Friend</span>' : ''].filter(Boolean).join(' · ')}</span>` : ''}</span></li>`; }).join('')}</ul></section>`;
+    return `<li>${badge(o)}<span class="grow"><b>${x ? esc(x.n) : 'Vacant'}</b><span class="sub">${x ? `${esc(UNI.STYLES[x.st][0])} · ${esc(UNI.TEMPERS[x.tm])}${x.w + x.l ? ` · you ${x.l}, them ${x.w}` : ''}` : 'Looking for a coach'}</span>${s || (x && (x.pupil || x.heat > 11 || x.rel <= -3 || x.rel >= 3)) ? `<span class="sub">${[s ? esc(s[0]) : '', x?.heat > 11 ? '<span class="bad">Under pressure</span>' : '', x?.pupil ? '<span class="good">Learned from you</span>' : '', x?.rel <= -3 ? '<span class="bad">Rival</span>' : x?.rel >= 3 ? '<span class="good">Friend</span>' : ''].filter(Boolean).join(' · ')}</span>` : ''}</span></li>`; }).join('')}</ul></section>`;
 }

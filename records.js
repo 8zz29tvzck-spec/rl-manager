@@ -1,8 +1,8 @@
 // The record book: club and league marks set in this career, the people who set them, and the players you honour. No DOM here.
 // State: w.bk = { c: { clubId: { p, T, P, greats } }, l: { comp: { T, P } }, hit }. Kept apart from the players, so a record outlives the career that set it.
-import { CONFIG } from './config.js?v=20261224182436';
-import { squadOf, rating } from './club.js?v=20261224182436';
-import { ensurePl } from './pers.js?v=20261224182436';
+import { CONFIG } from './config.js?v=20261224182656';
+import { squadOf, rating } from './club.js?v=20261224182656';
+import { ensurePl } from './pers.js?v=20261224182656';
 
 const R = CONFIG.records;
 // Real league records for a season, so there is something to chase from day one. Checked on Wikipedia, 24 December 2026.
@@ -75,9 +75,9 @@ export function farewell(w, retired) {
   L.slice(1).forEach(x => news.push(`${x.p.name} retires at ${x.p.age - 1} after ${x.g} games for you.`));
   const x = L[0]; if (!x) return news;
   const { p } = x, she = p.gender === 'F', his = she ? 'her' : 'his';
-  pl.events.push({ id: ++pl.eid, kind: 'great', gid: p.id, made: pl.gp, by: pl.gp + 1, title: `${p.name} has retired`, def: 2, rec: { n: p.name, pos: p.pos[0], g: x.g, t: x.t, pts: x.pts, y: w.season - 1 },
+  pl.events.push({ id: ++pl.eid, kind: 'great', gid: p.id, made: pl.gp, by: pl.gp + 1, title: `${p.name} has retired`, def: 2, lead: p.attr.lead, sex: p.gender, rec: { n: p.name, pos: p.pos[0], g: x.g, t: x.t, pts: x.pts, y: w.season - 1 },
     text: `${p.name} rang this morning. The boots are hung up, after ${x.g} games and ${x.t} ${x.t === 1 ? 'try' : 'tries'} for you. How do you want to mark ${his} career?`,
-    choices: [['Name ' + (she ? 'her' : 'him') + ' a club great', 'A testimonial night. It costs the club money, but fans and players love it, and the name stays in the record book.'], [`Offer ${she ? 'her' : 'him'} a job with the juniors`, 'Your youth coach gets a hand, so juniors develop a little faster.'], ['A handshake and a card', 'Nothing spent. The board likes that you have moved on.']] });
+    choices: [['Name ' + (she ? 'her' : 'him') + ' a club great', 'A testimonial night. It costs the club money, but fans and players love it, and the name stays in the record book.'], [`Offer ${she ? 'her' : 'him'} a job with the juniors`, 'Your youth coach gets a hand, so juniors develop a little faster.'], ['A handshake and a card', 'Nothing spent. The board likes that you have moved on.'], [`Teach ${she ? 'her' : 'him'} to coach`, `${she ? 'She' : 'He'} sits next to you for two seasons, then takes the first club that asks. It could be a rival, and they will play the way you do.`]] });
   news.push(`${p.name} has retired. A decision is waiting.`);
   return news;
 }

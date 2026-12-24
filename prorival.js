@@ -1,9 +1,9 @@
 // Be a pro: the player everyone measures you against. Same position, close to your age, at another club, for as long as you both play.
 // State: w.pro.riv = { id, name, since, games: [won, lost], years: [won, lost] }. Rules only, no DOM.
-import { CONFIG } from './config.js?v=20261224182436';
-import { rng } from './rng.js?v=20261224182436';
-import { rating, squadOf } from './club.js?v=20261224182436';
-import * as AW from './awards.js?v=20261224182436';
+import { CONFIG } from './config.js?v=20261224182656';
+import { rng } from './rng.js?v=20261224182656';
+import { rating, squadOf } from './club.js?v=20261224182656';
+import * as AW from './awards.js?v=20261224182656';
 
 const R = CONFIG.pro.rival;
 const senior = (w, p) => { const c = w.clubs[p.contract.clubId], mine = w.clubs[w.players.pro.contract.clubId]; return c && mine && c.comp === mine.comp ? c : null; };

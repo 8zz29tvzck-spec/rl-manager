@@ -1,9 +1,9 @@
 // The universe: everything that makes one career different from the next. No DOM here.
 // Rolled from the career's seed: hidden potential, club form each season, the season's theme, rival coaches,
 // club situations, the job you walk into, and the people around your club. State lives in w.uni.
-import { CONFIG, ATTRS } from './config.js?v=20261224182436';
-import { rng } from './rng.js?v=20261224182436';
-import { rateAt, nameFor } from './gen.js?v=20261224182436';
+import { CONFIG, ATTRS } from './config.js?v=20261224182656';
+import { rng } from './rng.js?v=20261224182656';
+import { rateAt, nameFor } from './gen.js?v=20261224182656';
 
 const U = CONFIG.universe;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -238,14 +238,25 @@ export function worldWeek(w, results, { ladder, strength }) {
   }
   return out;
 }
+// Old players who are learning the job from you: { n, g, st, tm, a, y: since, games }. After two seasons they take a club, and coach the way you do.
+export function teach(w, { n, g, lead, games }) {
+  const r = rng(`${w.seed}|pupil|${n}`), mine = w.clubs[w.userClub]?.tac || {}, like = k => Object.entries(STYLES[k][2]).filter(([t, v]) => mine[t] === v).length, st = Object.keys(STYLES).map(k => [k, like(k) + r.next() * 0.5]).sort((a, b) => b[1] - a[1])[0][0];
+  (w.uni.pupils ||= []).push({ n, g, st, tm: r.pick(Object.keys(TEMPERS)), a: clamp(Math.round(6 + lead * 0.5 + r.int(0, 3)), 8, 18), y: w.season, games });
+}
+export const pupils = w => w.uni?.pupils || [];
+function pupilFor(w, id, r) {
+  const L = pupils(w), club = w.clubs[id], i = L.findIndex(p => w.season >= p.y + 2 && (club.gender === 'F' || p.g === 'M') && r.chance(0.6)); if (i < 0 || !senior(club)) return null;
+  const { y, games, ...p } = L.splice(i, 1)[0]; return { ...p, rel: 4, w: 0, l: 0, pupil: { y, games } };
+}
 function appoint(w, id, r, out) {
-  const u = w.uni, club = w.clubs[id], i = (u.pool || []).findIndex(p => p.from !== id && r.chance(0.35));
+  const u = w.uni, club = w.clubs[id], pupil = pupils(w).length ? pupilFor(w, id, r.fork('pupil')) : null, i = pupil ? -1 : (u.pool || []).findIndex(p => p.from !== id && r.chance(0.35));
   let c;
-  if (i >= 0) { c = u.pool.splice(i, 1)[0]; delete c.from; } else { w._names = new Set(Object.values(w.players).map(p => p.name)); c = makeCoach(w, r, club, 7, 17); delete w._names; }
+  if (pupil) c = pupil; else if (i >= 0) { c = u.pool.splice(i, 1)[0]; delete c.from; } else { w._names = new Set(Object.values(w.players).map(p => p.name)); c = makeCoach(w, r, club, 7, 17); delete w._names; }
   Object.assign(c, { since: w.season, heat: 0, bounce: 5 }); u.coaches[id] = c;
   if (club.tac) Object.assign(club.tac, STYLES[c.st][2]);
-  out.media.push(`${club.short} turn to ${c.n}, ${i >= 0 ? 'back from the wilderness' : `${/^[AEIOU]/.test(STYLES[c.st][0]) ? 'an' : 'a'} ${STYLES[c.st][0].toLowerCase()} in ${his(c)} first big job`}`);
-  if (club.comp === homeComp(w)) out.news.push(`${c.n} is the new ${club.name} coach. ${STYLES[c.st][1]}.`);
+  out.media.push(`${club.short} turn to ${c.n}, ${pupil ? 'who learned the job from you' : i >= 0 ? 'back from the wilderness' : `${/^[AEIOU]/.test(STYLES[c.st][0]) ? 'an' : 'a'} ${STYLES[c.st][0].toLowerCase()} in ${his(c)} first big job`}`);
+  if (pupil) out.news.push(`${c.n}, who played ${pupil.pupil.games} games for you and then learned to coach at your side, is the new ${club.name} coach. The phone rings: "Any advice?"`);
+  else if (club.comp === homeComp(w)) out.news.push(`${c.n} is the new ${club.name} coach. ${STYLES[c.st][1]}.`);
   return c;
 }
 export const vacant = (w, id) => !!w.uni?.vac?.[id];

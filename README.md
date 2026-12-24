@@ -194,6 +194,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `LANDS` and `TOWNS` in `data/prolife.js`: New South Wales, Queensland, New Zealand or England. It decides the nation, the parents' backgrounds, whether State of Origin is possible and which clubs make the first offers. English men start in the Super League; NRL clubs can come for them later.
 
+## Teaching a retired player to coach
+
+When a long-serving player retires, one of the choices is to teach them to coach (`teach` in `universe.js`). After two seasons they take a vacant club, use tactics close to yours, and are marked as having learned from you.
+
 ## In the sheds
 
 At half-time a coach picks one of up to three players who stand out and says a word to them (`sheds.js`, `data/sheds.js`). What works depends on the player's personality and on what is wrong; it lifts or drops that player for the second half.
