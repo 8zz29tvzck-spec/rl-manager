@@ -1,26 +1,26 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224120233';
-import { rng } from './rng.js?v=20261224120233';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224120233';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224120233';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224120233';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224120233';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224120233';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224120233';
-import { createMatch, step, input, summary } from './engine.js?v=20261224120233';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224120233';
-import { advanceYear } from './world.js?v=20261224120233';
-import { inSeasonDev } from './dev.js?v=20261224120233';
-import { marketWeek, needs } from './market.js?v=20261224120233';
-import { lastRound, promotion } from './loop.js?v=20261224120233';
-import * as UNI from './universe.js?v=20261224120233';
-import * as AW from './awards.js?v=20261224120233';
-import * as CR from './career.js?v=20261224120233';
-import * as RV from './prorival.js?v=20261224120233';
-import * as CP from './cup.js?v=20261224120233';
-import * as REP from './rep.js?v=20261224120233';
+import { CONFIG, ATTRS } from './config.js?v=20261224121002';
+import { rng } from './rng.js?v=20261224121002';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224121002';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224121002';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224121002';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224121002';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224121002';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224121002';
+import { createMatch, step, input, summary } from './engine.js?v=20261224121002';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224121002';
+import { advanceYear } from './world.js?v=20261224121002';
+import { inSeasonDev } from './dev.js?v=20261224121002';
+import { marketWeek, needs } from './market.js?v=20261224121002';
+import { lastRound, promotion } from './loop.js?v=20261224121002';
+import * as UNI from './universe.js?v=20261224121002';
+import * as AW from './awards.js?v=20261224121002';
+import * as CR from './career.js?v=20261224121002';
+import * as RV from './prorival.js?v=20261224121002';
+import * as CP from './cup.js?v=20261224121002';
+import * as REP from './rep.js?v=20261224121002';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -262,7 +262,7 @@ export function startMatch(w) {
   return kickoff(w, createMatch(w, { home: sides[fix.home], away: sides[fix.away], seed: matchSeed(w, fix), kind: fix.final || fix.cup ? 'final' : 'round', neutral: !!fix.neutral }), { fix, reserve, side: home ? 0 : 1, id, role: reserve ? 'reserve' : sel.role });
 }
 function kickoff(w, m, M) {
-  const P = w.pro, r = rng(m.seed + '|moments'), start = M.role !== 'bench', n = start ? 3 + (M.fix.final || M.fix.k >= 3 || M.fix.k < 0 || M.rep || r.chance(0.5) ? 1 : 0) + sum(w, 'more') : 2, at = [];
+  const P = w.pro, r = rng(m.seed + '|moments'), start = M.role !== 'bench', n = start ? 3 + (M.fix.final || M.fix.k >= 3 || M.fix.k < 0 || M.rep || M.fix.occ?.crowd >= 1.3 || r.chance(0.5) ? 1 : 0) + sum(w, 'more') : 2, at = [];
   for (let k = 0; k < n; k++) at.push((start ? 6 : 36) * 60 + (start ? 4100 : 2300) / n * (k + 0.25 + r.next() * 0.55));
   return { m, ...M, at, kinds: at.map(() => (r.chance(0.24) ? 'x' : r.chance(0.58) ? 'a' : 'd')), b0: { ...P.st }, done: [], used: [], hot: 0, mods: {}, echo: [], run: 0, sig: signatures(w), r, on: (22 + r.next() * 22) * 60, seenLog: 0 };
 }
@@ -483,7 +483,8 @@ export function endMatch(w, M) {
     if (!reserve && (best || rt >= 8.2)) P.q.push({ k: 'after', id: press(w, 'star') }); else if (!reserve && rt <= 4.8) P.q.push({ k: 'after', id: press(w, 'bad') });
   }
   if (won && played) for (const s of working(w)) if (s.e.won) bump(w, s.e.won);
-  const xp = played ? addXp(w, reserve ? 5 + Math.max(0, rt - 5) * 2 : 10 + Math.max(0, rt - 5) * 4 + (best ? 10 : 0) + (fix.final || fix.cup ? 8 : 0)) : 0;
+  const xp = played ? addXp(w, reserve ? 5 + Math.max(0, rt - 5) * 2 : 10 + Math.max(0, rt - 5) * 4 + (best ? 10 : 0) + (fix.final || fix.cup ? 8 : fix.occ && !reserve ? 4 : 0)) : 0;
+  if (won && played && !reserve && fix.occ) bump(w, { fans: 1.5 });
   const opp = w.clubs[fix.home === M.id ? fix.away : fix.home], duel = reserve ? null : RV.met(w, m); if (duel?.ok) { addXp(w, duel.xp); bump(w, { fans: 2 }); }
   if (won && played && (fix.k === 4 || fix.k < 0)) { const t = fix.k < 0 ? `World club champions with ${w.clubs[M.id].name}` : `Won the Challenge Cup with ${w.clubs[M.id].name}`; addXp(w, 30); P.aw.push({ s: w.season, t }); log(w, `${t}.`); bump(w, { fans: 6, mates: 6, fam: 3 }); M.honour = t; }
   M.sum = { cup: fix.cup ? { k: fix.k, tag: fix.tag } : null, honour: M.honour || '', calls: M.done.filter(d => !d.free).map(({ pick, ok, kind, min, step }) => ({ pick, ok, kind, min, step })), xp, duel, votes: M.votes || 0, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.tag || '' };

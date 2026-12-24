@@ -1,15 +1,17 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261224120233';
-import * as STAFF from './staff.js?v=20261224120233';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224120233';
-import { COACH } from './playbook.js?v=20261224120233';
-import { CONFIG } from './config.js?v=20261224120233';
-import { rng } from './rng.js?v=20261224120233';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224120233';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224120233';
-import * as AW from './awards.js?v=20261224120233';
-import * as CP from './cup.js?v=20261224120233';
-import { noteMood } from './pers.js?v=20261224120233';
+import { played } from './positions.js?v=20261224121002';
+import * as STAFF from './staff.js?v=20261224121002';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224121002';
+import { COACH } from './playbook.js?v=20261224121002';
+import { CONFIG } from './config.js?v=20261224121002';
+import { rng } from './rng.js?v=20261224121002';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224121002';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224121002';
+import * as AW from './awards.js?v=20261224121002';
+import * as OC from './occasions.js?v=20261224121002';
+import { SETS, SWAPS } from './data/occasions.js?v=20261224121002';
+import * as CP from './cup.js?v=20261224121002';
+import { noteMood } from './pers.js?v=20261224121002';
 
 const M = CONFIG.match;
 
@@ -18,8 +20,8 @@ export const offsetOf = c => SEA.offset[c] ?? 0;
 export const compRound = (w, c) => w.round - offsetOf(c);
 export const roundsOf = c => SEA.rounds[c];
 
-// Pair teams into rounds. Every pair meets once, some twice, and byes land where the real draw puts them.
-function drawWithByes(ids, R, byes, seed) {
+// Pair teams into rounds. Every pair meets once, some twice, and byes land where the real draw puts them. pins: { round: [[home, away], ...] } are games set down for that round.
+function drawWithByes(ids, R, byes, seed, pins = {}) {
   const n = ids.length, key = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   const totalByes = Object.values(byes).reduce((a, b) => a + b, 0), repeats = (R - totalByes / n) - (n - 1);
   for (let attempt = 0; attempt < 400; attempt++) {
@@ -27,10 +29,11 @@ function drawWithByes(ids, R, byes, seed) {
     ids.forEach(t => { rep[t] = 0; byeN[t] = 0; });
     const rounds = []; let ok = true;
     for (let k = 1; k <= R && ok; k++) {
-      const nb = byes[k] || 0;
-      const bye = ids.slice().sort((a, b) => (byeN[a] - byeN[b]) || (r.next() - 0.5)).slice(0, nb);
+      const nb = byes[k] || 0, set = pins[k] || [], busy = set.flat();
+      const bye = ids.filter(t => !busy.includes(t)).sort((a, b) => (byeN[a] - byeN[b]) || (r.next() - 0.5)).slice(0, nb);
       bye.forEach(t => byeN[t]++);
-      const sol = []; let steps = 0;
+      const sol = []; let steps = 0; for (const [a, b] of set) { const m0 = met[key(a, b)] || 0; if (m0 > 1 || (m0 && (rep[a] >= repeats || rep[b] >= repeats))) ok = false; met[key(a, b)] = m0 + 1; if (m0) { rep[a]++; rep[b]++; } sol.push([a, b, null]); }
+      if (!ok) break;
       const dfs = left => {
         if (!left.length) return true; if (++steps > 20000) return false;
         const a = left[0];
@@ -43,7 +46,7 @@ function drawWithByes(ids, R, byes, seed) {
         }
         return false;
       };
-      if (!dfs(ids.filter(t => !bye.includes(t)).sort(() => r.next() - 0.5))) { ok = false; break; }
+      if (!dfs(ids.filter(t => !bye.includes(t) && !busy.includes(t)).sort(() => r.next() - 0.5))) { ok = false; break; }
       rounds.push([...sol, ...bye.map(t => [t, 'BYE', null])]);
     }
     if (!ok) continue;
@@ -68,6 +71,22 @@ function robin(ids, want, r) {
   let out = c.slice(); while (out.length < want) out.push(...c.map(rd => rd.map(g => g.slice())));
   return out.slice(0, want);
 }
+// Puts a set of pairs together as the first round of a round robin, with whoever is left drawn against each other or given the bye.
+function pairUp(ids, pairs) {
+  const on = pairs.filter(p => p.every(id => ids.includes(id))), rest = ids.filter(id => !on.flat().includes(id)), out = Array(ids.length), bye = ids.length % 2 ? 1 : 0;
+  if (bye) out[0] = rest.shift() ?? on.pop().reduce((a, b) => (rest.push(b), a));
+  const all = [...on.map(p => p.slice())]; while (rest.length > 1) all.push([rest.shift(), rest.shift()]);
+  all.forEach(([a, b], i) => { out[i + bye] = a; out[ids.length - 1 - i] = b; });
+  return out;
+}
+// A round robin with the season's set round in its place, and other rounds swapped so that a pair meets on the right day.
+function setRobin(w, comp, ids, want, r) {
+  const S = SETS[comp], on = S && (!S.only || S.only === w.season); if (!on) return robin(ids, want, r);
+  const out = robin(pairUp(ids, S.pairs), want, r), cycle = ids.length % 2 ? ids.length : ids.length - 1, keep = [S.r - 1, S.also - 1], swap = (a, b) => { [out[a], out[b]] = [out[b], out[a]]; };
+  if (want < S.r) return out; swap(0, S.r - 1); if (S.also && out[cycle]) swap(cycle, S.also - 1);
+  for (const [k, a, b] of SWAPS[w.season]?.[comp] || []) { const at = out.findIndex((rd, i) => !keep.includes(i) && rd.some(g => g.includes(a) && g.includes(b))); if (at >= 0) { swap(at, k - 1); keep.push(k - 1); } }
+  return out;
+}
 export function makeFixtures(w, only) {
   const fx = only ? { ...w.fx } : {};
   for (const comp of w.comps) {
@@ -76,23 +95,25 @@ export function makeFixtures(w, only) {
     const ids = comp.clubs.slice().sort(() => r.next() - 0.5);
     const want = SEA.rounds[comp.id] ?? ids.length - 1;
     const byes = SEA.byesFor?.[comp.id]?.[ids.length] || SEA.byes[comp.id];
-    let out = byes ? drawWithByes(ids, want, byes, `${w.seed}|draw|${w.season}|${comp.id}`) : null;
+    let pins = OC.placed(w.season, comp.id, ids), out = byes ? drawWithByes(ids, want, byes, `${w.seed}|draw|${w.season}|${comp.id}`, pins) : null;
+    if (!out) { pins = {}; if (byes) out = drawWithByes(ids, want, byes, `${w.seed}|draw|${w.season}|${comp.id}`); }
     if (!out && comp.groups) { // conferences play within themselves
       const parts = Object.keys(comp.groups).map(g => robin(ids.filter(id => w.clubs[id].group === g), want, r));
       out = Array.from({ length: want }, (_, k) => parts.flatMap(pt => pt[k] || []));
     }
-    if (!out) out = robin(ids, want, r);
+    if (!out) out = setRobin(w, comp.id, ids, want, r);
     // balance home and away; a second meeting swaps the venue
-    const homes = {}, last = {}, first = {};
-    for (const rd of out) for (const g of rd) {
+    const homes = {}, last = {}, first = {}, host = {}; for (const L of Object.values(pins)) for (const [h, a] of L) host[h < a ? h + a : a + h] = h; // a placed game keeps its home side, and the other meeting is the other way round
+    out.forEach((rd, n) => { for (const g of rd) {
       if (g[1] === 'BYE') continue;
       const [x, y] = g, k = x < y ? x + y : y + x;
       let xHome;
-      if (first[k]) xHome = first[k] !== x;
+      const pin = pins[n + 1]?.some(p => p.includes(x) && p.includes(y));
+      if (host[k]) xHome = (host[k] === x) === !!pin; else if (first[k]) xHome = first[k] !== x;
       else { const hx = homes[x] || 0, hy = homes[y] || 0; xHome = hx !== hy ? hx < hy : last[x] === 'a' ? true : last[y] === 'a' ? false : r.chance(0.5); }
       g[0] = xHome ? x : y; g[1] = xHome ? y : x; if (!first[k]) first[k] = g[0];
       homes[g[0]] = (homes[g[0]] || 0) + 1; last[g[0]] = 'h'; last[g[1]] = 'a';
-    }
+    } });
     fx[comp.id] = out;
   }
   return fx;
@@ -156,7 +177,7 @@ export function userFixture(w, id = w.userClub) {
   if (w.phase === 'finals') {
     const wk = (w.finals?.[comp] || []).filter(t => t.wk === w.fweek && !t.res);
     const t = wk.find(t => t.h === id || t.a === id);
-    return t ? { comp, final: true, tag: t.tag, wk: t.wk, i: w.finals[comp].indexOf(t), home: t.h, away: t.a, round: w.round } : null;
+    return t ? { comp, final: true, tag: t.tag, wk: t.wk, i: w.finals[comp].indexOf(t), home: t.h, away: t.a, round: w.round, ...OC.grand(comp, t.tag) } : null;
   }
   const tie = CP.tieFor(w, id); if (tie) return tie; // a cup game is midweek, before the league game
   const cr = compRound(w, comp), rd = w.fx?.[comp]?.[cr - 1];
@@ -164,7 +185,7 @@ export function userFixture(w, id = w.userClub) {
   const i = rd.findIndex(g => g[0] === id || g[1] === id);
   if (i < 0) return null;
   if (rd[i][1] === 'BYE') return { comp, round: cr, bye: true };
-  return { comp, round: cr, i, home: rd[i][0], away: rd[i][1], res: rd[i][2] };
+  return { comp, round: cr, i, home: rd[i][0], away: rd[i][1], res: rd[i][2], ...OC.dayFor(w, comp, cr, i, rd[i][0], rd[i][1]) };
 }
 
 // ---------- what a match does to players ----------
@@ -223,7 +244,7 @@ export function simRound(w, skipUser = true, only) {
       if (g[2]) return;
       if (g[1] === 'BYE') { g[2] = [0, 0, 0]; return; }
       if (skipUser && (g[0] === w.userClub || g[1] === w.userClub)) return;
-      const m = simMatch(w, { home: sideOf(w, g[0]), away: sideOf(w, g[1]), seed: `${w.seed}|${w.season}|${comp.id}|${cr}|${i}` });
+      const m = simMatch(w, { home: sideOf(w, g[0]), away: sideOf(w, g[1]), seed: `${w.seed}|${w.season}|${comp.id}|${cr}|${i}`, neutral: !!OC.dayFor(w, comp.id, cr, i, g[0], g[1])?.neutral });
       const reserve = comp.kind === 'reserve' || !!(w.clubs[g[0]].parent || w.clubs[g[1]].parent);
       applyMatch(w, m, { reserve });
       const s = summary(m); g[2] = [s.hs, s.as, s.gp ? 1 : 0];
@@ -287,7 +308,7 @@ export function simFinalsWeek(w, skipUser = true) {
     (w.finals[comp.id] || []).forEach((t, i) => {
       if (t.wk !== w.fweek || t.res) return;
       if (skipUser && (t.h === w.userClub || t.a === w.userClub)) return;
-      const m = simMatch(w, { home: sideOf(w, t.h), away: sideOf(w, t.a), seed: `${w.seed}|${w.season}|${comp.id}|F${t.wk}|${i}`, kind: 'final' });
+      const m = simMatch(w, { home: sideOf(w, t.h), away: sideOf(w, t.a), seed: `${w.seed}|${w.season}|${comp.id}|F${t.wk}|${i}`, kind: 'final', neutral: !!OC.grand(comp.id, t.tag) });
       applyMatch(w, m, { reserve: comp.kind === 'reserve' || !!(w.clubs[t.h].parent || w.clubs[t.a].parent) });
       const s = summary(m); t.res = [s.hs, s.as, s.gp ? 1 : 0];
       out.push({ comp: comp.id, tag: t.tag, h: t.h, a: t.a, hs: s.hs, as: s.as });

@@ -1,15 +1,16 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261224120233';
-import { coachOf } from './universe.js?v=20261224120233';
-import { compRound } from './season.js?v=20261224120233';
-import { squadOf, rating } from './club.js?v=20261224120233';
-import * as BK from './records.js?v=20261224120233';
-import * as CP from './cup.js?v=20261224120233';
-import * as REP from './rep.js?v=20261224120233';
-import * as MK from './market.js?v=20261224120233';
-import { ensurePl } from './pers.js?v=20261224120233';
-import * as CR from './career.js?v=20261224120233';
-import { px } from './pers.js?v=20261224120233';
+import { CONFIG } from './config.js?v=20261224121002';
+import { coachOf } from './universe.js?v=20261224121002';
+import { compRound } from './season.js?v=20261224121002';
+import { squadOf, rating } from './club.js?v=20261224121002';
+import * as BK from './records.js?v=20261224121002';
+import * as OC from './occasions.js?v=20261224121002';
+import * as CP from './cup.js?v=20261224121002';
+import * as REP from './rep.js?v=20261224121002';
+import * as MK from './market.js?v=20261224121002';
+import { ensurePl } from './pers.js?v=20261224121002';
+import * as CR from './career.js?v=20261224121002';
+import { px } from './pers.js?v=20261224121002';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
@@ -46,6 +47,7 @@ export function comingUp(w) {
   for (const p of sq) if (p.injury && p.injury.weeks === 1) out.push(`${p.name} is due back next week.`);
   for (const x of w.mk?.wars || []) if (x.n === 1 && (x.club === w.userClub || x.me)) out.push(`${w.players[x.pid].name} decides on a new club next week.`);
   if (w.phase === 'season') { const dl = MK.deadline(w) - w.round; if (dl >= 1 && dl <= 3) out.push(`Transfer deadline in ${dl} week${dl > 1 ? 's' : ''}.`); }
+  if (w.phase === 'season') { const rd = w.fx?.[c.comp]?.[cr] || [], i = rd.findIndex(g => g.includes(c.id)), d = i >= 0 && rd[i][1] !== 'BYE' && OC.dayFor(w, c.comp, cr + 1, i, rd[i][0], rd[i][1]); if (d) out.push(`${d.occ.name} is next week, against ${short(w, rd[i][0] === c.id ? rd[i][1] : rd[i][0])}${d.ground ? ` at ${d.ground}` : ''}.`); }
   { const s = CP.standing(w, c.id); if (s?.alive && s.wk > w.round && s.wk <= w.round + 2) out.push(`The Challenge Cup ${CP.roundName(s.k)} is ${s.wk - w.round === 1 ? 'next week' : 'in two weeks'}, midweek.`); }
   const n = REP.nextOrigin(w, c.gender);
   if (n && n.round > w.round && n.round <= w.round + 3) { const k = n.round - w.round; out.push(k === 1 ? `Origin game ${n.i + 1} is next week at ${n.venue}.` : `Origin game ${n.i + 1} is in ${k} weeks at ${n.venue}.`); }

@@ -1,31 +1,31 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261224120233';
-import * as UNI from './universe.js?v=20261224120233';
-import * as VO from './voices.js?v=20261224120233';
-import * as STORY from './stories.js?v=20261224120233';
-import { CONFIG } from './config.js?v=20261224120233';
-import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224120233';
-import { simMatch, summary } from './engine.js?v=20261224120233';
-import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224120233';
-import { advanceYear } from './world.js?v=20261224120233';
-import * as SC from './scout.js?v=20261224120233';
-import * as HK from './hooks.js?v=20261224120233';
-import { inSeasonDev } from './dev.js?v=20261224120233';
-import { marketWeek } from './market.js?v=20261224120233';
-import { madMonday } from './scandals.js?v=20261224120233';
-import * as DL from './deals.js?v=20261224120233';
-import { firstCoach } from './jobs.js?v=20261224120233';
-import * as CR from './career.js?v=20261224120233';
-import * as REP from './rep.js?v=20261224120233';
-import * as MG from './mentors.js?v=20261224120233';
-import * as PT from './positions.js?v=20261224120233';
-import * as PLAN from './plan.js?v=20261224120233';
-import * as AW from './awards.js?v=20261224120233';
-import * as BK from './records.js?v=20261224120233';
-import * as PE from './people.js?v=20261224120233';
-import * as CO from './coach.js?v=20261224120233';
-import * as CP from './cup.js?v=20261224120233';
-import * as TG from './targets.js?v=20261224120233';
+import * as WORKS from './works.js?v=20261224121002';
+import * as UNI from './universe.js?v=20261224121002';
+import * as VO from './voices.js?v=20261224121002';
+import * as STORY from './stories.js?v=20261224121002';
+import { CONFIG } from './config.js?v=20261224121002';
+import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224121002';
+import { simMatch, summary } from './engine.js?v=20261224121002';
+import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224121002';
+import { advanceYear } from './world.js?v=20261224121002';
+import * as SC from './scout.js?v=20261224121002';
+import * as HK from './hooks.js?v=20261224121002';
+import { inSeasonDev } from './dev.js?v=20261224121002';
+import { marketWeek } from './market.js?v=20261224121002';
+import { madMonday } from './scandals.js?v=20261224121002';
+import * as DL from './deals.js?v=20261224121002';
+import { firstCoach } from './jobs.js?v=20261224121002';
+import * as CR from './career.js?v=20261224121002';
+import * as REP from './rep.js?v=20261224121002';
+import * as MG from './mentors.js?v=20261224121002';
+import * as PT from './positions.js?v=20261224121002';
+import * as PLAN from './plan.js?v=20261224121002';
+import * as AW from './awards.js?v=20261224121002';
+import * as BK from './records.js?v=20261224121002';
+import * as PE from './people.js?v=20261224121002';
+import * as CO from './coach.js?v=20261224121002';
+import * as CP from './cup.js?v=20261224121002';
+import * as TG from './targets.js?v=20261224121002';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -82,7 +82,7 @@ function weekNow(w, res) {
   if (!fin && w.phase === 'season' && w.userClub) news.push(...PE.eventWeek(w));
   if (!fin && w.phase === 'season') { const m = indexed(w, () => marketWeek(w)); news.push(...m.news); m.media.forEach(h => CR.headline(w, h, 'transfer')); }
   if (w.userClub) { reindex(w); const d = DL.week(w); news.push(...d.news); d.media.forEach(h => CR.headline(w, h, 'transfer')); }
-  CR.financeWeek(w, res && res.home ? { homeGame: true, attendance: res.att || CR.attendance(w, w.userClub, res.opp, res.final) } : {});
+  CR.financeWeek(w, res && res.home ? { homeGame: true, attendance: res.att || CR.attendance(w, w.userClub, res.opp, res.final) * (res.occ?.crowd || 1) } : {});
   if (w.userClub) news.push(...WORKS.week(w));
   const userActive = compRound(w, userComp(w)) >= 1 || fin;
   const sacked = userActive && (res || w.phase === 'season') ? CR.boardWeek(w, res) : false;
@@ -222,7 +222,7 @@ function recordUserNow(w, f, m) {
   else w.fx[f.comp][f.round - 1][f.i][2] = [s.hs, s.as, s.gp ? 1 : 0];
   const home = f.home === w.userClub;
   const ratings = Object.fromEntries(Object.entries(m.ps).filter(([, x]) => x.side === (home ? 0 : 1) && x.secs).map(([id, x]) => [id, x.rating ?? 6]));
-  return { for: home ? s.hs : s.as, against: home ? s.as : s.hs, opp: home ? f.away : f.home, home, final: !!f.final, news, ratings, ...(f.cup ? { cup: { k: f.k, tag: f.tag, neutral: !!f.neutral } } : {}),
+  return { for: home ? s.hs : s.as, against: home ? s.as : s.hs, opp: home ? f.away : f.home, home, final: !!f.final, news, ratings, ...(f.occ ? { occ: f.occ } : {}), ...(f.cup ? { cup: { k: f.k, tag: f.tag, neutral: !!f.neutral } } : {}),
     summary: { comp: f.comp, h: f.home, a: f.away, hs: s.hs, as: s.as, motm: s.motm, mr: s.motm ? m.ps[s.motm].rating : 0 } };
 }
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

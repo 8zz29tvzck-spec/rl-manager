@@ -1,19 +1,20 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261224120233';
-import { rng } from './rng.js?v=20261224120233';
-import { resetIds, nameFor } from './gen.js?v=20261224120233';
-import { setCurrency, bindWorld } from './club.js?v=20261224120233';
-import * as UNI from './universe.js?v=20261224120233';
-import * as SV from './save.js?v=20261224120233';
-import * as AW from './awards.js?v=20261224120233';
-import * as P from './pro.js?v=20261224120233';
-import * as U from './proui.js?v=20261224120233';
-import * as PV from './povui.js?v=20261224120233';
-import { initBack, syncBack } from './nav.js?v=20261224120233';
-import { clubTheme, applyTheme } from './theme.js?v=20261224120233';
+import { buildWorld } from './world.js?v=20261224121002';
+import { rng } from './rng.js?v=20261224121002';
+import { resetIds, nameFor } from './gen.js?v=20261224121002';
+import { setCurrency, bindWorld } from './club.js?v=20261224121002';
+import * as UNI from './universe.js?v=20261224121002';
+import * as SV from './save.js?v=20261224121002';
+import * as AW from './awards.js?v=20261224121002';
+import * as P from './pro.js?v=20261224121002';
+import * as U from './proui.js?v=20261224121002';
+import * as SEC from './second.js?v=20261224121002';
+import * as PV from './povui.js?v=20261224121002';
+import { initBack, syncBack } from './nav.js?v=20261224121002';
+import { clubTheme, applyTheme } from './theme.js?v=20261224121002';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
-let allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
+let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
 // D: a player being created. O: the sheet on top, { kind, ... }. kept: a saved career not opened yet.
 
 // ---------- saving ----------
@@ -43,7 +44,7 @@ function render() {
   $('#top').innerHTML = live && c ? `${U.badge(c)}<span class="grow"><b>${c.short}</b><span class="sub">${W.season} · ${P.when(W)}</span></span>${tab === 'home' ? '' : (([a, l]) => `<button class="topgo" data-p="${a}">${l}</button>`)(U.step(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null))}` : '<b>Be a pro</b>';
   $('#tabs').innerHTML = live ? TABS.map(([k, l, ic]) => `<button data-p="tab:${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('') : '';
   let theme = ''; try { theme = localStorage.getItem('rlm.theme') || ''; } catch {}
-  $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W, allFx) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
+  $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W, O, coaching) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W, allFx) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
   const sheet = live && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
   const same = key === shown && ['abilities', 'people', 'contract', 'race'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
@@ -111,6 +112,8 @@ const DO = {
   span(v) { span = v; },
   tab(v) { tab = v; allFx = false; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
   play() { const g = P.game(W); if (!g?.fix) return; PV.warm(); W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
+  job(v) { O = { kind: 'job', job: O?.job === v ? null : v }; if (O.job) SV.loadLocal().then(s => { coaching = s?.userClub ? { club: W.clubs[s.userClub]?.name || '', season: s.season } : null; render(); }); },
+  takejob(v) { busy = true; const pro = packed(); SEC.takeOver(W, v); const s = SV.pack(W); SV.saveLocal(pro, SV.PRO_KEY).then(() => SV.saveLocal(s)).then(ok => { if (!ok) { busy = false; open(pro); toast('There was no room to save the new career.'); render(); return; } W = null; try { localStorage.setItem('rlm.coach', s.uni?.you?.n || ''); localStorage.setItem('rlm.mode', ''); } catch {} location.reload(); }); return 'async'; },
   repplay() { PV.warm(); const M = P.startRep(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } },
   repsim() { const M = P.startRep(W); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); }, repdone(v) { finishRep(v === 'test'); }, cupdone() { persist(); next(); },
   pov(v) { PV.want(v === 'on'); O.seen = 0; },

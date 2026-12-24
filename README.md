@@ -130,6 +130,18 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 `cup.js` holds the draw, results and winners in `w.cup`, and `cupui.js` the screens. Ties are midweek: `userFixture()` returns yours first, `week()` settles the cup night without moving the calendar, and the league game follows. The 2027 entry format is used: sixteen in the fourth round, five of them the lowest UK clubs in Super League, and the top eight UK clubs join in the fifth. The French clubs are not in it. The champions of Super League and the NRL meet once a year, starting with Wakefield and the Roosters in 2027. A cup game counts towards mood, form and fitness, but not league statistics or medal votes. Numbers are in `CONFIG.cup`.
 
+## Big days
+
+`data/occasions.js` holds the days people circle: Las Vegas, Good Friday, Anzac Day, Magic Round, Indigenous Round, Rivals Round, Magic Weekend. `occasions.js` says which of them a fixture is part of, so nothing is saved with the fixture. A `ground` makes the game neutral (no home lift in the engine) unless the host plays there anyway. The home club keeps its gate.
+
+`makeFixtures` in `season.js` places the announced feature games of 2027 (`FEATURE`), and Good Friday, Easter Monday and Anzac Day every season. Super League and the NRLW are round robins, so a whole round is laid down as a set (`SETS`). The rest of the draw is the game's own: the leagues hold the rights to their full draws, so don't copy them in. Grand finals are at `GRAND`.
+
+A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro one more moment.
+
+## From player to coach
+
+When a pro retires, `second.js` offers three or four clubs in the same world. `takeOver` turns the pro's save into a coach's one and removes the player. The retired pro's own save stays, so their legacy screen still works. It replaces the coaching career on the phone, and says so first.
+
 ## Targets, coaching skills and looking back
 
 - **Targets** (`targets.js`): every few weeks you pick one of three, safe, solid or bold. The chance shown comes from your next opponents, and a harder target is worth more with the board. If you don't pick, the safe one runs. Numbers are in `CONFIG.targets`. Checked over 294 matches: the chances shown for single results land within about 7 points of what happens.
