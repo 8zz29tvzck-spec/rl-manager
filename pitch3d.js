@@ -1,8 +1,8 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
-import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224061124';
-import { createPlayers, createArms } from './body3d.js?v=20261224061124';
-import { paintField, APRON } from './pitch2d.js?v=20261224061124';
+import * as T from './vendor/three-2.mjs';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224061540';
+import { createPlayers, createArms } from './body3d.js?v=20261224061540';
+import { paintField, APRON } from './pitch2d.js?v=20261224061540';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and arms in the air, darker towards the feet of the row behind
@@ -112,6 +112,7 @@ export function create3D(canvas, { onLost } = {}) {
       arms.position.set(stepX + (has ? -sw * 0.15 : sw * 0.16), y + (has ? -H1 * 0.035 + G * 0.05 : H1 * 0.05), -0.52 + (has ? H1 * 0.05 + feel.catch * 0.05 - G * 0.16 : -H1 * 0.1 - Math.abs(sw) * 0.09));
       arms.rotation.set((has ? -0.5 - G * 0.55 : up ? 0.5 : -0.2 - feel.near * 0.15), (has ? sw * 0.5 : -sw * 0.35), has ? stepX * 3.5 + sw * 0.35 : -sw * 0.2);
       const w = Math.min(0.2, k * W / H * 0.52 * 0.62) * (1 - feel.near * 0.35 - H1 * 0.15), c = 0.2 + feel.catch * 0.05;
+      reachers.mesh.rotation.x = has ? G * 0.8 : 0;
       if (has) reachers.set([-0.113, -0.004, 0.02, 0.3, 0.55, -0.85, 1, 0.05, 0.42, c + 0.12, -0.6], [0.113, -0.004, 0.02, -0.3, 0.55, -0.85, -1, 0.05, 0.42, c + 0.12, -0.6]);
       else reachers.set([-w, stepX * 0.6, 0, 0.18 + H1 * 0.5, up ? 0.95 : 0.62, up ? -0.2 : -0.75, 0.55, up ? 0.1 : 0.35, up ? -0.9 : -0.5, 0.14 + H1 * 0.2, 0.3], [w, -stepX * 0.6, 0, -0.18 - H1 * 0.5, up ? 0.95 : 0.62, up ? -0.2 : -0.75, -0.55, up ? 0.1 : 0.35, up ? -0.9 : -0.5, 0.14 + H1 * 0.2, 0.3]);
     }
@@ -153,7 +154,7 @@ export function create3D(canvas, { onLost } = {}) {
         pos.set(gx - dx / d * (b - u * 1.6), 2.3 + u * 0.7, gz - dz / d * (b - u * 1.6)); look.set(gx + dx * 0.75, 1.1 + Math.max(0, ball.position.y - 1) * 0.42, gz + dz * 0.75);
       } else {
         // follows like a camera operator: in close for the contact and the try, pulling back when the ball goes up or the play gets moving
-        const zoom = 1 - 0.34 * ease(sat((t - tryAt) / 1.6)), v = holder >= 0 ? o.men[holder * F + 3] : 0, want = clamp(0.74 + Math.max(0, ball.position.y - 2.5) * 0.045 + v * 0.017 + (holder < 0 ? 0.08 : 0), 0.7, 1.3), dt = lens.t === null || o.cut !== lens.cut || Math.abs(t - lens.t) > 0.3 ? 9 : Math.max(0, t - lens.t); lens.z += (want - lens.z) * (1 - Math.exp(-dt * 1.5)); lens.t = t; lens.cut = o.cut; const k = lens.z * zoom;
+        const zoom = 1 - 0.34 * ease(sat((t - tryAt) / 1.6)), v = holder >= 0 ? o.men[holder * F + 3] : 0, want = clamp(0.63 + Math.max(0, ball.position.y - 2.5) * 0.045 + v * 0.017 + (holder < 0 ? 0.08 : 0), 0.6, 1.3), dt = lens.t === null || o.cut !== lens.cut || Math.abs(t - lens.t) > 0.3 ? 9 : Math.max(0, t - lens.t); lens.z += (want - lens.z) * (1 - Math.exp(-dt * 1.5)); lens.t = t; lens.cut = o.cut; const k = lens.z * zoom;
         if (view === 'tv') { const q = k * (tall ? 1 : 0.94); pos.set(cx * 0.97, 10.4 * q, cz + 22.5 * q); look.set(cx, 1.1, cz - 0.8); }
         else { const q = k * (tall ? 1 : 0.9); pos.set(cx - dir * 17.5 * q, 6.6 * q, cz * 0.86); look.set(cx + dir * 4, 1.1, cz * 0.95); }
       }

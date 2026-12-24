@@ -1,8 +1,8 @@
 // Screens for targets, your growth as a coach, the title party and the season in review. Markup only; app.js and proapp.js own the taps.
-import * as TG from './targets.js?v=20261224061124';
-import * as CO from './coach.js?v=20261224061124';
-import * as YB from './yearbook.js?v=20261224061124';
-import { esc } from './lifeui.js?v=20261224061124';
+import * as TG from './targets.js?v=20261224061540';
+import * as CO from './coach.js?v=20261224061540';
+import * as YB from './yearbook.js?v=20261224061540';
+import { esc } from './lifeui.js?v=20261224061540';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const meter = (v, l) => `<i class="pmeter" role="img" aria-label="${l}"><i style="width:${Math.round(v * 100)}%"></i></i>`;

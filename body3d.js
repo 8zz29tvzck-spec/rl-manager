@@ -3,9 +3,9 @@
 // A man's pose is made in layers: the recorded movement for what he is doing, his balance, where he looks, his hands (on the ball,
 // on a man, on his hips), then his feet, which stay where they were put down. When he changes what he is doing the difference
 // from the old pose fades out, so nothing snaps.
-import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224061124';
-import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224061124';
+import * as T from './vendor/three-2.mjs';
+import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224061540';
+import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224061540';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sat = v => clamp(v, 0, 1), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
 export const SKIN = '#b98260', HAIR = '#2b211c';
@@ -61,7 +61,8 @@ function act(m, c) {
 function hug(m, c, u, high) { const g = c.man || [0.62, 0]; m.curl = 0.5; const y = (c.manLow ? 0.35 : high ? 1.2 : 0.86), z = clamp(g[0] + 0.05, 0.3, 0.75), x = clamp(g[1], -0.3, 0.3); hand(L_, x - 0.02, y, z + 0.1, [-0.95, 0, 0.1], [0, 0, -1], 0.35, [1, -0.1, 0.2], u); hand(R_, x + 0.02, y - 0.09, z + 0.09, [0.95, 0, 0.1], [0, 0, -1], 0.35, [-1, -0.1, 0.2], u); }
 
 // Where the ball sits when he has it, from his chest: in both hands in front, or tucked under his right arm on the run.
-const TWO = [-0.02, 1.16, 0.33], ONEARM = [-0.215, 1.2, 0.16];
+// On the ground he curls up over it.
+const TWO = [-0.02, 1.16, 0.33], ONEARM = [-0.215, 1.2, 0.16], UNDER = [-0.03, 1.4, 0.25], seat = (m, j) => mix(mix(TWO[j], ONEARM[j], m.carry), UNDER[j], m.lie);
 
 function pose(m, c) {
   const { st, i } = m; m.now = c.now; m.bend = 0; let [chest, feet] = act(m, c);
@@ -78,7 +79,7 @@ function pose(m, c) {
   if (LOW.includes(st) || rising || st === ST.DIVE) { let lift = 0; for (const [b, r] of FLOOR) lift = Math.max(lift, r - W.P[b * 3 + 1]); if (lift > 0) { P.p[1] += lift; work(W, P); } }
   // hands
   if (c.holds && (st === ST.RUN || st === ST.HELD || st === ST.DOWN || st === ST.UP || st === ST.JUMP || st === ST.SIGNAL)) {
-    m.carry += ((m.tuck && st === ST.RUN && !rising ? 1 : 0) - m.carry) * (m.fresh ? 1 : Math.min(1, c.dt * 7)); const b = TWO.map((x, j) => mix(x, ONEARM[j], m.carry)), one = m.carry > 0.5; chest = true;
+    m.carry += ((m.tuck && st === ST.RUN && !rising ? 1 : 0) - m.carry) * (m.fresh ? 1 : Math.min(1, c.dt * 7)); m.lie += ((st === ST.DOWN || (rising && m.rise < 0.5) ? 1 : 0) - m.lie) * (m.fresh ? 1 : Math.min(1, c.dt * 7)); const b = [0, 1, 2].map(j => seat(m, j)), one = m.carry > 0.5; chest = true;
     if (one) { hand(R_, b[0] - 0.035, b[1] - 0.045, b[2] + 0.135, [0.25, 0.35, 1], [0.55, 0.75, -0.55], 0.42, [-0.7, -0.35, -1]); if (c.fend) { hand(L_, c.fend[0], c.fend[1], c.fend[2], [0.1, 0.9, 0.35], [0, -0.2, 1], 0.02, [1, -0.4, 0]); } else L_.w = 0; }
     else { hand(L_, b[0] + 0.112, b[1] - 0.015, b[2] - 0.01, [-0.35, 0.35, 0.9], [-1, 0.05, -0.1], 0.2, [0.9, -0.8, -0.4]); hand(R_, b[0] - 0.112, b[1] - 0.015, b[2] - 0.01, [0.35, 0.35, 0.9], [1, 0.05, -0.1], 0.2, [-0.9, -0.8, -0.4]); }
   } else if (c.thrown !== null && st === ST.RUN) { const u = c.thrown / 0.45, w = u < 0.4 ? 1 : 1 - ease((u - 0.4) / 0.6), s = -c.side, f = [s * 0.85, 0.1, 0.5]; chest = true; hand(L_, s * 0.42 + 0.1, 1.24, 0.42, f, [-0.8, 0.3, 0.3], 0.08, [1, -0.6, -0.2], w); hand(R_, s * 0.42 - 0.1, 1.24, 0.42, f, [0.8, 0.3, 0.3], 0.08, [-1, -0.6, -0.2], w); }
@@ -160,7 +161,7 @@ export function createPlayers(scene) {
   // shadows come from the simpler shapes, which are only drawn for the light
   const dark = [1, 2].map(i => { const g = shape(LEVELS[i], MEN), mesh = new T.Mesh(g, mat), k = { g, n: 0, mesh }; mesh.customDepthMaterial = depth; mesh.frustumCulled = false; mesh.castShadow = true; mesh.onBeforeRender = () => { g.instanceCount = 0; }; mesh.onBeforeShadow = () => { g.instanceCount = k.n; }; scene.add(mesh); return k; });
   const grip = () => ({ w: 0, x: 0, y: 0, z: 0.3, f: [0, 0, 1], n: [0, -1, 0], pole: [0, -1, 0], close: 0.3 }), foot = () => ({ on: false, x: 0, z: 0, lx: 0, lz: 0, px: 0, pz: 0 });
-  const men = Array.from({ length: MEN }, (_, i) => ({ i, st: -1, key: '', out: newPose(), off: newPose(), last: new Float32Array(N * 4), ph: (i * 0.377) % 1, vx: 0, vz: 0, way: 0, back: false, v: 0, acc: 0, turn: 0, held: -9, fresh: true, look: 0, up: 0, carry: 0, tuck: 0, flat: false, low: 0, since: 0, beat: 0, jumpy: false, bow: false, curl: 0.3, rise: 0, riseFrom: 0, fall: 0, k: 1, hL: grip(), hR: grip(), feet: [foot(), foot()] }));
+  const men = Array.from({ length: MEN }, (_, i) => ({ i, st: -1, key: '', out: newPose(), off: newPose(), last: new Float32Array(N * 4), ph: (i * 0.377) % 1, vx: 0, vz: 0, way: 0, back: false, v: 0, acc: 0, turn: 0, held: -9, fresh: true, look: 0, up: 0, carry: 0, lie: 0, tuck: 0, flat: false, low: 0, since: 0, beat: 0, jumpy: false, bow: false, curl: 0.3, rise: 0, riseFrom: 0, fall: 0, k: 1, hL: grip(), hR: grip(), feet: [foot(), foot()] }));
   let clock = null, was = null, cut = -1, eye = null, zoom = 1;
   const V = new T.Vector3(), V2 = new T.Vector3();
   return {
@@ -168,7 +169,7 @@ export function createPlayers(scene) {
     // a point (or with `dir`, a direction) that moves with one of the bones of the man being drawn, in the world. x left, y up, z forward, from the bone's joint
     at(m, bone, x, y, z, out, dir = false) { const b = B[bone]; rot(a3, W.Q, b * 4, x, y, z); if (!dir) { a3[0] += W.P[b * 3]; a3[1] += W.P[b * 3 + 1]; a3[2] += W.P[b * 3 + 2]; } const cs = Math.cos(m.h), sn = Math.sin(m.h), k = dir ? 1 : m.k; return out.set(a3[2] * cs + a3[0] * sn, a3[1], a3[2] * sn - a3[0] * cs).multiplyScalar(k).add(dir ? ZERO : V.set(m.x, 0, m.z)); },
     // where the ball sits for him, from the chest's joint
-    ballAt(m, out) { if (m.st === ST.DIVE) { this.at(m, 'handL', ...PALM.L.at, out); return out.add(this.at(m, 'handR', ...PALM.R.at, V2)).multiplyScalar(0.5); } const b = TWO.map((x, j) => mix(x, ONEARM[j], m.carry) - REST[B.chest][j]); return this.at(m, 'chest', b[0], b[1], b[2], out); },
+    ballAt(m, out) { if (m.st === ST.DIVE) { this.at(m, 'handL', ...PALM.L.at, out); return out.add(this.at(m, 'handR', ...PALM.R.at, V2)).multiplyScalar(0.5); } const b = [0, 1, 2].map(j => seat(m, j) - REST[B.chest][j]); return this.at(m, 'chest', b[0], b[1], b[2], out); },
     camera(cam, h) { eye = cam.position; zoom = h / (2 * Math.tan(cam.fov * PI / 360)); },
     colours(kitOf) { for (let i = 0; i < MEN; i++) { const c = kitOf(i), o = (i * COLS + N * 3) * 4; data.set([...lin(c.body), 0, ...lin(c.trim), c.no || 0, ...lin(c.shorts), 0, ...lin(c.ink || '#fff'), 0], o); } for (const m of men) { m.fresh = true; m.held = -9; m.rise = 0; } clock = null; },
     // o: the sampler's frame. at: the time it shows. self: the man whose eyes we are using. each(i, m): called with his pose worked out
