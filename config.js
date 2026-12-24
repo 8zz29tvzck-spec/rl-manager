@@ -1,5 +1,7 @@
 // CONFIG: every balance number in the game lives here. Tune freely.
 export const CONFIG = {
+  academy: { most: 2, up: 0.35, risk: 0.09, shift: 0.1, every: 3 }, // juniors who train with the first team: how many, how much faster they grow, chance each development step that it is too much; how far a focus moves skills each step; rounds between under-19s games
+
   version: 1,
   attrMin: 1, attrMax: 20,
 

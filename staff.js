@@ -1,13 +1,14 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import { boost as mentored } from './mentors.js?v=20261224165556';
-import * as WORKS from './works.js?v=20261224165556';
-import { past } from './universe.js?v=20261224165556';
-import { rng } from './rng.js?v=20261224165556';
-import { nameFor } from './gen.js?v=20261224165556';
-import { ensurePl } from './pers.js?v=20261224165556';
-import * as CO from './coach.js?v=20261224165556';
+import * as AC from './academy.js?v=20261224165838';
+import { boost as mentored } from './mentors.js?v=20261224165838';
+import * as WORKS from './works.js?v=20261224165838';
+import { past } from './universe.js?v=20261224165838';
+import { rng } from './rng.js?v=20261224165838';
+import { nameFor } from './gen.js?v=20261224165838';
+import { ensurePl } from './pers.js?v=20261224165838';
+import * as CO from './coach.js?v=20261224165838';
 
 // role: [title, short, what better staff do]
 export const ROLES = {
@@ -63,7 +64,7 @@ export const trainInjMult = w => Math.max(0.4, (1 - 0.35 * d(ab(w, 'perf'))) * W
 export const devMult = (w, p) => p.age <= 20 && p.contract?.grade === 'junior' ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'youth')))
   : p.age <= 24 ? Math.max(0.7, 1 + 0.25 * d(ab(w, 'dev'))) : 1;
 export const retrainBoost = w => 1 + 0.3 * d(ab(w, 'dev')) + CO.has(w, 'utility'); // how fast players learn a new position
-export const growth = (w, p) => devMult(w, p) * mentored(w, p) * (p.age <= 24 ? WORKS.develop(w, p.age <= 20 && p.contract?.grade === 'junior') : 1) * (p.age <= 24 ? 1 + 0.12 * past(w, 'teacher') + CO.has(w, 'youth') : 1 + CO.has(w, 'late')); // with your own background and skills
+export const growth = (w, p) => devMult(w, p) * AC.boost(w, p) * mentored(w, p) * (p.age <= 24 ? WORKS.develop(w, p.age <= 20 && p.contract?.grade === 'junior') : 1) * (p.age <= 24 ? 1 + 0.12 * past(w, 'teacher') + CO.has(w, 'youth') : 1 + CO.has(w, 'late')); // with your own background and skills
 export const youthQuality = w => ab(w, 'youth') + WORKS.finds(w);
 export const sharp = w => 0.004 * d(ab(w, 'asst'));                                 // match sharpness (1 = 1% on attributes)
 export const famBoost = w => Math.max(0.5, 1 + 0.4 * d(ab(w, 'asst')) + 0.35 * past(w, 'analyst') + CO.has(w, 'quick'));

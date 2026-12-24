@@ -166,6 +166,10 @@ Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime
 
 A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the NRL since 2021 and across the English professional game from 2027. Rival coaches try one on the half-time siren and when they are one or two behind late on. Player lines keep `fg` as the number kicked and `fg2` as how many of those were worth two.
 
+## Academy
+
+`academy.js` and `academyui.js`: the youth coach's words about each junior (read from the junior's own skills), a focus that moves growth around, up to two juniors training with the first team (they grow faster, and it can be too much for them), and an under-19s game every three rounds. Numbers are in `CONFIG.academy`.
+
 ## Contract talks
 
 `haggle.js` sits on top of `offer`, `approach` and `signFree`. Some players want a long deal and some a short one, and a promised first-grade game (a real promise, see `people.js`) brings the price down. Below what they want you can only make a final offer: the button shows the chance, and if they walk away they stay away for five matches and ask for 3% more. Offers that break the cap, the list or the length they accept are stopped before you make them. Numbers are in `CONFIG.finance.haggle`.
