@@ -1,12 +1,12 @@
 // Short-term targets: you pick one of three, from safe to bold, and your next few games decide it.
 // The chance shown comes from the opponents you are about to meet. State: w.pl.hk.obj (running) and w.pl.hk.opts (to choose from).
-import { CONFIG } from './config.js?v=20261224050437';
-import { rng } from './rng.js?v=20261224050437';
-import { compRound } from './season.js?v=20261224050437';
-import { squadOf, available } from './club.js?v=20261224050437';
-import { ensurePl } from './pers.js?v=20261224050437';
-import * as CR from './career.js?v=20261224050437';
-import * as CO from './coach.js?v=20261224050437';
+import { CONFIG } from './config.js?v=20261224054105';
+import { rng } from './rng.js?v=20261224054105';
+import { compRound } from './season.js?v=20261224054105';
+import { squadOf, available } from './club.js?v=20261224054105';
+import { ensurePl } from './pers.js?v=20261224054105';
+import * as CR from './career.js?v=20261224054105';
+import * as CO from './coach.js?v=20261224054105';
 
 const T = CONFIG.targets, M = T.model;
 export const TIERS = ['Safe', 'Solid', 'Bold'];

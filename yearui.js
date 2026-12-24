@@ -1,8 +1,8 @@
 // Screens for targets, your growth as a coach, the title party and the season in review. Markup only; app.js and proapp.js own the taps.
-import * as TG from './targets.js?v=20261224050437';
-import * as CO from './coach.js?v=20261224050437';
-import * as YB from './yearbook.js?v=20261224050437';
-import { esc } from './lifeui.js?v=20261224050437';
+import * as TG from './targets.js?v=20261224054105';
+import * as CO from './coach.js?v=20261224054105';
+import * as YB from './yearbook.js?v=20261224054105';
+import { esc } from './lifeui.js?v=20261224054105';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const meter = (v, l) => `<i class="pmeter" role="img" aria-label="${l}"><i style="width:${Math.round(v * 100)}%"></i></i>`;
@@ -33,7 +33,7 @@ export function coachPage(W, past) {
 export function weekLine(W) {
   const d = TG.done(W), co = CO.state(W), e = co.last, up = e && e.to > e.from; if (!d && !e) return '';
   const xp = e ? e.L.reduce((s, x) => s + x[1], 0) : 0;
-  return `<section class="gain ${d ? (d.ok ? 'ok' : 'no') : ''}">${d ? `<p><b>Target ${d.ok ? 'met' : 'missed'}.</b> ${esc(d.text)}. Board ${d.d > 0 ? '+' : '−'}${Math.abs(d.d)}.</p>` : ''}${xp ? `<p>${up ? `<b>You reached level ${co.lv}.</b> ` : ''}+${xp} experience: ${esc(e.L.map(x => x[0].toLowerCase()).join(', '))}.</p>` : ''}${CO.due(W) > 0 ? '<button class="btn alt" data-act="skill">Choose a skill</button>' : ''}</section>`;
+  return `<section class="gain ${d ? (d.ok ? 'ok' : 'miss') : ''}">${d ? `<p><b>Target ${d.ok ? 'met' : 'missed'}.</b> ${esc(d.text)}. Board ${d.d > 0 ? '+' : '−'}${Math.abs(d.d)}.</p>` : ''}${xp ? `<p>${up ? `<b>You reached level ${co.lv}.</b> ` : ''}+${xp} experience: ${esc(e.L.map(x => x[0].toLowerCase()).join(', '))}.</p>` : ''}${CO.due(W) > 0 ? '<button class="btn alt" data-act="skill">Choose a skill</button>' : ''}</section>`;
 }
 
 // ---------- premiers ----------

@@ -45,6 +45,10 @@ A link that jumps to another page calls `goTo()` or `leave()`, which remembers t
 - Be a pro shows the next step on every page too (`step()` in proui.js).
 - Long lists go through `older()` (newest first, the rest folded).
 
+### Where a match decision can happen
+
+A decision in Be a pro has a place on the field: the one its words give (`placed()` in `pro.js`), or where the match is. `fits()` keeps choices that promise big metres for when there is room, and `tighten()` turns any that are left inside the last thirty metres into `near`: right up to their line, then a play from `NEAR` in `data/propaths.js`. The match carries on from where you saw the play.
+
 ### How the 3D players move
 
 `body3d.js` holds the player model and every pose. A pose says where the hips, feet and hands go, and the knees and elbows follow. A foot on the ground travels back exactly as fast as the man travels forward, so nobody skates. When a man changes state (`ST` in `highlights.js`), the difference from his old pose fades out, so nothing snaps. `pitch3d.js` keeps the scene, cameras and ball (tucked, spiralling, end over end, or rolling).

@@ -1,15 +1,15 @@
 // Be a pro: runs the view from the field during a match decision. It owns one full-screen element, so the canvas survives
 // redraws of the page. pov.js moves the players, pitch3d.js draws them, proapp.js still handles every tap that means something.
-import * as V from './pov.js?v=20261224050437';
-import * as U from './proui.js?v=20261224050437';
-import { kits } from './highlights.js?v=20261224050437';
+import * as V from './pov.js?v=20261224054105';
+import * as U from './proui.js?v=20261224054105';
+import { kits } from './highlights.js?v=20261224054105';
 
 const KEY = 'rlm.pov', still = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = null, broken = false, mod = null, A = null;
 export const able = () => !broken;
 export function wanted() { if (mode === null) { try { mode = localStorage.getItem(KEY) || 'on'; } catch { mode = 'on'; } } return !broken && mode !== 'off'; }
 export function want(on) { mode = on ? 'on' : 'off'; try { localStorage.setItem(KEY, mode); } catch {} }
-const get = () => (mod ||= import('./pitch3d.js?v=20261224050437').catch(e => { mod = null; throw e; }));
+const get = () => (mod ||= import('./pitch3d.js?v=20261224054105').catch(e => { mod = null; throw e; }));
 export const warm = () => { if (wanted()) get().catch(() => {}); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const $ = s => A.el.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -22,7 +22,7 @@ export function show(W, O, fail) {
     a.mo = M.now; a.pick = -1; a.skip = false; a.dy = a.dp = a.ty = a.tp = 0; a.S = V.build(M, M.now, { calm: still.matches }); a.wall = 0; a.big = ''; $('.pv-big').hidden = true;
     const [h, w] = M.m.t.map(t => W.clubs[t.clubId]); a.kit = kits(h, w); a.names = [h.short, w.short]; a.fresh = true;
     $('.pv-head').innerHTML = `<button class="pv-corner" data-v="skip" aria-expanded="false">Skip</button><div class="pv-score">${U.povHead(W, M)}</div><button class="pv-corner" data-p="pov:off">List</button>`;
-    $('.pv-say').innerHTML = `${O.prev ? `<span class="${O.prev.ok ? 'ok' : 'no'}">${esc(O.prev.txt)}</span>` : ''}${esc(M.now.t)}`;
+    $('.pv-say').innerHTML = `${O.prev ? `<span class="${O.prev.ok ? 'ok' : 'miss'}">${esc(O.prev.txt)}</span>` : ''}${esc(M.now.t)}`;
     $('.pv-tags').innerHTML = M.now.ch.map((c, i) => `<button class="pv-tag" data-v="pick:${i}" aria-pressed="false"><b>${esc(c[0])}</b><span></span></button>`).join(''); a.tags = [...a.el.querySelectorAll('.pv-tag')]; a.at = a.tags.map(() => null);
     a.el.classList.remove('playing'); a.el.classList.toggle('talk', a.S.pins.every(p => p.v === 'talk')); $('.pv-say').focus({ preventScroll: true });
   }
@@ -95,7 +95,7 @@ function frame(now) {
   const f = S.fade || 0; if (f !== a.fade) { a.fade = f; $('.pv-dip').style.opacity = f; }
   pv.pins = S.act ? [] : S.pins.map(q => V.pinAt(S, q)); place(a.view.draw(0));
 }
-function flash(S) { const f = $('.pv-big'), us = S.act && ['Try', 'Field goal', 'Two points', 'Your ball'].includes(S.big), k = A.kit[us ? A.O.M.side : 1 - A.O.M.side]; A.big = S.big; f.hidden = false; f.textContent = S.big; f.style.background = k.body; f.style.color = k.ink; clearTimeout(A.ft); A.ft = setTimeout(() => { f.hidden = true; }, 1700); }
+function flash(S) { const f = $('.pv-big'), us = S.act && ['Try', 'Field goal', 'Two points', 'Your ball', '40/20', 'Touch'].includes(S.big), k = A.kit[us ? A.O.M.side : 1 - A.O.M.side]; A.big = S.big; f.hidden = false; f.textContent = S.big; f.style.background = k.body; f.style.color = k.ink; clearTimeout(A.ft); A.ft = setTimeout(() => { f.hidden = true; }, 1700); }
 // Keeps every tag on screen and off the others. A choice that is out of view waits at the edge, with an arrow.
 function place(at) {
   const a = A, S = a.S; if (S.act || !a.box) return; const m = S.men[S.me], vf = Math.min(74, Math.max(46, 2 * Math.atan(Math.tan(33 * Math.PI / 180) * a.h / a.w) * 180 / Math.PI)) * Math.PI / 180; a.half = Math.atan(Math.tan(vf / 2) * a.w / a.h);

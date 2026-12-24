@@ -4,7 +4,7 @@
 // what he is doing, the difference from the old pose fades out over a moment, so nothing snaps.
 // Body space: x forward, y up, z to the right. Metres.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST } from './highlights.js?v=20261224050437';
+import { WIDE, MEN, REF, F, ST } from './highlights.js?v=20261224054105';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sat = v => clamp(v, 0, 1), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
 export const SKIN = '#b98260', HAIR = '#2b211c'; const BOOT = '#17171a', THIGH = 0.45, SHIN = 0.43, UPPER = 0.29, FORE = 0.26, SHOULDER = [0, 0.475, 0.198], SOCKET = [0, -0.03, 0.098];

@@ -137,6 +137,22 @@ export const STEPS = [
     ['Look for one more pass', ['vis', 'pass'], 1.0, 'assist', 'error', 'One more pass, and it is a walk-in.', 'One pass too many.']] },
 ];
 
+// Right on their line, after a play that got you there. No big metres here: a try, or keep the ball.
+export const NEAR = [
+  { id: 'n_scramble', on: 'a', t: 'Five metres out, and their line is still scrambling back. {foe} is on the ground.', ch: [
+    ['Dart over from dummy half', ['acc', 'agi'], 3.2, 'try', 'held', 'Nobody is home at marker. You are over.', 'A hand gets your ankle, a metre short.'],
+    ['Flat ball to {mate}', ['pass', 'dec'], 2.8, 'assist', 'error', '{mate} crashes over next to the posts.', '{mate} was already looking at the line.'],
+    ['Settle, and go again', ['dec', 'hand'], -0.8, 'metres', 'nothing', 'Quick ball, and they are still backing up.', 'You give them time to set.']] },
+  { id: 'n_wide', on: 'a', t: 'Five metres out. {mate} is calling for it out wide, and {foe} is creeping in.', ch: [
+    ['Long ball to {mate}', ['pass', 'vis'], 2.8, 'assist', 'error', '{foe} is caught in between. {mate} walks in.', '{foe} gets a hand to it.'],
+    ['Step back inside {foe}', ['agi', 'acc'], 3.4, 'try', 'held', '{foe} goes one way. You go the other, and score.', '{foe} was waiting for it.'],
+    ['Grubber in behind', ['kickGen', 'vis'], 2.9, 'assist', 'nothing', 'It stops in the corner. {mate} does not.', 'It runs dead.']] },
+  { id: 'n_posts', on: 'a', t: 'Five metres out, right in front. Everybody is looking at you.', ch: [
+    ['Low and hard at the posts', ['str', 'run'], 3.2, 'try', 'held', 'Three of them hang on. You plant it anyway.', 'Held up. So close.'],
+    ['Tip it on to {mate}', ['hand', 'pass'], 2.8, 'assist', 'error', 'Everyone was watching you. {mate} was not.', 'It hits {mate} on the shoulder.'],
+    ['Win the ruck', ['ptb', 'str'], -0.4, 'metres', 'held', 'On your front, and up quickly. They are in trouble.', 'They lie all over you.']] },
+];
+
 // What can follow an ordinary result, by what happened. One is picked at random, and suits the position when `who` is given.
 export const FOLLOW = {
   break: [

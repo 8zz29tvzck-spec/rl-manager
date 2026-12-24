@@ -1,8 +1,8 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224050437';
-import { createPlayers, SKIN } from './body3d.js?v=20261224050437';
-import { paintField, APRON } from './pitch2d.js?v=20261224050437';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224054105';
+import { createPlayers, SKIN } from './body3d.js?v=20261224054105';
+import { paintField, APRON } from './pitch2d.js?v=20261224054105';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const numberTex = (n, k) => {
@@ -121,7 +121,7 @@ export function create3D(canvas, { onLost } = {}) {
     const v = clip.pov, q = v.me * F, x = o.men[q] - 50, z = o.men[q + 1] - WIDE / 2, run = sat(o.men[q + 3] / 6), step = o.men[q + 6] / 1.45 * Math.PI, bob = Math.sin(step * 2) * 0.035 * run;
     look.set(v.look[0] - 50, v.look[2] ?? 1.4, v.look[1] - WIDE / 2);
     pos.set(x, (v.eye ?? 1.68) + bob, z); if (pos.y < 0.2) pos.y = 0.2;
-    const wide = Math.min(74, Math.max(46, 2 * Math.atan(Math.tan((v.wide || 66) * Math.PI / 360) * H / W) * 180 / Math.PI)) * (1 - 0.42 * ease(v.zoom || 0)); if (Math.abs(cam.fov - wide) > 0.01) { cam.fov = wide; cam.updateProjectionMatrix(); }
+    const wide = Math.min(74, Math.max(46, 2 * Math.atan(Math.tan((v.wide || 66) * Math.PI / 360) * H / W) * 180 / Math.PI)) * (1 - 0.42 * ease(Math.min(1, v.zoom || 0)) - 0.24 * ease(clamp((v.zoom || 0) - 1, 0, 1))); if (Math.abs(cam.fov - wide) > 0.01) { cam.fov = wide; cam.updateProjectionMatrix(); }
     cam.position.copy(pos); cam.lookAt(look); cam.rotateZ(Math.sin(step) * 0.008 * run + (v.roll || 0));
     const has = v.hands === 'ball', up = v.hands === 'up', hug = v.arms === 'hug', low = v.arms === 'ground', dt = feel.t === null || (v.cut || 0) !== feel.cut ? 1 : clamp((v.t || 0) - feel.t, 0, 0.1), go = (k, to, rate) => { feel[k] += (to - feel[k]) * (1 - Math.exp(-dt * rate)); }; feel.t = v.t || 0; feel.cut = v.cut || 0;
     if (has && !feel.has) feel.catch = 1; feel.has = has; feel.catch *= Math.exp(-dt * 9); go('hug', hug ? 1 : 0, 12); go('low', low ? 1 : 0, 9); go('swing', v.swing || 0, 26); go('show', has || ((v.hands || hug) && !(v.zoom > 0.12)) ? 1 : 0, 9); const c3 = o.ball[3] < 0 ? Math.hypot(o.ball[0] - 50 - x, o.ball[1] - WIDE / 2 - z) : 9; go('near', !has && v.hands === 'open' && c3 < 5 ? 1 - c3 / 5 : 0, 12);
@@ -133,6 +133,7 @@ export function create3D(canvas, { onLost } = {}) {
       const w = Math.min(0.2, k * W / H * 0.52 * 0.62) * (1 - feel.near * 0.35 - H1 * 0.15); empty.forEach((g, i) => { const s = i ? 1 : -1; g.position.set(s * w, i ? 0 : stepX * 0.6, 0); g.rotation.set(0, s * (0.25 + H1 * 0.5), -s * (up ? 0.12 : 0.2)); });
     }
     sun.target.position.set(x + 8, 0, z); sun.position.set(x - 14, 46, z + 24); if (rain.visible) rain.position.set(x, -((t * 17) % 5), z);
+    ball.visible = o.ball[3] !== v.me; // yours is drawn in your hands
     if (o.ball[3] < 0) ball.scale.setScalar(Math.min(2.4, Math.max(1, ball.position.distanceTo(pos) / 11))); // a ball a long way off stays big enough to follow
     cam.updateMatrixWorld(true); R.render(scene, cam);
     return (v.pins || []).map(p => { V.set(p[0] - 50, p[2], p[1] - WIDE / 2).project(cam); return { x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, on: V.z < 1 }; });
@@ -160,7 +161,7 @@ export function create3D(canvas, { onLost } = {}) {
         if (m && holder === i) inHands(m);
       } });
       if (holder < 0) loose(o, now); flight.t = now; flight.from = holder; flight.x = o.ball[0] - 50; flight.y = Math.max(0.1, o.ball[2]); flight.z = o.ball[1] - WIDE / 2;
-      ball.scale.setScalar(1); if (clip.pov) return eyes(t, o);
+      ball.scale.setScalar(1); ball.visible = true; if (clip.pov) return eyes(t, o);
       // camera
       const g = goals.find(m => t >= m.t - 1e-3), cx = o.cam[0] - 50, cz = o.cam[1] - WIDE / 2, tall = W < H;
       if (again) { // the replay: low behind the dead-ball line, looking back at the play coming towards you

@@ -1,25 +1,25 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224050437';
-import { rng } from './rng.js?v=20261224050437';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224050437';
-import { OPENERS, STEPS, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224050437';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224050437';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224050437';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224050437';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224050437';
-import { createMatch, step, input, summary } from './engine.js?v=20261224050437';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224050437';
-import { advanceYear } from './world.js?v=20261224050437';
-import { inSeasonDev } from './dev.js?v=20261224050437';
-import { marketWeek, needs } from './market.js?v=20261224050437';
-import { lastRound, promotion } from './loop.js?v=20261224050437';
-import * as UNI from './universe.js?v=20261224050437';
-import * as AW from './awards.js?v=20261224050437';
-import * as CR from './career.js?v=20261224050437';
-import * as RV from './prorival.js?v=20261224050437';
-import * as REP from './rep.js?v=20261224050437';
+import { CONFIG, ATTRS } from './config.js?v=20261224054105';
+import { rng } from './rng.js?v=20261224054105';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224054105';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224054105';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224054105';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224054105';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224054105';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224054105';
+import { createMatch, step, input, summary } from './engine.js?v=20261224054105';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224054105';
+import { advanceYear } from './world.js?v=20261224054105';
+import { inSeasonDev } from './dev.js?v=20261224054105';
+import { marketWeek, needs } from './market.js?v=20261224054105';
+import { lastRound, promotion } from './loop.js?v=20261224054105';
+import * as UNI from './universe.js?v=20261224054105';
+import * as AW from './awards.js?v=20261224054105';
+import * as CR from './career.js?v=20261224054105';
+import * as RV from './prorival.js?v=20261224054105';
+import * as REP from './rep.js?v=20261224054105';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -285,8 +285,9 @@ function staged(w, M, mo, keep) {
 const named = (t, n) => t.replace(/\{(\w+)\}/g, (_, k) => n[k] ?? '');
 // Plays on until you are in the thick of it (returns the moment) or it is full-time (returns null).
 export function toMoment(w, M) {
-  const m = M.m, T = m.t[M.side], pos = me(w).pos[0], show = (mo, keep) => { M.facts = null; M.now = staged(w, M, mo, keep); M.spot = spot(M, M.now); return M.now; };
-  if (M.next) { const mo = M.next; M.next = null; if (!m.done && T.on.includes('pro')) return show({ ...mo, step: M.run }, true); }
+  const m = M.m, T = m.t[M.side], pos = me(w).pos[0], show = (mo, keep) => { M.facts = null; M.now = staged(w, M, mo, keep); M.spot = spot(M, M.now); return (M.now = tighten(M, M.now)); };
+  if (M.next) { let mo = M.next; M.next = null; if (ours(mo) && placed(mo) === null && M.spot != null) { const left = 100 - clamp(M.spot + 25, 5, 92); if (left < FAR && Math.max(...mo.ch.map(c => promised(`${c[5]} ${c[6]}`))) > left + 2) mo = closeIn(M) || mo; } // no room left for a long run: a play on their line instead
+    if (!m.done && T.on.includes('pro')) return show({ ...mo, step: M.run }, true); }
   M.run = 0;
   if (!M.auto && !M.pre && m.clock < 60) { M.pre = 1; return show(fresh(w, M, PRE.filter(x => !x.when || x.when(scene(w, M))).map(x => ({ ...x, plan: 1 })))); }
   while (!m.done) {
@@ -299,8 +300,9 @@ export function toMoment(w, M) {
       const margin = Math.abs(m.t[0].score - m.t[1].score), late = m.clock > 4380 && margin <= 6, kind = late ? 'late' : M.kinds[0];
       if (late || kind === 'x' || (m.poss === M.side) === (kind === 'a')) {
         const c = scene(w, M), L = MOMENTS.filter(x => x.who.includes(pos) && x.on === kind && !M.used.includes(x.id) && (!x.when || x.when(c)) && (x.id !== 'fieldgoal' || margin <= 1 || (T.score < m.t[1 - M.side].score && margin === 2)));
-        const mo = L.length ? staged(w, M, fresh(w, M, L)) : null; M.at.shift(); M.kinds.shift();
-        if (mo) { M.used.push(mo.id); M.facts = null; M.now = mo; M.spot = spot(M, mo); return mo; }
+        const F = L.filter(x => fits(M, x)); if (L.length && !F.length && !late && m.clock - M.at[0] < 300) { step(m); continue; } // nothing suits this spot on the field: play on a little
+        const mo = L.length ? staged(w, M, fresh(w, M, F.length ? F : L)) : null; M.at.shift(); M.kinds.shift();
+        if (mo) { M.used.push(mo.id); M.facts = null; M.spot = spot(M, mo); return (M.now = tighten(M, mo)); }
       } else if (m.clock - M.at[0] > 420) M.kinds[0] = m.poss === M.side ? 'a' : 'd'; // long enough: take what is in front of you
     }
     if (M.role === 'bench' && !M.in && m.clock >= M.on && m.phase === 'play' && T.bench.includes('pro')) { // the coach sends you on
@@ -311,14 +313,34 @@ export function toMoment(w, M) {
   return null;
 }
 // Where the play is, in metres from your own line, for the little field on screen. The words of a moment win over the clock-by-clock position.
-const COUNT = { one: 1, two: 2, three: 3, five: 5, eight: 8, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40 };
+const COUNT = { one: 1, two: 2, three: 3, five: 5, six: 6, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, 'twenty-five': 25, thirty: 30, 'thirty-five': 35, forty: 40, fifty: 50, sixty: 60 };
 function spot(M, mo) {
-  const m = M.m, us = m.poss === M.side, d = mo.on === 'd', out = mo.t.match(/(\w+) metres? out/i), n = out && COUNT[out[1].toLowerCase()], own = mo.t.match(/own (thirty-five|thirty|twenty|ten|five)/i);
-  if (n) return d ? n : 100 - n; if (own) return { 'thirty-five': 35, thirty: 30, twenty: 20, ten: 10, five: 5 }[own[1].toLowerCase()];
+  const said = placed(mo); if (said !== null) return said;
+  const m = M.m, d = mo.on === 'd'; if (mo.step && M.spot != null && mo.on !== 'x') return clamp(M.spot + (d ? -15 : 25), 5, 92); return m.poss === M.side ? m.x : 100 - m.x;
+}
+// The place the words give, or null when they give none.
+function placed(mo) {
+  const d = mo.on === 'd', out = [...mo.t.matchAll(/([\w-]+)(?: metres?)? (?:out\b|to go|to the line|of grass)/gi)].map(q => COUNT[q[1].toLowerCase()]).find(Boolean), own = mo.t.match(/own (thirty-five|thirty|twenty|ten|five)/i);
+  if (out) return d ? out : 100 - out; if (own) return COUNT[own[1].toLowerCase()];
   if (/halfway/i.test(mo.t)) return 50; if (/(your|own) (try )?line/i.test(mo.t)) return 6; if (/their (try )?line(?! is)|the line is one|above the line/i.test(mo.t)) return 95;
-  if (mo.step && M.spot != null && mo.on !== 'x') return clamp(M.spot + (d ? -15 : 25), 5, 92); return us ? m.x : 100 - m.x;
+  return null;
+}
+// Is there enough field left for what the choices promise? Big metres need thirty, and "forty metres" needs forty.
+const promised = t => Math.max(0, ...[...t.matchAll(/([\w-]+?)[ -]metres?\b/gi)].map(q => COUNT[q[1].toLowerCase()] || 0));
+const ours = mo => ['a', 'late'].includes(mo.on), FAR = 30, kickOut = ch => /40\/20|for the line/i.test(ch[0]);
+const room = mo => Math.max(0, ...mo.ch.map(c => Math.max(c[3] === 'break' && !kickOut(c) ? FAR : 0, promised(`${c[5]} ${c[6]}`))));
+const fits = (M, mo) => !ours(mo) || placed(mo) !== null || room(mo) <= 100 - spot(M, mo) + 2;
+// Close to the line there are no big metres to make. What would have been a break takes you right up to the line, with another play to come.
+function tighten(M, mo) {
+  const left = 100 - M.spot; if (!ours(mo) || left >= FAR) return mo; const at = left > 8 ? 'five metres' : 'a metre';
+  return { ...mo, ch: mo.ch.map(c => {
+    if (kickOut(c)) return c; const by = k => c[1].includes(k);
+    if (c[3] === 'break') return [c[0], c[1], c[2], 'near', c[4], by('kickGen') ? `It sits up, and your side falls on it ${at} out.` : by('pass') || by('offl') ? `It goes to hand, and they only just stop it ${at} out.` : by('run') || by('acc') || by('agi') || by('str') || by('ptb') || by('pace') ? `They drag you down ${at} out.` : `Your side gets to ${at} out, with plays left.`, promised(c[6]) > left ? 'They were ready for it.' : c[6], ...c.slice(7)];
+    if (promised(c[5]) > left + 2) return [...c.slice(0, 5), 'You get up to their line, and keep the ball.', ...c.slice(6)]; return c;
+  }) };
 }
 const mateOn = (M, side) => { const on = M.m.t[side].on.filter(id => id && id !== 'pro'), wide = [M.m.t[side].on[1], M.m.t[side].on[4], M.m.t[side].on[3], M.m.t[side].on[2]].filter(id => id && id !== 'pro'); return M.r.chance(0.6) && wide.length ? M.r.pick(wide) : M.r.pick(on); };
+const closeIn = M => { const L = NEAR.filter(x => !M.used.includes(x.id)); if (!L.length) return null; const mo = M.r.pick(L); M.used.push(mo.id); return mo; };
 export function play(w, M, i) {
   if (M.now.plan) return settle(w, M, i);
   const m = M.m, mo = M.now, ch = mo.ch[i], pct = chance(w, M, mo, ch), ok = M.r.chance(pct), s = m.ps.pro, T = m.t[M.side], O = m.t[1 - M.side], kind = ok ? ch[3] : ch[4], sur = me(w).name.split(' ').slice(1).join(' ');
@@ -326,9 +348,12 @@ export function play(w, M, i) {
   const restart = side => { m.phase = 'kickoff'; m.kickTo = side; m.lastBall = 0; m.clock += 100; };
   const four = (X, id) => { X.score += 4; X.st.tries++; if (id) m.ps[id].tries++; X.st.convAtt++; const c = M.r.chance(0.74); if (c) { X.score += 2; X.st.conv++; if (m.ps[X.tac.goalKicker]) m.ps[X.tac.goalKicker].goals++; } restart(X.i); return c; };
   const ball = (side, x) => { m.poss = side; m.x = clamp(x, 5, 95); m.tackle = 0; };
+  if (mo.on !== 'x' && M.spot != null && (m.poss === M.side) !== (mo.on === 'd')) m.x = clamp(mo.on === 'd' ? 100 - M.spot : M.spot, 1, 99); // the match carries on from where you saw it
   const mine = m.poss === M.side; let extra = '';
   if (kind === 'try') { s.metres += 25; s.lb++; extra = four(T, 'pro') ? ' Converted.' : ''; note(`TRY! ${sur} scores.${extra}`); }
   else if (kind === 'assist') { const x = M.mate && T.on.includes(M.mate) ? M.mate : mateOn(M, M.side); s.ta++; extra = four(T, x) ? ' Converted.' : ''; note(`TRY! ${m.P[x].name.split(' ').slice(1).join(' ')} scores, set up by ${sur}.${extra}`); }
+  else if (kind === 'break' && kickOut(ch)) { const f = /40\/20/.test(ch[0]); if (f) T.st.f20++; ball(M.side, f ? 82 : 90); }
+  else if (kind === 'near') { s.metres += Math.max(2, Math.min(25, 95 - M.spot)); s.runs++; ball(M.side, 95); }
   else if (kind === 'break') { s.metres += 35; s.lb++; ball(M.side, m.poss === M.side ? m.x + 35 : 60); }
   else if (kind === 'metres') { s.metres += 14; s.runs++; if (m.poss === M.side) m.x = clamp(m.x + 10, 1, 95); else ball(M.side, 25); }
   else if (kind === 'held') { s.runs++; s.metres += 6; if (mine) m.tackle = Math.min(5, m.tackle + 1); }
@@ -349,8 +374,8 @@ export function play(w, M, i) {
   if (!mo.free) M.hot = ok ? Math.max(0, M.hot) + 1 : Math.min(0, M.hot) - 1;
   const x = ch[8] || {}, then = x[ok ? 'ok' : 'no'], late = x[ok ? 'okL' : 'noL']; if (late && !M.echo.some(e => e.id === late[0])) M.echo.push({ id: late[0], at: m.clock + late[1] * 60, names: M.names, mate: M.mate });
   if (++M.run < C.steps) {
-    if (then) M.next = STEP[then];
-    else if (!mo.free && mo.on !== 'x' && M.r.chance(C.follow[kind] || 0)) { const L = FOLLOW[kind].filter(f => !M.used.includes(f.id)); if (L.length) { M.next = M.r.pick(L); M.used.push(M.next.id); } }
+    if (kind === 'near') M.next = closeIn(M); else if (then) M.next = STEP[then];
+    else if (!mo.free && mo.on !== 'x' && M.r.chance(C.follow[kind] || 0)) { const loose = kind === 'break' && ch[1].some(k => ['pass', 'offl', 'kickGen'].includes(k)), L = FOLLOW[kind].filter(f => !M.used.includes(f.id) && !(kind === 'break' && kickOut(ch)) && !(loose && ['f_clear', 'f_foe'].includes(f.id))); if (L.length) { M.next = M.r.pick(L); M.used.push(M.next.id); } }
   }
   const out = { free: !!mo.free, step: mo.step || 0, more: !!M.next, hot: M.hot, t: mo.t, pick: ch[0], ok, pct, txt: (ok ? ch[5] : ch[6]) + (kind === 'penalty' && extra ? extra : TAILS[kind] && M.names && M.r.chance(0.45) ? ` ${named(M.r.pick(TAILS[kind]), M.names)}` : ''), kind, feel: Object.entries(ch[7]?.[ok ? 0 : 1] || {}).map(([k, v]) => [NAMES[k], v]), min: Math.min(80, Math.floor(m.clock / 60) + 1) };
   if (ch[7]) bump(w, ch[7][ok ? 0 : 1]);
@@ -365,7 +390,7 @@ function settle(w, M, i) {
   return { plan: 1, more: true, ok: true, pick, txt, feel: [] };
 }
 // What a cautious, sensible player would do: the choice with the best return for its risk.
-const WORTH = { try: 5.4, assist: 5, break: 1.6, metres: 0.5, held: 0, nothing: 0, error: -1, turnover: -0.8, save: 0.3, steal: 1.6, concede: -5.4, pressure: -0.8, penalty: -1.2, fieldgoal: 3, pengoal: 2.4, lift: 0.8, rest: 0.4, flat: -0.2, on: 1.9, loose: -0.6 };
+const WORTH = { try: 5.4, assist: 5, break: 1.6, near: 1.9, metres: 0.5, held: 0, nothing: 0, error: -1, turnover: -0.8, save: 0.3, steal: 1.6, concede: -5.4, pressure: -0.8, penalty: -1.2, fieldgoal: 3, pengoal: 2.4, lift: 0.8, rest: 0.4, flat: -0.2, on: 1.9, loose: -0.6 };
 export const auto = (w, M) => M.now.plan ? 0 : M.now.ch.map((ch, i) => { const p = chance(w, M, M.now, ch); return [i, p * WORTH[ch[3]] + (1 - p) * WORTH[ch[4]]]; }).sort((a, b) => b[1] - a[1])[0][0];
 // Plays on for you until the clock reaches a point in the match, then hands back the next moment (or null at full-time).
 export function simTo(w, M, clock) { let mo = M.now; while (mo && M.m.clock < clock) { play(w, M, auto(w, M)); mo = toMoment(w, M); } return mo; }

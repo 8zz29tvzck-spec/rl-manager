@@ -2,8 +2,8 @@
 // sits on the field, and moves everyone when the choice is made. No DOM here, and nothing here can change a result:
 // pro.js decides what happened, this file only shows it. pitch3d.js draws it, povui.js runs the screen.
 // Metres, as in highlights.js: x runs 0 to 100 from your own try line, y runs 0 to 68 from your left touchline.
-import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224050437';
-import { rng } from './rng.js?v=20261224050437';
+import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224054105';
+import { rng } from './rng.js?v=20261224054105';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -20,7 +20,7 @@ const SCENE = {
   read: 'two', twoonone: 'two', lateintercept: 'two', ruck: 'grip', stripcall: 'grip', p_goal_strip: 'grip', markers: 'marker', kickpressure: 'marker', coldstart: 'runat', p_foe: 'runat', p_target: 'runat',
   sledge: 'foe', debutnerves: 'foe', p_war: 'foe', scuffle: 'foe', refchat: 'ref', challenge: 'ref', p_bin: 'ref', p_plan: 'mate', debutant: 'mate', shuffle: 'mate', lasthitup: 'carry', lateplay: 'carry', p_late: 'carry', p_sore: 'help', knock: 'help', brokenboot: 'help',
   f_clear: 'clear', f_foe: 'clear', f_fast: 'ruck', f_counter: 'open', f_celebrate_steal: 'floored', f_makeup: 'away', f_head: 'mate', f_ref: 'ref', f_posts: 'group', f_party: 'party', f_party2: 'crowd', f_foeword: 'foe',
-  huddle: 'group', captaincall: 'group', cruise: 'group', finalsnerves: 'crowd', reservestar: 'crowd', emptyground: 'crowd', crowdkid: 'crowd', lastten: 'crowd', kickoffcarry: 'carry',
+  n_scramble: 'close', n_wide: 'close', n_posts: 'close', huddle: 'group', captaincall: 'group', cruise: 'group', finalsnerves: 'crowd', reservestar: 'crowd', emptyground: 'crowd', crowdkid: 'crowd', lastten: 'crowd', kickoffcarry: 'carry',
 };
 export const sceneOf = mo => SCENE[mo.id] || (mo.on === 'd' ? 'runat' : mo.on === 'x' ? 'mate' : 'carry');
 
@@ -122,9 +122,11 @@ export function tick(S, dt) { // dt in match seconds
   S.men.forEach(p => {
     if (!p) return; p.ss += dt; if (DOWNISH.includes(p.st) && !p.slide) { p.v *= Math.exp(-5 * dt); } else if (p.st === ST.HELD || p.st === ST.GRIP) { p.v *= Math.exp(-7 * dt); }
     else if (p.tx !== null) { const h = Math.atan2(p.ty - p.y, p.tx - p.x), far = hyp(p.tx - p.x, p.ty - p.y); p.h += clamp(wrap(h - p.h), -7 * dt, 7 * dt); p.v += clamp(Math.min(p.top, far * 3) - p.v, -14 * dt, 10 * dt); if (far < 0.12) { p.v = 0; } }
+    else if (A && !p.slide) p.v *= Math.exp(-2.2 * dt); // nowhere to be: ease up
     p.x += Math.cos(p.h) * p.v * dt; p.y += Math.sin(p.h) * p.v * dt; p.dist += Math.abs(p.v) * dt;
     if (p !== a && p.st === 0 && hyp(p.x - a.x, p.y - a.y) < 0.75) { const k = Math.atan2(p.y - a.y, p.x - a.x); p.x = a.x + Math.cos(k) * 0.75; p.y = a.y + Math.sin(k) * 0.75; }
   });
+  a.x = clamp(a.x, -5, S.cap ?? 106.5); a.y = clamp(a.y, 0.4, 67.6); if (S.capMate && b.by === S.mate) { const q = S.men[S.mate]; q.x = Math.min(q.x, S.capMate); } // short of the line means short of the line
   if (b.f) { b.f.t += dt; const u = sat(b.f.t / b.f.T); b.x = b.f.x0 + (b.f.x1() - b.f.x0) * u; b.y = b.f.y0 + (b.f.y1() - b.f.y0) * u; b.z = b.f.z0 + (b.f.z1 - b.f.z0) * u + b.f.up * 4 * u * (1 - u); if (u >= 1) { const e = b.f.end; b.f = null; e?.(); } }
   else if (b.by < 0 && !A) { if (S.air) b.z = Math.max(2.2, b.z - 5 * dt); if (S.loose) b.x += 3 * dt; }
   write(S);
@@ -143,6 +145,7 @@ export function pinAt(S, p) { if (p.ball) return [S.ball.x, S.ball.y, S.ball.z +
 export function act(S, i, o, names) {
   const ch = S.mo.ch[i], v = S.pins[i].v, ok = o.ok, k = o.kind, me = S.men[S.me], mate = S.men[S.mate], foe = S.men[S.foe], b = S.ball, d = S.d;
   const A = { t: 0, T: Infinity }; S.big = ''; S.fade = 0; S.act = A; S.over = () => A.t >= A.T;
+  S.cap = k === 'try' ? 106.5 : Math.max(98.4, me.x); S.capMate = ok && !['try', 'assist'].includes(k) && mate ? Math.max(98.4, mate.x) : 0;
   const idx = p => S.men.indexOf(p), gap = (p, q) => hyp(p.x - q.x, p.y - q.y), foes = () => S.men.slice(13, 26).filter(Boolean), closest = (q, not = []) => foes().filter(p => !not.includes(p)).sort((p, c) => gap(p, q) - gap(c, q))[0];
   const to = (p, x, y, top = 7) => { if (p) { p.tx = x; p.ty = y; p.top = top; if (DOWNISH.includes(p.st) || p.st === ST.JUMP) { p.st = 0; p.ss = 0; } } }, st = (p, s) => { if (p && p.st !== s) { p.st = s; p.ss = 0; } }, halt = p => { if (p) { p.tx = null; p.slide = 0; } };
   const say = t => { if (!S.big) S.big = t ?? BIG[k] ?? ''; }, finish = (extra = 0.9) => { if (A.T === Infinity) { if (BIG[k]) say(); A.T = A.t + extra; } };
@@ -177,14 +180,15 @@ export function act(S, i, o, names) {
 
   // ----- the ball in your hands
   const run = () => {
-    const pin = S.pins[i], side = Math.sign((pin.slot !== undefined ? me.y + d : pin.y ?? me.y + d) - me.y) || d, away = ok && ['try', 'break', 'on', 'assist'].includes(k); let mine = b.by === S.me, tk = null, home = null, t0 = 0, thrown = 0;
+    const pin = S.pins[i], side = Math.sign((pin.slot !== undefined ? me.y + d : pin.y ?? me.y + d) - me.y) || d, away = ok && ['try', 'break', 'near', 'on', 'assist'].includes(k), stop = ok && k !== 'try' ? Math.min(98.4, Math.max(95, me.x + 1.6)) : 200; let mine = b.by === S.me, tk = null, home = null, t0 = 0, thrown = 0;
     return (dt, t) => {
       if (!mine) { // it has to come to you first
-        if (b.by === S.mate && mate) { S.hands = 'open'; if (!thrown && t > 0.2) { thrown = 1; if (ok || k === 'held') throwTo(me, 0.5, 0.35); else send(me.x + 4, me.y - d * 2, 0.14, 0.6, 0.6); } if (thrown && !ok && k !== 'held' && t > 1) { watch(dt); finish(0.7); } to(me, me.x + 4, me.y + d * 0.4, 7); watch(dt, 8); }
+        if (b.by === S.mate && mate) { S.hands = 'open'; if (!thrown && t > 0.2) { thrown = 1; if (ok || k === 'held') throwTo(me, 0.5, 0.35); else send(Math.min(me.x + 4, S.cap - 0.4), me.y - d * 2, 0.14, 0.6, 0.6); } if (thrown && !ok && k !== 'held' && t > 1) { watch(dt); finish(0.7); } to(me, me.x + 4, me.y + d * 0.4, 7); watch(dt, 8); }
         else { get(me, 5.5); tilt(-0.5, dt, 6); eye(1.15, 6, dt); }
         if (b.by === S.me) { mine = true; t0 = t; S.hands = 'ball'; } return;
       }
       const u = t - t0; if (A.T < Infinity && !home) return;
+      if (away && me.x > stop - 1.6) { if (!tk) { const low = foes().filter(q => DOWNISH.includes(q.st) || q.st === ST.TACKLE), n1 = closest(me, low) || closest(me), n2 = closest(me, [...low, n1]); tk = drag(me, [n1, n2]); A.late = u; A.n = n1; } const h = tk(); if (!h) { to(me, stop, me.y, 4); ahead(dt); if (u - A.late > 1.8) finish(0.4); } else { S.arms = 'hug'; floor(dt, A.n); if (h > 0.9) finish(0.4); } return; } // up to their line, and no further
       if (away) {
         stand(dt); if (u < 0.45) { to(me, me.x + 3, me.y + side * 2.4, 7.5); lean(-side * 0.13, dt); } else if (!home) to(me, 104, me.y + side * 0.2, 9);
         for (const p of foes()) if (!p.beat && p.st === 0) { const g = gap(p, me), front = p.x > me.x - 0.3; if (front && g < 1.9 && u > 0.12) { p.beat = 1; halt(p); p.h = Math.atan2(me.y - side * 1.3 - p.y, me.x - p.x); st(p, ST.TACKLE); } else if (front && g < 10) to(p, me.x + 1.2, me.y - side * 1.1, 5.6); else if (!front) to(p, me.x, me.y, 6.6); }
@@ -210,23 +214,26 @@ export function act(S, i, o, names) {
       if (b.by !== S.mate) return; A.c0 ||= t; const w = t - A.c0;
       if (k === 'assist') { chasers(p); if (w < 0.35) { to(p, p.x + 4, p.y, 7.5); return; } inn ||= runIn(p, 1); inn(dt); to(me, p.x - 3, p.y - side * 3, 7.5); }
       else if (['metres', 'held', 'nothing'].includes(k)) { tk ||= drag(p, [closest(p)]); const h = tk(); if (!h) to(p, p.x + 4, p.y, 6); if (h > 0.9 || w > 2.8) finish(0.4); }
-      else { to(p, 104, p.y + side * 0.3, 8.5); for (const c of foes()) if (!c.beat && gap(c, p) < 2 && c.x > p.x - 0.5) { c.beat = 1; halt(c); st(c, ST.TACKLE); } to(me, p.x - 2, p.y - side * 3, 7.5); if (w > 1.5) finish(0.4); }
+      else if (p.x > 93.5) { tk ||= drag(p, [closest(p)]); const h = tk(); if (!h) to(p, Math.min(98, p.x + 3), p.y, 3.5); if (h > 0.9 || w > 3.4) finish(0.4); }
+      else { to(p, 96, p.y + side * 0.3, 8.5); for (const c of foes()) if (!c.beat && gap(c, p) < 2 && c.x > p.x - 0.5) { c.beat = 1; halt(c); st(c, ST.TACKLE); } to(me, p.x - 2, p.y - side * 3, 7.5); if (w > 1.5) finish(0.4); }
     };
   };
   const kick = () => {
-    const score = k === 'assist' || k === 'try', got = k === 'try' ? me : mate, high = !S.loose && /high|bomb|corner|cross|winger|spiral|long|40|chip|field|early kick|back|over|away/i.test(ch[0]), room = Math.max(3, 101 - me.x), T = high ? 1.9 : 1.15;
+    const score = k === 'assist' || k === 'try', out = ok && /40\/20|for the line/i.test(ch[0]), far = /40\/20/.test(ch[0]), got = k === 'try' ? me : mate, high = !S.loose && /high|bomb|corner|cross|winger|spiral|long|40|chip|field|early kick|back|over|away/i.test(ch[0]), room = Math.max(3, 101 - me.x), T = out ? 2.3 : high ? 1.9 : 1.15;
     // it comes down where the chaser can be, not where it looks best
-    const reach = high ? 14 : 8.5, len = Math.min(score ? reach : high ? 24 : 12, room), x1 = me.x + len, y1 = clamp(k === 'assist' && mate ? mate.y + Math.sign(mate.y - me.y || d) * 0.8 : me.y + d * (score ? 0.8 : 5), 2.5, 65.5); let gone = 0, mine = b.by === S.me || S.loose || S.kind === 'tee', c = null, inn = null, t0 = 0;
+    const reach = high ? 14 : 8.5, len = Math.min(score ? reach : high ? 24 : 12, room), x1 = out ? (far ? Math.max(82, me.x + 40) : 89) : me.x + len, y1 = out ? (far ? 34 + d * 29 : 34 + d * 36.5) : clamp(k === 'assist' && mate ? mate.y + Math.sign(mate.y - me.y || d) * 0.8 : me.y + d * (score ? 0.8 : 5), 2.5, 65.5); let gone = 0, X1 = x1, Y1 = y1, mine = b.by === S.me || S.loose || S.kind === 'tee', c = null, inn = null, t0 = 0;
     return (dt, t) => {
       if (!mine) { get(me, 6); if (b.by === S.me) { mine = true; t0 = t; } return; } const u = t - t0;
       if (!gone && S.loose && hyp(b.x - me.x, b.y - me.y) > 0.8) { to(me, b.x, b.y, 7.5); watch(dt, 6); t0 = t; return; } // run up to a ball on the ground
-      if (u < 0.24) { tilt(-0.62, dt, 11); if (b.by === S.me && !A.drop) { A.drop = 1; const h = [Math.cos(S.yaw), Math.sin(S.yaw)]; S.hands = 'open'; send(() => me.x + h[0] * 0.75, () => me.y + h[1] * 0.75, 0.35, 0.24, 0); } S.boot = u / 0.24 * 0.5; return; }
-      S.boot = u < 0.62 ? 0.5 + (u - 0.24) / 0.38 * 0.5 : 0; if (!gone) { gone = 1; b.f = null; send(x1, y1, high ? (score ? 1.5 : 1.4) : 0.16, T, high ? 7.5 : 0.35, () => { A.land = A.t; }); if (score) to(got, x1, y1, 10.5); c = foes().sort((p, q) => hyp(p.x - x1, p.y - y1) - hyp(q.x - x1, q.y - y1)).find(p => p !== foe) || foe; S.hands = ''; }
+      if (out && !gone) turn(x1, y1, 9, dt); if (u < 0.24) { tilt(-0.62, dt, 11); if (b.by === S.me && !A.drop) { A.drop = 1; const h = [Math.cos(S.yaw), Math.sin(S.yaw)]; S.hands = 'open'; send(() => me.x + h[0] * 0.75, () => me.y + h[1] * 0.75, 0.35, 0.24, 0); } S.boot = u / 0.24 * 0.5; return; }
+      S.boot = u < 0.62 ? 0.5 + (u - 0.24) / 0.38 * 0.5 : 0; if (!gone) { gone = 1; b.f = null; if (!ok) { c = foes().filter(p => p !== foe || k !== 'concede').sort((p, q) => hyp(p.x - x1, p.y - y1) - hyp(q.x - x1, q.y - y1))[0]; const q = hyp(x1 - c.x, y1 - c.y), m = Math.min(1, 6.5 * T * 0.8 / Math.max(0.1, q)); X1 = clamp(c.x + (x1 - c.x) * m, me.x + 4, 104); Y1 = clamp(c.y + (y1 - c.y) * m, 2, 66); } send(X1, Y1, out ? 0.16 : high ? (score ? 1.5 : 1.4) : 0.16, T, out ? 11 : high ? 7.5 : 0.35, () => { A.land = A.t; }); if (score) to(got, x1, y1, 10.5); c ||= foes().sort((p, q) => hyp(p.x - x1, p.y - y1) - hyp(q.x - x1, q.y - y1)).find(p => p !== foe) || foe; S.hands = ''; }
       if (k === 'try') { if (!A.has) { if (A.land && b.z > 0.16) settle(dt); if (u < T * 0.7 ? to(me, x1, y1, 9.5) : get(me, 10.5)) { A.has = t; S.hands = 'ball'; } else { S.hands = u > T * 0.75 ? 'open' : ''; watch(dt, 7); if (b.z < 0.5 && gap(me, b) < 2) eye(1.05, 6, dt); } if (c) to(c, x1 + 1.5, y1 - d * 2.5, 6); } else { if (t - A.has < 0.35) { stand(dt); ahead(dt); tilt(-0.1, dt); to(me, me.x + 5, me.y, 8); } else { inn ||= runIn(me, 1); if (S.arms !== 'ground') { stand(dt); ahead(dt); tilt(-0.1, dt); } inn(dt); chasers(me); } } return; }
       watch(dt, 7);
       if (k === 'assist') { if (!A.has) { settle(dt); if (high && u > T - 0.32 && u < T + 0.1 && gap(got, { x: x1, y: y1 }) < 2.5) got.lift = 1; if (get(got, 10.5)) A.has = t; if (c) to(c, x1 + 0.6, y1 - d * 1.8, 7); } else if (t - A.has < 0.55) to(got, got.x + 4, got.y, 5.5); else { inn ||= runIn(got, 1); inn(dt); chasers(got); } to(me, x1 - 6, me.y, 6); return; }
-      if (ok) { settle(dt); if (A.land && !A.roll) { A.roll = 1; send(clamp(x1 + 5, 5, 104), y1 + d * 2, 0.14, 0.9, 0.7); } if (k === 'break' || k === 'on') { if (mate && A.roll && t - A.land > 0.2) get(mate, 9); else to(mate, x1 + 2, y1, 9.5); if (b.by === S.mate || (A.land && t - A.land > 2)) finish(0.8); } else { to(c, x1 + 5, y1 + d * 2, 5.5); if (A.land && t - A.land > 1) finish(0.5); } }
-      else { settle(dt); if (get(c, 8.6)) { A.has ||= t; halt(c); if (t - A.has > 0.15) { if (k === 'concede') { inn ||= beaten(c); inn(dt); } else { to(c, c.x - 5, c.y, 5); finish(0.8); } } } if (u > 5) finish(0.3); }
+      if (out) { if (u > T * 0.45) A.look = 2; // one bounce in the field and over the sideline for a 40/20; straight over it from a penalty
+        if (c) to(c, x1 + 9, clamp(y1 - d * 8, 3, 65), 6); if (A.land && !A.roll) { A.roll = 1; send(x1 + (far ? 5 : 1.5), 34 + d * (far ? 36.4 : 38.5), 0.14, far ? 0.95 : 0.6, far ? 1.7 : 0.5, () => { say(far ? '40/20' : 'Touch'); cheer(true); finish(1.1); }); } else if (A.roll) settle(dt); return; }
+      if (ok) { settle(dt); if (A.land && !A.roll) { A.roll = 1; send(clamp(x1 + 5, 5, k === 'metres' ? 104 : 96), clamp(y1 + d * 2, 2, 66), 0.14, 0.9, 0.7); } if (k === 'break' || k === 'near' || k === 'on') { if (mate && A.roll && t - A.land > 0.2) get(mate, 9); else to(mate, x1 + 2, y1, 9.5); if (b.by === S.mate || (A.land && t - A.land > 2)) finish(0.8); } else { to(c, x1 + 5, y1 + d * 2, 5.5); if (A.land && t - A.land > 1) finish(0.5); } }
+      else { settle(dt); if (high && !A.has && c && u > T - 0.3 && u < T && gap(c, { x: X1, y: Y1 }) < 1.5) c.tx = null; if (get(c, 8.6)) { A.has ||= t; if (t - A.has > 0.15) { if (k === 'concede') { inn ||= beaten(c); inn(dt); } else { to(c, c.x - 5, c.y, 5); finish(0.8); } } } if (u > 5) finish(0.3); }
     };
   };
   const goal = () => {
@@ -284,14 +291,14 @@ export function act(S, i, o, names) {
       if (!up) { up = t; send(() => (mine ? hands()[0] : foe ? foe.x : me.x + 1), () => (mine ? hands()[1] : foe ? foe.y : me.y), 2.25, 0.6, 0, () => { if (k === 'error') { S.hands = 'open'; send(me.x + 1.4, me.y + d * 1.1, 0.14, 0.6, 0.15); say(); } else if (!ok) { if (foe) give(foe); } else if ((k === 'assist' || k === 'on') && mate) { throwTo(mate, 0.5, 0.5); } else give(me); }); }
       const u = t - up, w = sat(u / 1.05); if (S.arms !== 'ground') S.eye = S.eye0 + Math.sin(w * PI) * 0.8; if (w < 1) to(me, me.x + 1.2, me.y, 2.6);
       if (foe && u < 0.85) { halt(foe); foe.v = Math.min(foe.v, 1); st(foe, ST.JUMP); } else if (foe && foe.st === ST.JUMP) st(foe, 0);
-      if (b.by === S.me) { A.has ||= t; S.hands = 'ball'; if (k === 'try') { if (w >= 1) { inn ||= runIn(me, 1); inn(dt); ahead(dt); } } else { tilt(-0.1, dt); if (w >= 1) { ahead(dt); if (k === 'metres' || k === 'break') to(me, me.x + 4, me.y, 6); finish(0.8); } } return; }
+      if (b.by === S.me) { A.has ||= t; S.hands = 'ball'; if (k === 'try') { if (w >= 1) { inn ||= runIn(me, 1); inn(dt); ahead(dt); } } else { tilt(-0.1, dt); if (w >= 1) { ahead(dt); if (['metres', 'break', 'near'].includes(k)) to(me, Math.min(98, me.x + 4), me.y, 6); finish(0.8); } } return; }
       if (b.by === S.mate && mate) { A.has ||= t; watch(dt, 7); chasers(mate); if (k === 'assist') { if (t - A.has > 0.3) { inn ||= runIn(mate, 1); inn(dt); } else to(mate, mate.x + 3, mate.y, 6); } else { to(mate, mate.x + 5, mate.y, 7); if (t - A.has > 0.8) finish(0.3); } return; }
       if (b.by === S.foe && foe && !ok) { A.has ||= t; if (w < 1) { watch(dt, 5); return; } if (k === 'concede') { inn ||= beaten(foe); inn(dt); } else { watch(dt, 5); to(foe, foe.x - 4, foe.y + d, 6); if (k === 'penalty') say(); finish(0.9); } return; }
       watch(dt, 7); settle(dt); if (k === 'error' && u > 1.6) finish(0.6); if (t > 5) finish(0.2);
     };
   };
   const ground = () => {
-    const mine = ok || k === 'held', bend = /up|run|scoop|kick/i.test(ch[0]) || ['try', 'metres', 'break', 'on'].includes(k); let inn = null;
+    const mine = ok || k === 'held', bend = /up|run|scoop|kick/i.test(ch[0]) || ['try', 'metres', 'break', 'near', 'on'].includes(k); let inn = null;
     return (dt, t) => {
       if (!A.has) {
         const g = hyp(b.x - me.x, b.y - me.y); watch(dt, 7); tilt(-0.5, dt, 5); eye(g < 2.2 ? (bend ? 0.95 : 0.45) : 1.5, 7, dt); S.arms = g < 1.8 ? 'hug' : '';
@@ -301,7 +308,7 @@ export function act(S, i, o, names) {
       }
       const u = t - A.has;
       if (!mine) { if (k === 'concede') { eye(0.5, 5, dt); inn ||= beaten(A.c); inn(dt); } else { floor(dt, A.c); to(A.c, A.c.x + (S.mo.on === 'd' ? -4 : -3), A.c.y, 5); finish(0.9); } return; }
-      S.hands = 'ball'; if (k === 'try' || ['metres', 'break', 'on'].includes(k)) { S.arms = S.arms === 'ground' ? 'ground' : ''; if (S.arms !== 'ground') { eye(1.65, 6, dt); tilt(-0.1, dt); ahead(dt, 5); } chasers(me); if (k === 'try' && u > 0.35) { inn ||= runIn(me, 1); inn(dt); } else to(me, me.x + 5, me.y + d * 0.3, 8); if (k !== 'try' && u > 1.1) finish(0.3); }
+      S.hands = 'ball'; if (k === 'try' || ['metres', 'break', 'near', 'on'].includes(k)) { S.arms = S.arms === 'ground' ? 'ground' : ''; if (S.arms !== 'ground') { eye(1.65, 6, dt); tilt(-0.1, dt); ahead(dt, 5); } chasers(me); if (k === 'try' && u > 0.35) { inn ||= runIn(me, 1); inn(dt); } else to(me, me.x + 5, me.y + d * 0.3, 8); if (k !== 'try' && u > 1.1) finish(0.3); }
       else { halt(me); eye(0.4, 6, dt); lean(d * 0.25, dt); tilt(-0.05, dt, 3); if (u > 0.3) finish(0.9); }
     };
   };
