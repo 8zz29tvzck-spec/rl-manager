@@ -1,18 +1,18 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import * as CH from './challenge.js?v=20261224183736';
-import { allBack } from './loans.js?v=20261224183736';
-import { CONFIG } from './config.js?v=20261224183736';
-import { rng } from './rng.js?v=20261224183736';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224183736';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224183736';
-import { pers, px, mood } from './pers.js?v=20261224183736';
-import { nameFor } from './gen.js?v=20261224183736';
-import { coming, signedFor } from './expansion.js?v=20261224183736';
-import * as CR from './career.js?v=20261224183736';
-import * as UNI from './universe.js?v=20261224183736';
-import * as LE from './leaders.js?v=20261224183736';
+import * as CH from './challenge.js?v=20261224184138';
+import { allBack } from './loans.js?v=20261224184138';
+import { CONFIG } from './config.js?v=20261224184138';
+import { rng } from './rng.js?v=20261224184138';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224184138';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224184138';
+import { pers, px, mood } from './pers.js?v=20261224184138';
+import { nameFor } from './gen.js?v=20261224184138';
+import { coming, signedFor } from './expansion.js?v=20261224184138';
+import * as CR from './career.js?v=20261224184138';
+import * as UNI from './universe.js?v=20261224184138';
+import * as LE from './leaders.js?v=20261224184138';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -312,7 +312,7 @@ export function worth(w, p, clubId, now = true) {
   if (p.injury) v *= p.injury.weeks > 12 ? 0.55 : p.injury.weeks > 4 ? 0.8 : 1;
   return Math.round(v);
 }
-const cashX = c => (isUK(c) ? 1 : 0.55); // fees are normal in the UK; under the NRL cap a club would rather have a player
+export const cashX = c => (isUK(c) ? 1 : 0.55); // fees are normal in the UK; under the NRL cap a club would rather have a player
 // d: { from: rival club, get: [their players], give: [your players], cash: you pay (negative: they pay), keep: share of incoming wages they keep paying, eat: share of outgoing wages you keep paying, when: 'now' | 'end' }
 export const blankDeal = (from, get = [], give = []) => ({ from, get, give, cash: 0, keep: 0, eat: 0, when: 'now' });
 export const canNow = w => windowOpen(w) && w.phase !== 'post';
@@ -403,7 +403,7 @@ export function propose(w, d) {
   return { ok: false, msg: `${coach}: "Closer, but not there yet."` };
 }
 const names = (w, ids) => ids.map(id => w.players[id].name).join(' and ');
-function doneText(w, d) {
+export function doneText(w, d) {
   const c = w.clubs[d.from], when = d.when === 'now' ? 'straight away' : `for ${w.season + 1}`;
   return `Done. ${d.get.length ? `${names(w, d.get)} join${d.get.length > 1 ? '' : 's'} you ${when}` : ''}${d.get.length && d.give.length ? `, with ${names(w, d.give)} going to ${c.short}` : d.give.length ? `${names(w, d.give)} go${d.give.length > 1 ? '' : 'es'} to ${c.short} ${when}` : ''}.${d.cash > 0 ? ` You pay ${money(d.cash)}.` : d.cash < 0 ? ` They pay ${money(-d.cash)}.` : ''}${d.said ? ` ${d.said}` : ''}`;
 }
@@ -436,11 +436,11 @@ const log = (w, t) => { const M = w.mk; M.log.unshift({ s: w.season, r: w.phase 
 
 // ---------- offers that come to you ----------
 const WHY = {
-  need: (c, p) => `They are short at ${p.pos[0]} and see ${p.name} as the answer.`, cap: c => `They need cap room and are prepared to lose a good player to get it.`,
+  need: (c, p) => `They are short of a ${CONFIG.positions[p.pos[0]].toLowerCase()} and see ${p.name} as the answer.`, cap: c => `They need cap room and are prepared to lose a good player to get it.`,
   youth: c => 'They are rebuilding and want youth.', now: c => 'They think they can win it this year and will pay for help.', early: (c, p) => `${p.name} joins them next season anyway. They would like ${him(p)} now.`, block: (c, p) => `They heard ${p.name} was available.`,
 };
 // Builds a fair swap or fee for one of your players. Returns a deal seen from your side, or null.
-function offerFor(w, r, p, clubs, why) {
+export function offerFor(w, r, p, clubs, why) {
   const now = canNow(w); if (!now && p.contract.ends <= w.season) return null;
   for (const c of clubs.slice().sort(() => r.next() - 0.5).slice(0, 5)) {
     const early = p.next?.clubId === c.id, v = Math.max(20000, worth(w, p, c.id, now));

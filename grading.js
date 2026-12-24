@@ -1,12 +1,12 @@
 // Club grading decides who plays in Super League. Rules only, no DOM.
 // State: w.gr = { off: { club: points away from the pitch }, prev: { club: last season's rank }, jobs: { y, left }, done: { club: [job ids] }, last: { y, club: score } }.
-import { CONFIG } from './config.js?v=20261224183736';
-import { rng } from './rng.js?v=20261224183736';
-import { ladder } from './season.js?v=20261224183736';
-import { ensurePl } from './pers.js?v=20261224183736';
-import * as WORKS from './works.js?v=20261224183736';
-import * as CR from './career.js?v=20261224183736';
-import { PILLARS, SCORES, EST, JOBS, A, B } from './data/grading.js?v=20261224183736';
+import { CONFIG } from './config.js?v=20261224184138';
+import { rng } from './rng.js?v=20261224184138';
+import { ladder } from './season.js?v=20261224184138';
+import { ensurePl } from './pers.js?v=20261224184138';
+import * as WORKS from './works.js?v=20261224184138';
+import * as CR from './career.js?v=20261224184138';
+import { PILLARS, SCORES, EST, JOBS, A, B } from './data/grading.js?v=20261224184138';
 
 const G = CONFIG.grading, OFF = PILLARS.filter(p => p[0] !== 'perf'), OFFMAX = OFF.reduce((t, p) => t + p[2], 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100;

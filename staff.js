@@ -1,15 +1,15 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import * as PTM from './parttime.js?v=20261224183736';
-import * as AC from './academy.js?v=20261224183736';
-import { boost as mentored } from './mentors.js?v=20261224183736';
-import * as WORKS from './works.js?v=20261224183736';
-import { past } from './universe.js?v=20261224183736';
-import { rng } from './rng.js?v=20261224183736';
-import { nameFor } from './gen.js?v=20261224183736';
-import { ensurePl } from './pers.js?v=20261224183736';
-import * as CO from './coach.js?v=20261224183736';
+import * as PTM from './parttime.js?v=20261224184138';
+import * as AC from './academy.js?v=20261224184138';
+import { boost as mentored } from './mentors.js?v=20261224184138';
+import * as WORKS from './works.js?v=20261224184138';
+import { past } from './universe.js?v=20261224184138';
+import { rng } from './rng.js?v=20261224184138';
+import { nameFor } from './gen.js?v=20261224184138';
+import { ensurePl } from './pers.js?v=20261224184138';
+import * as CO from './coach.js?v=20261224184138';
 
 // role: [title, short, what better staff do]
 export const ROLES = {

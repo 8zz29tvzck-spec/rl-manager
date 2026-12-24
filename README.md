@@ -174,6 +174,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `academy.js` and `academyui.js`: the youth coach's words about each junior (read from the junior's own skills), a focus that moves growth around, up to two juniors training with the first team (they grow faster, and it can be too much for them), and an under-19s game every three rounds. Numbers are in `CONFIG.academy`.
 
+## Deadline day
+
+In the last week for mid-season signings the coach can sit by the phone (`lastcall.js`, `lastcallui.js`): five calls, each a real deal checked by the same rules as every other trade in `deals.js`. Push once for a better price, and they may hang up.
+
 ## Contract talks
 
 `haggle.js` sits on top of `offer`, `approach` and `signFree`. Some players want a long deal and some a short one, and a promised first-grade game (a real promise, see `people.js`) brings the price down. Below what they want you can only make a final offer: the button shows the chance, and if they walk away they stay away for five matches and ask for 3% more. Offers that break the cap, the list or the length they accept are stopped before you make them. Numbers are in `CONFIG.finance.haggle`.
