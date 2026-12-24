@@ -3,6 +3,8 @@
 // What an ability can do (all optional):
 // odds: [[skills], bonus] when a choice tests one of them. on: { a, d, late, x } bonus by kind of moment. kind: { try, assist, ... } bonus by what success brings.
 // grow: training speed. wear: match wear on the body. fit: fitness a week. sel: rating points when the side is picked. inj: injury proneness.
+// chain: when one choice leads to another. time: { first, last, final, away, wet, under, bench } bonus by kind of game. roll: a run of good choices counts more.
+// bounce: bonus after a mistake. sig: signature plays a game. xp: experience.
 // deal: wage offers. more: extra match moments. st: feelings a week. won: feelings after a win. cash: a week. marked: how much tacklers watch you after a try.
 
 // Three archetypes for each position: [id, name, line, ceilings moved, signature { n, x, e }]
@@ -69,6 +71,46 @@ export const ABIL = [
   ['favourite', 'Crowd favourite', 'Profile', 1, 'Fans warm to you every week', null, { st: { fans: 0.7 } }],
   ['bargain', 'Hard bargainer', 'Profile', 2, 'Offers are 8% higher, and asking for more works more often', null, { deal: 1.08, push: 0.12 }],
   ['glue', 'Glue', 'Profile', 1, 'Teammates and family stay close with less effort', null, { st: { mates: 0.4, fam: 0.35 } }],
+  ['shoulder', 'Big shot', 'Defence', 2, 'Better odds with tackling and strength', { str: 12 }, { odds: [['tack', 'str'], 0.05] }],
+  ['air', 'Air control', 'Attack', 2, 'Better odds with jumping and handling', { jump: 12 }, { odds: [['jump', 'hand'], 0.05] }],
+  ['metre', 'Metre eater', 'Attack', 1, 'Better odds on every choice that wins metres', { run: 11 }, { kind: { break: 0.05, metres: 0.08 } }],
+  ['second', 'Second effort', 'Match flow', 3, 'Better odds when one choice leads straight to another', { stam: 12 }, { chain: 0.08 }],
+  ['roll', 'On a roll', 'Match flow', 2, 'A run of good choices lifts your odds twice as much', { comp: 11 }, { roll: 1 }],
+  ['bounce', 'Short memory', 'Match flow', 1, 'A mistake makes your next choice better, not worse', null, { bounce: 0.08 }],
+  ['opener', 'Fast starter', 'Match flow', 2, 'Better odds in the first half-hour', { acc: 11 }, { time: { first: 0.07 } }],
+  ['closer', 'Strong finish', 'Match flow', 2, 'Better odds in the last twenty minutes', { natFit: 12 }, { time: { last: 0.07 } }],
+  ['stage', 'Big stage', 'Match flow', 1, 'Better odds in finals', { comp: 12 }, { time: { final: 0.1 } }],
+  ['road', 'Road warrior', 'Match flow', 1, 'Better odds away from home', null, { time: { away: 0.05 } }],
+  ['wet', 'Mud lover', 'Match flow', 1, 'Better odds in the wet', { hand: 11 }, { time: { wet: 0.09 } }],
+  ['giant', 'Giant killer', 'Match flow', 2, 'Better odds against a stronger side', { comp: 11 }, { time: { under: 0.06 } }],
+  ['showman', 'Showman', 'Match flow', 4, 'One signature play a game: 20% better odds on a choice you pick', { comp: 13 }, { sig: 1 }],
+  ['quick', 'Quick learner', 'Mind', 2, 'Earn 15% more experience', null, { xp: 1.15 }],
+  ['brand', 'Household name', 'Profile', 2, 'Your name earns $1,500 a week', null, { cash: 1500 }],
+  ['sub', 'Super sub', 'Match flow', 1, 'Better odds when you start on the bench', null, { time: { bench: 0.09 } }],
+];
+
+// Two abilities you own can be combined into one, which takes a single slot: [id, name, first, second, what it adds on top of both, effect].
+// Every combination also gives you a signature play each game (up to the limit in CONFIG.pro.sig).
+export const COMBOS = [
+  ['golden', 'Golden boot', 'radar', 'clutch', 'Kicks to win the game rarely miss', { kind: { fieldgoal: 0.08, pengoal: 0.08 } }],
+  ['untouch', 'Untouchable', 'step', 'burner', 'Better odds of breaking away', { kind: { break: 0.05 } }],
+  ['freight', 'Freight train', 'fend', 'metre', 'Better odds of breaking away', { kind: { break: 0.05 } }],
+  ['unstop', 'Never tackled', 'offloads', 'second', 'Follow-up choices get better still', { chain: 0.04 }],
+  ['puppet', 'Puppet master', 'silk', 'reader', 'Better odds of setting up tries', { kind: { assist: 0.03 } }],
+  ['shadow', 'Invisible', 'sniff', 'ghost', 'Better odds of scoring', { kind: { try: 0.02 } }],
+  ['curtain', 'Iron curtain', 'wall', 'thief', 'Better odds in every defending moment', { on: { d: 0.03 } }],
+  ['bell', 'The bell ringer', 'shoulder', 'giant', 'Fans love a big hit', { st: { fans: 0.5 } }],
+  ['machine', 'Machine', 'iron', 'tank', 'Even less wear on the body', { wear: 0.85 }],
+  ['born', 'Born leader', 'voice', 'calm', 'Coach and teammates warm to you every week', { st: { coach: 0.4, mates: 0.4 } }],
+  ['model', 'Model pro', 'student', 'early', 'Improve another 5% faster', { grow: 1.05 }],
+  ['ice', 'Unshakeable', 'roll', 'bounce', 'Better odds off the ball', { on: { x: 0.05 } }],
+  ['eighty', 'The full eighty', 'opener', 'closer', 'Fitter every week', { fit: 2 }],
+  ['anywhere', 'Any time, anywhere', 'road', 'wet', 'Better odds when you start on the bench too', { time: { bench: 0.05 } }],
+  ['september', 'September legend', 'stage', 'showman', 'Better odds late in tight games', { on: { late: 0.04 } }],
+  ['super', 'Superstar', 'favourite', 'brand', 'Another $1,500 a week', { cash: 1500 }],
+  ['mayor', 'The mayor', 'bargain', 'glue', 'Fans warm to you every week', { st: { fans: 0.4 } }],
+  ['prof', 'The professor', 'quick', 'involved', 'Better odds with vision and decisions', { odds: [['vis', 'dec'], 0.02] }],
+  ['spider', 'Air traffic control', 'air', 'sub', 'Better odds of winning the ball back', { kind: { steal: 0.04 } }],
 ];
 
 // People you can hire: [id, name, weekly cost, what they do, effect]

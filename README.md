@@ -121,6 +121,13 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 - In Be a pro you pick a season goal each year: safe, solid or bold.
 - `awardsui.js` holds the screens for both modes. The numbers are under `awards`, `records`, `match.share` and `pro.goal` in `config.js`.
 
+## Be a pro: decisions, abilities and combinations
+
+- **Chained decisions** (`data/propaths.js`): a choice in a match can lead straight to another one, or come back later in the same game. `OPENERS` start a play, `STEPS` continue it, and `FOLLOW` holds what can come after any break, steal, mistake or try. `PRE` and `HALFTIME` are one choice each with no dice, and only come up in games you play yourself. `STORIES` are career events that lead to each other.
+- **What a choice will do:** `preview()` and `chipsOf()` in `pro.js` read the same numbers the rules use, so the screen can't disagree with the result.
+- **Abilities** (`data/proskills.js`): 38 to learn, and 19 pairs that combine into one. A combination takes one slot and gives a signature play each game. Undoing it returns the points.
+- Numbers are in `CONFIG.pro` (`follow`, `steps`, `hot`, `lift`, `sig`, `combo`). `lift` caps what all abilities together can add to one choice.
+
 ## Deploying
 
 Run `python3 tools/stamp.py` before each commit. It adds a version to every module import so browsers load the new files straight away instead of a cached copy.
