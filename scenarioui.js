@@ -1,6 +1,6 @@
 // Screens for scenarios. Markup only.
-import { esc } from './lifeui.js?v=20261224171119';
-import * as SN from './scenario.js?v=20261224171119';
+import { esc } from './lifeui.js?v=20261224171718';
+import * as SN from './scenario.js?v=20261224171718';
 
 const by = n => (n > 0 ? `${n} in front` : n < 0 ? `${-n} behind` : 'level');
 const lead = s => { const [a, b] = s.lead; return a === b ? by(a) : a < 0 && b < 0 ? `${-b} to ${-a} behind` : a > 0 ? `${a} to ${b} in front` : a >= 0 ? `up to ${b} in front` : b <= 0 ? `up to ${-a} behind` : 'close'; };

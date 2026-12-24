@@ -1,28 +1,29 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224171119';
-import * as DR from './drills.js?v=20261224171119';
-import * as NEW from './whatsnew.js?v=20261224171119';
-import * as KK from './kick.js?v=20261224171119';
-import * as AW from './awards.js?v=20261224171119';
-import * as AU from './awardsui.js?v=20261224171119';
-import { CONFIG } from './config.js?v=20261224171119';
-import * as SH from './shelf.js?v=20261224171119';
-import * as SWU from './proshowui.js?v=20261224171119';
-import * as SHU from './shelfui.js?v=20261224171119';
-import * as SP from './prospend.js?v=20261224171119';
-import * as P from './pro.js?v=20261224171119';
-import * as UNI from './universe.js?v=20261224171119';
-import * as CP from './cup.js?v=20261224171119';
-import { badgeInk, badgeText } from './theme.js?v=20261224171119';
-import * as SEC from './second.js?v=20261224171119';
-import * as REP from './rep.js?v=20261224171119';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224171119';
-import { rating, money, exact, squadOf } from './club.js?v=20261224171119';
-import { overall } from './gen.js?v=20261224171119';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224171119';
-import { esc } from './lifeui.js?v=20261224171119';
-import * as RV from './prorival.js?v=20261224171119';
-import { champsSheet } from './yearui.js?v=20261224171119';
+import { posWeights } from './gen.js?v=20261224171718';
+import * as DR from './drills.js?v=20261224171718';
+import * as NEW from './whatsnew.js?v=20261224171718';
+import * as KK from './kick.js?v=20261224171718';
+import * as AW from './awards.js?v=20261224171718';
+import * as AU from './awardsui.js?v=20261224171718';
+import { CONFIG } from './config.js?v=20261224171718';
+import * as SH from './shelf.js?v=20261224171718';
+import * as CH from './chat.js?v=20261224171718';
+import * as SWU from './proshowui.js?v=20261224171718';
+import * as SHU from './shelfui.js?v=20261224171718';
+import * as SP from './prospend.js?v=20261224171718';
+import * as P from './pro.js?v=20261224171718';
+import * as UNI from './universe.js?v=20261224171718';
+import * as CP from './cup.js?v=20261224171718';
+import { badgeInk, badgeText } from './theme.js?v=20261224171718';
+import * as SEC from './second.js?v=20261224171718';
+import * as REP from './rep.js?v=20261224171718';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224171718';
+import { rating, money, exact, squadOf } from './club.js?v=20261224171718';
+import { overall } from './gen.js?v=20261224171718';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224171718';
+import { esc } from './lifeui.js?v=20261224171718';
+import * as RV from './prorival.js?v=20261224171718';
+import { champsSheet } from './yearui.js?v=20261224171718';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -106,6 +107,17 @@ export function step(W, g) {
   const me = W.pro && P.sideId(W, g), o = g?.fix ? W.clubs[g.fix.home === me ? g.fix.away : g.fix.home] : null;
   return o ? ['play', `Play ${esc(o.short)}`] : ['week', 'Next week'];
 }
+// The players' group chat: a line on Home, and the thread with what you can say.
+function chatCard(W) {
+  const c = CH.now(W); if (!c || c.said) return ''; const [who, t] = c.says[0];
+  return `<section class="card"><h2>Group chat</h2><p><b>${esc(who)}</b> ${esc(t)}</p>${btn('chat', 'Open the chat', 'alt')}</section>`;
+}
+const bubble = (who, t, mine) => `<li class="${mine ? 'mine' : ''}">${who ? `<b>${esc(who)}</b>` : ''}<span>${esc(t)}</span></li>`;
+export function chat(W) {
+  const c = CH.now(W); if (!c) return '<div class="pc"><h1>Group chat</h1><p>Nothing new.</p></div>'; const S = c.said;
+  const lines = c.says.map(([who, t], i) => bubble(who === c.says[i - 1]?.[0] ? '' : who, t)).join('') + (S?.t ? bubble('You', S.t, 1) : S ? '<li class="quiet">You read it and put the phone down.</li>' : '') + (S?.back ? bubble(...S.back) : '');
+  return `<div class="pc"><h1>Group chat</h1><ul class="chat">${lines}</ul>${S ? `${S.ch.length ? deltas(S.ch) : ''}<div class="actions">${btn('close', 'Done')}</div>` : `<h2>Your answer</h2><div class="choices">${c.reply.map(([t, e], i) => `<button class="choice" data-p="chatsay:${i}"><b>${esc(t)}</b>${fxOf(W, e)}</button>`).join('')}</div>`}</div>`;
+}
 export function home(W, g) {
   const X = W.pro, p = P.me(W), c = P.clubOf(W), post = W.phase === 'post', opp = g?.fix ? W.clubs[g.fix.home === P.sideId(W, g) ? g.fix.away : g.fix.home] : null, at = g?.fix && g.fix.home === P.sideId(W, g);
   const sel = g?.sel, rv = sel?.rival, why = !sel ? '' : sel.role === 'start' ? (rv ? `You have the jersey ahead of ${esc(rv.name)}.` : 'The jersey is yours.') : sel.role === 'bench' ? `${rv ? `${esc(rv.name)} starts. ` : ''}You will come on during the game.` : sel.role === 'reserve' ? (rv ? `${esc(rv.name)} is ahead of you, rated ${r1(rating(rv))}${sel.gap > -0.8 ? '. It is close' : ''}.` : 'The coach has gone another way.') : esc(sel.why || '');
@@ -116,7 +128,7 @@ export function home(W, g) {
   ${NEW.card('pro', 'data-p="seennew"')}
   ${post ? '' : `<section class="card"><div class="actions three">${btn('moves', 'Make a move', 'alt')}${btn('drills', 'Drills', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
   ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}
-  ${SWU.card(W, true)}${rivalCard(W, g?.reserve ? null : opp?.id)}
+  ${chatCard(W)}${SWU.card(W, true)}${rivalCard(W, g?.reserve ? null : opp?.id)}
   <section class="card"><h2>How things are</h2>${feel(W)}<p class="sub">Fitness ${p.fitness}%. ${p.injury ? `Injured, ${p.injury.weeks} weeks.` : ''} Form ${r1((p.form ?? 10) / 2)} out of 10. Coach: ${esc(P.coachName(W))}.</p></section>
   ${post ? '' : `<section class="card"><h2>Your week</h2><p class="sub">These stay the same until you change them.</p><h3>Work on</h3><div class="chips">${Object.entries(P.FOCUS).map(([k, [l]]) => `<button data-p="focus:${k}" aria-pressed="${X.plan.focus === k}">${l}</button>`).join('')}</div><p class="sub">${tk[1].map(P.attrName).join(', ')}</p>
   <h3>Spare time</h3><div class="chips">${Object.entries(P.LIFE).map(([k, [l]]) => `<button data-p="life:${k}" aria-pressed="${X.plan.life === k}">${l}</button>`).join('')}</div><p class="sub">${esc(P.LIFE[X.plan.life][1])}.</p><p class="fxs">${chipRow([...P.chipsOf({ fit: P.LIFE[X.plan.life][2].fit, ...P.LIFE[X.plan.life][2].st }), ...(P.LIFE[X.plan.life][2].grow ? [['Training +30%', 1]] : [])])}<span class="sub">a week</span></p></section>`}

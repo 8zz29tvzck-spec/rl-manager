@@ -194,6 +194,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `LANDS` and `TOWNS` in `data/prolife.js`: New South Wales, Queensland, New Zealand or England. It decides the nation, the parents' backgrounds, whether State of Origin is possible and which clubs make the first offers. English men start in the Super League; NRL clubs can come for them later.
 
+## The group chat
+
+`data/groupchat.js` has short threads between teammates; `chat.js` picks one about every second week that fits the last result, the week or the squad, and applies your answer. A thread rests four seasons before it comes back.
+
 ## A pro's pre-season
 
 `data/propre.js`: four first-year stories in order (the first on the day you sign), then a different one most weeks of every later pre-season. `preseason()` in `pro.js` deals them.
