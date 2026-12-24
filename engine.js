@@ -1,14 +1,15 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { call, carry } from './data/calls.js?v=20261224231954';
-import { themeOf, wetChance } from './universe.js?v=20261224231954';
-import { CONFIG } from './config.js?v=20261224231954';
-import { rng } from './rng.js?v=20261224231954';
-import { compileAll, flip } from './design.js?v=20261224231954';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224231954';
-import { strange } from './club.js?v=20261224231954';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224231954';
-import { rateAt, knowHow } from './gen.js?v=20261224231954';
+import * as RB from './rulebook.js?v=20261224232258';
+import { call, carry } from './data/calls.js?v=20261224232258';
+import { themeOf, wetChance } from './universe.js?v=20261224232258';
+import { CONFIG } from './config.js?v=20261224232258';
+import { rng } from './rng.js?v=20261224232258';
+import { compileAll, flip } from './design.js?v=20261224232258';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224232258';
+import { strange } from './club.js?v=20261224232258';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224232258';
+import { rateAt, knowHow } from './gen.js?v=20261224232258';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -49,13 +50,14 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
   const r = rng(seed);
   const m = {
     seed, kind, quiet, label, clock: 0, half: 1, poss: 1, tackle: 0, x: 25, plays: 0, phase: 'kickoff', kickTo: 0,
-    done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
+    done: false, gp: false, wet: r.chance(wetChance(w)), r, rl: RB.effects(w), // rules the clubs have voted in (rulebook.js)
+    th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
     // The coach's box, only in a match you watch. coach = your side, asks = stop for decisions, br = its own dice, flow = who is on top.
     coach: coach ? coach.side : -1, asks: !!coach?.asks, big: coach?.asks === 'big', auto: false, ask: null, ans: null, nAsk: 0, lastAsk: -999, br: coach ? rng(seed + '|bench') : null, nextRival: 300, flow: [],
     t: [home, away].map((s, i) => {
       const T = {
         i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, book: { ...PLAYS, ...compileAll(s.mine) }, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', sh: null, shl: [], nx: null, tap: 0, ea: [], sa: [], bx: { sh: BX.shouts, pl: BX.plays }, tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
-        on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 13 + (s.bn?.named ?? 4)).filter(Boolean), bn: { ...M.bench.std, ...(s.bn || {}) }, came: [], out: [], bin: [], used: 0, score: 0, challenge: 1,
+        on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 13 + (s.bn?.named ?? 4)).filter(Boolean), bn: ((b, d) => ({ ...b, ic: b.ic + d }))({ ...M.bench.std, ...(s.bn || {}) }, RB.effects(w).ic || 0), came: [], out: [], bin: [], used: 0, score: 0, challenge: 1,
         st: { tries: 0, conv: 0, convAtt: 0, pg: 0, fg: 0, sets: 0, comp: 0, runs: 0, metres: 0, lb: 0, tackles: 0, missed: 0, errors: 0, pens: 0, six: 0, offloads: 0, kickM: 0, possSecs: 0, bins: 0, f20: 0, dropouts: 0 },
       };
       return T;
@@ -345,7 +347,7 @@ function checkClock(m) {
   if (m.half === 1 && m.clock >= M.half) { m.clock = M.half; m.phase = 'ht'; for (const T of m.t) { if (T.sh) wearOff(m, T); T.bx = { sh: BX.shouts, pl: BX.plays }; } say(m, 2, -1, `Half-time. ${scoreLine(m)}.`, { ht: 1 }); return; }
   const end = M.full + (m.gp ? (m.kind === 'final' ? 1e9 : M.goldenPoint) : 0); // finals play on until someone scores
   if (m.half === 2 && m.clock >= end) {
-    if (m.t[0].score === m.t[1].score && !m.gp && m.kind !== 'trial') { m.gp = true; m.clock = M.full; for (const T of m.t) T.bn.ic += T.bn.gp || 0; say(m, 2, -1, `Full-time and it's level at ${m.t[0].score} all. Golden point!`); m.phase = 'kickoff'; m.kickTo = 1; return; }
+    if (m.t[0].score === m.t[1].score && !m.gp && m.kind !== 'trial' && !(m.rl.nogp && m.kind !== 'final')) { m.gp = true; m.clock = M.full; for (const T of m.t) T.bn.ic += T.bn.gp || 0; say(m, 2, -1, `Full-time and it's level at ${m.t[0].score} all. Golden point!`); m.phase = 'kickoff'; m.kickTo = 1; return; }
     finish(m);
   }
 }
@@ -436,7 +438,7 @@ function runPlay(m) {
   // penalties and six-agains first (the ruck)
   const penMul = e(D, 'ruck', 'pen', 1) * e(D, 'defence', 'pen', 1) * (1 + (13 - men(D)) * 0.1);
   if (r.chance(M.penFor * penMul * sx(D, 'pen') * (m.th.pen ?? 1))) { run.end = 'pen'; return penaltyTo(m, A, D, d); }
-  if (r.chance(M.sixAgain * sx(A, 'sixA') * e(D, 'ruck', 'six', 1) * (m.th.six ?? 1))) {
+  if (r.chance(M.sixAgain * sx(A, 'sixA') * e(D, 'ruck', 'six', 1) * (m.th.six ?? 1) * (m.rl.six ?? 1))) {
     run.end = 'six'; D.st.six++; m.tackle = 0; say(m, 1, A.i, r.pick([`Six again. ${D.name} are slow to get out of the ruck.`, `Set restart to ${A.name}. Holding down in the tackle.`, `The ref calls six again for ${A.name}.`]));
     tick(m, M.secs.run); m.x = clamp(m.x + 1, 1, 99); return;
   }
@@ -555,9 +557,9 @@ function penaltyTo(m, A, D, d) {
   const binP = (m.x > 80 ? M.binRedZone : M.binOnPen) * (m.th.bin ?? 1);
   let binned = false;
   if (d && r.chance(binP) && D.on.includes(d)) {
-    const s = D.on.indexOf(d); D.on[s] = null; D.bin.push({ id: d, slot: s, back: m.clock + M.binSecs }); D.st.bins++; binned = true; rec(m, { t: 'bin', id: d });
+    const s = D.on.indexOf(d); D.on[s] = null; D.bin.push({ id: d, slot: s, back: m.clock + (m.rl.bin || M.binSecs) }); D.st.bins++; binned = true; rec(m, { t: 'bin', id: d });
     m.ps[d].binned = (m.ps[d].binned || 0) + 1; m.ps[d].why = why;
-    say(m, 2, D.i, `Sin bin! ${sur(m.P[d])} is off for ten minutes for ${why}. ${D.name} down to ${men(D)}.`);
+    say(m, 2, D.i, `Sin bin! ${sur(m.P[d])} is off for ${{ 300: 'five', 900: 'fifteen' }[m.rl.bin] || 'ten'} minutes for ${why}. ${D.name} down to ${men(D)}.`);
   } else if (d && r.chance(M.sendOff) && D.on.includes(d)) {
     const s = D.on.indexOf(d); D.on[s] = null; D.out.push(d); m.ps[d].sentOff = 1; rec(m, { t: 'bin', id: d, off: 1 });
     say(m, 2, D.i, `Sent off! ${sur(m.P[d])} is marched for a dangerous tackle.`);
@@ -572,7 +574,7 @@ function wantTwo(m, A) {
 }
 const penP = (m, k) => clamp(0.92 - (100 - m.x - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0), 0.2, 0.98);
 // From 40 metres or more a field goal is worth two (the NRL since 2021, England from 2027).
-const fgWorth = m => (100 - m.x >= M.fgTwo ? 2 : 1);
+const fgWorth = m => (100 - m.x >= M.fgTwo && !m.rl.nofg ? 2 : 1);
 const fgP = (m, k) => clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0) - (100 - m.x >= M.fgTwo ? 0.1 : 0), 0.06, 0.85);
 function penaltyGo(m, A, D, won) {
   if (won) { m.tackle++; tick(m, M.secs.run); return; }

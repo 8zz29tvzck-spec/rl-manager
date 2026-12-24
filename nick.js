@@ -1,9 +1,9 @@
 // Be a pro: a nickname you earn by how you play. Rules only, no DOM.
 // State: w.pro.nk = { id, y: since, n: times you lived up to it, old: [ones before it] }, w.pro.nkx = { id: the one they are trying, no: [ones you talked them out of] }.
-import { me, clubOf } from './pro.js?v=20261224231954';
-import { NAMES } from './data/pronick.js?v=20261224231954';
+import { me, clubOf } from './pro.js?v=20261224232258';
+import { NAMES } from './data/pronick.js?v=20261224232258';
 
-const FWD = ['PR', 'SR', 'LK', 'HK'], FIRST = 8, AGAIN = 5, CH = { first: 0.45, again: 0.05, head: 0.3 };
+const FWD = ['PR', 'SR', 'LK', 'HK'], FIRST = 8, AGAIN = 5, CH = { first: 0.45, again: 0.05, head: 0.12 };
 export const name = w => NAMES[w.pro.nk?.id]?.n || '';
 export const trying = w => NAMES[w.pro.nkx?.id] || null;
 const view = w => { const P = w.pro, p = me(w), ss = p.ss?.y === w.season ? p.ss : { g: 0, t: 0 }; return { g: ss.g, t: ss.t, all: P.tot.g, age: p.age, fwd: FWD.includes(p.pos[0]), cap: !!P.f.captain, heir: !!P.f.heir, coach: P.st.coach, fans: P.st.fans }; };

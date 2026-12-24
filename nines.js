@@ -1,11 +1,11 @@
 // The Nines: a weekend of nine-a-side football before the season, for the coach and for a pro. Eight clubs, three pool games, a semi and a final. Rules only, no DOM.
 // State: w.uni.nn = { y: season, club, way, ids: your nine, opp: [three in your pool], oth: [the other four], at: ground, g: [{ o, us, them, t: [what happened] }], now, end, h: [{ y, club, r }] }.
 // now: { o, us, them, m: moment, left: moments still to come, t: [...] }. end: 0 out in the pool, 1 semi, 2 lost the final, 3 won.
-import { rng } from './rng.js?v=20261224231954';
-import { squadOf, rating } from './club.js?v=20261224231954';
-import { mood } from './pers.js?v=20261224231954';
-import * as CR from './career.js?v=20261224231954';
-import { COACH, PRO } from './data/nines.js?v=20261224231954';
+import { rng } from './rng.js?v=20261224232258';
+import { squadOf, rating } from './club.js?v=20261224232258';
+import { mood } from './pers.js?v=20261224232258';
+import * as CR from './career.js?v=20261224232258';
+import { COACH, PRO } from './data/nines.js?v=20261224232258';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mean = L => L.reduce((a, b) => a + b, 0) / (L.length || 1);
 const suits = p => p.attr.pace * 0.3 + p.attr.acc * 0.15 + p.attr.agi * 0.2 + p.attr.hand * 0.2 + p.attr.stam * 0.15;

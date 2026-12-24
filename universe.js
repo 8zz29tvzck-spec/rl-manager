@@ -1,9 +1,10 @@
 // The universe: everything that makes one career different from the next. No DOM here.
 // Rolled from the career's seed: hidden potential, club form each season, the season's theme, rival coaches,
 // club situations, the job you walk into, and the people around your club. State lives in w.uni.
-import { CONFIG, ATTRS } from './config.js?v=20261224231954';
-import { rng } from './rng.js?v=20261224231954';
-import { rateAt, nameFor } from './gen.js?v=20261224231954';
+import * as RB from './rulebook.js?v=20261224232258';
+import { CONFIG, ATTRS } from './config.js?v=20261224232258';
+import { rng } from './rng.js?v=20261224232258';
+import { rateAt, nameFor } from './gen.js?v=20261224232258';
 
 const U = CONFIG.universe;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -278,6 +279,7 @@ export function newSeason(w) {
   u.sea = rollSeason(w, prev); u.sits = rollSituations(w, rng(`${w.seed}|sits|${w.season}`));
   for (const id of Object.keys(u.vac || {})) { delete u.vac[id]; if (id !== w.userClub && !u.coaches[id]) appoint(w, id, rng(`${w.seed}|vac|${w.season}|${id}`), { news, media }); }
   for (const c of Object.values(w.clubs)) if (senior(c) && c.id !== w.userClub && !u.coaches[c.id]) appoint(w, c.id, rng(`${w.seed}|first|${w.season}|${c.id}`), { news, media }); // a club that has just joined
+  { const t = RB.summer(w); if (t) { news.push(`${t}. See the rulebook.`); media.push(t); } }
   const r = rng(`${w.seed}|summer|${w.season}`), comp = homeComp(w);
   // the odd bench changes hands over summer
   for (const [id, c] of Object.entries(u.coaches)) { c.heat = Math.max(0, c.heat - 8); if (r.chance(c.a >= 16 ? 0.03 : 0.07)) { delete u.coaches[id]; appoint(w, id, r, { news: w.clubs[id].comp === comp ? news : [], media: w.clubs[id].comp === comp ? media : [] }); } }

@@ -254,6 +254,9 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## Votes on the rules
+Between seasons the clubs can change the game for everybody: interchanges, the sin bin, set restarts, golden point, field goals (`rulebook.js`). A coach votes from the inbox at most every other season. `engine.js` reads the rules in force once, when a match is made.
+
 ## Nicknames
 In Be a pro the commentators give you a nickname for how you play (`nick.js`, names in `data/pronick.js`). You can wear it or ask them to stop, and it can change after five seasons.
 

@@ -1,8 +1,8 @@
 // Hidden personality: four traits per player, 1 to 20, seeded from the player so they never change.
 // Professionalism, temperament (high = level-headed), ambition and loyalty.
-import { past } from './universe.js?v=20261224231954';
-import { rng } from './rng.js?v=20261224231954';
-import * as CO from './coach.js?v=20261224231954';
+import { past } from './universe.js?v=20261224232258';
+import { rng } from './rng.js?v=20261224232258';
+import * as CO from './coach.js?v=20261224232258';
 
 const cache = new Map();
 // A mentor can shift it over time (mentors.js): that change is kept on the player as p.pm.

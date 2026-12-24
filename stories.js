@@ -1,17 +1,17 @@
 // Storylines: branching arcs that run over weeks, cast with the people in your own save. No DOM here.
 // Each career shuffles its own deck, so no two run the same arcs in the same order, and most have endings
 // that depend on your choices, on who is involved, and on luck. Text comes from templates.
-import { CONFIG } from './config.js?v=20261224231954';
-import { rng } from './rng.js?v=20261224231954';
-import { squadOf, rating, available, money, reindex, dayIds, asking, capNext } from './club.js?v=20261224231954';
-import { genPlayer } from './gen.js?v=20261224231954';
-import { pers, mood, ensurePl, px } from './pers.js?v=20261224231954';
-import * as CR from './career.js?v=20261224231954';
-import * as STAFF from './staff.js?v=20261224231954';
-import * as UNI from './universe.js?v=20261224231954';
-import { userFixture, ladderOf } from './season.js?v=20261224231954';
-import * as LE from './leaders.js?v=20261224231954';
-import { SCANDALS } from './scandals.js?v=20261224231954';
+import { CONFIG } from './config.js?v=20261224232258';
+import { rng } from './rng.js?v=20261224232258';
+import { squadOf, rating, available, money, reindex, dayIds, asking, capNext } from './club.js?v=20261224232258';
+import { genPlayer } from './gen.js?v=20261224232258';
+import { pers, mood, ensurePl, px } from './pers.js?v=20261224232258';
+import * as CR from './career.js?v=20261224232258';
+import * as STAFF from './staff.js?v=20261224232258';
+import * as UNI from './universe.js?v=20261224232258';
+import { userFixture, ladderOf } from './season.js?v=20261224232258';
+import * as LE from './leaders.js?v=20261224232258';
+import { SCANDALS } from './scandals.js?v=20261224232258';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
