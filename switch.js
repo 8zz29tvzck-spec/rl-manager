@@ -1,11 +1,11 @@
 // The code switchers: once a year, athletes from other sports try out for NRLW clubs. Big engines and no idea of the rules. Rules only, no DOM.
 // State: w.pl.sw = { y: season of the last trial day, pick: id signed that year }; px(w, p).sw = { s: sport, k: how quickly they learn (0 to 2), n: lessons so far }.
-import { CONFIG, ATTRS } from './config.js?v=20261224185409';
-import { rng } from './rng.js?v=20261224185409';
-import { squadOf, rating, enlist } from './club.js?v=20261224185409';
-import { genPlayer, posWeights } from './gen.js?v=20261224185409';
-import { ensurePl, px } from './pers.js?v=20261224185409';
-import { SPORTS, GUESS, NEWS } from './data/switchers.js?v=20261224185409';
+import { CONFIG, ATTRS } from './config.js?v=20261224185524';
+import { rng } from './rng.js?v=20261224185524';
+import { squadOf, rating, enlist } from './club.js?v=20261224185524';
+import { genPlayer, posWeights } from './gen.js?v=20261224185524';
+import { ensurePl, px } from './pers.js?v=20261224185524';
+import { SPORTS, GUESS, NEWS } from './data/switchers.js?v=20261224185524';
 
 const C = CONFIG.switchers, clamp = v => Math.round(Math.max(1, Math.min(20, v)) * 10) / 10;
 export const applies = w => !!w.userClub && w.clubs[w.userClub].comp === 'NRLW';

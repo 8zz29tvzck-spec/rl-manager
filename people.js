@@ -1,25 +1,25 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261224185409';
-import * as PTM from './parttime.js?v=20261224185409';
-import * as TOWN from './town.js?v=20261224185409';
-import * as VN from './venue.js?v=20261224185409';
-import * as BET from './bet.js?v=20261224185409';
-import { CONFIG, LABEL } from './config.js?v=20261224185409';
-import { rng } from './rng.js?v=20261224185409';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224185409';
-import * as UNI from './universe.js?v=20261224185409';
-import * as CR from './career.js?v=20261224185409';
-import * as HK from './hooks.js?v=20261224185409';
-import * as REP from './rep.js?v=20261224185409';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224185409';
-import { honour } from './records.js?v=20261224185409';
-import * as STAFF from './staff.js?v=20261224185409';
-import { genPlayer, posWeights } from './gen.js?v=20261224185409';
-import * as DL from './deals.js?v=20261224185409';
-import * as WORKS from './works.js?v=20261224185409';
-import * as LE from './leaders.js?v=20261224185409';
-import { madAnswer, madAfter } from './scandals.js?v=20261224185409';
+import * as STORY from './stories.js?v=20261224185524';
+import * as PTM from './parttime.js?v=20261224185524';
+import * as TOWN from './town.js?v=20261224185524';
+import * as VN from './venue.js?v=20261224185524';
+import * as BET from './bet.js?v=20261224185524';
+import { CONFIG, LABEL } from './config.js?v=20261224185524';
+import { rng } from './rng.js?v=20261224185524';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224185524';
+import * as UNI from './universe.js?v=20261224185524';
+import * as CR from './career.js?v=20261224185524';
+import * as HK from './hooks.js?v=20261224185524';
+import * as REP from './rep.js?v=20261224185524';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224185524';
+import { honour } from './records.js?v=20261224185524';
+import * as STAFF from './staff.js?v=20261224185524';
+import { genPlayer, posWeights } from './gen.js?v=20261224185524';
+import * as DL from './deals.js?v=20261224185524';
+import * as WORKS from './works.js?v=20261224185524';
+import * as LE from './leaders.js?v=20261224185524';
+import { madAnswer, madAfter } from './scandals.js?v=20261224185524';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -246,7 +246,7 @@ export function findReport(w) {
   return Object.entries(pl.px).filter(([id, x]) => x.find && w.players[id]?.contract.clubId === w.userClub && w.players[id].age <= 22 && !x.deb).map(([id, x]) => { const p = w.players[id], up = rating(p) - (x.f1 ?? x.f0); x.f1 = rating(p); return [p, up]; }).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([p, up]) => `Academy report: ${p.name}, ${p.age}, ${up >= 1.5 ? 'has jumped ahead. Your youth staff think ' + he(p) + ' is close' : up >= 0.6 ? 'is coming along steadily' : 'has stalled. It happens at that age'}.`);
 }
-const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6, bet: 3, venue: 9, town: 6, trip: 2.5 };
+const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6, bet: 3, venue: 9, town: 6, trip: 7 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
