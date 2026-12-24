@@ -143,6 +143,16 @@ export const CONFIG = {
     weeks: 37, // weeks the club's year is spread over for running costs
   },
 
+  // The Challenge Cup and the World Club Challenge (cup.js). rounds: the weeks of the shared calendar for the fourth round to the final,
+  // all after the Championship has started, which in the game is later than in life.
+  // Entry follows the 2027 format: the lower Super League clubs in the fourth round, the top eight in the fifth, no French clubs.
+  cup: {
+    rounds: [12, 14, 16, 19, 22], names: ['fourth round', 'fifth round', 'quarter-final', 'semi-final', 'final'], final: 'Wembley Stadium, London',
+    neutral: [['Headingley Stadium', 'LDS'], ['Halliwell Jones Stadium', 'WAR'], ['BrewDog Stadium', 'STH'], ['MKM Stadium', 'HFC'], ['Brick Community Stadium', 'WIG'], ['Leigh Sports Village', 'LEI']], // semi-final grounds, and whose they are
+    prize: [10000, 20000, 40000, 60000, 150000], out: { final: 60000 }, board: [1, 1, 2, 3, 10], fans: [0.5, 0.5, 1, 2, 7], xp: [0, 0, 5, 10, 40], // for winning each round
+    wcc: { round: 3, prize: 150000, board: 5, fans: 6, xp: 25, first: { season: 2027, SL: 'WAK', NRL: 'SYD', ground: 'AMT Headingley, Leeds' } }, // 2026 champions; the game was announced for 19 February 2027
+  },
+
   // Match engine. Every number that shapes a match lives here.
   // The coach's box in a watched match (bench.js): shouts, called plays and decisions.
   bench: {

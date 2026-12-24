@@ -1,7 +1,7 @@
 // Find: one box for any player, club or page. PAGES also builds the More page, so a new page only needs adding here.
-import { rating } from './club.js?v=20261224115537';
-import * as SC from './scout.js?v=20261224115537';
-import { esc } from './lifeui.js?v=20261224115537';
+import { rating } from './club.js?v=20261224120233';
+import * as SC from './scout.js?v=20261224120233';
+import { esc } from './lifeui.js?v=20261224120233';
 
 const more = m => ({ tab: 'more', more: m });
 // key: [name, group, other words people might type, where it is]
@@ -18,6 +18,7 @@ export const PAGES = {
   rep: ['Origin and Tests', 'league', 'state of origin queensland new south wales kangaroos kiwis international representative', more('rep')],
   comps: ['Other competitions', 'league', 'super league nrlw championship cup ladder', more('comps')],
   browse: ['Every club and player', 'league', 'browse squads teams rosters', { ...more('browse'), browseClub: null }],
+  cup: ['Challenge Cup', 'league', 'wembley knockout world club challenge draw trophy', more('cup')],
   media: ['Headlines', 'league', 'news media results', more('media')],
   settings: ['Settings and saves', 'game', 'backup back up export import load save appearance dark light theme swipe new career restart sim season', more('settings')],
   help: ['Help and tour', 'game', 'tutorial hints how to', more('help')],

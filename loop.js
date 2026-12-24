@@ -1,30 +1,31 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261224115537';
-import * as UNI from './universe.js?v=20261224115537';
-import * as VO from './voices.js?v=20261224115537';
-import * as STORY from './stories.js?v=20261224115537';
-import { CONFIG } from './config.js?v=20261224115537';
-import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224115537';
-import { simMatch, summary } from './engine.js?v=20261224115537';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224115537';
-import { advanceYear } from './world.js?v=20261224115537';
-import * as SC from './scout.js?v=20261224115537';
-import * as HK from './hooks.js?v=20261224115537';
-import { inSeasonDev } from './dev.js?v=20261224115537';
-import { marketWeek } from './market.js?v=20261224115537';
-import { madMonday } from './scandals.js?v=20261224115537';
-import * as DL from './deals.js?v=20261224115537';
-import { firstCoach } from './jobs.js?v=20261224115537';
-import * as CR from './career.js?v=20261224115537';
-import * as REP from './rep.js?v=20261224115537';
-import * as MG from './mentors.js?v=20261224115537';
-import * as PT from './positions.js?v=20261224115537';
-import * as PLAN from './plan.js?v=20261224115537';
-import * as AW from './awards.js?v=20261224115537';
-import * as BK from './records.js?v=20261224115537';
-import * as PE from './people.js?v=20261224115537';
-import * as CO from './coach.js?v=20261224115537';
-import * as TG from './targets.js?v=20261224115537';
+import * as WORKS from './works.js?v=20261224120233';
+import * as UNI from './universe.js?v=20261224120233';
+import * as VO from './voices.js?v=20261224120233';
+import * as STORY from './stories.js?v=20261224120233';
+import { CONFIG } from './config.js?v=20261224120233';
+import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224120233';
+import { simMatch, summary } from './engine.js?v=20261224120233';
+import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224120233';
+import { advanceYear } from './world.js?v=20261224120233';
+import * as SC from './scout.js?v=20261224120233';
+import * as HK from './hooks.js?v=20261224120233';
+import { inSeasonDev } from './dev.js?v=20261224120233';
+import { marketWeek } from './market.js?v=20261224120233';
+import { madMonday } from './scandals.js?v=20261224120233';
+import * as DL from './deals.js?v=20261224120233';
+import { firstCoach } from './jobs.js?v=20261224120233';
+import * as CR from './career.js?v=20261224120233';
+import * as REP from './rep.js?v=20261224120233';
+import * as MG from './mentors.js?v=20261224120233';
+import * as PT from './positions.js?v=20261224120233';
+import * as PLAN from './plan.js?v=20261224120233';
+import * as AW from './awards.js?v=20261224120233';
+import * as BK from './records.js?v=20261224120233';
+import * as PE from './people.js?v=20261224120233';
+import * as CO from './coach.js?v=20261224120233';
+import * as CP from './cup.js?v=20261224120233';
+import * as TG from './targets.js?v=20261224120233';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -56,10 +57,12 @@ function startSeasonNow(w) {
 // Returns { news, results, sacked, ended }.
 export const week = (w, res) => indexed(w, () => weekNow(w, res));
 function weekNow(w, res) {
+  if (res?.cup) return cupNight(w, res);
   const news = [], fin = w.phase === 'finals';
   news.push(...TG.week(w, res));
   if (res && typeof res.for === 'number') CO.game(w, res, CR.squadRank(w, res.opp) - CR.squadRank(w, w.userClub));
   const results = indexed(w, () => (fin ? simFinalsWeek(w) : simRound(w)));
+  cupHeads(w).forEach(h => CR.headline(w, h, 'award'));
   if (res?.summary) results.push(res.summary);
   if (res && typeof res.for === 'number') news.push(...VO.afterGame(w, res));
   { const ww = indexed(w, () => UNI.worldWeek(w, results, { ladder, strength: CR.strength })); news.push(...ww.news); ww.media.forEach(h => CR.headline(w, h)); }
@@ -101,6 +104,19 @@ function weekNow(w, res) {
   if (!ended) followNext(w);
   if (ended) news.push(...endSeason(w));
   return { news, results, sacked, ended };
+}
+
+// Your cup game is midweek: the money, the mood and the next draw, and the league game is still to come.
+function cupNight(w, res) {
+  const { k } = res.cup, C = CONFIG.cup, id = w.userClub, won = res.for > res.against, x = k < 0 ? C.wcc : null, news = [], B = w.board, opp = w.clubs[res.opp];
+  simCup(w); cupHeads(w).forEach(h => CR.headline(w, h, 'award'));
+  const gate = res.home && !res.cup.neutral ? CR.gate(w, CR.attendance(w, id, res.opp, k >= 2)) : 0, pz = won ? (x ? x.prize : C.prize[k]) : k === 4 ? C.out.final : 0;
+  if (pz) CR.prize(w, pz); if (gate + pz) news.push(`${res.cup.tag}: ${[gate && `${CR.money(gate)} through the gate`, pz && `${CR.money(pz)} in prize money`].filter(Boolean).join(' and ')}.`);
+  if (B) { const gap = (w.clubs[id].comp === 'SL') - (opp.comp === 'SL'), d = won ? (x ? x.board : C.board[k]) + (gap < 0 ? 2 : 0) : k === 4 || x ? 0 : gap > 0 ? -4 : -1; B.conf = Math.max(0, Math.min(100, Math.round((B.conf + d) * 10) / 10)); }
+  if (w.uni) w.uni.fans = Math.max(0, Math.min(100, (w.uni.fans ?? 55) + (won ? (x ? x.fans : C.fans[k]) : -0.5)));
+  CO.game(w, { ...res, final: false }, CR.squadRank(w, res.opp) - CR.squadRank(w, id)); if (won && (x ? x.xp : C.xp[k])) CO.earn(w, [[k === 4 ? 'Won the Challenge Cup' : x ? 'Won the World Club Challenge' : 'Cup run', x ? x.xp : C.xp[k]]]);
+  news.push(...VO.afterGame(w, res)); followNext(w);
+  return { news, results: [], sacked: false, ended: false, cup: true };
 }
 
 // Scouts on next-opponent duty follow the fixture list.
@@ -191,7 +207,7 @@ export const quickUser = (w) => indexed(w, () => quickUserNow(w));
 function quickUserNow(w) {
   const f = userFixture(w); if (!f || f.bye) return null;
   PLAN.kickoff(w, f.home === w.userClub ? f.away : f.home, false);
-  const m = simMatch(w, { home: sideOf(w, f.home), away: sideOf(w, f.away), seed: matchSeed(w, f), kind: f.final ? 'final' : 'round' });
+  const m = simMatch(w, { home: sideOf(w, f.home), away: sideOf(w, f.away), seed: matchSeed(w, f), kind: f.final || f.cup ? 'final' : 'round', neutral: !!f.neutral });
   return recordUser(w, f, m);
 }
 // Store your result and apply what the match did to players. Returns the res object week() wants.
@@ -199,13 +215,14 @@ export const recordUser = (w, f, m) => indexed(w, () => recordUserNow(w, f, m));
 function recordUserNow(w, f, m) {
   const s = summary(m);
   PLAN.ensure(w).rev = { opp: f.home === w.userClub ? f.away : f.home, us: f.home === w.userClub ? s.hs : s.as, them: f.home === w.userClub ? s.as : s.hs, L: PLAN.review(w, m) };
-  const news = applyMatch(w, m);
+  const news = applyMatch(w, m, { cup: !!f.cup });
   news.push(...PE.afterMatch(w, m));
-  if (f.final) w.finals[f.comp][f.i].res = [s.hs, s.as, s.gp ? 1 : 0];
+  if (f.cup) CP.store(w, f, [s.hs, s.as, s.gp ? 1 : 0]).media.forEach(h => CR.headline(w, h, 'award'));
+  else if (f.final) w.finals[f.comp][f.i].res = [s.hs, s.as, s.gp ? 1 : 0];
   else w.fx[f.comp][f.round - 1][f.i][2] = [s.hs, s.as, s.gp ? 1 : 0];
   const home = f.home === w.userClub;
   const ratings = Object.fromEntries(Object.entries(m.ps).filter(([, x]) => x.side === (home ? 0 : 1) && x.secs).map(([id, x]) => [id, x.rating ?? 6]));
-  return { for: home ? s.hs : s.as, against: home ? s.as : s.hs, opp: home ? f.away : f.home, home, final: !!f.final, news, ratings,
+  return { for: home ? s.hs : s.as, against: home ? s.as : s.hs, opp: home ? f.away : f.home, home, final: !!f.final, news, ratings, ...(f.cup ? { cup: { k: f.k, tag: f.tag, neutral: !!f.neutral } } : {}),
     summary: { comp: f.comp, h: f.home, a: f.away, hs: s.hs, as: s.as, motm: s.motm, mr: s.motm ? m.ps[s.motm].rating : 0 } };
 }
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

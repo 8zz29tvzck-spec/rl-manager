@@ -1,16 +1,16 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261224115537';
-import { rng } from './rng.js?v=20261224115537';
-import { resetIds, nameFor } from './gen.js?v=20261224115537';
-import { setCurrency, bindWorld } from './club.js?v=20261224115537';
-import * as UNI from './universe.js?v=20261224115537';
-import * as SV from './save.js?v=20261224115537';
-import * as AW from './awards.js?v=20261224115537';
-import * as P from './pro.js?v=20261224115537';
-import * as U from './proui.js?v=20261224115537';
-import * as PV from './povui.js?v=20261224115537';
-import { initBack, syncBack } from './nav.js?v=20261224115537';
-import { clubTheme, applyTheme } from './theme.js?v=20261224115537';
+import { buildWorld } from './world.js?v=20261224120233';
+import { rng } from './rng.js?v=20261224120233';
+import { resetIds, nameFor } from './gen.js?v=20261224120233';
+import { setCurrency, bindWorld } from './club.js?v=20261224120233';
+import * as UNI from './universe.js?v=20261224120233';
+import * as SV from './save.js?v=20261224120233';
+import * as AW from './awards.js?v=20261224120233';
+import * as P from './pro.js?v=20261224120233';
+import * as U from './proui.js?v=20261224120233';
+import * as PV from './povui.js?v=20261224120233';
+import { initBack, syncBack } from './nav.js?v=20261224120233';
+import { clubTheme, applyTheme } from './theme.js?v=20261224120233';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -90,7 +90,7 @@ function finishRep(test) { if (!test) return finishWeek(); if (W.pro.q[0]?.k ===
 async function sim(to) {
   if (busy) return; busy = true; stop = false; O = { kind: 'simming', n: 0 }; render(); const s0 = W.season, from = P.simFrom(W); let n = 0, rep = false;
   while (!stop && W.phase !== 'post' && W.season === s0 && n < 60) {
-    await later(20); const g = P.game(W); if (g?.fix) { W.pro.role = g.sel.role; P.endMatch(W, P.runOut(W, P.startMatch(W))); }
+    await later(20); const g = P.game(W); if (g?.fix) { W.pro.role = g.sel.role; P.endMatch(W, P.runOut(W, P.startMatch(W))); if (g.fix.cup) { W.pro.q = W.pro.q.filter(x => x.k !== 'after'); continue; } }
     W.pro.q = W.pro.q.filter(x => x.k !== 'after'); if (['next', 'one', 'origin'].includes(to) && P.repDue(W)) { rep = true; break; } P.endWeek(W); n++;
     if (to !== 'next') W.pro.q = W.pro.q.filter(x => x.k !== 'event' || big(x.id));
     if (W.pro.q.length || P.simStop(W, to, n, from)) break; O = { kind: 'simming', n }; render();
@@ -112,7 +112,7 @@ const DO = {
   tab(v) { tab = v; allFx = false; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
   play() { const g = P.game(W); if (!g?.fix) return; PV.warm(); W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
   repplay() { PV.warm(); const M = P.startRep(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } },
-  repsim() { const M = P.startRep(W); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); }, repdone(v) { finishRep(v === 'test'); },
+  repsim() { const M = P.startRep(W); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); }, repdone(v) { finishRep(v === 'test'); }, cupdone() { persist(); next(); },
   pov(v) { PV.want(v === 'on'); O.seen = 0; },
   moment(i) {
     if (Date.now() - O.at < 350) return; const eyes = PV.live() && !O.M.now.plan, o = P.play(W, O.M, +i);

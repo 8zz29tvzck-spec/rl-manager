@@ -1,14 +1,15 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261224115537';
-import { coachOf } from './universe.js?v=20261224115537';
-import { compRound } from './season.js?v=20261224115537';
-import { squadOf, rating } from './club.js?v=20261224115537';
-import * as BK from './records.js?v=20261224115537';
-import * as REP from './rep.js?v=20261224115537';
-import * as MK from './market.js?v=20261224115537';
-import { ensurePl } from './pers.js?v=20261224115537';
-import * as CR from './career.js?v=20261224115537';
-import { px } from './pers.js?v=20261224115537';
+import { CONFIG } from './config.js?v=20261224120233';
+import { coachOf } from './universe.js?v=20261224120233';
+import { compRound } from './season.js?v=20261224120233';
+import { squadOf, rating } from './club.js?v=20261224120233';
+import * as BK from './records.js?v=20261224120233';
+import * as CP from './cup.js?v=20261224120233';
+import * as REP from './rep.js?v=20261224120233';
+import * as MK from './market.js?v=20261224120233';
+import { ensurePl } from './pers.js?v=20261224120233';
+import * as CR from './career.js?v=20261224120233';
+import { px } from './pers.js?v=20261224120233';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
@@ -25,7 +26,7 @@ export function isDerby(w, a, b) {
 
 // Tag for the next fixture: a derby, or a revenge game after a loss to them in this save. Null if neither.
 export function fixtureTag(w, f) {
-  if (!f || f.bye || f.final || !w.userClub) return null;
+  if (!f || f.bye || f.final || f.cup || !w.userClub) return null;
   const opp = f.home === w.userClub ? f.away : f.home;
   if (isDerby(w, w.userClub, opp)) return { tag: 'Derby', note: `${w.clubs[opp].name} are the old enemy.` };
   const rc = coachOf(w, opp); if ((w.uni?.riv?.[opp] || 0) >= 2 || (rc && rc.rel <= -3)) return { tag: 'Grudge match', note: rc && rc.rel <= -3 ? `There is no love lost with ${rc.n}.` : `They have ended a season of yours.` };
@@ -45,6 +46,7 @@ export function comingUp(w) {
   for (const p of sq) if (p.injury && p.injury.weeks === 1) out.push(`${p.name} is due back next week.`);
   for (const x of w.mk?.wars || []) if (x.n === 1 && (x.club === w.userClub || x.me)) out.push(`${w.players[x.pid].name} decides on a new club next week.`);
   if (w.phase === 'season') { const dl = MK.deadline(w) - w.round; if (dl >= 1 && dl <= 3) out.push(`Transfer deadline in ${dl} week${dl > 1 ? 's' : ''}.`); }
+  { const s = CP.standing(w, c.id); if (s?.alive && s.wk > w.round && s.wk <= w.round + 2) out.push(`The Challenge Cup ${CP.roundName(s.k)} is ${s.wk - w.round === 1 ? 'next week' : 'in two weeks'}, midweek.`); }
   const n = REP.nextOrigin(w, c.gender);
   if (n && n.round > w.round && n.round <= w.round + 3) { const k = n.round - w.round; out.push(k === 1 ? `Origin game ${n.i + 1} is next week at ${n.venue}.` : `Origin game ${n.i + 1} is in ${k} weeks at ${n.venue}.`); }
   return out.slice(0, 5);
@@ -101,6 +103,7 @@ export function legacy(w) {
   const sq = squadOf(w, w.userClub), best = Math.max(0, ...sq.map(p => careerGames(w, p)));
   return [
     { t: 'Win the premiership with your club', done: (w.honours || []).some(h => h.comp === comp && h.premiers === w.userClub) },
+    ...(CP.cupClub(w, w.userClub) ? [{ t: 'Win the Challenge Cup', done: CP.trophies(w, w.userClub).some(h => h.k === 'cc') }] : []),
     { t: 'Bring three academy juniors into the top squad', done: mine.length >= 3, prog: `${Math.min(mine.length, 3)} of 3` },
     { t: 'Develop an academy junior to a rating of 15', done: mine.some(p => rating(p) >= 15) },
     { t: 'Have a player reach 100 games for the club', done: best >= 100, prog: `${Math.min(best, 100)} of 100` },

@@ -126,6 +126,10 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 `match.clash` in `config.js` is the one table for how set-ups meet: expansive beats rush, rush beats structured, structured beats drift, drift beats expansive; fast beats clean, clean beats patient, patient beats wrestle, wrestle beats fast. The engine and the scouting report both read it, so the advice is always true. Measured over 1,200 matches each: attack against defence is worth 2.5 to 4 points a match, ruck speed against ruck defence 1 to 2, with an error of about 0.8. Rivals prepare for you if you play the same attack or ruck speed four games running.
 
+## Challenge Cup and World Club Challenge
+
+`cup.js` holds the draw, results and winners in `w.cup`, and `cupui.js` the screens. Ties are midweek: `userFixture()` returns yours first, `week()` settles the cup night without moving the calendar, and the league game follows. The 2027 entry format is used: sixteen in the fourth round, five of them the lowest UK clubs in Super League, and the top eight UK clubs join in the fifth. The French clubs are not in it. The champions of Super League and the NRL meet once a year, starting with Wakefield and the Roosters in 2027. A cup game counts towards mood, form and fitness, but not league statistics or medal votes. Numbers are in `CONFIG.cup`.
+
 ## Targets, coaching skills and looking back
 
 - **Targets** (`targets.js`): every few weeks you pick one of three, safe, solid or bold. The chance shown comes from your next opponents, and a harder target is worth more with the board. If you don't pick, the safe one runs. Numbers are in `CONFIG.targets`. Checked over 294 matches: the chances shown for single results land within about 7 points of what happens.
@@ -162,6 +166,7 @@ Run `python3 tools/stamp.py` before each commit. It adds a version to every modu
 - `app.js` UI and screens; `matchui.js`, `lifeui.js` screen parts
 - `engine.js` tackle-by-tackle match engine (seeded, replays exactly)
 - `season.js`, `loop.js` fixtures, ladders, weekly loop and finals
+- `cup.js`, `cupui.js` knockout cups
 - `club.js`, `market.js`, `career.js`, `scout.js`, `plan.js`, `people.js`, `pers.js`, `rep.js`, `dev.js` game systems
 - `universe.js` what makes a career unique: club drift, themes, rival coaches, the people around you
 - `stories.js` branching storylines; `voices.js` fans, press, board promises, match openings; `storyui.js` their screens

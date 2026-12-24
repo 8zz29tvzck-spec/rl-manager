@@ -1,14 +1,15 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261224115537';
-import * as STAFF from './staff.js?v=20261224115537';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224115537';
-import { COACH } from './playbook.js?v=20261224115537';
-import { CONFIG } from './config.js?v=20261224115537';
-import { rng } from './rng.js?v=20261224115537';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224115537';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224115537';
-import * as AW from './awards.js?v=20261224115537';
-import { noteMood } from './pers.js?v=20261224115537';
+import { played } from './positions.js?v=20261224120233';
+import * as STAFF from './staff.js?v=20261224120233';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224120233';
+import { COACH } from './playbook.js?v=20261224120233';
+import { CONFIG } from './config.js?v=20261224120233';
+import { rng } from './rng.js?v=20261224120233';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224120233';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224120233';
+import * as AW from './awards.js?v=20261224120233';
+import * as CP from './cup.js?v=20261224120233';
+import { noteMood } from './pers.js?v=20261224120233';
 
 const M = CONFIG.match;
 
@@ -157,6 +158,7 @@ export function userFixture(w, id = w.userClub) {
     const t = wk.find(t => t.h === id || t.a === id);
     return t ? { comp, final: true, tag: t.tag, wk: t.wk, i: w.finals[comp].indexOf(t), home: t.h, away: t.a, round: w.round } : null;
   }
+  const tie = CP.tieFor(w, id); if (tie) return tie; // a cup game is midweek, before the league game
   const cr = compRound(w, comp), rd = w.fx?.[comp]?.[cr - 1];
   if (!rd) return null;
   const i = rd.findIndex(g => g[0] === id || g[1] === id);
@@ -166,7 +168,7 @@ export function userFixture(w, id = w.userClub) {
 }
 
 // ---------- what a match does to players ----------
-export function applyMatch(w, m, { trial = false, reserve = false, rep = false } = {}) {
+export function applyMatch(w, m, { trial = false, reserve = false, rep = false, cup = false } = {}) {
   const A = CONFIG.match.after, r = rng(m.seed + '|after');
   const news = [];
   for (const [id, s] of Object.entries(m.ps)) {
@@ -191,20 +193,29 @@ export function applyMatch(w, m, { trial = false, reserve = false, rep = false }
     else if (s.sentOff) { const n = ban(r.int(2, 5)); if (user) news.push(`${p.name} is suspended for ${n} matches after his send-off.`.replace('his ', p.gender === 'F' ? 'her ' : 'his ')); }
     else if (s.binned && r.chance(M.binSuspend)) { const n = ban(r.int(1, 2)); if (user) news.push(`${p.name} takes an early guilty plea: ${n} match${n > 1 ? 'es' : ''}.`); }
     if (!rep && s.started) played(w, p, m.num[id]);
-    if (rep) continue; // caps are counted by rep.js
+    if (rep || cup) continue; // caps are counted by rep.js, and season totals are league games only
     if (!trial) {
       if (reserve) { p.rg = (p.rg?.y === w.season ? p.rg : { y: w.season, g: 0 }); p.rg.g++; continue; }
       const ss = p.ss && p.ss.y === w.season ? p.ss : (p.ss = { y: w.season, g: 0, t: 0, pts: 0, tk: 0, m: 0, rs: 0 });
       ss.g++; ss.t += s.tries; ss.pts += s.tries * 4 + s.goals * 2 + s.fg; ss.tk += s.tk; ss.m += s.metres; ss.rs = Math.round((ss.rs + (s.rating ?? 6)) * 10) / 10;
     }
   }
-  if (!trial && !reserve && !rep) AW.count(w, m);
+  if (!trial && !reserve && !rep && !cup) AW.count(w, m);
   return news;
 }
 
+// The cup games of this week that nobody has played yet. Returns the headlines, which also wait in w.cup.heads for the week's news.
+export function simCup(w) {
+  const heads = []; for (const f of CP.open(w)) {
+    const m = simMatch(w, { home: sideOf(w, f.home), away: sideOf(w, f.away), seed: CP.seed(w, f), kind: 'final', neutral: f.neutral }), s = summary(m);
+    applyMatch(w, m, { cup: true }); heads.push(...CP.store(w, f, [s.hs, s.as, s.gp ? 1 : 0]).media);
+  }
+  if (heads.length) w.cup.heads = [...(w.cup.heads || []), ...heads]; return heads;
+}
+export const cupHeads = w => { const L = w.cup?.heads || []; if (w.cup) delete w.cup.heads; return L; };
 // Play every other game this week (both competitions), store results. Returns summaries.
 export function simRound(w, skipUser = true, only) {
-  const out = [];
+  const out = []; if (!only) simCup(w);
   for (const comp of w.comps) {
     if (only && !only.includes(comp.id)) continue;
     const cr = compRound(w, comp.id), rd = w.fx[comp.id]?.[cr - 1]; if (!rd) continue;
@@ -291,5 +302,5 @@ export const inFinals = (w, id) => { const c = w.clubs[id].comp, F = w.finals?.[
 export const firstFinal = (w, id) => { const c = w.clubs[id].comp, n = SEA.finals[c] || 6, i = seeds(w, c).indexOf(id); return n === 8 ? 1 : n === 7 ? (i ? 2 : 3) : n === 5 ? (i ? 1 : 2) : i < 2 ? 3 : 2; };
 export const eliminated = (w, id) => { const F = w.finals?.[w.clubs[id].comp] || []; const mine = F.filter(t => (t.h === id || t.a === id) && t.res); if (!mine.length) return !inFinals(w, id); const last = mine[mine.length - 1]; return lose(last) === id && !/^(Qualifying|Major)/.test(last.tag); };
 
-export function matchSeed(w, fix) { return fix.final ? `${w.seed}|${w.season}|${fix.comp}|F${fix.wk}|${fix.i}` : `${w.seed}|${w.season}|${fix.comp}|${fix.round}|${fix.i}`; }
+export function matchSeed(w, fix) { return fix.cup ? CP.seed(w, fix) : fix.final ? `${w.seed}|${w.season}|${fix.comp}|F${fix.wk}|${fix.i}` : `${w.seed}|${w.season}|${fix.comp}|${fix.round}|${fix.i}`; }
 export { createMatch, step };

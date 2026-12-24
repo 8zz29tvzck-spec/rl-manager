@@ -1,14 +1,14 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { reserve } from './works.js?v=20261224115537';
-import { CONFIG } from './config.js?v=20261224115537';
-import { rng } from './rng.js?v=20261224115537';
-import { squadOf, rating, money, dayIds } from './club.js?v=20261224115537';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261224115537';
-import * as CR from './career.js?v=20261224115537';
-import * as UNI from './universe.js?v=20261224115537';
-import { isDerby } from './hooks.js?v=20261224115537';
-import * as CO from './coach.js?v=20261224115537';
+import { reserve } from './works.js?v=20261224120233';
+import { CONFIG } from './config.js?v=20261224120233';
+import { rng } from './rng.js?v=20261224120233';
+import { squadOf, rating, money, dayIds } from './club.js?v=20261224120233';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261224120233';
+import * as CR from './career.js?v=20261224120233';
+import * as UNI from './universe.js?v=20261224120233';
+import { isDerby } from './hooks.js?v=20261224120233';
+import * as CO from './coach.js?v=20261224120233';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -184,6 +184,7 @@ export function opening(w, f) {
   const opp = f.home === w.userClub ? f.away : f.home, O = w.clubs[opp], uc = w.clubs[w.userClub], u = w.uni, rc = UNI.coachOf(w, opp), L = [];
   const r = rng(`${w.seed}|open|${w.season}|${w.round}|${w.fweek || 0}`), pos = posIn(w, w.userClub), them = posIn(w, opp), pl = row(w)?.p || 0;
   if (f.final) L.push([9, f.tag === 'Grand final' ? `Grand final day. ${uc.short} and ${O.short}, eighty minutes, one trophy.` : `${f.tag}. Everything since the first day of pre-season comes down to this.`]);
+  if (f.cup) L.push([9, f.k < 0 ? `${uc.short} against ${O.short}, for the right to call themselves the best club side in the world.` : f.k === 4 ? `Cup final day at Wembley. ${uc.short} and ${O.short}, and one famous old trophy.` : r.pick([`${f.tag}. No ladder tonight, no second chance.`, `${f.tag}. One of these clubs goes home with nothing.`])]);
   if (isDerby(w, w.userClub, opp)) L.push([7, r.pick([`${uc.short} against ${O.short}. Families do not sit together today.`, `Derby day. Form goes out the window, and so does common sense.`])]);
   if (rc && rc.rel <= -2) L.push([6, `${rc.n} and ${u.you?.n || 'the home coach'} did not shake hands before the game. Everyone noticed.`]);
   if (rc && rc.rel >= 3) L.push([5, `A long hug between the coaches. ${rc.n} used to sit on the ${uc.short} bench.`]);

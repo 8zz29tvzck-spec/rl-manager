@@ -1,64 +1,65 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261224115537';
-import { buildWorld } from './world.js?v=20261224115537';
-import { resetIds } from './gen.js?v=20261224115537';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261224115537';
-import * as UNI from './universe.js?v=20261224115537';
-import * as VO from './voices.js?v=20261224115537';
-import * as STORY from './stories.js?v=20261224115537';
-import * as SU from './storyui.js?v=20261224115537';
-import * as DL from './deals.js?v=20261224115537';
-import * as DU from './dealui.js?v=20261224115537';
-import * as LE from './leaders.js?v=20261224115537';
-import * as LDU from './leadui.js?v=20261224115537';
-import * as SV from './save.js?v=20261224115537';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224115537';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, firstFinal, premiers } from './season.js?v=20261224115537';
-import * as LOOP from './loop.js?v=20261224115537';
-import * as MK from './market.js?v=20261224115537';
-import * as CR from './career.js?v=20261224115537';
-import * as MU from './matchui.js?v=20261224115537';
-import * as BX from './boxui.js?v=20261224115537';
-import * as HL from './replay.js?v=20261224115537';
-import * as SND from './sound.js?v=20261224115537';
-import * as HK from './hooks.js?v=20261224115537';
-import * as SC from './scout.js?v=20261224115537';
-import * as REP from './rep.js?v=20261224115537';
-import * as PLAN from './plan.js?v=20261224115537';
-import * as LU from './lifeui.js?v=20261224115537';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224115537';
-import * as PLE from './people.js?v=20261224115537';
-import * as MED from './medical.js?v=20261224115537';
-import * as XP from './expansion.js?v=20261224115537';
-import * as JOBS from './jobs.js?v=20261224115537';
-import * as WORKS from './works.js?v=20261224115537';
-import * as STAFF from './staff.js?v=20261224115537';
-import * as DG from './delegate.js?v=20261224115537';
-import * as PR from './press.js?v=20261224115537';
-import * as SS from './simstop.js?v=20261224115537';
-import * as IMP from './impact.js?v=20261224115537';
-import * as CF from './capfix.js?v=20261224115537';
-import * as CFU from './capui.js?v=20261224115537';
-import { clubTheme, applyTheme } from './theme.js?v=20261224115537';
-import * as GUIDE from './guide.js?v=20261224115537';
-import * as MG from './mentors.js?v=20261224115537';
-import * as MGU from './mentorui.js?v=20261224115537';
-import * as PT from './positions.js?v=20261224115537';
-import * as PTU from './posui.js?v=20261224115537';
-import * as IMU from './impactui.js?v=20261224115537';
-import * as DOF from './director.js?v=20261224115537';
-import * as DOFU from './directorui.js?v=20261224115537';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261224115537';
-import * as MEDIA from './media.js?v=20261224115537';
-import * as AW from './awards.js?v=20261224115537';
-import * as AU from './awardsui.js?v=20261224115537';
-import * as FIND from './find.js?v=20261224115537';
-import * as DZU from './designui.js?v=20261224115537';
-import { initBack, syncBack } from './nav.js?v=20261224115537';
-import { px as PX, noteMood, pers } from './pers.js?v=20261224115537';
-import * as CO from './coach.js?v=20261224115537';
-import * as TG from './targets.js?v=20261224115537';
-import * as YU from './yearui.js?v=20261224115537';
+import { CONFIG, LABEL } from './config.js?v=20261224120233';
+import { buildWorld } from './world.js?v=20261224120233';
+import { resetIds } from './gen.js?v=20261224120233';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261224120233';
+import * as UNI from './universe.js?v=20261224120233';
+import * as VO from './voices.js?v=20261224120233';
+import * as STORY from './stories.js?v=20261224120233';
+import * as SU from './storyui.js?v=20261224120233';
+import * as DL from './deals.js?v=20261224120233';
+import * as DU from './dealui.js?v=20261224120233';
+import * as LE from './leaders.js?v=20261224120233';
+import * as LDU from './leadui.js?v=20261224120233';
+import * as SV from './save.js?v=20261224120233';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224120233';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, firstFinal, premiers } from './season.js?v=20261224120233';
+import * as CPU from './cupui.js?v=20261224120233';
+import * as LOOP from './loop.js?v=20261224120233';
+import * as MK from './market.js?v=20261224120233';
+import * as CR from './career.js?v=20261224120233';
+import * as MU from './matchui.js?v=20261224120233';
+import * as BX from './boxui.js?v=20261224120233';
+import * as HL from './replay.js?v=20261224120233';
+import * as SND from './sound.js?v=20261224120233';
+import * as HK from './hooks.js?v=20261224120233';
+import * as SC from './scout.js?v=20261224120233';
+import * as REP from './rep.js?v=20261224120233';
+import * as PLAN from './plan.js?v=20261224120233';
+import * as LU from './lifeui.js?v=20261224120233';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224120233';
+import * as PLE from './people.js?v=20261224120233';
+import * as MED from './medical.js?v=20261224120233';
+import * as XP from './expansion.js?v=20261224120233';
+import * as JOBS from './jobs.js?v=20261224120233';
+import * as WORKS from './works.js?v=20261224120233';
+import * as STAFF from './staff.js?v=20261224120233';
+import * as DG from './delegate.js?v=20261224120233';
+import * as PR from './press.js?v=20261224120233';
+import * as SS from './simstop.js?v=20261224120233';
+import * as IMP from './impact.js?v=20261224120233';
+import * as CF from './capfix.js?v=20261224120233';
+import * as CFU from './capui.js?v=20261224120233';
+import { clubTheme, applyTheme } from './theme.js?v=20261224120233';
+import * as GUIDE from './guide.js?v=20261224120233';
+import * as MG from './mentors.js?v=20261224120233';
+import * as MGU from './mentorui.js?v=20261224120233';
+import * as PT from './positions.js?v=20261224120233';
+import * as PTU from './posui.js?v=20261224120233';
+import * as IMU from './impactui.js?v=20261224120233';
+import * as DOF from './director.js?v=20261224120233';
+import * as DOFU from './directorui.js?v=20261224120233';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261224120233';
+import * as MEDIA from './media.js?v=20261224120233';
+import * as AW from './awards.js?v=20261224120233';
+import * as AU from './awardsui.js?v=20261224120233';
+import * as FIND from './find.js?v=20261224120233';
+import * as DZU from './designui.js?v=20261224120233';
+import { initBack, syncBack } from './nav.js?v=20261224120233';
+import { px as PX, noteMood, pers } from './pers.js?v=20261224120233';
+import * as CO from './coach.js?v=20261224120233';
+import * as TG from './targets.js?v=20261224120233';
+import * as YU from './yearui.js?v=20261224120233';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -238,6 +239,7 @@ function homeFolds() {
   ].join('');
 }
 
+const fixName = f => f.tag || `Round ${f.round}`; // finals and cup games have a name of their own
 const nextOpp = () => { const f = W.userClub && (W.phase === 'season' || W.phase === 'finals') ? userFixture(W) : null; return f && !f.bye ? (f.home === W.userClub ? f.away : f.home) : null; };
 const trainHome = () => (W.phase === 'pre' || W.phase === 'season' || W.phase === 'finals') && !W.live && !W.pending ? LU.trainCard(W, nextOpp()) : '';
 function comingCard() { const items = HK.comingUp(W); return items.length ? `<section class="card"><h2>Next week</h2><ul class="news">${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''; }
@@ -251,7 +253,7 @@ function originCard() {
   return `<section class="card"><p class="eyebrow">${g === 'F' ? "Women's " : ''}State of Origin · game ${n.i + 1}</p><h2>Origin is midweek</h2><p>${esc(n.when)} at ${esc(n.venue)}. ${ids.length ? `Likely to be picked from your club: <b>${esc(ids.map(id => W.players[id].name).join(', '))}</b>.` : 'None of your players look likely to be picked.'}</p><button class="link" data-gomore="rep">Likely teams</button></section>`;
 }
 function homeMatchCards() {
-  if (W.pending) return `<section class="card next"><h2>Full-time</h2><p>${W.pending.for > W.pending.against ? 'You won' : W.pending.for < W.pending.against ? 'You lost' : 'You drew'} ${W.pending.for}–${W.pending.against}. The rest of the round is waiting.</p></section>`;
+  if (W.pending) return `<section class="card next"><h2>Full-time</h2><p>${W.pending.for > W.pending.against ? 'You won' : W.pending.for < W.pending.against ? 'You lost' : 'You drew'} ${W.pending.for}–${W.pending.against}. ${W.pending.cup ? 'The other cup games are' : 'The rest of the round is'} waiting.</p></section>`;
   if (W.live) return `<section class="card next"><h2>Match in progress</h2><p>${esc(W.clubs[W.live.home].name)} v ${esc(W.clubs[W.live.away].name)}. Pick up where you left off.</p><div class="actions"><button class="btn" data-act="resume">Resume match</button></div></section>`;
   if (W.phase === 'season' || W.phase === 'finals') {
     const f = userFixture(W);
@@ -261,9 +263,9 @@ function homeMatchCards() {
       return `<section class="card next"><h2>Finals week ${W.fweek}</h2><p>${out} Results from the other games come in as you continue.</p></section>`;
     }
     const opp = f.home === W.userClub ? f.away : f.home, o = W.clubs[opp];
-    return `<section class="card next"><p class="eyebrow">${f.final ? esc(f.tag) : `Round ${f.round}`} · ${f.home === W.userClub ? 'Home' : 'Away'} at ${esc(W.clubs[f.home].ground)}</p>${HK.fixtureTag(W, f) ? `<p class="sub"><b>${HK.fixtureTag(W, f).tag}.</b> ${esc(HK.fixtureTag(W, f).note)}</p>` : ''}
+    return `<section class="card next"><p class="eyebrow">${esc(fixName(f))} · ${f.neutral ? '' : f.home === W.userClub ? 'Home at ' : 'Away at '}${esc(f.ground || W.clubs[f.home].ground)}</p>${HK.fixtureTag(W, f) ? `<p class="sub"><b>${HK.fixtureTag(W, f).tag}.</b> ${esc(HK.fixtureTag(W, f).note)}</p>` : ''}
       <button class="vs" data-club="${opp}">${badge(o)}<span class="grow"><b>${esc(o.name)}</b><span class="sub">${ladderTxt(opp)}squad rank ${ord(rankOf(opp))}</span></span>${formHtml(opp)}</button>
-      ${HK.stakes(W, ladderPos(W.userClub), club().comp) ? `<p class="sub">${esc(HK.stakes(W, ladderPos(W.userClub), club().comp))}</p>` : ''}
+      ${f.cup ? `<p>${CPU.stake(W, f, W.userClub)}</p><p class="sub">A midweek game. Your league game is still to come this week.</p>` : HK.stakes(W, ladderPos(W.userClub), club().comp) ? `<p class="sub">${esc(HK.stakes(W, ladderPos(W.userClub), club().comp))}</p>` : ''}
       ${f.final ? `<p class="sub">${f.tag === 'Grand final' ? 'Win and you\'re premiers.' : /Qualifying/.test(f.tag) ? 'Win and you get a week off. Lose and you get a second chance.' : 'Lose and your season is over.'}</p>` : ''}</section>`;
   }
   if (W.phase === 'pre') {
@@ -282,11 +284,11 @@ function homeMatchCards() {
 // What moves the game on right now: [action, full label, short label]. Home shows the full one, every other page the short one.
 function nextStep() {
   if (W.live) return ['resume', 'Resume match', 'Resume'];
-  if (W.pending) return ['pendingweek', 'Continue to the round results', 'Results'];
+  if (W.pending) return ['pendingweek', W.pending.cup ? 'Continue to the cup results' : 'Continue to the round results', 'Results'];
   if (W.phase === 'season' || W.phase === 'finals') {
     const f = userFixture(W);
     if (f?.bye) return ['bye', `Round ${f.round}: bye, continue`, 'Skip bye'];
-    if (f) { const o = esc(W.clubs[f.home === W.userClub ? f.away : f.home].short); return ['prematch', `${f.final ? esc(f.tag) : `Round ${f.round}`}: play ${o}`, `Play ${o}`]; }
+    if (f) { const o = esc(W.clubs[f.home === W.userClub ? f.away : f.home].short); return ['prematch', `${f.cup ? (f.k < 0 ? 'World Club Challenge' : f.k === 4 ? 'Cup final' : 'Cup') : esc(fixName(f))}: play ${o}`, `Play ${o}`]; }
     return ['bye', `Play out finals week ${W.fweek}`, 'Next week'];
   }
   if (W.phase === 'pre') return W.week >= CONFIG.season.preWeeks ? ['startseason', 'Start the season', 'Start season'] : ['week', `Continue to week ${W.week + 1}`, `To week ${W.week + 1}`];
@@ -455,7 +457,7 @@ function viewFixtures() {
   const F = W.finals?.[comp] || [];
   const finals = F.length ? `<h2 class="h2pad">Finals</h2><ul class="pick results">${F.map(t => `<li class="${t.h === W.userClub || t.a === W.userClub ? 'me' : ''}"><span class="sub ftag">${esc(t.tag)}</span><span class="rh">${esc(W.clubs[t.h].short)}</span><b>${t.res ? `${t.res[0]} – ${t.res[1]}` : 'v'}</b><span class="ra">${esc(W.clubs[t.a].short)}</span>${t.res?.[2] ? '<span class="sub gp">GP</span>' : ''}</li>`).join('')}</ul>` : '';
   const byes = fx.filter(rd => rd.some(g => (g[0] === W.userClub || g[1] === W.userClub) && g[1] === 'BYE')).length;
-  return `<p class="sub">${fx.length} rounds${byes ? `, ${byes === 1 ? 'one bye' : `${byes} byes`} for you` : ''}, then the top ${CONFIG.season.finals[comp]}${compById(comp).groups ? ' (four from each conference)' : ''} play the finals. Tap a result for the whole round, or a game to come for the club.</p>${finals}<ul class="pick fixtures">${rows}</ul>`;
+  return `<p class="sub">${fx.length} rounds${byes ? `, ${byes === 1 ? 'one bye' : `${byes} byes`} for you` : ''}, then the top ${CONFIG.season.finals[comp]}${compById(comp).groups ? ' (four from each conference)' : ''} play the finals. Tap a result for the whole round, or a game to come for the club.</p>${CPU.line(W, W.userClub) ? `<button class="row" data-gomore="cup"><span class="grow"><b>Challenge Cup</b><span class="sub">${esc(CPU.line(W, W.userClub))}</span></span><span aria-hidden="true">›</span></button>` : ''}${finals}<ul class="pick fixtures">${rows}</ul>`;
 }
 function ladderTable(compId, group, cut, mine = W.userClub) {
   const L = ladder(W, compId, group);
@@ -655,14 +657,14 @@ async function simAhead(k) {
     if (SIM.stop) { why = 'You asked to stop.'; break; }
     if (W.live) { why = 'You have a match in progress.'; break; }
     if (done() || W.phase === 'post') break;
-    weeks++; weekNews = [];
+    weekNews = [];
     if (W.phase === 'pre') {
-      if (W.week >= CONFIG.season.preWeeks) LOOP.startSeason(W).news.forEach(news); else LOOP.preWeek(W).forEach(news);
+      if (W.week >= CONFIG.season.preWeeks) LOOP.startSeason(W).news.forEach(news); else LOOP.preWeek(W).forEach(news); weeks++;
     } else {
       const f = userFixture(W); let res = null;
       if (f && !f.bye) {
         if (sheetIssues(W, c0).length) autoPick(W, c0);
-        const label = f.final ? f.tag : `Round ${f.round}`;
+        const label = fixName(f);
         res = LOOP.quickUser(W); res.news.forEach(news);
         const sm = res.summary, motm = sm.motm ? W.players[sm.motm]?.name || '' : '';
         W.reports = [{ label, home: f.home, away: f.away, hs: sm.hs, as: sm.as, gp: 0, motm, tries: '' }, ...(W.reports || [])].slice(0, 6);
@@ -670,7 +672,8 @@ async function simAhead(k) {
         out.push({ label, opp: res.opp, f: res.for, a: res.against, home: res.home });
         MEDIA.postGame(W, res, label);
       }
-      const r = LOOP.week(W, res); r.news.forEach(news); weekNews = r.news;
+      const r = LOOP.week(W, res); r.news.forEach(news); weekNews = r.news; if (r.cup) { i--; continue; } // the league game of the same week is next
+      weeks++;
       if (r.sacked) { W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` }; why = 'The board has made a decision about your job.'; break; }
     }
     const jw = JOBS.weekly(W); jw.news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
@@ -718,6 +721,7 @@ function viewMore() {
   if (S.more === 'records') return viewRecords();
   if (S.more === 'comps') return viewComps();
   if (S.more === 'rep') return viewRep();
+  if (S.more === 'cup') return CPU.page(W, W.userClub);
   if (S.more === 'story') return SU.storyPage(W);
   if (S.more === 'coach') return YU.coachPage(W, W.uni?.you ? `${esc(W.uni.you.n)}, ${esc(UNI.PASTS[W.uni.you.past][0].toLowerCase())}. ` : '');
   if (S.more === 'people') return SU.peoplePage(W, badge);
@@ -1029,7 +1033,7 @@ function prematchSheet() {
   const f = O.fix, H = W.clubs[f.home], A = W.clubs[f.away], opp = f.home === W.userClub ? A : H;
   const issues = sheetIssues(W, W.userClub), t = club().tac || defaultTactics();
   const summary = ['attack', 'kicking', 'defence'].map(g => MU.TAC_UI[g][1][t[g]] + ' ' + MU.TAC_UI[g][0].toLowerCase()).join(' · ');
-  return `<div class="pc"><p class="eyebrow">${esc(f.label)}</p><h1>${esc(H.short)} v ${esc(A.short)}</h1><p class="sub">${esc(H.ground)}</p>
+  return `<div class="pc"><p class="eyebrow">${esc(f.label)}</p><h1>${esc(H.short)} v ${esc(A.short)}</h1><p class="sub">${esc(f.ground || H.ground)}${f.cup ? `. ${CPU.stake(W, f, W.userClub)}` : ''}</p>
   ${issues.length ? `<div class="alert" role="alert">${issues.map(esc).join('<br>')}${swapOffer(club())}<button class="link" data-act="autopick">Or pick the strongest side again</button></div>` : ''}
   <div class="actions kickoff"><button class="btn" data-act="playlive" ${issues.length ? 'disabled' : ''}>Play live</button><button class="btn alt" data-act="quick" ${issues.length ? 'disabled' : ''}>Quick play</button></div>
   <p class="sub">${issues.length ? 'Fix the team sheet before kick-off.' : 'Live: shout from the sideline, call plays and make the big decisions. Quick: straight to full-time.'}</p>
@@ -1125,6 +1129,7 @@ function overlay() {
   if (O.kind === 'trial') return wrapSheet(trialSheet());
   if (O.kind === 'role') return wrapSheet(roleSheet());
   if (O.kind === 'round') return wrapSheet(roundSheet());
+  if (O.kind === 'cupnight') return wrapSheet(CPU.night(W, O, W.userClub));
   if (O.kind === 'simto') return wrapSheet(simSheet());
   if (O.kind === 'you') return wrapSheet(SU.youSheet(W, O));
   if (O.kind === 'deal') return wrapSheet(SU.dealSheet(W, O)).replace('<div class="bar"><button data-close="1">‹ Back</button></div>', O.first ? '' : '<div class="bar"><button data-close="1">‹ Back</button></div>');
@@ -1256,8 +1261,8 @@ function openLive({ kind, fix, home, away, seed, label, quick }) {
   PLAN.kickoff(W, home === W.userClub ? away : home, kind === 'trial');
   const sides = [sideOf(W, home), sideOf(W, away)];
   const ctx = kind === 'trial' ? [] : VO.opening(W, fix);
-  W.live = { ctx, kind, fix: fix ? { comp: fix.comp, round: fix.round, i: fix.i, final: !!fix.final, wk: fix.wk, tag: fix.tag, home, away } : null, home, away, seed, label, sides, inputs: [], plays: 0, box: quick ? null : { side: home === W.userClub ? 0 : 1, asks: BX.asksOn() } };
-  LM = createMatch(W, { home: sides[0], away: sides[1], seed, kind, label, ctx, coach: W.live.box });
+  W.live = { ctx, kind, fix: fix ? { comp: fix.comp, round: fix.round, i: fix.i, final: !!fix.final, wk: fix.wk, tag: fix.tag, home, away, ...(fix.cup ? { cup: true, k: fix.k, neutral: fix.neutral } : {}) } : null, home, away, seed, label, sides, inputs: [], plays: 0, box: quick ? null : { side: home === W.userClub ? 0 : 1, asks: BX.asksOn() } };
+  LM = createMatch(W, { home: sides[0], away: sides[1], seed, kind, label, ctx, coach: W.live.box, neutral: !!fix?.neutral });
   S.mview = 'feed';
   O = { kind: 'match', speed: S.speed || 'normal', paused: !!quick, trial: kind === 'trial' };
   if (quick) { runTo(LM); W.live.plays = LM.plays; S.mview = 'stats'; }
@@ -1265,7 +1270,7 @@ function openLive({ kind, fix, home, away, seed, label, quick }) {
 }
 function restoreLive() {
   const L = W.live;
-  LM = createMatch(W, { home: L.sides[0], away: L.sides[1], seed: L.seed, kind: L.kind, label: L.label, ctx: L.ctx || [], coach: L.box || null }); // matches begun before the coach's box carry on without it
+  LM = createMatch(W, { home: L.sides[0], away: L.sides[1], seed: L.seed, kind: L.kind, label: L.label, ctx: L.ctx || [], coach: L.box || null, neutral: !!L.fix?.neutral }); // matches begun before the coach's box carry on without it
   LM.inputs = L.inputs || []; runTo(LM, L.plays);
 }
 function finishLive() {
@@ -1297,6 +1302,7 @@ function doWeek(res, imps) {
   W.pending = null;
   const r = LOOP.week(W, res);
   r.news.forEach(news);
+  if (r.cup) { O = { kind: 'cupnight', res, news: r.news }; if (res.for > res.against && (res.cup.k === 4 || res.cup.k < 0)) SND.cheer(true); persist(); render(); return; }
   JOBS.weekly(W).news.forEach(news); MEDIA.weekly(W); MEDIA.scanContracts(W);
   if (r.sacked) W.sacked = { season: W.season, why: `Board confidence fell to ${Math.round(W.board.conf)}.` };
   O = fin ? { kind: 'round', fw: played, just: true } : { kind: 'round', r: played, just: true, voices: !!res };
@@ -1455,7 +1461,7 @@ function act(name) {
     if (off > 3) { toast(c.comp === 'NRLW' ? 'Playing NRL rounds 1 to 16. The NRLW season starts after them.' : `Playing ${off} weeks of other leagues. Your round 1 comes after them.`); setTimeout(go, 60); return; }
     go(); return;
   }
-  else if (name === 'prematch') { const f = userFixture(W); if (!f || f.bye) return; O = { kind: 'prematch', fix: { ...f, kind: f.final ? 'final' : 'round', label: f.final ? f.tag : `Round ${f.round}` } }; }
+  else if (name === 'prematch') { const f = userFixture(W); if (!f || f.bye) return; O = { kind: 'prematch', fix: { ...f, kind: f.final || f.cup ? 'final' : 'round', label: fixName(f) } }; }
   else if (name === 'bye') return doWeek(null);
   else if (name === 'pendingweek') return doWeek(W.pending);
   else if (name === 'newseason') {

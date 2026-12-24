@@ -1,15 +1,15 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224115537';
-import { chairX, past } from './universe.js?v=20261224115537';
-import { CONFIG } from './config.js?v=20261224115537';
-import * as STAFF from './staff.js?v=20261224115537';
-import { rng } from './rng.js?v=20261224115537';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224115537';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224115537';
-import { wealth, history } from './clubprofile.js?v=20261224115537';
+import { winner } from './awards.js?v=20261224120233';
+import { chairX, past } from './universe.js?v=20261224120233';
+import { CONFIG } from './config.js?v=20261224120233';
+import * as STAFF from './staff.js?v=20261224120233';
+import { rng } from './rng.js?v=20261224120233';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224120233';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224120233';
+import { wealth, history } from './clubprofile.js?v=20261224120233';
 
-import * as WORKS from './works.js?v=20261224115537';
-import * as CO from './coach.js?v=20261224115537';
+import * as WORKS from './works.js?v=20261224120233';
+import * as CO from './coach.js?v=20261224120233';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -52,6 +52,7 @@ export function financeWeek(w, { homeGame = false, attendance = 0 } = {}) {
   if (homeGame) book(w, 'gate', attendance * b.ticket * (1 + CO.has(w, 'gate')));
   w.fin.bal = Math.round(w.fin.bal);
 }
+export const gate = (w, n) => { const v = Math.round(n * budget(w, w.userClub).ticket * (1 + CO.has(w, 'gate'))); ensureCareer(w); book(w, 'gate', v); return v; };
 export const spend = (w, v, key) => { ensureCareer(w); book(w, key, v); };
 export const payout = (w, v) => { ensureCareer(w); book(w, 'payouts', v); };
 export const prize = (w, v) => { ensureCareer(w); book(w, 'prize', v); };

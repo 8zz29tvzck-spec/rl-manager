@@ -1,8 +1,8 @@
 // Screens for targets, your growth as a coach, the title party and the season in review. Markup only; app.js and proapp.js own the taps.
-import * as TG from './targets.js?v=20261224115537';
-import * as CO from './coach.js?v=20261224115537';
-import * as YB from './yearbook.js?v=20261224115537';
-import { esc } from './lifeui.js?v=20261224115537';
+import * as TG from './targets.js?v=20261224120233';
+import * as CO from './coach.js?v=20261224120233';
+import * as YB from './yearbook.js?v=20261224120233';
+import { esc } from './lifeui.js?v=20261224120233';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const meter = (v, l) => `<i class="pmeter" role="img" aria-label="${l}"><i style="width:${Math.round(v * 100)}%"></i></i>`;
@@ -37,8 +37,8 @@ export function weekLine(W) {
 }
 
 // ---------- premiers ----------
-const CUP = '<svg class="cup" viewBox="0 0 120 130" aria-hidden="true"><path class="h" d="M30 24H12c0 26 9 38 25 40M90 24h18c0 26-9 38-25 40"/><path class="b" d="M28 12h64c0 40-8 66-32 66S28 52 28 12z"/><path class="s" d="M40 20c1 26 5 42 12 49"/><path class="b" d="M54 76h12v18H54zM38 94h44v10H38zM32 104h56v14H32z"/></svg>';
-const paper = c => `<div class="confetti" aria-hidden="true">${Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${[c[0], c[1], '#e8b62c', '#fff'][i % 4]};animation-delay:${((i * 53) % 40) / 10}s;animation-duration:${3.4 + ((i * 29) % 25) / 10}s"></i>`).join('')}</div>`;
+export const CUP = '<svg class="cup" viewBox="0 0 120 130" aria-hidden="true"><path class="h" d="M30 24H12c0 26 9 38 25 40M90 24h18c0 26-9 38-25 40"/><path class="b" d="M28 12h64c0 40-8 66-32 66S28 52 28 12z"/><path class="s" d="M40 20c1 26 5 42 12 49"/><path class="b" d="M54 76h12v18H54zM38 94h44v10H38zM32 104h56v14H32z"/></svg>';
+export const paper = c => `<div class="confetti" aria-hidden="true">${Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${[c[0], c[1], '#e8b62c', '#fff'][i % 4]};animation-delay:${((i * 53) % 40) / 10}s;animation-duration:${3.4 + ((i * 29) % 25) / 10}s"></i>`).join('')}</div>`;
 export function champsSheet(W, id, { line = '', btn }) {
   const x = YB.champs(W, id), c = W.clubs[id]; if (!x) return '';
   return `<div class="pc champs" style="--c1:${c.colours[0]};--c2:${c.colours[1]}"><div class="party">${paper(c.colours)}<p class="eyebrow">${W.season} ${esc(x.comp)} grand final</p>${CUP}<h1>Premiers</h1><p class="fin"><b>${esc(c.name)} ${x.us}</b><span>${esc(W.clubs[x.opp].name)} ${x.them}${x.gp ? ', in golden point' : ''}</span></p></div>
