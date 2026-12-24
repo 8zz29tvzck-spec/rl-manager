@@ -1,11 +1,12 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224230257';
+import { esc } from './lifeui.js?v=20261224230720';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
 const NEWS = [{ id: 2, both: [
   ['Tipping competition', 'Pick the winner of every game, against the bus driver, somebody\'s nan and a dog.'],
+  ['The Nines', 'A nine-a-side weekend before the season. Send the kids or the big names, or play in it yourself.'],
   ['Real jerseys', 'Hoops, a big V, thin hoops: clubs now wear their own style in the 3D matches.'],
 ], coach: [
   ['Design a jersey', 'Once a year, before the season. Pick a style and two colours, and find out what the shop thinks. See More.'],

@@ -1,16 +1,16 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224230257';
-import { chairX, past } from './universe.js?v=20261224230257';
-import { CONFIG } from './config.js?v=20261224230257';
-import * as STAFF from './staff.js?v=20261224230257';
-import { rng } from './rng.js?v=20261224230257';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224230257';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224230257';
-import * as VN from './venue.js?v=20261224230257';
-import { wealth, history } from './clubprofile.js?v=20261224230257';
+import { winner } from './awards.js?v=20261224230720';
+import { chairX, past } from './universe.js?v=20261224230720';
+import { CONFIG } from './config.js?v=20261224230720';
+import * as STAFF from './staff.js?v=20261224230720';
+import { rng } from './rng.js?v=20261224230720';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224230720';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224230720';
+import * as VN from './venue.js?v=20261224230720';
+import { wealth, history } from './clubprofile.js?v=20261224230720';
 
-import * as WORKS from './works.js?v=20261224230257';
-import * as CO from './coach.js?v=20261224230257';
+import * as WORKS from './works.js?v=20261224230720';
+import * as CO from './coach.js?v=20261224230720';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -57,6 +57,7 @@ export const gate = (w, n) => { const v = Math.round(n * budget(w, w.userClub).t
 export const spend = (w, v, key) => { ensureCareer(w); book(w, key, v); };
 export const payout = (w, v) => { ensureCareer(w); book(w, 'payouts', v); };
 export const prize = (w, v) => { ensureCareer(w); book(w, 'prize', v); };
+export const finalsPrize = w => { const c = w.clubs[w.userClub]; return (MO[fkC(c)] || MO[c.gender]).prize.finals; };
 export const income = (w, v, key = 'sponsor') => { ensureCareer(w); book(w, key, v); };
 // Crowd for a home game: reputation, form and the opponent.
 export function attendance(w, homeId, awayId, final) {

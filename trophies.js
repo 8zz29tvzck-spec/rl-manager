@@ -1,13 +1,13 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224230257';
-import * as CO from './coach.js?v=20261224230257';
-import * as CP from './cup.js?v=20261224230257';
-import * as SP from './prospend.js?v=20261224230257';
-import * as SN from './scenario.js?v=20261224230257';
-import * as CH from './challenge.js?v=20261224230257';
-import { careerGames } from './hooks.js?v=20261224230257';
-import { games } from './yearbook.js?v=20261224230257';
+import { rating, squadOf } from './club.js?v=20261224230720';
+import * as CO from './coach.js?v=20261224230720';
+import * as CP from './cup.js?v=20261224230720';
+import * as SP from './prospend.js?v=20261224230720';
+import * as SN from './scenario.js?v=20261224230720';
+import * as CH from './challenge.js?v=20261224230720';
+import { careerGames } from './hooks.js?v=20261224230720';
+import { games } from './yearbook.js?v=20261224230720';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -48,6 +48,7 @@ export const LIST = {
   scnall: ['coach', 'Seen it all', 'Finish every scenario', () => SN.done() === SN.LIST.length, () => [SN.done(), SN.LIST.length]],
   tips: ['coach', 'The expert', 'Win the tipping competition', w => (w.uni?.tp?.h || []).some(h => h.at === 1)],
   tips9: ['coach', 'Clean sheet', 'Tip every winner in a round', w => (w.uni?.tp?.hot || 0) > 0],
+  nines: ['coach', 'A plastic nine', 'Win the pre-season Nines', w => (w.uni?.nn?.h || []).some(h => h.r === 3)],
   wise: ['coach', 'Master coach', 'Learn ten coaching skills', ...at(w => CO.state(w).own.length, 10)],
   long: ['coach', 'Ten-year coach', 'Coach ten seasons in one career', ...at(w => new Set((w.pl?.jobs?.hist || []).map(x => x.s)).size, 10)],
   ...Object.fromEntries(Object.entries(CH.LIST).map(([k, c]) => ['ch_' + k, ['chal', c.t, CH.text(k), w => { const c = CH.of(w); return c?.k === k && c.over === 'won'; }]])),
@@ -77,6 +78,7 @@ export const LIST = {
   p_riv: ['pro', 'Number one', 'Finish three seasons ahead of your rival', w => (w.pro.riv?.years[0] || 0) >= 3],
   p_hof: ['pro', 'Hall of fame', 'Retire as a hall of famer', w => /hall of famer|Immortal/i.test(w.pro.end?.tier || '')],
   p_tips: ['pro', 'The expert', 'Win the tipping competition', w => (w.uni?.tp?.h || []).some(h => h.at === 1)],
+  p_nines: ['pro', 'A plastic nine', 'Win the pre-season Nines', w => (w.uni?.nn?.h || []).some(h => h.r === 3)],
   p_tips9: ['pro', 'Clean sheet', 'Tip every winner in a round', w => (w.uni?.tp?.hot || 0) > 0],
   p_imm: ['pro', 'Immortal', 'Retire as an Immortal', w => w.pro.end?.tier === 'Immortal'],
 };

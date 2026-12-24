@@ -1,6 +1,6 @@
 // The list of careers put away. Markup only, for both modes. at: writes the attributes of a button, e.g. at('open', id).
-import { esc } from './lifeui.js?v=20261224230257';
-import * as SH from './shelf.js?v=20261224230257';
+import { esc } from './lifeui.js?v=20261224230720';
+import * as SH from './shelf.js?v=20261224230720';
 
 const day = t => new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });
 export function rows(mode, at) {

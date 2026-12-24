@@ -254,6 +254,9 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## The Nines
+In the last two weeks of pre-season there is a nine-a-side weekend: eight clubs from your league, three pool games, a semi-final and a final. A coach picks who goes (the fastest, the kids or the big names) and makes one call in each game, two in the last two. A pro plays in it. The chances shown come from the skill of the player who has to do it. Rules in `nines.js`, words in `data/nines.js`.
+
 ## The tipping competition
 
 Both games: pick the winner of every game in your league, against six regulars (`tips.js`, `tipsui.js`). It changes no result. The chance shown comes from squad strength and the home side, with the same model as the targets.
