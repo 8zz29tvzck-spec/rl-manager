@@ -1,6 +1,6 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224235059';
+import { esc } from './lifeui.js?v=20261224235221';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
@@ -13,6 +13,7 @@ const NEWS = [{ id: 2, both: [
   ['Real jerseys', 'Hoops, a big V, thin hoops: clubs now wear their own style in the 3D matches.'],
 ], coach: [
   ['Life at your club', 'Pies in Wigan, a crocodile in Townsville, a quokka in Perth. Every NRL, NRLW and Super League club has a story of its own.'],
+  ['Six more scenarios', 'A gale at your back, thirty-six degrees, twelve players, no bench. See More.'],
   ['Design a jersey', 'Once a year, before the season. Pick a style and two colours, and find out what the shop thinks. See More.'],
   ['The week off', 'No game this week, so the players have plans. One of them involves a golf buggy and a lake.'],
 ], pro: [

@@ -1,8 +1,8 @@
 // Derby trophies: every pair of old rivals plays for a silly thing that has changed hands for years. Used by both games. Rules only, no DOM.
 // State: w.uni.ks = { 'AAA|BBB': { by: holder, y: since, n: wins in a row, log: [[season, winner, 'score', loser]] } }. Only league games count, never finals. A draw leaves it where it is.
-import { rng } from './rng.js?v=20261224235059';
-import { DERBIES } from './hooks.js?v=20261224235059';
-import { KEEPS } from './data/keeps.js?v=20261224235059';
+import { rng } from './rng.js?v=20261224235221';
+import { DERBIES } from './hooks.js?v=20261224235221';
+import { KEEPS } from './data/keeps.js?v=20261224235221';
 
 const men = (w, id) => (w.clubs[id]?.gender === 'F' ? id.replace(/W$/, '') : id);
 const find = (w, a, b) => { const x = men(w, a), y = men(w, b); return DERBIES.findIndex(([p, q]) => (p === x && q === y) || (p === y && q === x)); };

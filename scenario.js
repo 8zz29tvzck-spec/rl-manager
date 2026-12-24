@@ -2,14 +2,15 @@
 // The start is a real match played by the engine: seeds are tried until one reaches the moment the scenario describes, so the stats,
 // the tired legs and the commentary are all genuine. Every attempt then unfolds differently.
 // What you have finished is kept on this device (localStorage rlm.scenarios).
-import { CONFIG } from './config.js?v=20261224235059';
-import { rng } from './rng.js?v=20261224235059';
-import { createMatch, step } from './engine.js?v=20261224235059';
-import { sideOf } from './season.js?v=20261224235059';
+import { CONFIG } from './config.js?v=20261224235221';
+import { rng } from './rng.js?v=20261224235221';
+import { createMatch, step } from './engine.js?v=20261224235221';
+import { sideOf } from './season.js?v=20261224235221';
 
 const KEY = 'rlm.scenarios', C = CONFIG.scenario, mins = m => m.clock / 60;
 const won = r => r.us > r.them;
 // us, them: clubs. at: the minute you take over. lead: your margin then, [from, to]. t: name. x: the story. goal: in words. ok: did you do it.
+// sky: 'heat', or which half your side has the wind in. down: how many of your players have been sent off. bare: nobody left on your bench.
 export const LIST = [
   { id: 'try', t: 'One try in it', us: 'CAN', them: 'SYD', at: 65, lead: [-6, -4], x: 'Fifteen minutes left, and one score changes everything.' },
   { id: 'hold', t: 'Hang on', us: 'NQL', them: 'BRI', away: true, at: 62, lead: [1, 2], x: 'You lead, just, with their whole ground on its feet.' },
@@ -20,6 +21,12 @@ export const LIST = [
   { id: 'trafford', t: 'Under the lights', us: 'WIG', them: 'HKR', at: 70, lead: [-2, 0], final: true, neutral: true, x: 'A grand final at Old Trafford, and ten minutes to win it.' },
   { id: 'giant', t: 'Giant killers', us: 'WID', them: 'STH', at: 60, lead: [0, 6], final: true, x: 'A Championship side at home to Super League. Nobody thought you would still be in it with twenty minutes to go.' },
   { id: 'gasp', t: 'Last roll of the dice', us: 'NEW', them: 'STI', at: 74, lead: [-6, -5], x: 'Six minutes. One try, and maybe the kick after it.' },
+  { id: 'wind', t: 'It turns at half-time', us: 'HFC', them: 'CAS', at: 40, lead: [-8, -4], sky: 'second', x: 'You have spent forty minutes kicking into a gale. Now it is behind you.' },
+  { id: 'heat', t: 'Thirty-six degrees', us: 'NQL', them: 'STI', at: 50, lead: [-2, 4], sky: 'heat', x: 'A February afternoon in Townsville. Their forwards are cooked, and so are yours.' },
+  { id: 'twelve', t: 'Twelve', us: 'WAR', them: 'LEI', at: 55, lead: [4, 10], down: 1, x: 'Your prop has been sent off, and there are twenty-five minutes to go.' },
+  { id: 'bare', t: 'Thirteen and no more', us: 'GLD', them: 'SOU', at: 50, lead: [0, 6], bare: true, x: 'Four injuries. There is nobody left on the bench but the trainer, and the trainer is fifty-eight.' },
+  { id: 'level', t: 'All square', us: 'NEWW', them: 'BRIW', at: 74, lead: [0, 0], final: true, neutral: true, x: 'An NRLW grand final, six minutes left, and nothing between them.' },
+  { id: 'miracle', t: 'They have started to leave', us: 'MEL', them: 'CAN', at: 40, lead: [-22, -18], x: 'The car park is filling up already. Give them a reason to turn round.' },
 ];
 export const goalOf = s => s.goal || 'Win';
 export const met = (s, r) => (s.ok ? s.ok(r) : won(r));
@@ -39,12 +46,14 @@ export function begin(w, s, attempt, asks) {
   let near = null;
   for (let i = 0; i < C.tries; i++) {
     const m = createMatch(w, { home: sides[0], away: sides[1], seed: `scn|${s.id}|${i}`, kind: s.final ? 'final' : 'round', label, neutral: !!s.neutral, coach: { side, asks: false } });
-    if (s.wet) m.wet = true;
+    if (s.wet) m.wet = true; if (s.sky) m.sky = s.sky === 'heat' ? { k: 'heat' } : { k: 'wind', toss: 1 - side, first: s.sky === 'first' ? side : 1 - side };
     if (s.at === 40) while (!m.done && m.phase !== 'ht') step(m); else while (!m.done && mins(m) < s.at) step(m);
     const d = m.t[side].score - m.t[1 - side].score, off = Math.max(0, s.lead[0] - d, d - s.lead[1]);
     if (!near || off < near.off) near = { m, off }; if (!off) break;
   }
-  const m = near.m; m.r = rng(`scn|${s.id}|go|${attempt}`); m.br = rng(`scn|${s.id}|box|${attempt}`); m.asks = !!asks; m.big = asks === 'big';
+  const m = near.m, T = m.t[side], hurt = T.bench.splice(0, s.bare ? 99 : 0); if (hurt.length) T.out.push(...hurt);
+  for (let k = 0; k < (s.down || 0); k++) { const at = [7, 9, 10].find(i => T.on[i]); m.ps[T.on[at]].sentOff = 1; T.out.push(T.on[at]); T.on[at] = null; }
+  m.r = rng(`scn|${s.id}|go|${attempt}`); m.br = rng(`scn|${s.id}|box|${attempt}`); m.asks = !!asks; m.big = asks === 'big';
   return { m, home, away, side, sides, label, from: m.t[1 - side].score };
 }
 export const result = (m, side, from) => ({ us: m.t[side].score, them: m.t[1 - side].score, after: m.t[1 - side].score - from });

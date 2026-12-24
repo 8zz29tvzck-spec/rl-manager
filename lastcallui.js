@@ -1,10 +1,10 @@
 // Deadline day on screen. Markup only.
-import { CONFIG } from './config.js?v=20261224235059';
-import * as LC from './lastcall.js?v=20261224235059';
-import * as DL from './deals.js?v=20261224235059';
-import * as SC from './scout.js?v=20261224235059';
-import { rating, money, capInfo } from './club.js?v=20261224235059';
-import { esc } from './lifeui.js?v=20261224235059';
+import { CONFIG } from './config.js?v=20261224235221';
+import * as LC from './lastcall.js?v=20261224235221';
+import * as DL from './deals.js?v=20261224235221';
+import * as SC from './scout.js?v=20261224235221';
+import { rating, money, capInfo } from './club.js?v=20261224235221';
+import { esc } from './lifeui.js?v=20261224235221';
 
 const r1 = v => v.toFixed(1), rate = (W, p) => (p.contract.clubId === W.userClub ? r1(rating(p)) : SC.fmtR(SC.view(W, p).ca));
 export function card(W) {

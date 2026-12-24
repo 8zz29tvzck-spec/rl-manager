@@ -1,8 +1,8 @@
 // The club grading page. Markup only.
-import * as GR from './grading.js?v=20261224235059';
-import { PILLARS, A, B } from './data/grading.js?v=20261224235059';
-import { money } from './club.js?v=20261224235059';
-import { esc } from './lifeui.js?v=20261224235059';
+import * as GR from './grading.js?v=20261224235221';
+import { PILLARS, A, B } from './data/grading.js?v=20261224235221';
+import { money } from './club.js?v=20261224235221';
+import { esc } from './lifeui.js?v=20261224235221';
 
 const pts = v => v.toFixed(2);
 const NOPE = { done: 'Done this season', 'none left': 'No time left this season', full: 'Already full marks', money: 'Not enough in the bank' };
