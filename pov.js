@@ -2,8 +2,8 @@
 // sits on the field, and moves everyone when the choice is made. No DOM here, and nothing here can change a result:
 // pro.js decides what happened, this file only shows it. pitch3d.js draws it, povui.js runs the screen.
 // Metres, as in highlights.js: x runs 0 to 100 from your own try line, y runs 0 to 68 from your left touchline.
-import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224232616';
-import { rng } from './rng.js?v=20261224232616';
+import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224233024';
+import { rng } from './rng.js?v=20261224233024';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -30,7 +30,7 @@ const BIG = { try: 'Try', assist: 'Try', concede: 'They score', fieldgoal: 'Fiel
 // mo: the moment on screen. M: the match record from pro.js. calm: no run-up, for people who turned motion off.
 export function build(M, mo, { calm = false } = {}) {
   const m = M.m, us = m.t[M.side].on, them = m.t[1 - M.side].on, r = rng(`${m.seed}|pov|${mo.id}|${Math.round(m.clock)}`), d = /(on|to|at) (your|the) left/i.test(mo.t) ? -1 : /(on|to) (your|the) right/i.test(mo.t) ? 1 : r.chance(0.5) ? 1 : -1;
-  const who = []; for (const [L, s] of [[us, M.side], [them, 1 - M.side]]) for (let i = 0; i < 13; i++) { const p = L[i] && m.P[L[i]]; who.push(p ? { id: L[i], side: s, no: m.num[L[i]] || i + 1, name: last(p.name), fwd: i >= 7 } : null); } who.push({ side: 2, no: 0, name: '' });
+  const who = []; for (const [L, s] of [[us, M.side], [them, 1 - M.side]]) for (let i = 0; i < 13; i++) { const p = L[i] && m.P[L[i]]; who.push(p ? { id: L[i], side: s, no: m.num[L[i]] || i + 1, name: last(p.name), fwd: i >= 7, look: p.look } : null); } who.push({ side: 2, no: 0, name: '' });
   const me = Math.max(0, us.indexOf('pro')), used = new Set([me]), kind = sceneOf(mo), names = M.names || {};
   if (!who[me]) who[me] = { id: 'pro', side: M.side, no: me + 1, name: '', fwd: me >= 7 };
   const take = (from, wide) => { const L = []; for (let i = from; i < from + 13; i++) if (who[i] && !used.has(i)) L.push(i); const W = L.filter(i => (wide ? i - from < 7 : i - from >= 7)), i = (W.length ? W : L)[0]; if (i !== undefined) used.add(i); return i; };

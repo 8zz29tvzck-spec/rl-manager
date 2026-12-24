@@ -3,10 +3,10 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import * as KIT from './kit.js?v=20261224232616';
-import { callName } from './bench.js?v=20261224232616';
-import { rng } from './rng.js?v=20261224232616';
-import { START, legs } from './design.js?v=20261224232616';
+import * as KIT from './kit.js?v=20261224233024';
+import { callName } from './bench.js?v=20261224233024';
+import { rng } from './rng.js?v=20261224233024';
+import { START, legs } from './design.js?v=20261224233024';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -575,7 +575,7 @@ function finishClip(m, k, out) {
     cam[i * 2] = x / w; cam[i * 2 + 1] = y / w;
   }
   const who = [];
-  for (let g = 0; g < 2; g++) for (let i = 0; i < 13; i++) { const id = k.on[g ? 1 - k.poss : k.poss][i], p = m.P[id]; who.push(p ? { id, side: g ? 1 - k.poss : k.poss, no: m.num[id] || i + 1, name: p.name.split(' ').slice(1).join(' ') || p.name, fwd: i >= 7 } : null); }
+  for (let g = 0; g < 2; g++) for (let i = 0; i < 13; i++) { const id = k.on[g ? 1 - k.poss : k.poss][i], p = m.P[id]; who.push(p ? { id, side: g ? 1 - k.poss : k.poss, no: m.num[id] || i + 1, name: p.name.split(' ').slice(1).join(' ') || p.name, fwd: i >= 7, look: p.look } : null); }
   who.push({ side: 2, no: 0, name: '' });
   // tries, and tries the Bunker looks at, are shown again from another angle: after the celebration, or before the verdict
   const hit = out.marks.find(q => q.kind === 'try'), no = out.marks.find(q => q.kind === 'notry'), was = hit || (no && out.marks.filter(q => q.t < no.t && q.kind === 'say').at(-1));

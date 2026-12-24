@@ -1,38 +1,38 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224232616';
-import * as DR from './drills.js?v=20261224232616';
-import * as NG from './nextgen.js?v=20261224232616';
-import * as TPU from './tipsui.js?v=20261224232616';
-import * as NEW from './whatsnew.js?v=20261224232616';
-import * as KK from './kick.js?v=20261224232616';
-import * as AW from './awards.js?v=20261224232616';
-import * as AU from './awardsui.js?v=20261224232616';
-import { CONFIG } from './config.js?v=20261224232616';
-import * as SH from './shelf.js?v=20261224232616';
-import { OTHER } from './data/proother.js?v=20261224232616';
-import * as NNU from './ninesui.js?v=20261224232616';
-import * as KS from './keepsake.js?v=20261224232616';
-import * as NK from './nick.js?v=20261224232616';
-import * as RH from './rehab.js?v=20261224232616';
-import * as IV from './interview.js?v=20261224232616';
-import * as CH from './chat.js?v=20261224232616';
-import * as SWU from './proshowui.js?v=20261224232616';
-import * as SHU from './shelfui.js?v=20261224232616';
-import * as SP from './prospend.js?v=20261224232616';
-import * as SB from './sibling.js?v=20261224232616';
-import * as P from './pro.js?v=20261224232616';
-import * as UNI from './universe.js?v=20261224232616';
-import * as CP from './cup.js?v=20261224232616';
-import { badgeInk, badgeText } from './theme.js?v=20261224232616';
-import * as SEC from './second.js?v=20261224232616';
-import * as REP from './rep.js?v=20261224232616';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224232616';
-import { rating, money, exact, squadOf } from './club.js?v=20261224232616';
-import { overall } from './gen.js?v=20261224232616';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224232616';
-import { esc } from './lifeui.js?v=20261224232616';
-import * as RV from './prorival.js?v=20261224232616';
-import { champsSheet } from './yearui.js?v=20261224232616';
+import { posWeights } from './gen.js?v=20261224233024';
+import * as DR from './drills.js?v=20261224233024';
+import * as NG from './nextgen.js?v=20261224233024';
+import * as TPU from './tipsui.js?v=20261224233024';
+import * as NEW from './whatsnew.js?v=20261224233024';
+import * as KK from './kick.js?v=20261224233024';
+import * as AW from './awards.js?v=20261224233024';
+import * as AU from './awardsui.js?v=20261224233024';
+import { CONFIG } from './config.js?v=20261224233024';
+import * as SH from './shelf.js?v=20261224233024';
+import { OTHER } from './data/proother.js?v=20261224233024';
+import * as NNU from './ninesui.js?v=20261224233024';
+import * as KS from './keepsake.js?v=20261224233024';
+import * as NK from './nick.js?v=20261224233024';
+import * as RH from './rehab.js?v=20261224233024';
+import * as IV from './interview.js?v=20261224233024';
+import * as CH from './chat.js?v=20261224233024';
+import * as SWU from './proshowui.js?v=20261224233024';
+import * as SHU from './shelfui.js?v=20261224233024';
+import * as SP from './prospend.js?v=20261224233024';
+import * as SB from './sibling.js?v=20261224233024';
+import * as P from './pro.js?v=20261224233024';
+import * as UNI from './universe.js?v=20261224233024';
+import * as CP from './cup.js?v=20261224233024';
+import { badgeInk, badgeText } from './theme.js?v=20261224233024';
+import * as SEC from './second.js?v=20261224233024';
+import * as REP from './rep.js?v=20261224233024';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224233024';
+import { rating, money, exact, squadOf } from './club.js?v=20261224233024';
+import { overall } from './gen.js?v=20261224233024';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224233024';
+import { esc } from './lifeui.js?v=20261224233024';
+import * as RV from './prorival.js?v=20261224233024';
+import { champsSheet } from './yearui.js?v=20261224233024';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -158,7 +158,7 @@ const chg = v => (v ? `<b class="chg ${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : 
 const movers = d => Object.entries(d).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
 export function you(W, span = 'season') {
   const G = P.gains(W, span), career = span === 'career', top = movers(G.d).slice(0, 5), A = P.archOf(W), X = W.pro, p = P.me(W), par = [X.dad, X.mum].map(x => [x, P.parentInfo(x)]);
-  return `<header class="pagehead"><h1>You</h1><p class="sub">${p.heightCm} cm, ${p.weightKg} kg. ${esc(X.town)}. Contract to ${p.contract.ends} on ${money(p.contract.wage)} a season.</p></header>
+  return `<header class="pagehead"><h1>You</h1><p class="sub">${p.heightCm} cm, ${p.weightKg} kg. ${esc(X.town)}. Contract to ${p.contract.ends} on ${money(p.contract.wage)} a season.</p><button class="link" data-p="look">Your look</button></header>
   <section class="card"><h2>${A ? esc(A.n) : 'Archetype'}</h2>${A ? `<p><b>${esc(A.sig.n)}.</b> ${esc(A.sig.x)}.</p>` : `<p class="sub">What kind of player are you? You choose once.</p>${btn('archs', 'Choose your archetype')}`}
   ${X.ab.on.length ? `<p class="genes"><span class="sub">Abilities</span>${[...P.combos(), ...P.abilities()].filter(a => X.ab.on.includes(a.id)).map(a => `<span class="gene up">${esc(a.n)}</span>`).join('')}</p>` : ''}<div class="actions">${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}${btn('people', 'Your money', 'alt')}</div></section>
   ${SWU.card(W)}${sibCard(W)}

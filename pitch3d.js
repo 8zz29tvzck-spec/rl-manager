@@ -1,8 +1,9 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three-2.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224232616';
-import { createPlayers, createArms } from './body3d.js?v=20261224232616';
-import { paintField, APRON } from './pitch2d.js?v=20261224232616';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224233024';
+import { createPlayers, createArms } from './body3d.js?v=20261224233024';
+import * as LOOK from './looks.js?v=20261224233024';
+import { paintField, APRON } from './pitch2d.js?v=20261224233024';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and arms in the air, darker towards the feet of the row behind
@@ -132,8 +133,8 @@ export function create3D(canvas, { onLost } = {}) {
       crowdMat.map = own(crowdTex([k[0].body, k[0].trim, k[0].body, k[1].body])); crowdMat.color.set(c.wet ? '#7d8594' : '#a5a6ad'); crowdMat.needsUpdate = true;
       boardMat.map = own(boardTex(k[0], names[0])); boardMat.needsUpdate = true; pad.color.set(k[0].body);
       const sky = c.wet ? '#39424f' : '#16233f'; R.setClearColor(sky); scene.fog = new T.Fog(sky, 90, 210); hemi.intensity = c.wet ? 1.35 : 1.4; sun.intensity = c.wet ? 1.5 : 2.7; rim.intensity = c.wet ? 0.9 : 1.1; rain.visible = !!c.wet;
-      const kitOf = i => (i === REF ? { body: '#ff5fa2', trim: '#1a1a1a', shorts: '#1a1a1a', ink: '#1a1a1a', no: 0 } : c.who[i] ? { ...k[c.who[i].side], shorts: k[c.who[i].side].trim, no: c.who[i].no } : { body: '#888', trim: '#888', shorts: '#888' });
-      squad.colours(kitOf); if (c.pov) reachers.colour({ ...k[c.who[c.pov.me].side], shorts: k[c.who[c.pov.me].side].trim }); flight.t = null; lens.t = null; feel.t = null;
+      const kitOf = i => (i === REF ? { body: '#ff5fa2', trim: '#1a1a1a', shorts: '#1a1a1a', ink: '#1a1a1a', no: 0 } : c.who[i] ? { ...k[c.who[i].side], shorts: k[c.who[i].side].trim, no: c.who[i].no, look: LOOK.of(c.who[i].id, c.who[i].look) } : { body: '#888', trim: '#888', shorts: '#888' });
+      squad.colours(kitOf); if (c.pov) reachers.colour({ ...k[c.who[c.pov.me].side], shorts: k[c.who[c.pov.me].side].trim, look: LOOK.of(c.who[c.pov.me].id, c.who[c.pov.me].look) }); flight.t = null; lens.t = null; feel.t = null;
     },
     resize(w, h, r) { W = w; H = h; R.setPixelRatio(r); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); },
     draw(t, again) {

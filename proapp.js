@@ -1,37 +1,40 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224232616';
-import * as NG from './nextgen.js?v=20261224232616';
-import * as NN from './nines.js?v=20261224232616';
-import * as NNU from './ninesui.js?v=20261224232616';
-import * as KSU from './keepui.js?v=20261224232616';
-import * as RBU from './ruleui.js?v=20261224232616';
-import * as TP from './tips.js?v=20261224232616';
-import * as TPU from './tipsui.js?v=20261224232616';
-import * as PWU from './powerui.js?v=20261224232616';
-import * as NEW from './whatsnew.js?v=20261224232616';
-import * as KK from './kick.js?v=20261224232616';
-import * as CARD from './card.js?v=20261224232616';
-import * as TR from './trophies.js?v=20261224232616';
-import * as TRU from './trophyui.js?v=20261224232616';
-import { buildWorld } from './world.js?v=20261224232616';
-import { rng } from './rng.js?v=20261224232616';
-import { resetIds, nameFor } from './gen.js?v=20261224232616';
-import { setCurrency, bindWorld } from './club.js?v=20261224232616';
-import * as UNI from './universe.js?v=20261224232616';
-import * as SV from './save.js?v=20261224232616';
-import * as AW from './awards.js?v=20261224232616';
-import * as SW from './proshow.js?v=20261224232616';
-import * as RH from './rehab.js?v=20261224232616';
-import * as CH from './chat.js?v=20261224232616';
-import * as SWU from './proshowui.js?v=20261224232616';
-import * as SH from './shelf.js?v=20261224232616';
-import * as SP from './prospend.js?v=20261224232616';
-import * as P from './pro.js?v=20261224232616';
-import * as U from './proui.js?v=20261224232616';
-import * as SEC from './second.js?v=20261224232616';
-import * as PV from './povui.js?v=20261224232616';
-import { initBack, syncBack } from './nav.js?v=20261224232616';
-import { clubTheme, applyTheme } from './theme.js?v=20261224232616';
+import * as DR from './drills.js?v=20261224233024';
+import * as NG from './nextgen.js?v=20261224233024';
+import * as NN from './nines.js?v=20261224233024';
+import * as NNU from './ninesui.js?v=20261224233024';
+import * as KSU from './keepui.js?v=20261224233024';
+import * as RBU from './ruleui.js?v=20261224233024';
+import * as LKU from './lookui.js?v=20261224233024';
+import * as LOOK from './looks.js?v=20261224233024';
+import * as KIT from './kit.js?v=20261224233024';
+import * as TP from './tips.js?v=20261224233024';
+import * as TPU from './tipsui.js?v=20261224233024';
+import * as PWU from './powerui.js?v=20261224233024';
+import * as NEW from './whatsnew.js?v=20261224233024';
+import * as KK from './kick.js?v=20261224233024';
+import * as CARD from './card.js?v=20261224233024';
+import * as TR from './trophies.js?v=20261224233024';
+import * as TRU from './trophyui.js?v=20261224233024';
+import { buildWorld } from './world.js?v=20261224233024';
+import { rng } from './rng.js?v=20261224233024';
+import { resetIds, nameFor } from './gen.js?v=20261224233024';
+import { setCurrency, bindWorld } from './club.js?v=20261224233024';
+import * as UNI from './universe.js?v=20261224233024';
+import * as SV from './save.js?v=20261224233024';
+import * as AW from './awards.js?v=20261224233024';
+import * as SW from './proshow.js?v=20261224233024';
+import * as RH from './rehab.js?v=20261224233024';
+import * as CH from './chat.js?v=20261224233024';
+import * as SWU from './proshowui.js?v=20261224233024';
+import * as SH from './shelf.js?v=20261224233024';
+import * as SP from './prospend.js?v=20261224233024';
+import * as P from './pro.js?v=20261224233024';
+import * as U from './proui.js?v=20261224233024';
+import * as SEC from './second.js?v=20261224233024';
+import * as PV from './povui.js?v=20261224233024';
+import { initBack, syncBack } from './nav.js?v=20261224233024';
+import { clubTheme, applyTheme } from './theme.js?v=20261224233024';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -66,13 +69,14 @@ function render() {
   let theme = ''; try { theme = localStorage.getItem('rlm.theme') || ''; } catch {}
   $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W, O, coaching) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W, allFx) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
   const sheet = (live || O?.kind === 'confirm' || W?.pro?.stage === 'done' && ['trophies', 'pic'].includes(O?.kind)) && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
-  const same = key === shown && ['abilities', 'people', 'contract', 'race', 'tips'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
+  const same = key === shown && ['abilities', 'people', 'contract', 'race', 'tips', 'look'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
   if (top) { const s = $('#overlay .sheet'); if (s) s.scrollTop = top; }
   $('#view').inert = !!sheet; $('#tabs').inert = !!sheet;
   const eyes = O?.kind === 'match' && live && PV.wanted() && (O.last ? O.seen : O.M.now && !O.M.now.plan && !O.M.now.kick); // the view from the field sits on top of the match sheet
   if (eyes) { O.seen = 1; PV.show(W, O, render); } else if (O?.kind === 'match') PV.hide(); else PV.close(); if ($('#overlay').firstElementChild) $('#overlay').firstElementChild.inert = !!eyes && PV.able();
   if (O?.kind === 'match' && O.M.now?.kick && !O.last) { const el = $('[data-tee]'); O.tee = KK.run(el, O.M.now.k, ok => { DO.kicked(ok); render(); }); el.onclick = () => DO.kick(); }
+  if (O?.kind === 'look') { const c = P.clubOf(W), [p, a, b] = KIT.now(c); LKU.mount($('[data-look]'), { ...KIT.make(a, b, p), no: LOOK.NUMBER[P.me(W).pos[0]], look: LOOK.of('pro', W.pro.look || LOOK.START) }, !!O.near); } else LKU.close();
   if (O?.kind === 'pic' && !O.on) { O.on = 1; CARD.mount($('#overlay'), O.o, toast); }
   if (O?.kind === 'drills' && O.run) { const own = O; own.run = 0; DR.play($('[data-drill]'), own.id, P.me(W).attr[DR.LIST[own.id].a], n => { if (O !== own) return; own.res = P.drilled(W, own.id, n); persist(); render(); }); }
   syncBack();
@@ -80,7 +84,7 @@ function render() {
 }
 function drawSheet() {
   const x = W?.pro.q[0];
-  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'pic' ? CARD.sheet(O.o) : O.kind === 'chat' ? U.chat(W) : O.kind === 'show' ? SWU.sheet(W, O) : O.kind === 'nines' ? NNU.sheet(W, U.badge, v => `data-p="nine:${v}"`, O.fx) : O.kind === 'drills' ? U.drills(W, O) : O.kind === 'power' ? `<div class="pc"><h1>Power rankings</h1>${PWU.rankings(W, P.compId(W), P.clubOf(W)?.id, U.badge)}</div>` : O.kind === 'keeps' ? `<div class="pc"><h1>Derby trophies</h1>${KSU.page(W, P.clubOf(W)?.id, U.badge)}</div>` : O.kind === 'rules' ? `<div class="pc"><h1>Rulebook</h1>${RBU.page(W)}</div>` : O.kind === 'tips' ? `<div class="pc"><h1>Tipping competition</h1>${TPU.page(W, P.compId(W), P.clubOf(W)?.id, U.badge, v => `data-p="tip:${v}"`)}</div>` : O.kind === 'trophies' ? `<div class="pc"><h1>Trophy room</h1>${TRU.rooms(W)}</div>` : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W, O.view) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'rep' ? U.repSheet(W, P.repDue(W)) : O.kind === 'confirm' ? U.confirm(O) : '';
+  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'pic' ? CARD.sheet(O.o) : O.kind === 'chat' ? U.chat(W) : O.kind === 'show' ? SWU.sheet(W, O) : O.kind === 'nines' ? NNU.sheet(W, U.badge, v => `data-p="nine:${v}"`, O.fx) : O.kind === 'drills' ? U.drills(W, O) : O.kind === 'power' ? `<div class="pc"><h1>Power rankings</h1>${PWU.rankings(W, P.compId(W), P.clubOf(W)?.id, U.badge)}</div>` : O.kind === 'keeps' ? `<div class="pc"><h1>Derby trophies</h1>${KSU.page(W, P.clubOf(W)?.id, U.badge)}</div>` : O.kind === 'rules' ? `<div class="pc"><h1>Rulebook</h1>${RBU.page(W)}</div>` : O.kind === 'look' ? LKU.page(W.pro.look || LOOK.START, v => `data-p="lookset:${v}"`) : O.kind === 'tips' ? `<div class="pc"><h1>Tipping competition</h1>${TPU.page(W, P.compId(W), P.clubOf(W)?.id, U.badge, v => `data-p="tip:${v}"`)}</div>` : O.kind === 'trophies' ? `<div class="pc"><h1>Trophy room</h1>${TRU.rooms(W)}</div>` : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W, O.view) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'rep' ? U.repSheet(W, P.repDue(W)) : O.kind === 'confirm' ? U.confirm(O) : '';
 }
 function createView() {
   if (D.step === 1) return U.who(D); if (D.step === 2) return U.archetype(D); if (D.step === 3) return U.parent(D, 'dad', D.dads); if (D.step === 4) return U.parent(D, 'mum', D.mums);
@@ -153,6 +157,7 @@ const big = id => { const e = P.eventOf(id); return !!e.once || !e.w; };
 
 // ---------- taps ----------
 const DO = {
+  look() { O = { kind: 'look', shut: 1 }; }, lookset(v) { const [i, k] = v.split('.').map(Number), L = LOOK.clean(W.pro.look); L[i] = k; W.pro.look = P.me(W).look = LOOK.clean(L); O.near = i === 1 || i === 3 || i === 0; persist(); },
   rules() { O = { kind: 'rules', shut: 1 }; }, keeps() { O = { kind: 'keeps', shut: 1 }; },
   nines() { if (NN.due(W)) O = { kind: 'nines', shut: 1 }; }, nine(v) {
     if (v === 'done' || v === 'skip') { if (v === 'skip') NN.skip(W); O = null; persist(); return; }

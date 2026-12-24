@@ -1,7 +1,7 @@
 // The tipping page and its card, for both games. Markup only. at(v): the attribute that sends a tip (see tip() in tips.js).
-import * as TP from './tips.js?v=20261224232616';
-import { compRound } from './season.js?v=20261224232616';
-import { esc } from './lifeui.js?v=20261224232616';
+import * as TP from './tips.js?v=20261224233024';
+import { compRound } from './season.js?v=20261224233024';
+import { esc } from './lifeui.js?v=20261224233024';
 
 const nth = n => n + (n > 3 && n < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const pct = p => Math.round(Math.max(0.05, Math.min(0.95, p)) * 100);

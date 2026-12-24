@@ -4,11 +4,11 @@
 // on a man, on his hips), then his feet, which stay where they were put down. When he changes what he is doing the difference
 // from the old pose fades out, so nothing snaps.
 import * as T from './vendor/three-2.mjs';
-import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224232616';
-import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224232616';
+import * as LOOK from './looks.js?v=20261224233024';
+import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224233024';
+import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224233024';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sat = v => clamp(v, 0, 1), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
-export const SKIN = '#b98260', HAIR = '#2b211c';
 const LOW = [ST.DOWN, ST.UP, ST.TACKLE, ST.DIVE], GAITS = [MOVES.walk, MOVES.jog, MOVES.run, MOVES.sprint], strideOf = m => m.speed * m.time;
 // how each way of going down pairs with the way he gets up again: [move, lying at, on hands and knees at, standing at]
 const FALLS = [['up1', 0.1, 0.52, 0.86], ['up2', 0.06, 0.62, 0.9], ['up4', 0.05, 0.62, 0.9]];
@@ -106,13 +106,20 @@ const g3 = new Float32Array(3), n3 = new Float32Array(3), back = (out, x, y, z) 
 const IDENT = new Float32Array(4), FLOOR = [[B.hips, 0.125], [B.chest, 0.13], [B.head, 0.1], [B.shinL, 0.06], [B.shinR, 0.06], [B.foreL, 0.05], [B.foreR, 0.05], [B.handL, 0.03], [B.handR, 0.03], [B.footL, 0.05], [B.footR, 0.05], [B.armL, 0.09], [B.armR, 0.09]];
 
 // ---------- looks ----------
-const COLS = N * 3 + 5; // per man: 3 texels a bone, then shirt, trim, shorts, number colour, and what to hide
-const VERT = `attribute float man; attribute float kind; attribute vec4 bones; attribute vec4 weights; attribute vec3 bulk; attribute vec2 shade; uniform highp sampler2D men; varying vec3 vR; varying vec3 vRN; varying vec2 vShade; flat varying float vKind; flat varying vec4 vBody, vTrim, vShorts, vInk;
+const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }, face = l => [...lin(l.skin).map(v => v * l.tone), l.hair + l.boots * 10 + l.cap * 100];
+const list = (name, hexes) => `const vec3 ${name}[${hexes.length}] = vec3[${hexes.length}](${hexes.map(h => `vec3(${lin(h).map(v => v.toFixed(4))})`).join(', ')});`;
+const COLS = N * 3 + 5; // per man: 3 texels a bone, then shirt, trim, shorts, number colour with what to hide, and his looks: skin, then hair + 10 boots + 100 headgear
+const VERT = `attribute float man; attribute float kind; attribute vec4 bones; attribute vec4 weights; attribute vec3 bulk; attribute vec2 shade; uniform highp sampler2D men; varying vec3 vR; varying vec3 vRN; varying vec2 vShade; flat varying float vKind; flat varying vec4 vBody, vTrim, vShorts, vInk, vLook;
 mat3x4 boneAt(int m, float b) { int c = int(b + 0.5) * 3; return mat3x4(texelFetch(men, ivec2(c, m), 0), texelFetch(men, ivec2(c + 1, m), 0), texelFetch(men, ivec2(c + 2, m), 0)); }`;
 const SKINNED = `int mi = int(man + 0.5); mat3x4 bm = boneAt(mi, bones.x) * weights.x + boneAt(mi, bones.y) * weights.y + boneAt(mi, bones.z) * weights.z + boneAt(mi, bones.w) * weights.w; vec4 mBody = texelFetch(men, ivec2(${N * 3}, mi), 0); vec3 rest = position * 3.0 - 1.0; vR = rest; vRN = normal; vShade = shade; rest += bulk * 0.08 * mBody.w; vec3 placed = vec4(rest, 1.0) * bm;
-  vKind = kind; vBody = mBody; vTrim = texelFetch(men, ivec2(${N * 3 + 1}, mi), 0); vShorts = texelFetch(men, ivec2(${N * 3 + 2}, mi), 0); vInk = texelFetch(men, ivec2(${N * 3 + 3}, mi), 0); if (vInk.w > 0.5 && (kind > 4.5 || rest.y > 1.5 || bones.x < 4.5 && bones.x > 2.5)) placed = (vec4(${REST[B.chest].map((v, k) => (v + (k === 1 ? 0.1 : 0)).toFixed(3)).join(',')}, 1.0) * boneAt(mi, ${B.chest}.0));`;
+  vKind = kind; vBody = mBody; vTrim = texelFetch(men, ivec2(${N * 3 + 1}, mi), 0); vShorts = texelFetch(men, ivec2(${N * 3 + 2}, mi), 0); vInk = texelFetch(men, ivec2(${N * 3 + 3}, mi), 0); vLook = texelFetch(men, ivec2(${N * 3 + 4}, mi), 0); if (vInk.w > 0.5 && (kind > 4.5 || rest.y > 1.5 || bones.x < 4.5 && bones.x > 2.5)) placed = (vec4(${REST[B.chest].map((v, k) => (v + (k === 1 ? 0.1 : 0)).toFixed(3)).join(',')}, 1.0) * boneAt(mi, ${B.chest}.0));`;
 const f2 = v => v.toFixed(4), EYE = EYES[0];
-const FRAG = `uniform sampler2D digits; varying vec3 vR; varying vec3 vRN; varying vec2 vShade; flat varying float vKind; flat varying vec4 vBody, vTrim, vShorts, vInk; float bump_, rough_, wide_;
+const FRAG = `uniform sampler2D digits; varying vec3 vR; varying vec3 vRN; varying vec2 vShade; flat varying float vKind; flat varying vec4 vBody, vTrim, vShorts, vInk, vLook; float bump_, rough_, wide_;
+${list('HAIRS', LOOK.HAIR.map(x => x[0] || LOOK.HAIR[1][0]))}
+${list('BOOTS', LOOK.BOOTS.map(x => x[0]))}
+int look(float unit) { return int(mod(floor(vLook.w / unit + 0.01), 10.0) + 0.5); }
+#define SKIN vLook.rgb
+#define HAIR HAIRS[look(1.0)]
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float digit(float d, vec2 p) { return p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 ? 0.0 : texture2D(digits, vec2((d + p.x) / 10.0, p.y)).r; }
@@ -149,17 +156,19 @@ vec3 looks() {
     float low = smoothstep(1.35, 1.0, r.y), pit = smoothstep(0.16, 0.05, length(vec2(ax - 0.19, r.y - 1.36))); float w1 = n3(vec3(r.x * 9.0 + r.y * 5.0, r.y * 26.0, r.z * 9.0) + vBody.r * 9.0), w2 = n3(vec3(r.x * 22.0, r.y * 9.0 + ax * 14.0, r.z * 22.0)); bump_ = (abs(w1 - 0.5) * 0.017 * (0.35 + low + pit) + abs(w2 - 0.5) * 0.011 * (0.35 + 0.8 * low)) * wide_ + n3(r * vec3(500.0, 500.0, 500.0)) * 0.0004 * fine; rough_ = 0.74; return c * mix(1.0, 0.9 + 0.2 * w1, 0.7); }
   if (k < 2.5) { vec3 c = vShorts.rgb; c = mix(c, vBody.rgb, smoothstep(0.002, -0.002, abs(r.z + 0.012) - 0.02) * step(0.12, ax)); float w1 = n3(vec3(r.x * 12.0, r.y * 10.0 + ax * 22.0, r.z * 16.0)); bump_ = abs(w1 - 0.5) * 0.02 * wide_ + n3(r * 500.0) * 0.0003 * fine; rough_ = 0.7; return c * (0.94 + 0.12 * w1) * (0.72 + 0.28 * smoothstep(0.0, 0.05, ax + max(0.0, r.y - 0.86) * 0.6)); }
   if (k < 3.5) { vec3 c = vBody.rgb; float y = r.y - 0.36; c = mix(c, vTrim.rgb, max(smoothstep(0.002, 0.0, abs(y - 0.076) - 0.009), smoothstep(0.002, 0.0, abs(y - 0.046) - 0.009))); float rib = sin(atan(r.z - 0.02, ax - 0.18) * 60.0); bump_ = rib * 0.0006 * fine + n3(vec3(r.x * 20.0, r.y * 45.0, r.z * 20.0)) * 0.003 * smoothstep(0.2, 0.09, r.y); rough_ = 0.88; return c; }
-  if (k < 4.5) { vec3 c = vec3(0.012, 0.012, 0.014); rough_ = 0.36; if (r.y < 0.011) { c = vec3(0.6); rough_ = 0.6; } float st = abs(r.z - 0.07 - r.y * 0.7); c = mix(c, vec3(0.75), step(st, 0.007) * step(0.02, r.y) * step(r.y, 0.066) * step(0.2, abs(vRN.x))); if (r.z > 0.06 && r.z < 0.15 && vRN.y > 0.45) c = mix(c, vec3(0.6), step(0.55, fract(r.z * 90.0)) * step(abs(ax - 0.205), 0.013)); bump_ = n3(r * 200.0) * 0.0005; return c; }
-  if (k < 5.5) { float n = n3(vec3(r.x * 260.0, r.y * 90.0, r.z * 120.0)), m = n3(r * 60.0); bump_ = (n * 0.0022 + m * 0.002) * max(fine, 0.3); rough_ = 0.62; float on = smoothstep(0.02, 0.5, vShade.y + (n - 0.5) * 0.5); bump_ *= on; return mix(SKIN * 0.8, HAIR * (0.7 + 0.55 * n), on); }
+  if (k < 4.5) { vec3 c = BOOTS[look(10.0)]; rough_ = 0.36; if (r.y < 0.011) { c = vec3(0.6); rough_ = 0.6; } float st = abs(r.z - 0.07 - r.y * 0.7); c = mix(c, vec3(0.75), step(st, 0.007) * step(0.02, r.y) * step(r.y, 0.066) * step(0.2, abs(vRN.x))); if (r.z > 0.06 && r.z < 0.15 && vRN.y > 0.45) c = mix(c, vec3(0.6), step(0.55, fract(r.z * 90.0)) * step(abs(ax - 0.205), 0.013)); bump_ = n3(r * 200.0) * 0.0005; return c; }
+  if (k < 5.5) { float n = n3(vec3(r.x * 260.0, r.y * 90.0, r.z * 120.0)), m = n3(r * 60.0); bump_ = (n * 0.0022 + m * 0.002) * max(fine, 0.3); rough_ = 0.62; float on = smoothstep(0.02, 0.5, vShade.y + (n - 0.5) * 0.5); bump_ *= on; int cap = look(100.0);
+    if (cap > 0) { vec3 q = r * 38.0; float pad = smoothstep(0.08, 0.3, min(abs(fract(q.y + 0.25 * floor(q.z)) - 0.5), abs(fract(q.z) - 0.5)) + 0.02); bump_ = pad * 0.004; rough_ = 0.8; return (cap == 1 ? vBody.rgb : cap == 2 ? vTrim.rgb : vec3(0.015)) * (0.6 + 0.4 * pad); } // headgear covers the hair
+    if (look(1.0) == ${LOOK.HAIR.length - 1}) { bump_ *= 0.15; return mix(SKIN * 0.92, HAIR, 0.3 * on); } // shaved
+    return mix(SKIN * 0.8, HAIR * (0.7 + 0.55 * n), on); }
   vec3 e = vec3(ax, r.y, r.z) - vec3(${EYE.map(f2).join(',')}); float d = length(e.xy); rough_ = 0.08; return d < 0.0026 ? vec3(0.005) : d < 0.0062 ? vec3(0.07, 0.035, 0.018) : vec3(0.62, 0.58, 0.55) * smoothstep(0.018, 0.009, d + max(0.0, e.y) * 0.8);
 }`;
-const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 const digitTex = () => { const c = document.createElement('canvas'); c.width = 640; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 640, 96); g.fillStyle = '#fff'; g.font = '800 98px Archivo, "Arial Black", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 10; i++) { g.save(); g.translate(i * 64 + 32, 52); g.scale(0.92, 1); g.fillText(i, 0, 0, 62); g.restore(); } const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; };
 
 export function makeSkin(tex, digits) {
   const m = new T.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: T.DoubleSide, shadowSide: T.DoubleSide }), d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), decl = s => { s.uniforms.men = { value: tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT); };
   m.onBeforeCompile = s => { decl(s); s.uniforms.digits = { value: digits }; s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', SKINNED + '\nvec3 objectNormal = normalize(vec4(normal, 0.0) * bm);').replace('#include <begin_vertex>', 'vec3 transformed = placed;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#define SKIN vec3(${lin(SKIN).map(f2)})\n#define HAIR vec3(${lin(HAIR).map(f2)})\n` + FRAG).replace('#include <color_fragment>', 'float open_ = 0.35 + 0.65 * smoothstep(0.15, 0.95, vShade.x); diffuseColor.rgb = looks() * mix(vec3(1.0), vec3(open_), 0.55);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough_;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n` + FRAG).replace('#include <color_fragment>', 'float open_ = 0.35 + 0.65 * smoothstep(0.15, 0.95, vShade.x); diffuseColor.rgb = looks() * mix(vec3(1.0), vec3(open_), 0.55);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough_;')
       .replace('#include <normal_fragment_maps>', 'vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); vec3 gr = sign(det) * (dFdx(bump_) * r1 + dFdy(bump_) * r2); normal = normalize(abs(det) * normal - gr);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= open_; reflectedLight.directSpecular *= open_; if (vKind < 0.5) { float edge = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); reflectedLight.indirectDiffuse += SKIN * vec3(0.5, 0.2, 0.12) * edge * 0.35; }'); };
   d.onBeforeCompile = s => { decl(s); s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', SKINNED + '\nvec3 transformed = placed;'); }; return { m, d };
@@ -186,7 +195,7 @@ export function createPlayers(scene) {
     // where the ball sits for him, from the chest's joint
     ballAt(m, out) { if (m.st === ST.DIVE) { this.at(m, 'handL', ...PALM.L.at, out); return out.add(this.at(m, 'handR', ...PALM.R.at, V2)).multiplyScalar(0.5); } const b = [0, 1, 2].map(j => seat(m, j) - REST[B.chest][j]); return this.at(m, 'chest', b[0], b[1], b[2], out); },
     camera(cam, h) { eye = cam.position; zoom = h / (2 * Math.tan(cam.fov * PI / 360)); },
-    colours(kitOf) { for (let i = 0; i < MEN; i++) { const c = kitOf(i), o = (i * COLS + N * 3) * 4; data.set([...lin(c.body), 0, ...lin(c.trim), c.no || 0, ...lin(c.shorts), c.pat || 0, ...lin(c.ink || '#fff'), 0], o); } for (const m of men) { m.fresh = true; m.held = -9; m.rise = 0; } clock = null; },
+    colours(kitOf) { for (let i = 0; i < MEN; i++) { const c = kitOf(i), o = (i * COLS + N * 3) * 4; data.set([...lin(c.body), 0, ...lin(c.trim), c.no || 0, ...lin(c.shorts), c.pat || 0, ...lin(c.ink || '#fff'), 0, ...face(c.look || LOOK.of())], o); } for (const m of men) { m.fresh = true; m.held = -9; m.rise = 0; } clock = null; },
     // o: the sampler's frame. at: the time it shows. self: the man whose eyes we are using. each(i, m): called with his pose worked out
     draw(o, at, clip, { calm = false, self = -1, legs = false, each } = {}) {
       let dt = clock === null ? 0 : at - clock; const jump = clock === null || dt < 0 || dt > 0.3 || o.cut !== cut; clock = at; cut = o.cut; if (jump) dt = 0;
@@ -229,7 +238,7 @@ export function createArms(parent) {
   const data = new Float32Array(COLS * 4), tex = new T.DataTexture(data, COLS, 1, T.RGBAFormat, T.FloatType), { m } = makeSkin(tex, null), g = shape({ ...l, index: new Uint16Array(ix) }, 1); g.instanceCount = 1; m.transparent = true;
   const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 10; parent.add(mesh); const Q = newPose(), S = newSpace(), O = [0, 1.36, 0.56]; // where the ball is, from his feet
   return { mesh,
-    colour(k) { data.set([...lin(k.body), 0, ...lin(k.trim), 0, ...lin(k.shorts || k.trim), k.pat || 0, 1, 1, 1, 0], N * 12); },
+    colour(k) { data.set([...lin(k.body), 0, ...lin(k.trim), 0, ...lin(k.shorts || k.trim), k.pat || 0, 1, 1, 1, 0, ...face(k.look || LOOK.of())], N * 12); },
     // each hand: [right, up, towards you, fingers (3), palm (3), how closed], measured from the ball
     set(L, R) { copy(Q, REST_POSE); work(S, Q); for (const [s, h, k] of [['L', L, 1], ['R', R, -1]]) { place(S, Q, s, O[0] - h[0], O[1] + h[1], O[2] - h[2], [-h[3], h[4], -h[5]], [-h[6], h[7], -h[8]], 1, [k * 0.9, -1, -0.1, 1]); fingers(Q, s, h[9], h[10] || 0); } work(S, Q); pack(data, 0, S, O[0], -O[1], O[2], PI, 1); tex.needsUpdate = true; } };
 }

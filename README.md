@@ -254,6 +254,9 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## Your look
+A pro picks skin, hair, boots and headgear (`looks.js`, page in `lookui.js`, turntable in `look3d.js`). `body3d.js` reads them from one extra texel per player. Everybody else gets small differences from their id: they are not portraits of real people.
+
 ## Votes on the rules
 Between seasons the clubs can change the game for everybody: interchanges, the sin bin, set restarts, golden point, field goals (`rulebook.js`). A coach votes from the inbox at most every other season. `engine.js` reads the rules in force once, when a match is made.
 
