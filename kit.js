@@ -1,7 +1,7 @@
 // Jerseys: how each club's looks, and designing your own once a year before the season. Rules and drawing, no DOM.
 // A kit is { body, trim, ink, pat }. club.kit = { p, a, b, y } is one you ordered (style, main colour, second colour, season); it is saved with the club.
-import { rng } from './rng.js?v=20261224230932';
-import { budget, income } from './career.js?v=20261224230932';
+import { rng } from './rng.js?v=20261224231242';
+import { budget, income } from './career.js?v=20261224231242';
 
 // key: [name, number the 3D shirt knows it by (looks() in body3d.js), drawing on a 200 by 200 shirt]
 const row = (y, h) => `<rect y="${y}" width="200" height="${h}"/>`, col = (x, h) => `<rect x="${x}" width="${h}" height="200"/>`;

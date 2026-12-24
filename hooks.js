@@ -1,17 +1,17 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261224230932';
-import { coachOf } from './universe.js?v=20261224230932';
-import { compRound } from './season.js?v=20261224230932';
-import { squadOf, rating } from './club.js?v=20261224230932';
-import * as BK from './records.js?v=20261224230932';
-import * as OC from './occasions.js?v=20261224230932';
-import * as CP from './cup.js?v=20261224230932';
-import * as REP from './rep.js?v=20261224230932';
-import * as MK from './market.js?v=20261224230932';
-import { ensurePl } from './pers.js?v=20261224230932';
-import * as CR from './career.js?v=20261224230932';
-import * as KS from './keepsake.js?v=20261224230932';
-import { px } from './pers.js?v=20261224230932';
+import { CONFIG } from './config.js?v=20261224231242';
+import { coachOf } from './universe.js?v=20261224231242';
+import { compRound } from './season.js?v=20261224231242';
+import { squadOf, rating } from './club.js?v=20261224231242';
+import * as BK from './records.js?v=20261224231242';
+import * as OC from './occasions.js?v=20261224231242';
+import * as CP from './cup.js?v=20261224231242';
+import * as REP from './rep.js?v=20261224231242';
+import * as MK from './market.js?v=20261224231242';
+import { ensurePl } from './pers.js?v=20261224231242';
+import * as CR from './career.js?v=20261224231242';
+import * as KS from './keepsake.js?v=20261224231242';
+import { px } from './pers.js?v=20261224231242';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',

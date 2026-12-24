@@ -1,8 +1,8 @@
 // NRLW: where to play a home game. Before the men, on a hill in the suburbs, or out in the country. Rules and words, no DOM.
 // State: w.pl.venue = { id, opp, done }. career.js reads crowd() for the gate, which is counted after the match, so a finished one stays until the next.
-import { userFixture } from './season.js?v=20261224230932';
-import { squadOf } from './club.js?v=20261224230932';
-import { mood, ensurePl } from './pers.js?v=20261224230932';
+import { userFixture } from './season.js?v=20261224231242';
+import { squadOf } from './club.js?v=20261224231242';
+import { mood, ensurePl } from './pers.js?v=20261224231242';
 
 const WAYS = [
   { id: 'big', n: 'Play before the men', d: 'A big ground and a big crowd, some of it for you.', crowd: 1.7, win: { fans: 6 }, lose: { fans: 1 },

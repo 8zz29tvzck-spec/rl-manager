@@ -1,14 +1,15 @@
-// Small decisions: life at a Championship club, and away trips for everybody. Rules only, no DOM. State: w.pl.town and w.pl.trips = [ids met lately].
-import { squadOf, money } from './club.js?v=20261224230932';
-import { CONFIG } from './config.js?v=20261224230932';
-import { mood, ensurePl } from './pers.js?v=20261224230932';
-import * as CR from './career.js?v=20261224230932';
-import * as GR from './grading.js?v=20261224230932';
-import { userFixture } from './season.js?v=20261224230932';
-import { TOWN } from './data/town.js?v=20261224230932';
-import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224230932';
+// Small decisions: life at a Championship club, and life at the bigger clubs, and away trips for everybody. Rules only, no DOM. State: w.pl.town, w.pl.home and w.pl.trips = [ids met lately].
+import { squadOf, money } from './club.js?v=20261224231242';
+import { CONFIG } from './config.js?v=20261224231242';
+import { mood, ensurePl } from './pers.js?v=20261224231242';
+import * as CR from './career.js?v=20261224231242';
+import * as GR from './grading.js?v=20261224231242';
+import { userFixture } from './season.js?v=20261224231242';
+import { TOWN } from './data/town.js?v=20261224231242';
+import { HOME } from './data/home.js?v=20261224231242';
+import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224231242';
 
-const KEEP = 6, PILLAR = { fan: 'fans', fin: 'money', sta: 'stadium', com: 'community' };
+const KEEP = 6, KEEPS_HOME = 4, PILLAR = { fan: 'fans', fin: 'money', sta: 'stadium', com: 'community' };
 const unit = w => { const c = w.clubs[w.userClub]; return (CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]).unit; };
 const cash = (w, v) => Math.round(Math.abs(v) * unit(w) / 1000) * 1000;
 const signed = v => `${v > 0 ? '+' : '−'}${Math.abs(v)}`;
@@ -18,10 +19,13 @@ const about = (w, e) => (e.p ? `${Math.round(e.p * 100)}% it works: ${words(w, e
 // key: where the ones already met are kept. o: the home club, on an away trip.
 function deal(w, r, key, list, o) {
   const c = w.clubs[w.userClub], pl = ensurePl(w), met = pl[key] || [], e = r.pick(list.filter(x => !met.includes(x.id))); if (!e) return null;
-  pl[key] = [e.id, ...met].slice(0, KEEP); const p = r.pick(squadOf(w, c.id).filter(q => q.contract.grade !== 'junior')), put = t => t.replace(/\{g\}/g, c.ground).replace(/\{c\}/g, c.name).replace(/\{o\}/g, o?.name).replace(/\{p\}/g, p.name);
+  pl[key] = [e.id, ...met].slice(0, key === 'home' ? KEEPS_HOME : KEEP); const p = r.pick(squadOf(w, c.id).filter(q => q.contract.grade !== 'junior')), put = t => t.replace(/\{g\}/g, c.ground).replace(/\{c\}/g, c.name).replace(/\{o\}/g, o?.name).replace(/\{p\}/g, p.name);
   return { opp: o?.id, tid: e.id, who: p.name, title: e.t, text: `${o ? `This week you are away to ${o.name}. ` : ''}${put(e.x)}`, choices: e.ch.map(([l, x]) => [put(l), about(w, x)]), def: e.ch.length - 1 };
 }
-export const offer = (w, r) => (w.clubs[w.userClub]?.comp === 'CH' ? deal(w, r, 'town', TOWN) : null);
+export const offer = (w, r) => {
+  const c = w.clubs[w.userClub]?.comp; if (c === 'CH') return deal(w, r, 'town', TOWN); if (!['NRL', 'NRLW', 'SL'].includes(c)) return null;
+  const L = HOME.filter(x => !x.of || x.of.includes(plain(w.userClub))), own = L.filter(x => x.of && !(w.pl.home || []).includes(x.id)); return deal(w, r, 'home', own.length ? own : L);
+};
 // Decisions are dealt before the round moves on, so the trip is to the game after the one just played.
 function next(w) { w.round++; try { return userFixture(w); } finally { w.round--; } }
 const plain = id => (id.length === 4 && id.endsWith('W') ? id.slice(0, 3) : id);
@@ -33,7 +37,7 @@ export function trip(w, r) {
   const own = L.filter(t => t.to); return deal(w, r, 'trips', own.length && r.chance(0.8) ? own : L, o);
 }
 export function settle(w, ev, idx, r) {
-  const x = [...TOWN, ...TRIPS].find(q => q.id === ev.tid)?.ch[idx], c = w.clubs[w.userClub]; if (!x) return 'It sorts itself out.';
+  const x = [...TOWN, ...HOME, ...TRIPS].find(q => q.id === ev.tid)?.ch[idx], c = w.clubs[w.userClub]; if (!x) return 'It sorts itself out.';
   if (ev.opp) { const f = userFixture(w); if (!f || f.home !== ev.opp) return 'You think about it for too long. The trip has been and gone, and everybody got home.'; }
   const ok = !x[1].p || r.chance(x[1].p), e = ok ? x[1] : x[1].bad;
   if (e.fans && w.uni) w.uni.fans = Math.max(0, Math.min(100, (w.uni.fans ?? 55) + e.fans)); if (e.board && w.board) w.board.conf = Math.max(0, Math.min(100, w.board.conf + e.board));

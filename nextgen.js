@@ -1,18 +1,18 @@
 // The next generation: a retired pro's child grows up while the same world plays on without them, and starts a career in it at 18.
 // Rules only, no DOM. proapp.js runs the years one at a time, so the screen can show them going by.
-import * as KS from './keepsake.js?v=20261224230932';
-import { CONFIG } from './config.js?v=20261224230932';
-import { rng } from './rng.js?v=20261224230932';
-import { indexed, reindex, weekTick } from './club.js?v=20261224230932';
-import { simRound, simFinalsWeek, startFinals, buildFinals, premiers, cupHeads, ladder } from './season.js?v=20261224230932';
-import { advanceYear } from './world.js?v=20261224230932';
-import { inSeasonDev } from './dev.js?v=20261224230932';
-import { marketWeek } from './market.js?v=20261224230932';
-import { promotion, lastRound } from './loop.js?v=20261224230932';
-import * as REP from './rep.js?v=20261224230932';
-import * as UNI from './universe.js?v=20261224230932';
-import * as CR from './career.js?v=20261224230932';
-import * as AW from './awards.js?v=20261224230932';
+import * as KS from './keepsake.js?v=20261224231242';
+import { CONFIG } from './config.js?v=20261224231242';
+import { rng } from './rng.js?v=20261224231242';
+import { indexed, reindex, weekTick } from './club.js?v=20261224231242';
+import { simRound, simFinalsWeek, startFinals, buildFinals, premiers, cupHeads, ladder } from './season.js?v=20261224231242';
+import { advanceYear } from './world.js?v=20261224231242';
+import { inSeasonDev } from './dev.js?v=20261224231242';
+import { marketWeek } from './market.js?v=20261224231242';
+import { promotion, lastRound } from './loop.js?v=20261224231242';
+import * as REP from './rep.js?v=20261224231242';
+import * as UNI from './universe.js?v=20261224231242';
+import * as CR from './career.js?v=20261224231242';
+import * as AW from './awards.js?v=20261224231242';
 
 const MOST = 12, HAD_AT = 22; // the longest wait, in seasons; and how old you were if the child never came up during your career
 // When the child is ready: { y: their first season, wait: seasons that go by without you, born }.
