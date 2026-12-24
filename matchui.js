@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261224002657';
-import { weight, title } from './highlights.js?v=20261224002657';
-import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261224002657';
+import { CONFIG } from './config.js?v=20261224002948';
+import { weight, title } from './highlights.js?v=20261224002948';
+import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261224002948';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,7 +48,7 @@ export function strip(m, W) {
   <div class="stripinfo"><span>${msg}</span>${live ? `<span class="dots" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i <= tk ? 'on' : ''}"></i>`).join('')}</span>` : ''}</div>`;
 }
 
-export function scoreboard(m, W, badge) {
+export function scoreboard(m, W, badge, note = '') {
   const [h, a] = m.t;
   const status = m.done ? (m.gp ? 'Full-time (golden point)' : 'Full-time') : m.phase === 'ht' ? 'Half-time' : `${minute(m)} · ${m.gp ? 'Golden point' : m.half === 1 ? '1st half' : '2nd half'}`;
   const men = T => T.on.filter(Boolean).length;
@@ -56,12 +56,12 @@ export function scoreboard(m, W, badge) {
     <div class="sbt">${badge(W.clubs[h.clubId])}<span class="sbn">${esc(h.name)}${men(h) < 13 ? ` <span class="tag">${men(h)} men</span>` : ''}</span></div>
     <div class="sbs"><b>${h.score}</b><span aria-hidden="true">–</span><b>${a.score}</b></div>
     <div class="sbt r">${badge(W.clubs[a.clubId])}<span class="sbn">${esc(a.name)}${men(a) < 13 ? ` <span class="tag">${men(a)} men</span>` : ''}</span></div>
-    <p class="sbc">${status}${m.wet ? ' · Wet' : ''}</p></div>`;
+    <p class="sbc">${status}${m.wet ? ' · Wet' : ''}${note ? ` · <b>${esc(note)}</b>` : ''}</p></div>`;
 }
 
 export function feed(m, level, W) {
   const rows = [], clips = new Map(); // which lines can be watched back
-  for (const k of m.hist) if (weight(k)) { let at = -1; for (let i = k.n0; i < k.n1 && at < 0; i++) if (m.log[i].score) at = i; for (let i = k.n0; i < k.n1 && at < 0; i++) if (m.log[i].k >= 2) at = i; if (at >= 0) clips.set(at, k); }
+  for (const k of m.hist) if (weight(k)) { let at = -1; for (let i = k.n0; i < k.n1 && at < 0; i++) if (m.log[i].score) at = i; for (let i = k.n0; i < k.n1 && at < 0; i++) if (m.log[i].k >= (k.called ? 1 : 2)) at = i; if (at >= 0) clips.set(at, k); }
   for (let i = m.log.length - 1; i >= 0 && rows.length < 90; i--) {
     const l = m.log[i]; if (l.k < level) continue;
     const col = l.s >= 0 ? W.clubs[m.t[l.s].clubId].colours[0] : 'transparent';

@@ -140,6 +140,29 @@ export const CONFIG = {
   },
 
   // Match engine. Every number that shapes a match lives here.
+  // The coach's box in a watched match (bench.js): shouts, called plays and decisions.
+  bench: {
+    shouts: 3, plays: 4, mins: 8, again: [1, 0.6, 0.35], // per half, minutes a shout lasts, and what a repeat is worth
+    rival: 0.06, rivalGap: 240, // chance a rival coach shouts, checked every 4 minutes of play
+    lift: 0.035, // Demand more: 0.035 = 3.5% better while it lasts
+    feed: { share: 0.24, edge: 0.6, wise: 4, after: -3.5 }, // chance they get the ball, rating points for the first few carries, and after the defence works it out
+    fx: { // good grows with how well the shout suits the moment, cost never changes. m and mD are metres a carry, the rest multiply
+      settle: { good: { err: 0.6 }, cost: { m: -0.45, lb: 0.82 } },
+      fast: { good: { m: 1.1, sixA: 1.8, fatO: 1.35, lb: 1.15 }, cost: { err: 1.14, fat: 1.25 } },
+      arm: { good: { off: 1.8, lb: 1.75, m: 0.6 }, cost: { err: 1.22 } },
+      speed: { good: { mD: -1.2, force: 1.4 }, cost: { lbE: 1.2, pen: 1.15, fat: 1.18 } },
+      hold: { good: { near: 0.65, lbE: 0.78 }, cost: { mD: 0.6 } },
+      lift: { good: {}, cost: { fat: 1.1 } },
+      feed: { good: {}, cost: {} },
+    },
+    // decisions: most in one match, and the least time between ordinary ones
+    ask: { max: 9, gap: 150 },
+    chal: { on: 0.3, big: 0.5, p: [0.15, 0.35, 0.6], w: [0.3, 0.42, 0.28] }, // how often a call against you is worth asking about, and how often your captain is right by how sure they are (average 0.36)
+    tap: { n: 3, lb: 2.2, err: 1.4, m: 3 }, // a quick tap: tackles before the defence is set
+    // Short drop-outs: the best NRL sides won back about a third in 2023 (nrl.com, 2 Dec 2023). Short kick-offs are an estimate.
+    drop: { p: 0.33, win: 15, lose: 82 }, ko: { p: 0.25, win: 48, lose: 50 },
+  },
+
   match: {
     half: 2400, full: 4800, goldenPoint: 600, interchanges: 8, binSecs: 600,
     // Bench rules: players named, how many of them may come on, interchanges, and extra ones in golden point.

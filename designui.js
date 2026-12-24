@@ -1,9 +1,9 @@
 // The play designer: tap players in the order they get the ball, drag anyone to draw where they run. Rules live in design.js.
-import * as DZ from './design.js?v=20261224002657';
-import * as PLAN from './plan.js?v=20261224002657';
-import { edgeOf } from './playbook.js?v=20261224002657';
-import { kits } from './highlights.js?v=20261224002657';
-import { esc } from './lifeui.js?v=20261224002657';
+import * as DZ from './design.js?v=20261224002948';
+import * as PLAN from './plan.js?v=20261224002948';
+import { edgeOf } from './playbook.js?v=20261224002948';
+import { kits } from './highlights.js?v=20261224002948';
+import { esc } from './lifeui.js?v=20261224002948';
 
 const B = DZ.BOX, U = 10, W0 = (B.x1 - B.x0) * U, H0 = (B.y1 - B.y0) * U;
 const X = x => Math.round((x - B.x0) * U * 10) / 10, Y = y => Math.round((B.y1 - y) * U * 10) / 10;

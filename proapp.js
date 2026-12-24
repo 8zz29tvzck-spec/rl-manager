@@ -1,15 +1,15 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261224002657';
-import { rng } from './rng.js?v=20261224002657';
-import { resetIds, nameFor } from './gen.js?v=20261224002657';
-import { setCurrency, bindWorld } from './club.js?v=20261224002657';
-import * as UNI from './universe.js?v=20261224002657';
-import * as SV from './save.js?v=20261224002657';
-import * as AW from './awards.js?v=20261224002657';
-import * as P from './pro.js?v=20261224002657';
-import * as U from './proui.js?v=20261224002657';
-import { initBack, syncBack } from './nav.js?v=20261224002657';
-import { clubTheme, applyTheme } from './theme.js?v=20261224002657';
+import { buildWorld } from './world.js?v=20261224002948';
+import { rng } from './rng.js?v=20261224002948';
+import { resetIds, nameFor } from './gen.js?v=20261224002948';
+import { setCurrency, bindWorld } from './club.js?v=20261224002948';
+import * as UNI from './universe.js?v=20261224002948';
+import * as SV from './save.js?v=20261224002948';
+import * as AW from './awards.js?v=20261224002948';
+import * as P from './pro.js?v=20261224002948';
+import * as U from './proui.js?v=20261224002948';
+import { initBack, syncBack } from './nav.js?v=20261224002948';
+import { clubTheme, applyTheme } from './theme.js?v=20261224002948';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;

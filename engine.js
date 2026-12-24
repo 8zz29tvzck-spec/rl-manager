@@ -1,14 +1,15 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224002657';
-import { CONFIG } from './config.js?v=20261224002657';
-import { rng } from './rng.js?v=20261224002657';
-import { compileAll, flip } from './design.js?v=20261224002657';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224002657';
-import { strange } from './club.js?v=20261224002657';
-import { rateAt, knowHow } from './gen.js?v=20261224002657';
+import { themeOf, wetChance } from './universe.js?v=20261224002948';
+import { CONFIG } from './config.js?v=20261224002948';
+import { rng } from './rng.js?v=20261224002948';
+import { compileAll, flip } from './design.js?v=20261224002948';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224002948';
+import { strange } from './club.js?v=20261224002948';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224002948';
+import { rateAt, knowHow } from './gen.js?v=20261224002948';
 
-const M = CONFIG.match;
+const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
 const FWD_SLOTS = [7, 9, 10, 11, 12, 8];
 const EDGE = { left: [3, 4, 10, 0], right: [2, 1, 11, 0] }; // jersey 4/5/11 attack left, 3/2/12 right
@@ -42,14 +43,16 @@ function e(T, g, k, d) {
 
 // ---------- set-up ----------
 // side = { clubId, sheet:[19 ids], tac }
-export function createMatch(w, { home, away, seed, kind = 'round', quiet = false, label = '', neutral = false, ctx = [] }) {
+export function createMatch(w, { home, away, seed, kind = 'round', quiet = false, label = '', neutral = false, ctx = [], coach = null }) {
   const r = rng(seed);
   const m = {
     seed, kind, quiet, label, clock: 0, half: 1, poss: 1, tackle: 0, x: 25, plays: 0, phase: 'kickoff', kickTo: 0,
     done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
+    // The coach's box, only in a match you watch. coach = your side, asks = stop for decisions, br = its own dice, flow = who is on top.
+    coach: coach ? coach.side : -1, asks: !!coach?.asks, auto: false, ask: null, ans: null, nAsk: 0, lastAsk: -999, br: coach ? rng(seed + '|bench') : null, nextRival: 300, flow: [],
     t: [home, away].map((s, i) => {
       const T = {
-        i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, book: { ...PLAYS, ...compileAll(s.mine) }, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
+        i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, book: { ...PLAYS, ...compileAll(s.mine) }, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', sh: null, shl: [], nx: null, tap: 0, ea: [], sa: [], bx: { sh: BX.shouts, pl: BX.plays }, tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
         on: s.sheet.slice(0, 13), bench: s.sheet.slice(13, 13 + (s.bn?.named ?? 4)).filter(Boolean), bn: { ...M.bench.std, ...(s.bn || {}) }, came: [], out: [], bin: [], used: 0, score: 0, challenge: 1,
         st: { tries: 0, conv: 0, convAtt: 0, pg: 0, fg: 0, sets: 0, comp: 0, runs: 0, metres: 0, lb: 0, tackles: 0, missed: 0, errors: 0, pens: 0, six: 0, offloads: 0, kickM: 0, possSecs: 0, bins: 0, f20: 0, dropouts: 0 },
       };
@@ -118,7 +121,7 @@ function tick(m, secs) {
   m.clock += dt;
   const A = m.t[m.poss]; A.st.possSecs += dt;
   for (const T of m.t) {
-    const fat = e(T, 'tempo', 'fat', 1) * (m.poss !== T.i ? e(T, 'defence', 'fat', 1) : 1);
+    const fat = sx(T, 'fat') * sx(m.t[1 - T.i], 'fatO') * e(T, 'tempo', 'fat', 1) * (m.poss !== T.i ? e(T, 'defence', 'fat', 1) : 1);
     T.on.forEach((id, s) => {
       if (!id) return;
       const st = m.ps[id], p = m.P[id];
@@ -164,6 +167,12 @@ export function input(m, inp) { inp.i = m.plays; m.inputs.push(inp); m._ap = m.i
 function applyInput(m, inp) {
   const T = m.t[inp.side];
   if (inp.type === 'tac') { Object.assign(T.tac, inp.tac); if (inp.tac.mark) T.mk = marked(m, m.t[1 - T.i], inp.tac.mark); if (T.own) for (const k of Object.keys(T.own)) if (inp.tac[k]) T.own[k] = inp.tac[k]; if (!m.quiet && !inp.hush) say(m, 1, T.i, `${T.name} change their approach.`); }
+  if (inp.type === 'shout' && !T.sh && T.bx.sh > 0) say(m, 1, T.i, start(m, T, inp.k, inp), { shout: inp.k });
+  if (inp.type === 'call' && !T.nx && T.bx.pl > 0) { T.nx = { k: inp.k, c: m.clock }; T.bx.pl--; }
+  if (inp.type === 'uncall' && T.nx) { T.nx = null; T.bx.pl++; }
+  if (inp.type === 'ans') m.ans = inp.v;
+  if (inp.type === 'asks') m.asks = inp.on;
+  if (inp.type === 'auto') { m.auto = true; m.asks = false; } // skipped to full-time: both benches go quiet
   if (inp.type === 'sub') sub(m, T, inp.off, inp.on, false);
   if (inp.type === 'talk' && m.phase === 'ht' && !T.talk) { // half-time team talk: a small lift (or drag) on everyone for the second half
     T.talk = inp.kind;
@@ -218,28 +227,109 @@ export function step(m) {
   const k = m.cur; m.cur = null; k.n1 = m.log.length;
   if (k.ev.length) m.hist.push(k);
 }
+const pending = m => { m._ap = m._ap || 0; while (!m.done && m._ap < m.inputs.length && m.inputs[m._ap].i <= m.plays) applyInput(m, m.inputs[m._ap++]); };
 function play(m) {
-  m._ap = m._ap || 0;
-  while (m._ap < m.inputs.length && m.inputs[m._ap].i <= m.plays) applyInput(m, m.inputs[m._ap++]);
-  m.plays++;
+  pending(m);
+  m.plays++; m.called = null;
+  if (m.coach >= 0) { if (m.ask) { answer(m); if (!m.ask) checkClock(m); return; } box(m); }
   if (m.phase === 'ht') { secondHalf(m); return; }
   if (m.phase === 'kickoff') { kickoff(m); return; }
   if (m.clock >= m.nextSub) { m.nextSub = m.clock + 60; for (const T of m.t) autoSubs(m, T); }
   if (m.clock >= M.full - 1200 && !m.gp) for (const T of m.t) lateGame(m, T);
   if (!m.quiet && m.clock >= m.nextAir) atmosphere(m);
   if (m.cur) m.cur.on = m.t.map(T => T.on.slice()); // after any interchange, before anyone is hurt or binned
-  const A = m.t[m.poss];
-  if (fgTime(m)) fieldGoal(m);
+  const A = m.t[m.poss], mine = m.poss === m.coach && m.asks;
+  if (mine && prePlay(m, A)) return;
+  if (A.nx?.k === 'fg' && m.x >= BX_FG && m.tackle >= 3) { took(m, A); fieldGoal(m); }
+  else if (!mine && fgTime(m)) fieldGoal(m);
+  else if (m.tackle >= 5 && A.nx?.k === 'run' && m.x >= 50) { took(m, A); runLast(m, A); }
   else if (m.tackle >= 5) kickPlay(m); else runPlay(m);
-  checkClock(m);
+  if (!m.quiet) flow(m, A);
+  if (!m.ask) checkClock(m);
+}
+
+// ---------- the coach's box ----------
+const BX_FG = 55;
+// A called play happens now: the highlights and the commentary say so.
+function took(m, A) { m.called = A.nx.k; if (m.cur) m.cur.called = A.nx.k; A.shl.push({ call: A.nx.k, c: m.clock }); A.nx = null; }
+// Who is on top: field position and breaks, in two-minute blocks. Above 0 is the home side.
+function flow(m, A) {
+  const i = Math.min(m.gp ? 44 : 39, Math.floor(m.clock / 120)), x = Math.max(0, m.poss === A.i ? m.x - 25 : 0) / 75;
+  m.flow[i] = (m.flow[i] || 0) + (A.i === 0 ? 1 : -1) * (x ** 1.4 + (m.cur?.ev.some(v => v.broke || v.t === 'try') ? 1.2 : 0));
+}
+const wearOff = (m, T) => { const l = end(m, T); say(m, T.i === m.coach ? 2 : 1, T.i, l); };
+function box(m) {
+  for (const T of m.t) if (T.sh && m.clock >= T.sh.until) wearOff(m, T);
+  if (m.phase === 'ht') return;
+  if (m.gp && !m.gpx) { m.gpx = true; for (const T of m.t) { T.bx.sh++; T.bx.pl++; } }
+  const O = m.t[1 - m.coach];
+  if (!m.auto && m.clock >= m.nextRival) { m.nextRival = m.clock + BX.rivalGap; const k = rival(m, O, m.br); if (k) say(m, 2, O.i, start(m, O, k), { shout: k }); }
+}
+// Stop for a decision. big ones ignore the limits.
+function stop(m, q, big) {
+  if (!m.asks || (!big && (m.nAsk >= BX.ask.max || m.clock - m.lastAsk < BX.ask.gap))) return false;
+  m.ask = { side: m.coach, ...q }; m.ans = null; m.nAsk++; m.lastAsk = m.clock; return true;
+}
+const kickerOf = (m, T, job, key) => (T.tac[job] && T.on.includes(T.tac[job]) ? T.tac[job] : bestKicker(m, T, key));
+// Decisions before a tackle: a field goal that matters, and the last tackle of a tight finish.
+function prePlay(m, A) {
+  if (A.nx) return false;
+  const D = m.t[1 - A.i], d = A.score - D.score, left = M.full + (m.gp ? M.goldenPoint : 0) - m.clock, set = `${m.half}|${A.st.sets}`, dist = Math.round(100 - m.x);
+  if (m.half === 2 && m.tackle >= 3 && m.x >= M.fgReach && m.fgNo !== set && (m.gp || (left <= 480 && [-1, 0, 1, 2, 6].includes(d)))) {
+    const k = kickerOf(m, A, 'kicker', 'kickGen'); m.fgNo = set;
+    if (stop(m, { k: 'fg', id: k, p: fgP(m, k), dist }, true)) return true;
+  }
+  if (m.tackle >= 5 && m.x >= 70 && m.lastNo !== set && ((m.half === 2 && left <= 720 && d <= 6 && d >= -18) || (m.half === 1 && M.half - m.clock <= 150))) {
+    m.lastNo = set; if (stop(m, { k: 'last', dist }, m.half === 2 && left <= 360)) return true;
+  }
+  return false;
+}
+// Carry on from a decision. No answer means your assistant decides.
+function answer(m) {
+  const q = m.ask, v = m.ans, T = m.t[q.side]; m.ask = m.ans = null;
+  if (m.cur) m.cur.on = m.t.map(X => X.on.slice());
+  if (q.k === 'pen') return penaltyPick(m, T, m.t[1 - T.i], v || (wantTwo(m, T, m.t[1 - T.i]) ? 'two' : 'set'));
+  if (q.k === 'chal') {
+    let won = false;
+    if (v === 'yes' || (!v && q.sure > 0)) { T.challenge--; won = m.br.chance(q.p); if (won) T.challenge++; say(m, 2, T.i, `${T.name} use their captain's challenge... ${won ? 'and it\'s overturned!' : 'but the call stands.'}`); }
+    if (q.w === 'err') return errorGo(m, T, m.t[1 - T.i], won);
+    if (q.w === 'penA') return penaltyAgainstGo(m, T, m.t[1 - T.i], won);
+    return penaltyGo(m, m.t[1 - T.i], T, won);
+  }
+  if (q.k === 'drop') return dropOut(m, m.t[1 - T.i], T, v === 'short');
+  if (q.k === 'ko') { m.koShort = v === 'short'; m.koAsked = true; return kickoff(m); }
+  if (q.k === 'fg') { if (v === 'fg' || (!v && fgTime(m))) return fieldGoal(m); if (m.tackle >= 5) return kickPlay(m); return runPlay(m); }
+  if (v === 'run') { m.called = 'run'; if (m.cur) m.cur.called = 'run'; return runLast(m, T); }
+  if (v) { T.nx = { k: v }; }
+  return kickPlay(m);
+}
+// Running it on the last: no score means they get it where you were tackled.
+function runLast(m, A) {
+  const s = A.st.sets; m.tackle = 5; runPlay(m);
+  if (!m.ask && m.phase === 'play' && m.poss === A.i && m.tackle >= 6 && A.st.sets === s) { say(m, 1, A.i, `They ran it on the last and got nothing. ${m.t[1 - A.i].name} ball.`); endSet(m, true); newSet(m, 1 - A.i, 100 - m.x); m.lastBall = 0; }
+}
+function dropOut(m, A, D, short) {
+  if (short) {
+    const got = m.br.chance(BX.drop.p); tick(m, M.secs.dropout);
+    say(m, 2, got ? D.i : A.i, got ? `Short drop-out, and ${D.name} win it back!` : `${D.name} go short from under the posts, but ${A.name} grab it right on their line.`);
+    return got ? newSet(m, D.i, BX.drop.win) : newSet(m, A.i, BX.drop.lose);
+  }
+  tick(m, M.secs.dropout); newSet(m, A.i, 55 + m.r.normal(0, 6));
+}
+// Your captain's view of a call against you. sure tells you how often they turn out to be right.
+function contest(m, T, w, what) {
+  if (T.i !== m.coach || !m.asks || T.challenge < 1) return false;
+  const C = BX.chal, big = m.clock > M.full - 900 || m.x > 75 || m.x < 25; if (!m.br.chance(big ? C.big : C.on)) return false;
+  const sure = m.br.weighted(C.w.map((x, i) => [i, x]));
+  return stop(m, { k: 'chal', w, what, sure, p: C.p[sure] }, false);
 }
 // replay helper: run to the end (or to a play count)
-export function runTo(m, plays = Infinity) { while (!m.done && m.plays < plays && !(m.phase === 'ht' && m.plays >= plays)) step(m); return m; }
+export function runTo(m, plays = Infinity) { while (!m.done && m.plays < plays && !(m.phase === 'ht' && m.plays >= plays)) step(m); pending(m); return m; }
 export function simMatch(w, opts) { const m = createMatch(w, { ...opts, quiet: true }); while (!m.done) step(m); return m; }
 
 function checkClock(m) {
   if (m.phase !== 'play' && m.phase !== 'kickoff') return;
-  if (m.half === 1 && m.clock >= M.half) { m.clock = M.half; m.phase = 'ht'; say(m, 2, -1, `Half-time. ${scoreLine(m)}.`, { ht: 1 }); return; }
+  if (m.half === 1 && m.clock >= M.half) { m.clock = M.half; m.phase = 'ht'; for (const T of m.t) { if (T.sh) wearOff(m, T); T.bx = { sh: BX.shouts, pl: BX.plays }; } say(m, 2, -1, `Half-time. ${scoreLine(m)}.`, { ht: 1 }); return; }
   const end = M.full + (m.gp ? (m.kind === 'final' ? 1e9 : M.goldenPoint) : 0); // finals play on until someone scores
   if (m.half === 2 && m.clock >= end) {
     if (m.t[0].score === m.t[1].score && !m.gp && m.kind !== 'trial') { m.gp = true; m.clock = M.full; for (const T of m.t) T.bn.ic += T.bn.gp || 0; say(m, 2, -1, `Full-time and it's level at ${m.t[0].score} all. Golden point!`); m.phase = 'kickoff'; m.kickTo = 1; return; }
@@ -247,7 +337,7 @@ function checkClock(m) {
   }
 }
 function finish(m) {
-  m.done = true; m.phase = 'ft';
+  m.done = true; m.phase = 'ft'; m.ask = null; for (const T of m.t) if (T.sh) end(m, T);
   if (m.gp && m.clock > M.full) m.clock = Math.min(m.clock, M.full + M.goldenPoint);
   say(m, 2, -1, `Full-time. ${scoreLine(m)}.`, { ft: 1 });
   rateAll(m);
@@ -263,6 +353,17 @@ function endSet(m, completed) { if (completed) m.t[m.poss].st.comp++; }
 
 function kickoff(m) {
   const R = m.t[m.kickTo];
+  if (m.coach >= 0) {
+    const K = m.t[1 - R.i], down = R.score - K.score, open = m.clock === 0 || m.clock === M.half || (m.gp && m.clock === M.full);
+    if (!open && !m.koAsked && K.i === m.coach && down > 0 && down <= 18 && m.clock > M.full - 1200 && stop(m, { k: 'ko' }, m.clock > M.full - 480)) return;
+    if (K.i !== m.coach && !m.auto && !open && down > 0 && down <= 12 && m.clock > M.full - 480) m.koShort = m.br.chance(0.5);
+    m.koAsked = false;
+    if (m.koShort) {
+      m.koShort = false; m.phase = 'play'; const got = m.br.chance(BX.ko.p); tick(m, M.secs.kickoff);
+      say(m, 2, got ? K.i : R.i, got ? `Short kick-off, and ${K.name} come down with it!` : `${K.name} go short with the kick-off, but ${R.name} take it cleanly.`);
+      return got ? newSet(m, K.i, BX.ko.win) : newSet(m, R.i, BX.ko.lose);
+    }
+  }
   m.phase = 'play';
   const ret = 18 + m.r.normal(6, 4);
   newSet(m, R.i, ret);
@@ -280,10 +381,16 @@ function runPlay(m) {
   // choose the play
   const edgeW = (m.tackle >= 2 ? 1.2 : 0.55) * (m.x > 50 ? 1.3 : 0.8) * e(A, 'attack', 'edge', 1);
   const call = callPlay(m, A);
-  const type = call ? 'edge' : r.weighted([['hitup', m.tackle <= 1 ? 1.5 : 0.8], ['edge', edgeW], ['dummy', 0.18]]);
+  const F = !call && A.sh?.k === 'feed' && A.on.includes(A.sh.id) && r.chance(BX.feed.share) ? A.on.indexOf(A.sh.id) : -1;
+  const type = call ? 'edge' : F >= 0 ? (F >= 7 ? 'hitup' : 'edge') : r.weighted([['hitup', m.tackle <= 1 ? 1.5 : 0.8], ['edge', edgeW], ['dummy', 0.18]]);
   let side = A.tac.edge === 'left' ? (r.chance(0.68) ? 'left' : 'right') : A.tac.edge === 'right' ? (r.chance(0.68) ? 'right' : 'left') : (r.chance(0.5) ? 'left' : 'right');
   let cs, ds, bp = null;
-  if (call) { [cs, ds, bp] = setPlay(m, A, D, call, side); }
+  if (F >= 0) {
+    cs = F; A.sh.n++; if ([3, 4, 10].includes(F)) side = 'left'; else if ([1, 2, 11].includes(F)) side = 'right';
+    ds = F >= 7 ? pickSlot(m, D, [7, 9, 12, 10, 11, 8]) : D.on[MIRROR[F]] ? MIRROR[F] : pickSlot(m, D, [2, 3, 5, 6, 10, 11]);
+    if (F < 7) { const h = F === 6 ? A.on[5] : A.on[6]; bp = h && h !== A.on[F] ? h : null; }
+  }
+  else if (call) { [cs, ds, bp] = setPlay(m, A, D, call, side); }
   else if (type === 'hitup') { cs = pickSlot(m, A, [7, 9, 12, 10, 11, 8, 2, 3], [m.tackle === 0 ? 3 : 1.5, m.tackle === 0 ? 3 : 1.5, 1.5, 1.2, 1.2, 0.4, 0.3, 0.3]); ds = pickSlot(m, D, [7, 9, 12, 10, 11, 8], [1.2, 1.2, 1.4, 1, 1, 1.2]); }
   else if (type === 'dummy') { cs = A.on[8] ? 8 : pickSlot(m, A, [12, 6]); ds = pickSlot(m, D, [12, 8, 7, 9]); }
   else {
@@ -307,7 +414,7 @@ function runPlay(m) {
   if (bp) av = av * 0.8 + (pv(m, bp, 'pass') + pv(m, bp, 'vis')) / 2 * 0.2;
   const dv = Q('tack') * 0.45 + Q('str') * 0.2 + Q('ant') * 0.2 + Q('work') * 0.15;
   const line = lineQ(m, D), short = 13 - men(D), mk = D.mk && D.on.filter(Boolean).length > 10 ? (D.mk === c ? D.mkOn : (D.mk === bp ? D.mkOn * M.mark.feed : 0) - M.mark.off) : 0, cl = clashOf(A.tac, D.tac, A.cm, D.cm), aShort = 13 - men(A);
-  const diff = av - dv - mk + (av - line) * 0.3 + short * 1.2 - aShort * 0.8;
+  const diff = (F >= 0 ? (A.sh.n <= BX.feed.wise - 2 * A.sh.log.again ? BX.feed.edge * A.sh.s : BX.feed.after) : 0) + av - dv - mk + (av - line) * 0.3 + short * 1.2 - aShort * 0.8;
   m.ps[c].runs++; A.st.runs++; involve(m, c); A.ed[lane][0]++;
   if (call) { A.used2[call] = A.used2[call] || [0, 0, 0, 0, 0]; A.used2[call][0]++; }
   if (d) { m.ps[d].tk++; D.st.tackles += 1; involve(m, d, 0.25); const d2 = D.on[pickSlot(m, D, FWD_SLOTS)]; if (d2 && d2 !== d && r.chance(0.8)) { m.ps[d2].tk++; D.st.tackles++; } }
@@ -315,8 +422,8 @@ function runPlay(m) {
   if (maybeInjure(m, A, c) || (d && maybeInjure(m, D, d))) { run.end = 'injury'; m.tackle++; tick(m, M.secs.injury); return; }
   // penalties and six-agains first (the ruck)
   const penMul = e(D, 'ruck', 'pen', 1) * e(D, 'defence', 'pen', 1) * (1 + (13 - men(D)) * 0.1);
-  if (r.chance(M.penFor * penMul * (m.th.pen ?? 1))) { run.end = 'pen'; return penaltyTo(m, A, D, d); }
-  if (r.chance(M.sixAgain * e(D, 'ruck', 'six', 1) * (m.th.six ?? 1))) {
+  if (r.chance(M.penFor * penMul * sx(D, 'pen') * (m.th.pen ?? 1))) { run.end = 'pen'; return penaltyTo(m, A, D, d); }
+  if (r.chance(M.sixAgain * sx(A, 'sixA') * e(D, 'ruck', 'six', 1) * (m.th.six ?? 1))) {
     run.end = 'six'; D.st.six++; m.tackle = 0; say(m, 1, A.i, r.pick([`Six again. ${D.name} are slow to get out of the ruck.`, `Set restart to ${A.name}. Holding down in the tackle.`, `The ref calls six again for ${A.name}.`]));
     tick(m, M.secs.run); m.x = clamp(m.x + 1, 1, 99); return;
   }
@@ -324,19 +431,20 @@ function runPlay(m) {
 
   // offload?
   const instr = A.tac.instr[c];
-  const offP = M.offload * (m.th.off ?? 1) * (P('offl') / 12) ** 1.5 * e(A, 'attack', 'off', 1) * (instr === 'offload' ? 1.8 : instr === 'safe' ? 0.3 : 1) * (type === 'hitup' ? 1 : 0.7);
+  const offP = M.offload * sx(A, 'off') * (m.th.off ?? 1) * (P('offl') / 12) ** 1.5 * e(A, 'attack', 'off', 1) * (instr === 'offload' ? 1.8 : instr === 'safe' ? 0.3 : 1) * (type === 'hitup' ? 1 : 0.7);
   const offload = r.chance(offP);
   // error?
-  const errP = (M.error * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * cl.err * (m.wet ? M.wetError : 1)
+  const tap = A.tap > 0 ? BX.tap : null; if (tap) A.tap--;
+  const errP = (M.error * sx(A, 'err') * sx(D, 'force') * (tap ? tap.err : 1) * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * cl.err * (m.wet ? M.wetError : 1)
     * (pl ? pl.err * (1 - pe * 0.35) : 1) * (1 + (12 - P('hand')) / 40) * (1 + (100 - m.ps[c].cond) / 220)) + (offload ? M.offloadErr * (instr === 'offload' ? 1.2 : 1) : 0);
   if (r.chance(errP)) { run.end = 'error'; run.off = offload; if (call) A.used2[call][4]++; return error(m, A, D, c, offload); }
   if (offload) { m.ps[c].off++; A.st.offloads++; }
 
   // metres and line breaks
-  const ruckBonus = (m.lastBall ?? 0) + e(A, 'tempo', 'm', 0) + e(A, 'attack', 'm', 0) + e(D, 'defence', 'm', 0) + e(D, 'ruck', 'm', 0) + cl.m + (m.wet ? -0.5 : 0);
+  const ruckBonus = (m.lastBall ?? 0) + e(A, 'tempo', 'm', 0) + e(A, 'attack', 'm', 0) + e(D, 'defence', 'm', 0) + e(D, 'ruck', 'm', 0) + cl.m + sx(A, 'm') + sx(D, 'mD') + (tap ? tap.m : 0) + (m.wet ? -0.5 : 0);
   let gain = M.base[type] + pe * M.play.m + (pl?.m || 0) + diff * M.diffM + ruckBonus + (offload ? 3.5 : 0) + r.normal(0, M.sd);
   gain = Math.max(-1, gain * (m.x > 85 ? 0.5 : m.x > 72 ? 0.8 : 1)); // the line stiffens near the try line
-  const lbP = M.lb[type] * (m.th.lb ?? 1) * Math.exp(diff * M.lb.scale) * e(A, 'attack', 'lb', 1) * e(A, 'tempo', 'lb', 1) * cl.lb * (type === 'edge' ? e(D, 'defence', 'lbE', 1) : 1) * (offload ? 1.9 : 1) * (1 + short * 0.4) * (pl ? pl.lb * M.play.lb * Math.exp(pe * M.play.pe) : 1);
+  const lbP = M.lb[type] * sx(A, 'lb') * sx(D, 'lbE') * (tap ? tap.lb : 1) * (m.th.lb ?? 1) * Math.exp(diff * M.lb.scale) * e(A, 'attack', 'lb', 1) * e(A, 'tempo', 'lb', 1) * cl.lb * (type === 'edge' ? e(D, 'defence', 'lbE', 1) : 1) * (offload ? 1.9 : 1) * (1 + short * 0.4) * (pl ? pl.lb * M.play.lb * Math.exp(pe * M.play.pe) : 1);
   let broke = r.chance(lbP);
   if (broke) {
     A.ed[lane][2]++; if (call) A.used2[call][2]++;
@@ -354,7 +462,7 @@ function runPlay(m) {
   A.ed[lane][1] += Math.max(0, gain); if (call) A.used2[call][1] += Math.max(0, gain);
   m.lastBall = clamp((pv(m, c, 'ptb') - 11) * 0.15 - (D.tac.ruck === 'wrestle' ? 0.5 : 0) + (A.tac.tempo === 'fast' ? 0.4 : 0), -1.2, 1.5);
   if (globalThis.DBG) globalThis.DBG[m.x >= 100 ? "cross" + (startX >= 88 ? "Near" : "Far") : "n"]++;
-  if (m.x >= 100 || (startX >= 88 && r.chance(M.tryClose * Math.exp(diff * 0.15) * (1 + (startX - 88) / 14) * (type === 'edge' ? 1.3 : 1) * (pl?.near ? pl.near * Math.exp(pe * 0.6) : 1) * ({ PR: 0.45, HK: 0.8, LK: 0.8, HB: 1.4, FE: 1.4 }[SLOT_POS[cs]] || 1) * (1 + short * 0.35)))) {
+  if (m.x >= 100 || (startX >= 88 && r.chance(M.tryClose * sx(D, 'near') * Math.exp(diff * 0.15) * (1 + (startX - 88) / 14) * (type === 'edge' ? 1.3 : 1) * (pl?.near ? pl.near * Math.exp(pe * 0.6) : 1) * ({ PR: 0.45, HK: 0.8, LK: 0.8, HB: 1.4, FE: 1.4 }[SLOT_POS[cs]] || 1) * (1 + short * 0.35)))) {
     // who scores: on an edge the winger often finishes
     let scorer = c, assist = bp;
     if (type === 'edge' && cs !== 1 && cs !== 4 && r.chance(0.2)) { const wg = A.on[side === 'left' ? 4 : 1]; if (wg) { assist = c; scorer = wg; } }
@@ -366,7 +474,7 @@ function runPlay(m) {
     return tryScored(m, A, D, scorer, assist, where, broke ? 'break' : type);
   }
   m.x = clamp(m.x, 1, 99);
-  if (call && !m.quiet) say(m, broke ? 1 : 0, A.i, `${pl.n} to the ${side}${broke ? ', and it works a treat' : gain < 5 ? ', and they read it' : ''}.`);
+  if (call && !m.quiet) say(m, broke || m.called ? 1 : 0, A.i, `${pl.n} to the ${side}${broke ? ', and it works a treat' : gain < 5 ? ', and they read it' : ''}.`);
   if (broke) say(m, 2, A.i, r.pick([`Line break! ${sur(m.P[c])} is through and away to the ${Math.round(100 - m.x)}.`, `Gone! ${sur(m.P[c])} finds a gap you could park a bus in.`, `${sur(m.P[c])} steps, steps again, and there is nobody home. ${A.name} pour through.`, `Oh, that is lovely from ${sur(m.P[c])}. Clean through the line.`, `${sur(m.P[c])} busts the line${d ? ` past ${sur(m.P[d])}` : ''}. ${A.name} are on the attack.`]));
   else if (offload) say(m, 1, A.i, `${sur(m.P[c])} gets the offload away. ${Math.round(gain)} metres.`);
   else if (gain >= 14) say(m, 1, A.i, `Strong run from ${sur(m.P[c])}, ${Math.round(gain)} metres.`);
@@ -377,6 +485,7 @@ function runPlay(m) {
 
 // Does this side call a set play now? No plays set means no random draw, so older matches replay the same.
 function callPlay(m, A) {
+  if (A.nx && A.book[A.nx.k] && m.tackle >= 1 && m.x >= 30) { const k = A.nx.k; took(m, A); return k; }
   const ps = (A.tac.plays || []).filter(k => A.book[k]);
   if (!ps.length || !USED.includes(m.tackle) || m.x < 35 || !m.r.chance(M.play.use)) return null;
   return m.r.pick(ps);
@@ -402,7 +511,14 @@ function error(m, A, D, c, offload) {
   const r = m.r;
   m.ps[c].err++; A.st.errors++;
   say(m, 1, A.i, offload ? `The offload from ${sur(m.P[c])} goes to ground. Handover.` : r.pick([`Knock-on by ${sur(m.P[c])}. Scrum feed to ${D.name}.`, `${sur(m.P[c])} loses it in contact. ${D.name} ball.`, `Error from ${A.name}. ${sur(m.P[c])} spills it.`, `Dropped cold by ${sur(m.P[c])}. ${D.name} can't believe their luck.`, `${sur(m.P[c])} takes his eye off it for a second, and that is all it takes.`.replace('his', m.P[c].gender === 'F' ? 'her' : 'his')]));
-  if (challenge(m, A, 'the knock-on call')) { m.tackle++; tick(m, M.secs.run); return; }
+  if (contest(m, A, 'err', `Knock-on called against ${sur(m.P[c])}.`)) return;
+  errorGo(m, A, D, !box1(m, A) && challenge(m, A, 'the knock-on call'));
+}
+// With decisions on, your challenge is only ever used by you.
+const box1 = (m, T) => m.asks && T.i === m.coach;
+function errorGo(m, A, D, won) {
+  if (won) { m.tackle++; tick(m, M.secs.run); return; }
+  A.ea.push(m.clock);
   endSet(m, false);
   newSet(m, D.i, 100 - m.x);
   m.lastBall = 0;
@@ -433,16 +549,28 @@ function penaltyTo(m, A, D, d) {
     const s = D.on.indexOf(d); D.on[s] = null; D.out.push(d); m.ps[d].sentOff = 1; rec(m, { t: 'bin', id: d, off: 1 });
     say(m, 2, D.i, `Sent off! ${sur(m.P[d])} is marched for a dangerous tackle.`);
   } else say(m, 1, A.i, `Penalty to ${A.name} for ${why}.`);
-  if (!binned && challenge(m, D, 'the penalty')) { m.tackle++; tick(m, M.secs.run); return; }
+  if (!binned && contest(m, D, 'pen', `Penalty against ${d ? sur(m.P[d]) : D.name} for ${why}.`)) return;
+  penaltyGo(m, A, D, !binned && !box1(m, D) && challenge(m, D, 'the penalty'));
+}
+// Is this the time to take the two? How rival coaches, and your assistant, see it.
+function wantTwo(m, A) {
+  const D = m.t[1 - A.i], diff = A.score - D.score, late = m.clock > M.full - 900, dist = 100 - m.x;
+  return dist <= 40 && (m.gp || (late && diff >= -2 && diff <= 6) || (late && diff >= -8 && diff <= -7) || (m.clock > M.full - 300 && diff === -1) || (!late && dist < 22 && m.r.chance(0.12)));
+}
+const penP = (m, k) => clamp(0.92 - (100 - m.x - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0), 0.2, 0.98);
+const fgP = (m, k) => clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0), 0.08, 0.85);
+function penaltyGo(m, A, D, won) {
+  if (won) { m.tackle++; tick(m, M.secs.run); return; }
   tick(m, M.secs.pen);
   m.x = clamp(m.x + 10, 1, 99);
   // take the two?
-  const diff = A.score - D.score, late = m.clock > M.full - 900, dist = 100 - m.x;
-  const inRange = dist <= 40;
-  const wantGoal = inRange && (m.gp || (late && diff >= -2 && diff <= 6) || (late && diff >= -8 && diff <= -7) || (m.clock > M.full - 300 && diff === -1) || (!late && dist < 22 && r.chance(0.12)));
-  if (wantGoal) {
-    const k = A.tac.goalKicker && A.on.includes(A.tac.goalKicker) ? A.tac.goalKicker : bestKicker(m, A, 'kickGoal');
-    const p = clamp(0.92 - (dist - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0), 0.2, 0.98);
+  if (A.i === m.coach && 100 - m.x <= 40) { const k = kickerOf(m, A, 'goalKicker', 'kickGoal'); if (stop(m, { k: 'pen', id: k, p: penP(m, k), dist: Math.round(100 - m.x) }, m.gp || m.clock > M.full - 600)) return; }
+  penaltyPick(m, A, D, wantTwo(m, A) ? 'two' : 'set');
+}
+function penaltyPick(m, A, D, v) {
+  const r = m.r, dist = 100 - m.x;
+  if (v === 'two') {
+    const k = kickerOf(m, A, 'goalKicker', 'kickGoal'), p = penP(m, k);
     const ok = r.chance(p);
     rec(m, { t: 'goal', kind: 'pen', k, ok, x: m.x, where: 'mid' });
     tick(m, M.secs.goal);
@@ -457,6 +585,7 @@ function penaltyTo(m, A, D, d) {
     endSet(m, true);
     newSet(m, D.i, 20); m.tackle = 0; return;
   }
+  if (v === 'tap') { m.tackle = 0; m.lastBall = 1; A.tap = BX.tap.n; say(m, 1, A.i, `Quick tap! ${A.name} are away while ${D.name} are still walking back.`); return; }
   // kick for touch and a fresh set
   m.x = clamp(m.x + 18 + r.normal(0, 4), 1, 95); m.tackle = 0;
   m.lastBall = 0.5; // same possession, fresh tackle count
@@ -464,7 +593,11 @@ function penaltyTo(m, A, D, d) {
 function penaltyAgainst(m, A, D, c) {
   A.st.pens++; m.ps[c].pen++;
   say(m, 1, D.i, m.r.pick([`Penalty against ${A.name}. Obstruction on the lead runner.`, `${A.name} penalised for a forward pass... no, it's a flop in the ruck. ${D.name} ball.`, `${sur(m.P[c])} is pinged for a voluntary tackle. Penalty ${D.name}.`]));
-  if (challenge(m, A, 'the penalty')) { m.tackle++; tick(m, M.secs.run); return; }
+  if (contest(m, A, 'penA', `Penalty against ${sur(m.P[c])}.`)) return;
+  penaltyAgainstGo(m, A, D, !box1(m, A) && challenge(m, A, 'the penalty'));
+}
+function penaltyAgainstGo(m, A, D, won) {
+  if (won) { m.tackle++; tick(m, M.secs.run); return; }
   endSet(m, false);
   newSet(m, D.i, clamp(100 - m.x + 22, 1, 95));
   tick(m, M.secs.pen);
@@ -500,7 +633,7 @@ function tryScored(m, A, D, scorer, assist, where, how) {
     endSet(m, false); newSet(m, D.i, 20); m.lastBall = 0; return;
   }
   if (how === 'kick') A.kt = (A.kt || 0) + 1;
-  A.score += 4; A.st.tries++; m.ps[scorer].tries++; if (assist && assist !== scorer && m.ps[assist]) m.ps[assist].ta++;
+  A.sa.push(m.clock); A.score += 4; A.st.tries++; m.ps[scorer].tries++; if (assist && assist !== scorer && m.ps[assist]) m.ps[assist].ta++;
   m.x = 100;
   say(m, 2, A.i, how === 'break' ? `TRY! ${sur(m.P[scorer])} finishes off the break${assist && assist !== scorer ? ` from ${sur(m.P[assist])}` : ''}.`
     : how === 'kick' ? `TRY! ${sur(m.P[scorer])} gets to the kick first and grounds it.`
@@ -563,7 +696,7 @@ function fgTime(m) {
 function fieldGoal(m) {
   const r = m.r, A = m.t[m.poss], D = m.t[1 - m.poss];
   const k = A.tac.kicker && A.on.includes(A.tac.kicker) ? A.tac.kicker : bestKicker(m, A, 'kickGen');
-  const p = clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0), 0.08, 0.85);
+  const p = fgP(m, k);
   tick(m, M.secs.kick);
   const good = r.chance(p); rec(m, { t: 'goal', kind: 'fg', k, ok: good, x: m.x, where: 'mid' });
   if (good) {
@@ -586,9 +719,10 @@ function kickPlay(m) {
   m.ps[k].kicks = (m.ps[k].kicks || 0) + 1;
   // charge-down
   if (r.chance(0.008)) { rec(m, { t: 'kick', kind: 'down', k, x0: m.x, by: null, end: 'down' }); say(m, 2, D.i, `Charged down! ${D.name} pounce on ${sur(m.P[k])}'s kick.`); tick(m, M.secs.kick); newSet(m, D.i, 100 - m.x); return; }
-  if (m.x >= M.attackKickFrom + e(A, 'kicking', 'from', 0)) {
+  const own = A.nx && LAST[A.nx.k]?.kind && m.x >= 60 ? LAST[A.nx.k].kind : ''; if (own) took(m, A);
+  if (own || m.x >= M.attackKickFrom + e(A, 'kicking', 'from', 0)) {
     // attacking kick
-    const ks = KSTYLE[A.tac.kstyle]?.[2], kind = r.weighted(ks ? Object.entries(ks) : [['bomb', 1], ['grubber', 1], ['chip', 0.4], ['cross-field kick', 0.5]]);
+    const ks = own ? { [own]: 1 } : KSTYLE[A.tac.kstyle]?.[2], kind = own || r.weighted(ks ? Object.entries(ks) : [['bomb', 1], ['grubber', 1], ['chip', 0.4], ['cross-field kick', 0.5]]);
     const chaser = A.on[r.weighted(kind === 'cross-field kick' && ks ? [[1, 1], [4, 1]] : [[1, 1], [4, 1], [2, 1], [3, 1], [0, 0.8], [10, 0.6], [11, 0.6], [5, 0.4], [6, 0.3]])] || onField(A)[0];
     const defender = D.on[r.pick([0, 1, 4])] || onField(D)[0];
     const mean = (id, L) => L.reduce((s, a) => s + pv(m, id, a), 0) / L.length;
@@ -599,7 +733,8 @@ function kickPlay(m) {
     tick(m, M.secs.kick);
     say(m, 0, A.i, `${sur(m.P[k])} puts up a ${kind}.`);
     if (o === 'try') return tryScored(m, A, D, chaser, k, kind === 'cross-field kick' ? 'wide' : r.pick(['mid', 'wide', 'centre']), 'kick');
-    if (o === 'dropout') { D.st.dropouts++; say(m, 1, A.i, `${sur(m.P[defender])} is forced to ground it in-goal. Goal-line drop-out, ${A.name} get the ball back.`); tick(m, M.secs.dropout); newSet(m, A.i, 55 + r.normal(0, 6)); return; }
+    if (o === 'dropout') { D.st.dropouts++; say(m, 1, A.i, `${sur(m.P[defender])} is forced to ground it in-goal. Goal-line drop-out, ${A.name} get the ball back.`); if (D.i === m.coach && stop(m, { k: 'drop' }, false)) return;
+      const go = m.coach >= 0 && !m.auto && D.i !== m.coach && D.score < A.score && m.clock > 3000 && m.br.chance(0.5); return dropOut(m, A, D, go); }
     if (o === 'error') { m.ps[defender].err++; D.st.errors++; say(m, 2, D.i, `${sur(m.P[defender])} drops the ${kind}! ${A.name} have a scrum ten out.`); newSet(m, A.i, 90); return; }
     if (o === 'ingoal') { say(m, 0, D.i, `${sur(m.P[defender])} takes it in-goal. Seven-tackle set from the 20.`); newSet(m, D.i, 20, true); return; }
     const runBack = m.x < 82 ? r.normal(11, 4) : r.normal(4, 3); // short kicks from further out get run back

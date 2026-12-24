@@ -18,6 +18,16 @@ Each half opens with its kick-off. Tries, and tries the Bunker checks, are shown
 
 Match > Tactics > Set plays > Design a play. Tap players in the order they get the ball, drag anyone to draw a run, and save. `design.js` holds the rules (who stands where, legal passes, what a drawing is worth) and `designui.js` the screen. `compile()` turns a drawing into the same shape as a play in `playbook.js`, so training, scouting tags, reviews and the engine treat it like any other. Outside a match use `PLAN.book(w)`, inside one `m.t[i].book`. Designs live in `w.pl.mine` with keys `d1`, `d2` and so on, and a match keeps the copy it kicked off with. Values were set by simulation so a good drawing is worth about the same as, or a little more than, a standard play. Highlights run the play the way it was drawn (`drawnPlay` in `highlights.js`).
 
+## Shouts, called plays and decisions
+
+In a match you watch, three things are yours from the sideline. Rules and wording are in `bench.js`, markup in `boxui.js`, numbers in `CONFIG.bench`.
+
+- **Shouts:** three a half, eight minutes each. How well one lands depends on the moment (`fit()`), and repeats lose punch. The rival coach shouts too, under the same rules.
+- **Called plays:** four a half. A call runs at the next chance, then plays as a highlight.
+- **Decisions:** the match stops for penalties in range, captain's challenges, drop-outs, restarts when chasing, late field goals and the last tackle of a tight finish. The chance shown is the chance the engine uses. Players can hand these to the assistant.
+
+Everything you do is an input (`shout`, `call`, `uncall`, `ans`, `asks`, `auto`), so a match still replays exactly. `createMatch({ coach })` turns the box on. Without it (quick play, Sim ahead, other clubs, Be a pro) results are the same as before. The strip under the field shows who has been on top, in two-minute blocks.
+
 ## Swipes and the inbox
 
 On touch screens, swipe sideways to move between pages, swipe towards one of two choices, or slide one of several choices to the right. Every swipe ends by clicking a button that is on screen, and More has an off switch. Put `data-noswipe` on anything that needs its own drag. Gestures live in `swipe.js`.
