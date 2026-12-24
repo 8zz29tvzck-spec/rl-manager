@@ -1,9 +1,9 @@
 // The last day: a coach retires. How the career is remembered, the best side they had, what people say and what happens next. Rules only, no DOM.
 // State: w.uni.xiii = { pos: [[name, rating, season, club]] }, the best players you coached; w.uni.done = { s: season } once you have gone.
-import { CONFIG } from './config.js?v=20261224232258';
-import { rng } from './rng.js?v=20261224232258';
-import { squadOf, rating } from './club.js?v=20261224232258';
-import * as UNI from './universe.js?v=20261224232258';
+import { CONFIG } from './config.js?v=20261224232341';
+import { rng } from './rng.js?v=20261224232341';
+import { squadOf, rating } from './club.js?v=20261224232341';
+import * as UNI from './universe.js?v=20261224232341';
 
 const SPOTS = { FB: 1, WG: 2, CE: 2, FE: 1, HB: 1, PR: 2, HK: 1, SR: 2, LK: 1 }; // a side of thirteen
 export const isOver = w => !!w?.uni?.done;

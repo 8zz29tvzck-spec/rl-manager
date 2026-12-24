@@ -1,17 +1,17 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import * as SAY from './data/voices.js?v=20261224232258';
-import { winner } from './awards.js?v=20261224232258';
-import { chairX, past } from './universe.js?v=20261224232258';
-import { CONFIG } from './config.js?v=20261224232258';
-import * as STAFF from './staff.js?v=20261224232258';
-import { rng } from './rng.js?v=20261224232258';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224232258';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224232258';
-import * as VN from './venue.js?v=20261224232258';
-import { wealth, history } from './clubprofile.js?v=20261224232258';
+import * as SAY from './data/voices.js?v=20261224232341';
+import { winner } from './awards.js?v=20261224232341';
+import { chairX, past } from './universe.js?v=20261224232341';
+import { CONFIG } from './config.js?v=20261224232341';
+import * as STAFF from './staff.js?v=20261224232341';
+import { rng } from './rng.js?v=20261224232341';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224232341';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224232341';
+import * as VN from './venue.js?v=20261224232341';
+import { wealth, history } from './clubprofile.js?v=20261224232341';
 
-import * as WORKS from './works.js?v=20261224232258';
-import * as CO from './coach.js?v=20261224232258';
+import * as WORKS from './works.js?v=20261224232341';
+import * as CO from './coach.js?v=20261224232341';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));

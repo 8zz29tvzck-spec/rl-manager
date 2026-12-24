@@ -1,6 +1,6 @@
 // Derby trophies: the page, for both games. Markup only.
-import * as KS from './keepsake.js?v=20261224232258';
-import { esc } from './lifeui.js?v=20261224232258';
+import * as KS from './keepsake.js?v=20261224232341';
+import { esc } from './lifeui.js?v=20261224232341';
 
 export function page(W, club, badge) {
   const L = KS.all(W, club).sort((a, b) => (b.by === club) - (a.by === club)); if (!L.length) return '<p class="empty">Your club has no old rival in this league.</p>';
