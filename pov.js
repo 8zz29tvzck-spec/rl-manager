@@ -2,8 +2,8 @@
 // sits on the field, and moves everyone when the choice is made. No DOM here, and nothing here can change a result:
 // pro.js decides what happened, this file only shows it. pitch3d.js draws it, povui.js runs the screen.
 // Metres, as in highlights.js: x runs 0 to 100 from your own try line, y runs 0 to 68 from your left touchline.
-import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224132747';
-import { rng } from './rng.js?v=20261224132747';
+import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224133550';
+import { rng } from './rng.js?v=20261224133550';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -12,7 +12,7 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const SCENE = {
   oneonone: 'clear', fbline: 'clear', footrace: 'clear', centrefend: 'clear', p_line_fb: 'clear', p_yard_free: 'clear', kickback: 'open', p_left2: 'edge',
   overlap: 'edge', p_edge: 'edge', p_edge_two: 'clear', wingtouch: 'edge', crossfield: 'set', p_left: 'edge', p_line_set: 'edge', p_line_chip: 'ground', p_late_off: 'close',
-  closerange: 'close', slide: 'close', p_short: 'close', edgeline: 'close', corner: 'corner', hattrick: 'edge', taptap: 'close', lasttackle: 'set', forty: 'set', seventackle: 'set', fieldgoal: 'set', goldenkick: 'set', wetball: 'set', freeplay: 'set',
+  closerange: 'close', slide: 'close', p_short: 'close', edgeline: 'close', corner: 'corner', hattrick: 'edge', taptap: 'close', lasttackle: 'set', forty: 'set', seventackle: 'set', fieldgoal: 'set', longshot: 'set', goldenkick: 'set', wetball: 'set', freeplay: 'set',
   offloadwing: 'held', p_yard_arm: 'held', p_short_push: 'held', heldup: 'held', secondphase: 'support', p_edge_support: 'support', bigshort: 'carry', scrumbase: 'scrum',
   cutout: 'ruck', dummyhalf: 'ruck', hookerlate: 'ruck', aerial: 'air', p_air: 'air', p_air_tap: 'air', bomb: 'air', inthelights: 'air', kickchase: 'chasekick',
   kickon: 'ground', p_air_loose: 'ground', p_loose: 'ground', kickline: 'ground', p_kickback: 'ground', penaltyshot: 'tee',
@@ -25,7 +25,7 @@ const SCENE = {
 export const sceneOf = mo => SCENE[mo.id] || (mo.on === 'd' ? 'runat' : mo.on === 'x' ? 'mate' : 'carry');
 
 const last = n => n.split(' ').slice(1).join(' ') || n;
-const BIG = { try: 'Try', assist: 'Try', concede: 'They score', fieldgoal: 'Field goal', pengoal: 'Two points', penalty: 'Penalty', steal: 'Your ball', error: 'Knock on', turnover: 'Their ball' };
+const BIG = { try: 'Try', assist: 'Try', concede: 'They score', fieldgoal: 'Field goal', twopoint: 'Two points', pengoal: 'Two points', penalty: 'Penalty', steal: 'Your ball', error: 'Knock on', turnover: 'Their ball' };
 
 // mo: the moment on screen. M: the match record from pro.js. calm: no run-up, for people who turned motion off.
 export function build(M, mo, { calm = false } = {}) {
@@ -93,7 +93,7 @@ export function build(M, mo, { calm = false } = {}) {
 export function verb(S, ch, names, mo) {
   const a = ch[1], has = (...k) => k.some(x => a.includes(x)), named = names.mate && ch[0].includes(names.mate), k = S.kind;
   if (['foe', 'ref', 'mate', 'help', 'group', 'party', 'floored', 'crowd'].includes(k)) return 'talk';
-  if (k === 'tee' && has('kickGoal')) return 'goal'; if (ch[3] === 'fieldgoal') return has('pass') ? 'pass' : 'goal'; if (ch[3] === 'pengoal' && has('kickGoal')) return 'goal';
+  if (k === 'tee' && has('kickGoal')) return 'goal'; if (ch[3] === 'fieldgoal' || ch[3] === 'twopoint') return has('pass') ? 'pass' : 'goal'; if (ch[3] === 'pengoal' && has('kickGoal')) return 'goal';
   if (S.air) return has('jump', 'acc') || (mo.on !== 'd' && has('hand')) || /chest|full/i.test(ch[0]) ? 'jump' : has('tack') ? 'tackle' : 'wait';
   if (mo.on === 'd' && !S.loose || ['last', 'runat', 'away', 'line', 'two', 'grip', 'marker'].includes(k)) return has('tack', 'str', 'acc') || (has('pace') && ch[3] !== 'save') ? 'tackle' : ['steal', 'try'].includes(ch[3]) ? 'tackle' : 'wait';
   if (S.loose) return has('kickGen') || /soccer|toe it/i.test(ch[0]) ? 'kick' : /mate|wrap/i.test(ch[0]) || named ? 'pass' : /roll dead|goes/i.test(ch[0]) ? 'wait' : 'ground';

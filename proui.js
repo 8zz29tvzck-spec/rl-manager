@@ -1,23 +1,23 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as DR from './drills.js?v=20261224132747';
-import * as NEW from './whatsnew.js?v=20261224132747';
-import * as KK from './kick.js?v=20261224132747';
-import * as AW from './awards.js?v=20261224132747';
-import * as AU from './awardsui.js?v=20261224132747';
-import { CONFIG } from './config.js?v=20261224132747';
-import * as P from './pro.js?v=20261224132747';
-import * as UNI from './universe.js?v=20261224132747';
-import * as CP from './cup.js?v=20261224132747';
-import { badgeInk, badgeText } from './theme.js?v=20261224132747';
-import * as SEC from './second.js?v=20261224132747';
-import * as REP from './rep.js?v=20261224132747';
-import { TOWNS } from './data/prolife.js?v=20261224132747';
-import { rating, money, squadOf } from './club.js?v=20261224132747';
-import { overall } from './gen.js?v=20261224132747';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224132747';
-import { esc } from './lifeui.js?v=20261224132747';
-import * as RV from './prorival.js?v=20261224132747';
-import { champsSheet } from './yearui.js?v=20261224132747';
+import * as DR from './drills.js?v=20261224133550';
+import * as NEW from './whatsnew.js?v=20261224133550';
+import * as KK from './kick.js?v=20261224133550';
+import * as AW from './awards.js?v=20261224133550';
+import * as AU from './awardsui.js?v=20261224133550';
+import { CONFIG } from './config.js?v=20261224133550';
+import * as P from './pro.js?v=20261224133550';
+import * as UNI from './universe.js?v=20261224133550';
+import * as CP from './cup.js?v=20261224133550';
+import { badgeInk, badgeText } from './theme.js?v=20261224133550';
+import * as SEC from './second.js?v=20261224133550';
+import * as REP from './rep.js?v=20261224133550';
+import { TOWNS } from './data/prolife.js?v=20261224133550';
+import { rating, money, squadOf } from './club.js?v=20261224133550';
+import { overall } from './gen.js?v=20261224133550';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224133550';
+import { esc } from './lifeui.js?v=20261224133550';
+import * as RV from './prorival.js?v=20261224133550';
+import { champsSheet } from './yearui.js?v=20261224133550';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -234,7 +234,7 @@ export function match(W, O, field) { // field: this phone can show the view from
   ${pre ? '' : `<h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>`}${last ? `<div class="actions dock">${btn('playon', 'Play on')}</div>` : ''}${mo && !last ? `<div class="dock skipto"><p class="sub">Skip ahead, with sensible choices made for you</p><div class="chips fit"><button data-p="msim:skip">This one</button>${m.clock < 2400 ? '<button data-p="msim:half">2nd half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">Last 15</button>' : ''}<button data-p="simrest">Full-time</button></div></div>` : ''}</div>`;
 }
 const won = ch => (ch[3] !== 'break' ? WIN[ch[3]] : /40\/20/.test(ch[0]) ? '40/20, your ball' : /for the line/i.test(ch[0]) ? 'Into touch, ten metres out' : WIN.break);
-const WIN = { near: 'Right up to their line', try: 'You score', assist: 'Sets up a try', break: 'Big metres', metres: 'Solid metres', nothing: 'Danger over', save: 'Stops them', steal: 'Wins the ball', fieldgoal: 'One point', pengoal: 'Two points', held: 'Keep the ball', lift: 'Lifts the team', rest: 'Settles you and saves energy', pressure: 'Buys time', on: 'Still on, choose again', loose: 'Slows them, choose again' };
+const WIN = { near: 'Right up to their line', try: 'You score', assist: 'Sets up a try', break: 'Big metres', metres: 'Solid metres', nothing: 'Danger over', save: 'Stops them', steal: 'Wins the ball', fieldgoal: 'One point', twopoint: 'Two points', pengoal: 'Two points', held: 'Keep the ball', lift: 'Lifts the team', rest: 'Settles you and saves energy', pressure: 'Buys time', on: 'Still on, choose again', loose: 'Slows them, choose again' };
 const LOSE = { held: 'You are tackled', error: 'You lose the ball', turnover: 'They get the ball', nothing: 'The chance goes', concede: 'They score', pressure: 'The pressure builds', penalty: 'A penalty', flat: 'It falls flat' };
 // The darker of a side's two colours, so white words read on it.
 const dark = c => { const l = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11; }; return l(c[0]) <= l(c[1]) ? c[0] : c[1]; };
@@ -253,7 +253,7 @@ export function result(W, s) {
   const N = { coach: 'Coach', mates: 'Teammates', fans: 'Fans', fam: 'Family', body: 'Body' };
   return `<div class="pc"><p class="eyebrow">${s.rep ? esc(s.title) : s.final && s.reserve ? esc(s.final) : s.reserve ? 'Reserve grade' : s.final ? esc(s.final) : 'Full-time'}</p><h1>${s.won ? 'Win' : s.lost ? 'Loss' : 'Draw'}, ${s.us}–${s.them}</h1>
   ${s.played ? `<div class="facts"><div><b>${r1(s.rating)}</b><span>Your rating</span></div><div><b>${s.s.tries}</b><span>Tries</span></div><div><b>${s.s.ta}</b><span>Try assists</span></div><div><b>${s.s.metres}</b><span>Metres</span></div><div><b>${s.s.tk}</b><span>Tackles</span></div><div><b>${s.mins}</b><span>Minutes</span></div></div>${s.best ? '<p class="good lead">Best player on the field.</p>' : ''}${s.honour ? `<p class="good lead">${esc(s.honour)}.</p>` : s.cup ? `<p>${s.won ? s.cup.k >= 0 && s.cup.k < 4 ? `Through to the ${CP.roundName(s.cup.k + 1)}.` : '' : s.cup.k >= 0 ? s.cup.k === 4 ? 'Beaten in the final.' : 'Out of the cup.' : ''} Your league game is still to come this week.</p>` : s.series ? `<p>The series is ${s.series.QLD === s.series.NSW ? `level at ${s.series.QLD}–${s.series.NSW}` : `${s.series.QLD > s.series.NSW ? 'Queensland' : 'New South Wales'} ${Math.max(s.series.QLD, s.series.NSW)}–${Math.min(s.series.QLD, s.series.NSW)}`}.</p>` : ''}${s.votes ? `<p><b>${s.votes} medal vote${s.votes > 1 ? 's' : ''}.</b></p>` : ''}<p class="sub">+${s.xp} experience. ${100 - W.pro.xp % 100} more for your next ability point.</p>` : '<p>You did not get on the field.</p>'}
-  ${s.tee ? `<p>You kicked ${s.tee[0]} from ${s.tee[1]} at goal.</p>` : ''}${s.calls?.length ? `<section class="card"><h2>Your big moments</h2><ul class="calls">${s.calls.map(c => `<li class="${c.ok ? 'up' : 'dn'}${c.step ? ' then' : ''}"><span class="sub">${c.min}'</span><span>${esc(c.pick)}</span><b>${c.ok ? ({ try: 'Try', assist: 'Try assist', fieldgoal: 'Field goal', pengoal: 'Two points', steal: 'Won the ball', save: 'Saved it', break: 'Break' })[c.kind] || 'Came off' : ({ concede: 'They scored', error: 'Lost the ball', penalty: 'Penalty' })[c.kind] || 'Missed'}</b></li>`).join('')}</ul></section>` : ''}
+  ${s.tee ? `<p>You kicked ${s.tee[0]} from ${s.tee[1]} at goal.</p>` : ''}${s.calls?.length ? `<section class="card"><h2>Your big moments</h2><ul class="calls">${s.calls.map(c => `<li class="${c.ok ? 'up' : 'dn'}${c.step ? ' then' : ''}"><span class="sub">${c.min}'</span><span>${esc(c.pick)}</span><b>${c.ok ? ({ try: 'Try', assist: 'Try assist', fieldgoal: 'Field goal', twopoint: 'Two points', pengoal: 'Two points', steal: 'Won the ball', save: 'Saved it', break: 'Break' })[c.kind] || 'Came off' : ({ concede: 'They scored', error: 'Lost the ball', penalty: 'Penalty' })[c.kind] || 'Missed'}</b></li>`).join('')}</ul></section>` : ''}
   ${s.duel ? `<section class="gain ${s.duel.ok ? 'ok' : s.duel.ok === 0 ? 'miss' : ''}"><p><b>${s.duel.ok ? `You outplayed ${esc(s.duel.name)}` : s.duel.ok === 0 ? `${esc(s.duel.name)} had the better of you` : `Nothing between you and ${esc(s.duel.name)}`}</b>, ${r1(s.duel.me)} to ${r1(s.duel.them)}.${s.duel.xp ? ` +${s.duel.xp} experience.` : ''}</p></section>` : ''}
   ${s.inj ? `<div class="alert" role="status">You are injured: ${esc(s.inj.type.toLowerCase())}. Out for ${s.inj.weeks} week${s.inj.weeks === 1 ? '' : 's'}.</div>` : ''}
   <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section><div class="actions dock">${btn(s.rep ? `repdone:${s.rep}` : s.cup ? 'cupdone' : 'week', 'Continue')}</div></div>`;

@@ -1,17 +1,17 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261224132747';
-import * as STAFF from './staff.js?v=20261224132747';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224132747';
-import { COACH } from './playbook.js?v=20261224132747';
-import { CONFIG } from './config.js?v=20261224132747';
-import { rng } from './rng.js?v=20261224132747';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224132747';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224132747';
-import * as AW from './awards.js?v=20261224132747';
-import * as OC from './occasions.js?v=20261224132747';
-import { SETS, SWAPS } from './data/occasions.js?v=20261224132747';
-import * as CP from './cup.js?v=20261224132747';
-import { noteMood } from './pers.js?v=20261224132747';
+import { played } from './positions.js?v=20261224133550';
+import * as STAFF from './staff.js?v=20261224133550';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224133550';
+import { COACH } from './playbook.js?v=20261224133550';
+import { CONFIG } from './config.js?v=20261224133550';
+import { rng } from './rng.js?v=20261224133550';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224133550';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224133550';
+import * as AW from './awards.js?v=20261224133550';
+import * as OC from './occasions.js?v=20261224133550';
+import { SETS, SWAPS } from './data/occasions.js?v=20261224133550';
+import * as CP from './cup.js?v=20261224133550';
+import { noteMood } from './pers.js?v=20261224133550';
 
 const M = CONFIG.match;
 
@@ -218,7 +218,7 @@ export function applyMatch(w, m, { trial = false, reserve = false, rep = false, 
     if (!trial) {
       if (reserve) { p.rg = (p.rg?.y === w.season ? p.rg : { y: w.season, g: 0 }); p.rg.g++; continue; }
       const ss = p.ss && p.ss.y === w.season ? p.ss : (p.ss = { y: w.season, g: 0, t: 0, pts: 0, tk: 0, m: 0, rs: 0 });
-      ss.g++; ss.t += s.tries; ss.pts += s.tries * 4 + s.goals * 2 + s.fg; ss.tk += s.tk; ss.m += s.metres; ss.rs = Math.round((ss.rs + (s.rating ?? 6)) * 10) / 10;
+      ss.g++; ss.t += s.tries; ss.pts += s.tries * 4 + s.goals * 2 + s.fg + (s.fg2 || 0); ss.tk += s.tk; ss.m += s.metres; ss.rs = Math.round((ss.rs + (s.rating ?? 6)) * 10) / 10;
     }
   }
   if (!trial && !reserve && !rep && !cup) AW.count(w, m);

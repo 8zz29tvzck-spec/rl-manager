@@ -168,6 +168,10 @@ export const MOMENTS = [
     ['Take the field goal', ['kickGen', 'comp'], 1.8, 'fieldgoal', 'nothing', 'Ugly, wobbling, and over.', 'Charged down.'],
     ['Go for the try', ['vis', 'pass', 'comp'], 3.0, 'assist', 'error', 'Everyone rushes the kicker and you send it wide. Try!', 'The ball goes down with the line open.'],
     ['Play for a penalty', ['ptb', 'dec'], 2.2, 'pengoal', 'nothing', 'They are offside. Two points, right in front.', 'The referee waves play on.']] },
+  { id: 'longshot', who: [...HALF, 'FB'], on: 'late', when: c => c.m >= -2 && c.m <= 0, t: 'Last tackle of a tight finish, and you are forty-two metres out. From here a field goal is worth two.', ch: [
+    ['Have a crack from there', ['kickGen', 'comp'], 3.4, 'twopoint', 'nothing', 'It just keeps going, and it drops over the bar. Two points!', 'It never had the legs.'],
+    ['Put it up for the wingers', ['kickGen', 'vis'], 2.6, 'assist', 'nothing', 'Up it goes, and your winger comes down with it over the line!', 'Their fullback takes it cleanly.'],
+    ['Kick for the corner and tackle', ['kickGen', 'dec'], 1.0, 'pressure', 'nothing', 'It rolls dead a metre out. They have to come all the way back.', 'It runs over the dead-ball line.']] },
   { id: 'lateplay', who: [...PACK, 'CE', 'WG', 'HK'], on: 'late', t: 'Two minutes left. Your legs are gone, and they need one more run from someone.', ch: [
     ['Put my hand up for the carry', ['work', 'run', 'stam'], 1.8, 'break', 'held', 'You find thirty metres from nowhere.', 'You make the line and not much more.'],
     ['Chase the kick as if it were the first', ['pace', 'work', 'jump'], 3.0, 'try', 'nothing', 'Everyone else stopped. You did not. Try!', 'It beats you to the dead-ball line.'],

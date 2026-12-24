@@ -1,29 +1,29 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224132747';
-import { CONFIG, ATTRS } from './config.js?v=20261224132747';
-import { rng } from './rng.js?v=20261224132747';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224132747';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224132747';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224132747';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224132747';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224132747';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224132747';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224132747';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224132747';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224132747';
-import { advanceYear } from './world.js?v=20261224132747';
-import { inSeasonDev } from './dev.js?v=20261224132747';
-import { marketWeek, needs } from './market.js?v=20261224132747';
-import { lastRound, promotion } from './loop.js?v=20261224132747';
-import * as UNI from './universe.js?v=20261224132747';
-import * as AW from './awards.js?v=20261224132747';
-import * as CR from './career.js?v=20261224132747';
-import * as RV from './prorival.js?v=20261224132747';
-import * as CP from './cup.js?v=20261224132747';
-import * as RS from './reserves.js?v=20261224132747';
-import * as REP from './rep.js?v=20261224132747';
+import * as DR from './drills.js?v=20261224133550';
+import { CONFIG, ATTRS } from './config.js?v=20261224133550';
+import { rng } from './rng.js?v=20261224133550';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224133550';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224133550';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224133550';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224133550';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224133550';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224133550';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224133550';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224133550';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224133550';
+import { advanceYear } from './world.js?v=20261224133550';
+import { inSeasonDev } from './dev.js?v=20261224133550';
+import { marketWeek, needs } from './market.js?v=20261224133550';
+import { lastRound, promotion } from './loop.js?v=20261224133550';
+import * as UNI from './universe.js?v=20261224133550';
+import * as AW from './awards.js?v=20261224133550';
+import * as CR from './career.js?v=20261224133550';
+import * as RV from './prorival.js?v=20261224133550';
+import * as CP from './cup.js?v=20261224133550';
+import * as RS from './reserves.js?v=20261224133550';
+import * as REP from './rep.js?v=20261224133550';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...SUMMERS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -377,7 +377,7 @@ export function kicked(w, M, ok = M.r.chance(M.now.k.p)) {
   return { free: 1, kick: 1, more: true, ok, pick: 'Kick for goal', txt: ok ? `Over it goes. ${k.kind === 'pen' ? 'Two points' : 'Two more'} for ${sur}.` : 'It slides past the post.', feel: [], min: Math.min(80, Math.floor(m.clock / 60) + 1) };
 }
 // Where the play is, in metres from your own line, for the little field on screen. The words of a moment win over the clock-by-clock position.
-const COUNT = { one: 1, two: 2, three: 3, five: 5, six: 6, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, 'twenty-five': 25, thirty: 30, 'thirty-five': 35, forty: 40, fifty: 50, sixty: 60 };
+const COUNT = { one: 1, two: 2, three: 3, five: 5, six: 6, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, 'twenty-five': 25, thirty: 30, 'thirty-five': 35, forty: 40, 'forty-two': 42, fifty: 50, sixty: 60 };
 function spot(M, mo) {
   const said = placed(mo); if (said !== null) return said;
   const m = M.m, d = mo.on === 'd'; if (mo.step && M.spot != null && mo.on !== 'x') return clamp(M.spot + (d ? -15 : 25), 5, 92); return m.poss === M.side ? m.x : 100 - m.x;
@@ -433,6 +433,7 @@ export function play(w, M, i) {
   else if (kind === 'concede') { s.mt++; const x = mateOn(M, 1 - M.side); four(O, x); note(`Try to ${O.name}. ${m.P[x].name.split(' ').slice(1).join(' ')} scores.`); }
   else if (kind === 'pressure') { if (m.poss !== M.side) m.x = Math.max(m.x, 84); }
   else if (kind === 'penalty') { s.pen++; T.st.pens++; if (M.r.chance(0.4)) { O.score += 2; O.st.pg++; restart(O.i); extra = ' They take the two points.'; } else if (mine) ball(1 - M.side, 125 - m.x); else m.x = clamp(m.x + 25, 1, 92); }
+  else if (kind === 'twopoint') { T.score += 2; T.st.fg++; s.fg++; s.fg2 = (s.fg2 || 0) + 1; restart(T.i); note(`TWO-POINT FIELD GOAL! ${sur} from long range.`); }
   else if (kind === 'fieldgoal') { T.score += 1; T.st.fg++; s.fg++; restart(T.i); note(`FIELD GOAL! ${sur} slots it.`); }
   else if (kind === 'pengoal') { T.score += 2; T.st.pg++; restart(T.i); note(`Penalty goal to ${T.name}.`); }
   if (M.armed) { M.armed = 0; M.sig--; }
@@ -455,7 +456,7 @@ function settle(w, M, i) {
   return { plan: 1, more: true, ok: true, pick, txt, feel: [] };
 }
 // What a cautious, sensible player would do: the choice with the best return for its risk.
-const WORTH = { try: 5.4, assist: 5, break: 1.6, near: 1.9, metres: 0.5, held: 0, nothing: 0, error: -1, turnover: -0.8, save: 0.3, steal: 1.6, concede: -5.4, pressure: -0.8, penalty: -1.2, fieldgoal: 3, pengoal: 2.4, lift: 0.8, rest: 0.4, flat: -0.2, on: 1.9, loose: -0.6 };
+const WORTH = { try: 5.4, assist: 5, break: 1.6, near: 1.9, metres: 0.5, held: 0, nothing: 0, error: -1, turnover: -0.8, save: 0.3, steal: 1.6, concede: -5.4, pressure: -0.8, penalty: -1.2, fieldgoal: 3, twopoint: 4, pengoal: 2.4, lift: 0.8, rest: 0.4, flat: -0.2, on: 1.9, loose: -0.6 };
 export const auto = (w, M) => M.now.plan || M.now.kick ? 0 : M.now.ch.map((ch, i) => { const p = chance(w, M, M.now, ch); return [i, p * WORTH[ch[3]] + (1 - p) * WORTH[ch[4]]]; }).sort((a, b) => b[1] - a[1])[0][0];
 // Plays on for you until the clock reaches a point in the match, then hands back the next moment (or null at full-time).
 export function simTo(w, M, clock) { let mo = M.now; while (mo && M.m.clock < clock) { play(w, M, auto(w, M)); mo = toMoment(w, M); } return mo; }
@@ -497,7 +498,7 @@ export function endMatch(w, M) {
   if (fix.cup) heads(w, CP.store(w, fix, res).media); else if (fix.final) w.finals[fix.comp][fix.i].res = res; else if (fix.res) RS.clear(w); else w.fx[fix.comp][fix.round - 1][fix.i][2] = res;
   const us = M.side ? sm.as : sm.hs, them = M.side ? sm.hs : sm.as, won = us > them, lost = us < them, played = s.secs > 0, rt = s.rating ?? null, best = Object.entries(m.ps).filter(([, x]) => x.rating != null).sort((a, b) => b[1].rating - a[1].rating)[0]?.[0] === 'pro', b0 = M.b0;
   if (played) {
-    const pts = s.tries * 4 + s.goals * 2 + s.fg;
+    const pts = s.tries * 4 + s.goals * 2 + s.fg + (s.fg2 || 0);
     if (reserve) { P.sea.rg++; P.sea.rt += s.tries; P.sea.rrs = r10(P.sea.rrs + rt); P.tot.rg++; P.tot.rt += s.tries; p.form = r10((p.form ?? 10) * 0.75 + rt * 2 * 0.25); }
     else {
       if (!P.tot.g) { log(w, `First-grade debut for ${clubOf(w).name}, ${won ? 'a win' : lost ? 'a loss' : 'a draw'} against ${w.clubs[fix.home === M.id ? fix.away : fix.home].short}.`); P.debut = w.season; }

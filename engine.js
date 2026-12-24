@@ -1,13 +1,13 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224132747';
-import { CONFIG } from './config.js?v=20261224132747';
-import { rng } from './rng.js?v=20261224132747';
-import { compileAll, flip } from './design.js?v=20261224132747';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224132747';
-import { strange } from './club.js?v=20261224132747';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224132747';
-import { rateAt, knowHow } from './gen.js?v=20261224132747';
+import { themeOf, wetChance } from './universe.js?v=20261224133550';
+import { CONFIG } from './config.js?v=20261224133550';
+import { rng } from './rng.js?v=20261224133550';
+import { compileAll, flip } from './design.js?v=20261224133550';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224133550';
+import { strange } from './club.js?v=20261224133550';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224133550';
+import { rateAt, knowHow } from './gen.js?v=20261224133550';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -283,9 +283,9 @@ const kickerOf = (m, T, job, key) => (T.tac[job] && T.on.includes(T.tac[job]) ? 
 function prePlay(m, A) {
   if (A.nx) return false;
   const D = m.t[1 - A.i], d = A.score - D.score, left = M.full + (m.gp ? M.goldenPoint : 0) - m.clock, set = `${m.half}|${A.st.sets}`, dist = Math.round(100 - m.x);
-  if (m.half === 2 && m.tackle >= 3 && m.x >= M.fgReach && m.fgNo !== set && (m.gp || (left <= 480 && [-1, 0, 1, 2, 6].includes(d)))) {
+  if (m.half === 2 && m.tackle >= 3 && m.fgNo !== set && (m.x >= M.fgReach && (m.gp || (left <= 480 && [-1, 0, 1, 2, 6].includes(d))) || fgWorth(m) === 2 && m.x >= M.fgLong && left <= 480 && [-2, -1, 0, 5, 6].includes(d))) {
     const k = kickerOf(m, A, 'kicker', 'kickGen'); m.fgNo = set;
-    if (stop(m, { k: 'fg', id: k, p: fgP(m, k), dist }, true)) return true;
+    if (stop(m, { k: 'fg', id: k, p: fgP(m, k), dist, two: fgWorth(m) === 2 }, true)) return true;
   }
   if (m.tackle >= 5 && m.x >= 70 && m.lastNo !== set && ((m.half === 2 && left <= 720 && d <= 6 && d >= -18) || (m.half === 1 && M.half - m.clock <= 150))) {
     m.lastNo = set; if (stop(m, { k: 'last', dist }, m.half === 2 && left <= 360)) return true;
@@ -567,7 +567,9 @@ function wantTwo(m, A) {
   return dist <= 40 && (m.gp || (late && diff >= -2 && diff <= 6) || (late && diff >= -8 && diff <= -7) || (m.clock > M.full - 300 && diff === -1) || (!late && dist < 22 && m.r.chance(0.12)));
 }
 const penP = (m, k) => clamp(0.92 - (100 - m.x - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0), 0.2, 0.98);
-const fgP = (m, k) => clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0), 0.08, 0.85);
+// From 40 metres or more a field goal is worth two (the NRL since 2021, England from 2027).
+const fgWorth = m => (100 - m.x >= M.fgTwo ? 2 : 1);
+const fgP = (m, k) => clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0) - (100 - m.x >= M.fgTwo ? 0.1 : 0), 0.06, 0.85);
 function penaltyGo(m, A, D, won) {
   if (won) { m.tackle++; tick(m, M.secs.run); return; }
   tick(m, M.secs.pen);
@@ -709,6 +711,11 @@ function atmosphere(m) {
 
 function fgTime(m) {
   const A = m.t[m.poss], D = m.t[1 - m.poss], diff = A.score - D.score, left = M.full + (m.gp ? M.goldenPoint : 0) - m.clock;
+  if (fgWorth(m) === 2 && m.x >= M.fgLong && m.tackle >= 3 && !m.gp) {
+    if (m.half < 2) return M.half - m.clock <= 45 && m.r.chance(0.25); // nothing to lose on the half-time siren
+    if (diff === -2 && left <= 240 || diff === -1 && left <= 120) return m.r.chance(0.5);
+    if (m.x < M.fgReach) return false;
+  }
   if (m.x < M.fgReach || m.tackle < 3 || m.half < 2) return false;
   if (m.gp) return m.r.chance(0.55);
   if (left > 420) return false;
@@ -723,8 +730,8 @@ function fieldGoal(m) {
   tick(m, M.secs.kick);
   const good = r.chance(p); rec(m, { t: 'goal', kind: 'fg', k, ok: good, x: m.x, where: 'mid' });
   if (good) {
-    A.score += 1; A.st.fg++; m.ps[k].fg++;
-    say(m, 2, A.i, `Field goal! ${sur(m.P[k])} snaps it from ${Math.round(100 - m.x)} metres. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 });
+    const two = fgWorth(m) === 2; A.score += two ? 2 : 1; A.st.fg++; m.ps[k].fg++; if (two) m.ps[k].fg2 = (m.ps[k].fg2 || 0) + 1;
+    say(m, 2, A.i, `${two ? 'Two-point field goal' : 'Field goal'}! ${sur(m.P[k])} ${two ? 'lands it' : 'snaps it'} from ${Math.round(100 - m.x)} metres. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 });
     endSet(m, true);
     if (m.gp) return finish(m);
     m.phase = 'kickoff'; m.kickTo = A.i; return;

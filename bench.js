@@ -1,7 +1,7 @@
 // The coach's box: shouts, called plays, and the decisions that stop the match for you.
 // Pure rules and wording, no DOM. The engine asks this file what a shout is worth. Numbers live in CONFIG.bench.
-import { CONFIG } from './config.js?v=20261224132747';
-import { PLAYS } from './playbook.js?v=20261224132747';
+import { CONFIG } from './config.js?v=20261224133550';
+import { PLAYS } from './playbook.js?v=20261224133550';
 
 const B = CONFIG.bench;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -122,6 +122,6 @@ export function askCard(m) {
   if (q.k === 'chal') return { h: 'Use your challenge?', t: `${q.what} ${['Your captain is not sure.', 'Your captain thinks it is worth a look.', 'Your captain is certain.'][q.sure]} ${when}.`, o: [['yes', 'Challenge it', `Right about ${pct(q.p)} of the time. Lose it and it is gone`], ['no', 'Leave it', 'Keep your challenge for later']] };
   if (q.k === 'drop') return { h: 'Goal-line drop-out', t: `You are under your own posts. ${when}.`, o: [['long', 'Go long', 'They start again from about halfway'], ['short', 'Go short', `${pct(B.drop.p)} to win it back. Miss and they are on your line`]] };
   if (q.k === 'ko') return { h: 'Restart', t: `You need the ball. ${when}.`, o: [['long', 'Kick deep', 'Make them bring it out'], ['short', 'Short kick-off', `${pct(B.ko.p)} to win it back. Miss and they have it at halfway`]] };
-  if (q.k === 'fg') return { h: 'Field goal on', t: `${sur(m.P[q.id])} is in the pocket, ${q.dist} m out, tackle ${m.tackle + 1}. ${when}.`, o: [['fg', 'Take the shot', pct(q.p)], ['on', 'Play on', 'Look for the try this set']] };
+  if (q.k === 'fg') return { h: 'Field goal on', t: `${sur(m.P[q.id])} is in the pocket, ${q.dist} m out, tackle ${m.tackle + 1}. ${when}.`, o: [['fg', 'Take the shot', q.two ? `${pct(q.p)}, and worth two from here` : pct(q.p)], ['on', 'Play on', 'Look for the try this set']] };
   return { h: 'Fifth and last', t: `${q.dist} m out. ${when}.`, o: ['bomb', 'grubber', 'cross', 'run'].map(k => [k, LAST[k].n, LAST[k].d]) };
 }

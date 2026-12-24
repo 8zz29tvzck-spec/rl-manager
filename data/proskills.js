@@ -92,7 +92,7 @@ export const ABIL = [
 // Two abilities you own can be combined into one, which takes a single slot: [id, name, first, second, what it adds on top of both, effect].
 // Every combination also gives you a signature play each game (up to the limit in CONFIG.pro.sig).
 export const COMBOS = [
-  ['golden', 'Golden boot', 'radar', 'clutch', 'Kicks to win the game rarely miss', { kind: { fieldgoal: 0.08, pengoal: 0.08 } }],
+  ['golden', 'Golden boot', 'radar', 'clutch', 'Kicks to win the game rarely miss', { kind: { fieldgoal: 0.08, twopoint: 0.08, pengoal: 0.08 } }],
   ['untouch', 'Untouchable', 'step', 'burner', 'Better odds of breaking away', { kind: { break: 0.05 } }],
   ['freight', 'Freight train', 'fend', 'metre', 'Better odds of breaking away', { kind: { break: 0.05 } }],
   ['unstop', 'Never tackled', 'offloads', 'second', 'Follow-up choices get better still', { chain: 0.04 }],

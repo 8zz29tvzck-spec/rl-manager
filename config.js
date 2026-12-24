@@ -206,7 +206,7 @@ export const CONFIG = {
     injury: 0.0024, hiaShare: 0.3,
     // kicks
     kickDist: 44, attackKickFrom: 72, attackKick: { try: 0.055, dropout: 0.14, error: 0.05, inGoal: 0.25 },
-    forty20: 0.025, fgReach: 58,
+    forty20: 0.025, fgReach: 58, fgTwo: 40, fgLong: 50, // field goals: where they start to think about one, how far out it is worth two, and the longest anyone tries
     conv: { centre: 0.94, mid: 0.76, wide: 0.5 }, goalAdj: 0.025,
     challenge: { use: 0.3, win: 0.35 },
     videoNo: 0.06,

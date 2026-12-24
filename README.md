@@ -162,6 +162,10 @@ Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime
 
 `card.js` draws a 1080 by 1350 picture of a pro's career, a coach's career or a premiership in the club's colours, on the device. Phones share it through the system share sheet and computers download it. Nothing is uploaded.
 
+## Field goals
+
+A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the NRL since 2021 and across the English professional game from 2027. Rival coaches try one on the half-time siren and when they are one or two behind late on. Player lines keep `fg` as the number kicked and `fg2` as how many of those were worth two.
+
 ## Trophy room and challenge careers
 
 `trophies.js` lists everything you can win across careers in both modes. Each one is a plain test of the world, run after every save, and what you have won is kept on the device (`rlm.trophies`), not in a career. `challenge.js` holds six careers with a rule or a deadline (`CONFIG.challenge`), chosen on the sheet where you take your first job. `barred()` is the one place that stops a signing: free agents, bids, swaps and trialists all ask it. A challenge ends when it is met, when it can no longer be met, or when you change clubs; the career carries on either way.
