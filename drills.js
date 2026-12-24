@@ -1,8 +1,8 @@
 // Training drills in Be a pro: six small tapping games, each a run that ends with your first miss.
 // The first run of a week teaches you a little; after that it is for fun and your own record (w.pro.best). Simulated weeks never play them.
-import { CONFIG } from './config.js?v=20261224175034';
-import * as KK from './kick.js?v=20261224175034';
-import * as SND from './sound.js?v=20261224175034';
+import { CONFIG } from './config.js?v=20261224175403';
+import * as KK from './kick.js?v=20261224175403';
+import * as SND from './sound.js?v=20261224175403';
 
 const D = CONFIG.pro.drill, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 // n: name. a: what it teaches. x: how to play.

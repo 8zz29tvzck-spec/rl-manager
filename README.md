@@ -194,6 +194,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `LANDS` and `TOWNS` in `data/prolife.js`: New South Wales, Queensland, New Zealand or England. It decides the nation, the parents' backgrounds, whether State of Origin is possible and which clubs make the first offers. English men start in the Super League; NRL clubs can come for them later.
 
+## The other sport
+
+A pro can grow up with a second sport (`data/proother.js`). It moves a few skills and ceilings up and one down, and brings one story of its own.
+
 ## Out injured
 
 While a pro is injured, Home offers one thing a week to do (`rehab.js`, `data/prorehab.js`): some bring you back sooner, some risk the opposite, some teach you something. After five weeks or more, there is a comeback.

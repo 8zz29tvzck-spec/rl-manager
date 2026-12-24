@@ -1,31 +1,32 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224175034';
-import * as DR from './drills.js?v=20261224175034';
-import * as NEW from './whatsnew.js?v=20261224175034';
-import * as KK from './kick.js?v=20261224175034';
-import * as AW from './awards.js?v=20261224175034';
-import * as AU from './awardsui.js?v=20261224175034';
-import { CONFIG } from './config.js?v=20261224175034';
-import * as SH from './shelf.js?v=20261224175034';
-import * as RH from './rehab.js?v=20261224175034';
-import * as IV from './interview.js?v=20261224175034';
-import * as CH from './chat.js?v=20261224175034';
-import * as SWU from './proshowui.js?v=20261224175034';
-import * as SHU from './shelfui.js?v=20261224175034';
-import * as SP from './prospend.js?v=20261224175034';
-import * as P from './pro.js?v=20261224175034';
-import * as UNI from './universe.js?v=20261224175034';
-import * as CP from './cup.js?v=20261224175034';
-import { badgeInk, badgeText } from './theme.js?v=20261224175034';
-import * as SEC from './second.js?v=20261224175034';
-import * as REP from './rep.js?v=20261224175034';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224175034';
-import { rating, money, exact, squadOf } from './club.js?v=20261224175034';
-import { overall } from './gen.js?v=20261224175034';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224175034';
-import { esc } from './lifeui.js?v=20261224175034';
-import * as RV from './prorival.js?v=20261224175034';
-import { champsSheet } from './yearui.js?v=20261224175034';
+import { posWeights } from './gen.js?v=20261224175403';
+import * as DR from './drills.js?v=20261224175403';
+import * as NEW from './whatsnew.js?v=20261224175403';
+import * as KK from './kick.js?v=20261224175403';
+import * as AW from './awards.js?v=20261224175403';
+import * as AU from './awardsui.js?v=20261224175403';
+import { CONFIG } from './config.js?v=20261224175403';
+import * as SH from './shelf.js?v=20261224175403';
+import { OTHER } from './data/proother.js?v=20261224175403';
+import * as RH from './rehab.js?v=20261224175403';
+import * as IV from './interview.js?v=20261224175403';
+import * as CH from './chat.js?v=20261224175403';
+import * as SWU from './proshowui.js?v=20261224175403';
+import * as SHU from './shelfui.js?v=20261224175403';
+import * as SP from './prospend.js?v=20261224175403';
+import * as P from './pro.js?v=20261224175403';
+import * as UNI from './universe.js?v=20261224175403';
+import * as CP from './cup.js?v=20261224175403';
+import { badgeInk, badgeText } from './theme.js?v=20261224175403';
+import * as SEC from './second.js?v=20261224175403';
+import * as REP from './rep.js?v=20261224175403';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224175403';
+import { rating, money, exact, squadOf } from './club.js?v=20261224175403';
+import { overall } from './gen.js?v=20261224175403';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224175403';
+import { esc } from './lifeui.js?v=20261224175403';
+import * as RV from './prorival.js?v=20261224175403';
+import { champsSheet } from './yearui.js?v=20261224175403';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -54,6 +55,7 @@ export function who(d) {
   <section class="card"><h2>Competition</h2>${seg('g', [['M', 'Men'], ['F', 'Women']], d.g)}<p class="sub">${d.g === 'F' ? 'The NRLW: a shorter season, from July. When you are not picked you train, or play State football.' : d.state === 'ENG' ? 'You start in the Super League, and Australian clubs may come for you. If you are not picked, you play in the reserves.' : 'You start in the NRL. If you are not picked for first grade, you play in reserve grade.'}</p></section>
   <section class="card"><h2>Position</h2><div class="chips" role="group">${Object.entries(POS).map(([k, l]) => `<button data-p="pos:${k}" aria-pressed="${d.pos === k}">${l}</button>`).join('')}</div></section>
   <section class="card"><h2>Home</h2>${seg('state', Object.entries(LANDS).map(([k, [n]]) => [k, n]), d.state)}<p class="sub">You grew up in <b>${esc(d.town)}</b>. <button class="link inl" data-p="town">Somewhere else</button></p><p class="sub">${['NSW', 'QLD'].includes(d.state) ? `You could play State of Origin for ${LANDS[d.state][0]}, and Tests for Australia.` : d.state === 'ENG' && d.g === 'F' ? 'England\'s women play no Tests in this game. If a parent comes from Australia or New Zealand, you could play for them.' : `You could play Tests for ${LANDS[d.state][0]}, but not State of Origin.`}</p></section>
+  <section class="card"><h2>Your other sport</h2><div class="chips" role="group">${[['', ['None']], ...Object.entries(OTHER)].map(([k, [l]]) => `<button data-p="other:${k}" aria-pressed="${(d.other || '') === k}">${l}</button>`).join('')}</div>${d.other ? `<p class="sub">${esc(OTHER[d.other][1])}</p><p class="genes">${bent(OTHER[d.other][2])}</p>` : '<p class="sub">Nobody could get you off the footy field.</p>'}</section>
   ${nav(d)}`;
 }
 const bent = up => Object.entries(up).sort((a, b) => b[1] - a[1]).map(([a, v]) => `<span class="gene ${v > 0 ? 'up' : 'dn'}">${esc(P.attrName(a))} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('');
