@@ -1,11 +1,11 @@
 // Haggling over a contract: what this player values, what you can promise, and a final offer they can walk away from. Rules only, no DOM.
 // State: w.pl.hag = { player id: { y: season, till: matches played when they will talk again, n: times they walked away } }.
-import { CONFIG } from './config.js?v=20261224170210';
-import { rng } from './rng.js?v=20261224170210';
-import { asking, offer } from './club.js?v=20261224170210';
-import { pers, mood, ensurePl } from './pers.js?v=20261224170210';
-import { makePromise, roleOf } from './people.js?v=20261224170210';
-import * as MK from './market.js?v=20261224170210';
+import { CONFIG } from './config.js?v=20261224170544';
+import { rng } from './rng.js?v=20261224170544';
+import { asking, offer } from './club.js?v=20261224170544';
+import { pers, mood, ensurePl } from './pers.js?v=20261224170544';
+import { makePromise, roleOf } from './people.js?v=20261224170544';
+import * as MK from './market.js?v=20261224170544';
 
 const C = CONFIG.finance.haggle;
 const state = (w, p) => { const x = ensurePl(w).hag?.[p.id]; return x?.y === w.season ? x : null; };

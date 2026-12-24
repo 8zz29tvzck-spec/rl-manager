@@ -283,7 +283,7 @@ export const MORE_EVENTS = [
     ['Ring {k} and own up', { coach: -1, cash: -500 }, 'A fine, and no fuss.'],
     ['Ring {mate} to stall', { p: 0.5, mates: 3, bad: { coach: -5, mates: 1 } }, '{mate} pretends to be sick for eight minutes.', '{mate} is a terrible actor.'],
     ['Drive to the ground myself', { coach: -3, fit: -2 }, 'You arrive before the bus. It does not help.']] },
-  { id: 'selectors', w: 4, gap: 3, when: c => c.rt >= 14 && !c.camp && reg(c), t: 'A name on a list', x: 'A newspaper has put you in its Origin side. Reporters are waiting at the gate.', ch: [
+  { id: 'selectors', w: 4, gap: 3, when: c => c.org && c.rt >= 14 && !c.camp && reg(c), t: 'A name on a list', x: 'A newspaper has put you in its Origin side. Reporters are waiting at the gate.', ch: [
     ['Say I want it badly', { fans: 5, mor: 1, coach: -1 }, 'It is the truth, and it reads well.'],
     ['Talk only about {c}', { coach: 4, mates: 2 }, '{k} pins the article up.'],
     ['Name who should be picked ahead of me', { mates: 4, fans: 2 }, 'They ring to say thank you.']] },

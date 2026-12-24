@@ -40,7 +40,9 @@ export const HOMES = {
 };
 // Family backgrounds: chance, and the nation they could play for besides Australia.
 export const HERITAGE = [['AUS', 52], ['NZL', 13], ['SAM', 10], ['TON', 8], ['IND', 8], ['FIJ', 4], ['ENG', 4], ['PNG', 1]];
-export const TOWNS = { NSW: ['Dubbo', 'Penrith', 'Wagga Wagga', 'Newcastle', 'Mount Druitt', 'Wollongong', 'Bathurst', 'Kempsey'], QLD: ['Rockhampton', 'Logan', 'Mackay', 'Toowoomba', 'Townsville', 'Ipswich', 'Cairns', 'Charleville'] };
+export const TOWNS = { NSW: ['Dubbo', 'Penrith', 'Wagga Wagga', 'Newcastle', 'Mount Druitt', 'Wollongong', 'Bathurst', 'Kempsey'], QLD: ['Rockhampton', 'Logan', 'Mackay', 'Toowoomba', 'Townsville', 'Ipswich', 'Cairns', 'Charleville'], NZ: ['Rotorua', 'Whangārei', 'Māngere', 'Tokoroa', 'Christchurch', 'Porirua', 'Huntly', 'Ōtara'], ENG: ['Wigan', 'Castleford', 'St Helens', 'Hull', 'Featherstone', 'Leeds', 'Warrington', 'Barrow'] };
+// Where a career can start: [name, nation]. Only the first two can play State of Origin.
+export const LANDS = { NSW: ['New South Wales', 'AUS'], QLD: ['Queensland', 'AUS'], NZ: ['New Zealand', 'NZL'], ENG: ['England', 'ENG'] };
 
 // ---------- growing up ----------
 // Each: [age, title, text, [[choice, what it gives, effects]]]. Two versions of each age, one is dealt per career.
@@ -355,9 +357,9 @@ export const EVENTS = [
     ['Tell {mate}', { mor: 2, mates: 5 }, '"I had that last year," {mate} says. You had no idea.'],
     ['Get out of the car', { mor: -1, coach: 1 }, 'You get through the day. That is all you do.']] },
   // bigger questions
-  { id: 'heritage', w: 6, once: 1, when: c => c.heritage && c.nat === 'AUS' && c.sg >= 6, t: 'Two flags', x: 'The {heritage} coach rings. Through your family, you could play for them. You could still play State of Origin, but not Tests for Australia.', ch: [
+  { id: 'heritage', w: 6, once: 1, when: c => c.heritage && c.nat === c.home && c.sg >= 6, t: 'Two flags', x: 'The {heritage} coach rings. Through your family, you could play for them. {flags}', ch: [
     ['Play for {heritage}', { nat: 1, fam: 12, fans: 4, mor: 2, log: 'Chose to play for {heritage}.' }, 'Your grandmother watches the anthem with her hand over her mouth.'],
-    ['Wait for Australia', { fam: -3, coach: 1 }, 'It is a hard phone call. They understand.']] },
+    ['Wait for {nation}', { fam: -3, coach: 1 }, 'It is a hard phone call. They understand.']] },
   { id: 'camp', w: 0, t: 'Origin camp', x: 'You have been picked. Ten days in camp with players you usually try to knock over.', ch: [
     ['Room with my biggest rival', { form: 0.5, mates: 2, fans: 3 }, 'They snore. They are also very good company.'],
     ['Learn from the old hands', { att: { dec: 0.4, comp: 0.3 } }, 'You say nothing and listen for ten days.'],

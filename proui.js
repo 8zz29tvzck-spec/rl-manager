@@ -1,28 +1,28 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224170210';
-import * as DR from './drills.js?v=20261224170210';
-import * as NEW from './whatsnew.js?v=20261224170210';
-import * as KK from './kick.js?v=20261224170210';
-import * as AW from './awards.js?v=20261224170210';
-import * as AU from './awardsui.js?v=20261224170210';
-import { CONFIG } from './config.js?v=20261224170210';
-import * as SH from './shelf.js?v=20261224170210';
-import * as SWU from './proshowui.js?v=20261224170210';
-import * as SHU from './shelfui.js?v=20261224170210';
-import * as SP from './prospend.js?v=20261224170210';
-import * as P from './pro.js?v=20261224170210';
-import * as UNI from './universe.js?v=20261224170210';
-import * as CP from './cup.js?v=20261224170210';
-import { badgeInk, badgeText } from './theme.js?v=20261224170210';
-import * as SEC from './second.js?v=20261224170210';
-import * as REP from './rep.js?v=20261224170210';
-import { TOWNS } from './data/prolife.js?v=20261224170210';
-import { rating, money, exact, squadOf } from './club.js?v=20261224170210';
-import { overall } from './gen.js?v=20261224170210';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224170210';
-import { esc } from './lifeui.js?v=20261224170210';
-import * as RV from './prorival.js?v=20261224170210';
-import { champsSheet } from './yearui.js?v=20261224170210';
+import { posWeights } from './gen.js?v=20261224170544';
+import * as DR from './drills.js?v=20261224170544';
+import * as NEW from './whatsnew.js?v=20261224170544';
+import * as KK from './kick.js?v=20261224170544';
+import * as AW from './awards.js?v=20261224170544';
+import * as AU from './awardsui.js?v=20261224170544';
+import { CONFIG } from './config.js?v=20261224170544';
+import * as SH from './shelf.js?v=20261224170544';
+import * as SWU from './proshowui.js?v=20261224170544';
+import * as SHU from './shelfui.js?v=20261224170544';
+import * as SP from './prospend.js?v=20261224170544';
+import * as P from './pro.js?v=20261224170544';
+import * as UNI from './universe.js?v=20261224170544';
+import * as CP from './cup.js?v=20261224170544';
+import { badgeInk, badgeText } from './theme.js?v=20261224170544';
+import * as SEC from './second.js?v=20261224170544';
+import * as REP from './rep.js?v=20261224170544';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224170544';
+import { rating, money, exact, squadOf } from './club.js?v=20261224170544';
+import { overall } from './gen.js?v=20261224170544';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224170544';
+import { esc } from './lifeui.js?v=20261224170544';
+import * as RV from './prorival.js?v=20261224170544';
+import { champsSheet } from './yearui.js?v=20261224170544';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -47,11 +47,11 @@ const steps = (d, title) => `<p class="eyebrow">Step ${d.step} of 8</p><h1>${tit
 const nav = (d, ok = true, label = 'Next') => `<div class="sticky-cta">${btn('back', 'Back', 'sim')}<button class="btn" data-p="next" ${ok ? '' : 'disabled'}>${label}</button></div>`;
 export function who(d) {
   return `<section class="intro">${steps(d, 'Who are you?')}</section>
-  <section class="card"><div class="proname"><label>First name<input id="p-first" value="${esc(d.first)}" maxlength="14" autocomplete="off"></label><label>Last name<input id="p-last" value="${esc(d.last)}" maxlength="18" autocomplete="off"></label></div><button class="link" data-p="anyname">Pick a name for me</button></section>
-  <section class="card"><h2>Competition</h2>${seg('g', [['M', 'NRL'], ['F', 'NRLW']], d.g)}<p class="sub">${d.g === 'F' ? 'A shorter season from July. There is no reserve grade, so when you are not picked you train.' : 'If you are not picked for first grade, you play in reserve grade.'}</p></section>
+  <section class="card"><div class="proname"><label>First name<input id="p-first" value="${esc(d.first)}" placeholder="${esc(d.hint[0])}" maxlength="14" autocomplete="off"></label><label>Last name<input id="p-last" value="${esc(d.last)}" placeholder="${esc(d.hint[1])}" maxlength="18" autocomplete="off"></label></div><button class="link" data-p="anyname">Pick a name for me</button></section>
+  <section class="card"><h2>Competition</h2>${seg('g', [['M', 'Men'], ['F', 'Women']], d.g)}<p class="sub">${d.g === 'F' ? 'The NRLW: a shorter season, from July. When you are not picked you train, or play State football.' : d.state === 'ENG' ? 'You start in the Super League, and Australian clubs may come for you. If you are not picked, you play in the reserves.' : 'You start in the NRL. If you are not picked for first grade, you play in reserve grade.'}</p></section>
   <section class="card"><h2>Position</h2><div class="chips" role="group">${Object.entries(POS).map(([k, l]) => `<button data-p="pos:${k}" aria-pressed="${d.pos === k}">${l}</button>`).join('')}</div></section>
-  <section class="card"><h2>Home state</h2>${seg('state', [['NSW', 'New South Wales'], ['QLD', 'Queensland']], d.state)}<p class="sub">Your Origin side. You grew up in <b>${esc(d.town)}</b>. <button class="link inl" data-p="town">Somewhere else</button></p></section>
-  ${nav(d, d.first.trim() && d.last.trim())}`;
+  <section class="card"><h2>Home</h2>${seg('state', Object.entries(LANDS).map(([k, [n]]) => [k, n]), d.state)}<p class="sub">You grew up in <b>${esc(d.town)}</b>. <button class="link inl" data-p="town">Somewhere else</button></p><p class="sub">${['NSW', 'QLD'].includes(d.state) ? `You could play State of Origin for ${LANDS[d.state][0]}, and Tests for Australia.` : d.state === 'ENG' && d.g === 'F' ? 'England\'s women play no Tests in this game. If a parent comes from Australia or New Zealand, you could play for them.' : `You could play Tests for ${LANDS[d.state][0]}, but not State of Origin.`}</p></section>
+  ${nav(d)}`;
 }
 const bent = up => Object.entries(up).sort((a, b) => b[1] - a[1]).map(([a, v]) => `<span class="gene ${v > 0 ? 'up' : 'dn'}">${esc(P.attrName(a))} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('');
 const archCard = (a, p, on) => `<button class="parent" data-p="${p}:${a.id}" aria-pressed="${on}"><b>${esc(a.n)}</b><span>${esc(a.line || a.x)}</span><span class="genes">${bent(a.up)}</span><span class="sub"><b>${esc(a.sig.n)}.</b> ${esc(a.sig.x)}.</span></button>`;

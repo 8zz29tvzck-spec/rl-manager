@@ -2,11 +2,11 @@
 // character rubs off, for better or worse, and they pass on what they do well. No DOM here.
 // State lives in w.pl.mg: { club, g: [{ m: mentor id, k: { mentee id: { b: bond 0-100, n: part-lesson, s: weeks, a: { attr: gained } } } }] }.
 // The change in a player's character is kept on the player as p.pm = { pro: 1.2, ... }.
-import { CONFIG, LABEL } from './config.js?v=20261224170210';
-import { posWeights } from './gen.js?v=20261224170210';
-import { squadOf, rating } from './club.js?v=20261224170210';
-import { pers, mood, ensurePl, traitWords } from './pers.js?v=20261224170210';
-import * as LE from './leaders.js?v=20261224170210';
+import { CONFIG, LABEL } from './config.js?v=20261224170544';
+import { posWeights } from './gen.js?v=20261224170544';
+import { squadOf, rating } from './club.js?v=20261224170544';
+import { pers, mood, ensurePl, traitWords } from './pers.js?v=20261224170544';
+import * as LE from './leaders.js?v=20261224170544';
 
 const C = CONFIG.mentor, FWD = ['PR', 'HK', 'SR', 'LK'], isFwd = p => FWD.includes(p.pos[0]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r1 = v => Math.round(v * 10) / 10;

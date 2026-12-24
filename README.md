@@ -190,6 +190,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `prospend.js`: what a pro can buy (homes, gifts, two businesses, savings). `THINGS` holds the prices and effects; prices follow wages, so they are lower in the NRLW and in England (`CONFIG.pro.spend`). Nothing here changes how a match is decided, apart from the usual body, morale and family numbers. What you own is listed when you retire.
 
+## Where a pro grows up
+
+`LANDS` and `TOWNS` in `data/prolife.js`: New South Wales, Queensland, New Zealand or England. It decides the nation, the parents' backgrounds, whether State of Origin is possible and which clubs make the first offers. English men start in the Super League; NRL clubs can come for them later.
+
 ## Asking a club for more
 
 In Be a pro each offer can be pushed twice: `ASKS`, `askOdds()` and `push()` in `pro.js`. A no can end the offer unless it is the only one. A fair go (`P.f.vow`) makes the coach pick you when it is close for your first five weeks.

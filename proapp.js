@@ -1,28 +1,28 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224170210';
-import * as PWU from './powerui.js?v=20261224170210';
-import * as NEW from './whatsnew.js?v=20261224170210';
-import * as KK from './kick.js?v=20261224170210';
-import * as CARD from './card.js?v=20261224170210';
-import * as TR from './trophies.js?v=20261224170210';
-import * as TRU from './trophyui.js?v=20261224170210';
-import { buildWorld } from './world.js?v=20261224170210';
-import { rng } from './rng.js?v=20261224170210';
-import { resetIds, nameFor } from './gen.js?v=20261224170210';
-import { setCurrency, bindWorld } from './club.js?v=20261224170210';
-import * as UNI from './universe.js?v=20261224170210';
-import * as SV from './save.js?v=20261224170210';
-import * as AW from './awards.js?v=20261224170210';
-import * as SW from './proshow.js?v=20261224170210';
-import * as SWU from './proshowui.js?v=20261224170210';
-import * as SH from './shelf.js?v=20261224170210';
-import * as SP from './prospend.js?v=20261224170210';
-import * as P from './pro.js?v=20261224170210';
-import * as U from './proui.js?v=20261224170210';
-import * as SEC from './second.js?v=20261224170210';
-import * as PV from './povui.js?v=20261224170210';
-import { initBack, syncBack } from './nav.js?v=20261224170210';
-import { clubTheme, applyTheme } from './theme.js?v=20261224170210';
+import * as DR from './drills.js?v=20261224170544';
+import * as PWU from './powerui.js?v=20261224170544';
+import * as NEW from './whatsnew.js?v=20261224170544';
+import * as KK from './kick.js?v=20261224170544';
+import * as CARD from './card.js?v=20261224170544';
+import * as TR from './trophies.js?v=20261224170544';
+import * as TRU from './trophyui.js?v=20261224170544';
+import { buildWorld } from './world.js?v=20261224170544';
+import { rng } from './rng.js?v=20261224170544';
+import { resetIds, nameFor } from './gen.js?v=20261224170544';
+import { setCurrency, bindWorld } from './club.js?v=20261224170544';
+import * as UNI from './universe.js?v=20261224170544';
+import * as SV from './save.js?v=20261224170544';
+import * as AW from './awards.js?v=20261224170544';
+import * as SW from './proshow.js?v=20261224170544';
+import * as SWU from './proshowui.js?v=20261224170544';
+import * as SH from './shelf.js?v=20261224170544';
+import * as SP from './prospend.js?v=20261224170544';
+import * as P from './pro.js?v=20261224170544';
+import * as U from './proui.js?v=20261224170544';
+import * as SEC from './second.js?v=20261224170544';
+import * as PV from './povui.js?v=20261224170544';
+import { initBack, syncBack } from './nav.js?v=20261224170544';
+import { clubTheme, applyTheme } from './theme.js?v=20261224170544';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -103,11 +103,11 @@ async function shelf(v) {
 }
 function begin() {
   const seed = seedOf(), pick = a => a[Math.floor(Math.random() * a.length)];
-  D = { step: 1, seed, first: '', last: '', g: 'M', pos: 'HB', state: 'NSW', town: pick(U.towns('NSW')), dad: null, mum: null, youth: [], n: 0, years: P.yearsOf(seed) }; D.dads = P.rollParents(seed, 'dad', hall()); D.mums = P.rollParents(seed, 'mum', hall()); W = null; O = null;
+  D = { step: 1, seed, first: '', last: '', g: 'M', pos: 'HB', state: 'NSW', town: pick(U.towns('NSW')), dad: null, mum: null, youth: [], n: 0, years: P.yearsOf(seed) }; D.dads = P.rollParents(seed, 'dad', hall()); D.mums = P.rollParents(seed, 'mum', hall()); D.hint = nameFor(rng(seedOf()), 'AUS', 'M').split(/ (.*)/); W = null; O = null;
 }
 async function born() {
   busy = true; $('#view').innerHTML = '<section class="intro"><h1>Turning 18</h1><p>Clubs are watching you.</p></section>'; await later(40);
-  const w = buildWorld(D.seed, { mode: 'open' }); UNI.ensureUniverse(w); P.create(w, { ...D, first: D.first.trim(), last: D.last.trim() }); W = w; D = null; O = null; busy = false; NEW.done('pro'); persist(true); render();
+  const w = buildWorld(D.seed, { mode: 'open' }); UNI.ensureUniverse(w); P.create(w, { ...D, first: D.first.trim() || D.hint[0], last: D.last.trim() || D.hint[1] }); W = w; D = null; O = null; busy = false; NEW.done('pro'); persist(true); render();
 }
 
 // ---------- the week ----------
@@ -133,9 +133,9 @@ const DO = {
   showstop() { O = { kind: 'confirm', shut: 1, t: 'End the show?', x: `"${W.pro.show.n}" stops for good, and the listeners go with it.`, yes: 'showend', label: 'End it', danger: 1, back: { kind: 'show', shut: 1 } }; }, showend() { SW.stop(W); O = null; persist(); },
   shelf(v) { shelf(v); }, resume() { open(kept); next(); }, new() { begin(); }, coach() { flush().then(() => { try { localStorage.setItem('rlm.mode', ''); } catch {} location.reload(); }); },
   back() { if (D.step === 1) { D = null; if (kept) W = null; } else D.step--; }, next() { if (D.step < 8) D.step++; else return born(); },
-  g(v) { D.g = v; }, pos(v) { D.pos = v; D.arch = null; }, arch(v) { D.arch = v; }, state(v) { D.state = v; D.town = U.towns(v)[0]; }, town() { const L = U.towns(D.state); D.town = L[(L.indexOf(D.town) + 1) % L.length]; },
-  dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall()); D[side] = null; }, youth(i) { D.youth[D.step - 5] = +i; if (D.step < 8) D.step++; }, // the last one waits for Turn 18
-  anyname() { [D.first, D.last] = nameFor(rng(seedOf()), 'AUS', D.g).split(/ (.*)/); }, allfx() { allFx = true; },
+  g(v) { D.g = v; D.hint = nameFor(rng(seedOf()), P.homeNat(D.state), v).split(/ (.*)/); }, pos(v) { D.pos = v; D.arch = null; }, arch(v) { D.arch = v; }, state(v) { D.state = v; D.town = U.towns(v)[0]; D.dad = D.mum = null; D.dads = P.rollParents(D.seed, 'dad', hall(), v); D.mums = P.rollParents(D.seed, 'mum', hall(), v); D.hint = nameFor(rng(seedOf()), P.homeNat(v), D.g).split(/ (.*)/); }, town() { const L = U.towns(D.state); D.town = L[(L.indexOf(D.town) + 1) % L.length]; },
+  dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall(), D.state); D[side] = null; }, youth(i) { D.youth[D.step - 5] = +i; if (D.step < 8) D.step++; }, // the last one waits for Turn 18
+  anyname() { [D.first, D.last] = nameFor(rng(seedOf()), P.homeNat(D.state), D.g).split(/ (.*)/); }, allfx() { allFx = true; },
   sign(i) { const first = W.pro.stage === 'offers'; P.sign(W, +i); if (!first) W.pro.q.shift(); persist(); toast(first ? `Welcome to ${P.clubOf(W).name}.` : 'Signed.'); next(); },
   askfor(c) { O = { ...(O || {}), ask: O?.ask === c ? null : c, msg: '' }; }, push(v) { const [i, k] = v.split('.'), r = P.push(W, +i, k); O = { ...(O || {}), msg: r.t, no: !r.ok }; persist(); }, wait() { W.pro.q.shift(); W.pro.offers = null; persist(); next(); }, stay() { W.pro.q.shift(); W.pro.offers = null; delete W.pro.f.market; persist(); next(); },
   span(v) { span = v; },

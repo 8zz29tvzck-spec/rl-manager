@@ -1,13 +1,13 @@
 // Representative football: State of Origin in mid-season and Tests after the grand finals.
 // Rep sides are picked from every eligible player (the strongest 19 by position). They are not clubs:
 // a match runs on a copy of the world with the two rep sides added as clubs for that match only.
-import { CONFIG } from './config.js?v=20261224170210';
-import { rng } from './rng.js?v=20261224170210';
-import { rating, available, pickFrom } from './club.js?v=20261224170210';
-import { simMatch, summary, defaultTactics } from './engine.js?v=20261224170210';
-import { applyMatch } from './season.js?v=20261224170210';
-import * as RJ from './repjob.js?v=20261224170210';
-import { ORIGIN } from './data/origin.js?v=20261224170210';
+import { CONFIG } from './config.js?v=20261224170544';
+import { rng } from './rng.js?v=20261224170544';
+import { rating, available, pickFrom } from './club.js?v=20261224170544';
+import { simMatch, summary, defaultTactics } from './engine.js?v=20261224170544';
+import { applyMatch } from './season.js?v=20261224170544';
+import * as RJ from './repjob.js?v=20261224170544';
+import { ORIGIN } from './data/origin.js?v=20261224170544';
 
 const R = CONFIG.rep;
 const KNOWN = {}; for (const [st, list] of Object.entries(ORIGIN)) for (const n of list.split('|')) KNOWN[n] = st;
@@ -30,7 +30,7 @@ export function stateOf(w, p) {
   if (KNOWN[p.name]) return KNOWN[p.name];
   ensureRep(w);
   // Since February 2026, playing Tests for another country no longer rules anyone out. Where you grew up is what counts.
-  if (p.id === 'pro' && w.pro) return w.rep.st.pro || (w.rep.st.pro = w.pro.state);
+  if (p.id === 'pro' && w.pro) return ['NSW', 'QLD'].includes(w.pro.state) ? w.pro.state : null;
   if (p.nat !== 'AUS') return null; // nothing says where they grew up, so the game leaves them out
   if (w.rep.st[p.id]) return w.rep.st[p.id];
   const club = (p.contract.clubId || '').replace(/W$/, '');
