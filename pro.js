@@ -1,28 +1,29 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224125545';
-import { rng } from './rng.js?v=20261224125545';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224125545';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224125545';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224125545';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224125545';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224125545';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224125545';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224125545';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224125545';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224125545';
-import { advanceYear } from './world.js?v=20261224125545';
-import { inSeasonDev } from './dev.js?v=20261224125545';
-import { marketWeek, needs } from './market.js?v=20261224125545';
-import { lastRound, promotion } from './loop.js?v=20261224125545';
-import * as UNI from './universe.js?v=20261224125545';
-import * as AW from './awards.js?v=20261224125545';
-import * as CR from './career.js?v=20261224125545';
-import * as RV from './prorival.js?v=20261224125545';
-import * as CP from './cup.js?v=20261224125545';
-import * as RS from './reserves.js?v=20261224125545';
-import * as REP from './rep.js?v=20261224125545';
+import * as DR from './drills.js?v=20261224130249';
+import { CONFIG, ATTRS } from './config.js?v=20261224130249';
+import { rng } from './rng.js?v=20261224130249';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224130249';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224130249';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224130249';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224130249';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224130249';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224130249';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224130249';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224130249';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224130249';
+import { advanceYear } from './world.js?v=20261224130249';
+import { inSeasonDev } from './dev.js?v=20261224130249';
+import { marketWeek, needs } from './market.js?v=20261224130249';
+import { lastRound, promotion } from './loop.js?v=20261224130249';
+import * as UNI from './universe.js?v=20261224130249';
+import * as AW from './awards.js?v=20261224130249';
+import * as CR from './career.js?v=20261224130249';
+import * as RV from './prorival.js?v=20261224130249';
+import * as CP from './cup.js?v=20261224130249';
+import * as RS from './reserves.js?v=20261224130249';
+import * as REP from './rep.js?v=20261224130249';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...SUMMERS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -574,6 +575,14 @@ const BUILD = {
   main(w) { const p = me(w); return [...p.pos.slice(1).map(k => [CONFIG.positions[k], { do: ['main', k], h: `You rate ${overall(p.attr, k).toFixed(1)} there, and ${rating(p).toFixed(1)} now` }, '{k} changes one word on the whiteboard, and that is that.']), NOT_NOW]; },
   session(w) { const p = me(w), P = w.pro, pr = CONFIG.posProfile[p.pos[0]]; const L = ATTRS.filter(a => a !== 'injProne' && P.cap[a] - P.at[a] > 0.5).map(a => [a, (P.cap[a] - P.at[a]) * (pr.S.includes(a) ? 2 : pr.W.includes(a) ? 0.5 : 1)]).sort((a, b) => b[1] - a[1]).slice(0, 4); return [...L.map(([a]) => [attrName(a), { cash: -3000, fit: -4, att: { [a]: 0.4 } }, 'Two hours, and four hundred repeats. It starts to feel natural.']), NOT_NOW]; },
 };
+// ---------- training drills ----------
+export const drillOpen = w => w.pro.drillWk !== w.pro.wk && !me(w).injury;
+// A run of n in a drill. The first in a week counts; any run can be a record.
+export function drilled(w, id, n) {
+  const P = w.pro, a = DR.LIST[id].a, was = P.best?.[id] || 0, counts = drillOpen(w), up = counts ? Math.max(0, Math.min(DR.worth(n), P.cap[a] - P.at[a])) : 0; if (n > was) (P.best ||= {})[id] = n;
+  if (counts) { P.drillWk = P.wk; P.at[a] += up; me(w).fitness = clamp(me(w).fitness + C.drill.fit, 30, 100); if (n >= 5) bump(w, { coach: 0.4 }); sync(w); }
+  return { id, n, was, record: n > was, counts, up, a, full: counts && n > 0 && up === 0 };
+}
 // ---------- moves you make yourself, one a week ----------
 const canMove = w => w.phase === 'pre' || (w.phase === 'season' && w.round <= (CONFIG.season.deadline[compId(w)] ?? 17) + (CONFIG.season.offset[compId(w)] || 0));
 // Nobody pays star money for a handful of games: before 20 first-grade games, a rise is limited.

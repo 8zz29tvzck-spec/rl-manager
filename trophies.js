@@ -1,11 +1,11 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224125545';
-import * as CO from './coach.js?v=20261224125545';
-import * as CP from './cup.js?v=20261224125545';
-import * as CH from './challenge.js?v=20261224125545';
-import { careerGames } from './hooks.js?v=20261224125545';
-import { games } from './yearbook.js?v=20261224125545';
+import { rating, squadOf } from './club.js?v=20261224130249';
+import * as CO from './coach.js?v=20261224130249';
+import * as CP from './cup.js?v=20261224130249';
+import * as CH from './challenge.js?v=20261224130249';
+import { careerGames } from './hooks.js?v=20261224130249';
+import { games } from './yearbook.js?v=20261224130249';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -61,6 +61,7 @@ export const LIST = {
   p_test: ['pro', 'Test player', 'Play for your country', w => w.pro.caps.t > 0],
   p_poty: ['pro', 'Best in the game', 'Be named player of the year', w => aw(w, /player of the year/) > 0],
   p_cap: ['pro', 'Captain', 'Be made captain', w => !!w.pro.f.captain],
+  p_drill: ['pro', 'Extra session', 'Get ten in a row in any drill', w => Object.values(w.pro.best || {}).some(n => n >= 10)],
   p_combo: ['pro', 'Signature play', 'Combine two abilities', w => (w.pro.ab?.mix || []).length > 0],
   p_mill: ['pro', 'Set for life', 'Have $1 million in the bank', w => w.pro.cash >= 1e6],
   p_riv: ['pro', 'Number one', 'Finish three seasons ahead of your rival', w => (w.pro.riv?.years[0] || 0) >= 3],

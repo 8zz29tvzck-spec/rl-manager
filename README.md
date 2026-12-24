@@ -166,6 +166,10 @@ Add a trophy: one line in `LIST`. Add a challenge: one line in `LIST` in `challe
 
 When your pro is the goal kicker in a game played by hand, the match waits for each conversion and penalty goal: `m.tee` in the engine names the kicker, `m.kick` is the kick it is waiting on, and `takeKick()` carries on. `kick.js` draws it: a marker sweeps across the posts, you stop it, and the wind moves the ball. The gap comes from the same chance the match would have used, tuned so a steady hand gets close to that chance (`CONFIG.pro.kick`). Anyone can leave a kick to chance instead. Simulated games never wait.
 
+## Training drills
+
+`drills.js` has three tapping games: goal kicking, the high ball and beating a defender. A run ends at the first miss. The first run each week moves one attribute by up to 0.05 (`CONFIG.pro.drill`), never past its ceiling; the rest is for a personal best. Simulated weeks never play them, so nobody has to.
+
 ## Reserve grade for a pro
 
 NRL clubs have a reserve side in the game. NRLW, Super League and Championship clubs do not, so `reserves.js` makes both sides up on the day: whoever the clubs left out, and local players (`contract.clubId` `FIL`) who are removed at full-time and never saved. Women also play three State premiership games before the NRLW starts.
