@@ -2,24 +2,24 @@
 // No DOM here. State lives in w.pl.dg.con: { sign, push, keep, chase, go: {pid: season}, mine: {pid: season}, no: {pid: [season, kind]},
 // ok: {pid: [season, wage]}, ask: [{ pid, wage, years, pitch, kind, own }], told: [pids], last }.
 // Offers go through the same bid() and offer() you use, so the player, the agent and the cap treat both of you alike.
-import { CONFIG } from './config.js?v=20261224112024';
-import { rng } from './rng.js?v=20261224112024';
-import { ensurePl, px } from './pers.js?v=20261224112024';
-import { rating, squadOf, capInfo, capNext, asking, marketWage, money, offer, indexed, fkOfClub } from './club.js?v=20261224112024';
-import { offContract, needs, lastRound } from './market.js?v=20261224112024';
-import * as DL from './deals.js?v=20261224112024';
-import * as STAFF from './staff.js?v=20261224112024';
+import { CONFIG } from './config.js?v=20261224114833';
+import { rng } from './rng.js?v=20261224114833';
+import { ensurePl, px } from './pers.js?v=20261224114833';
+import { rating, squadOf, capInfo, capNext, asking, marketWage, money, offer, indexed, fkOfClub } from './club.js?v=20261224114833';
+import { offContract, needs, lastRound, windowOpen, faAsk, signFree } from './market.js?v=20261224114833';
+import * as DL from './deals.js?v=20261224114833';
+import * as STAFF from './staff.js?v=20261224114833';
 
 // Each setting: [value, button label, what it means]
 export const SIGN = [['all', 'Every offer', 'You approve each offer before it goes out.'], ['big', 'Big deals', 'You approve deals worth 5% of the cap or more. The rest go ahead.'], ['none', 'Nothing', 'Every offer inside your limits goes ahead.']];
 export const PUSH = [['low', 'Hold firm', 'Stops at the asking price.', 1], ['mid', 'Compete', 'Goes up to 10% over the asking price.', 1.1], ['high', 'Win it', 'Goes up to 25% over the asking price.', 1.25]];
 export const KEEP = [[0, 'None', 'May use all of next season\'s cap room.'], [0.05, '5%', 'Leaves 5% of next season\'s cap for you.'], [0.1, '10%', 'Leaves 10% of next season\'s cap for you.']];
-export const CHASE = [['', 'Named only', 'Goes after rival players only when you name one.'], ['short', 'My shortlist', 'Also goes after shortlisted players who are off contract and would make your best 24.']];
+export const CHASE = [['', 'Named only', 'Goes after rival players only when you name one.'], ['short', 'My shortlist', 'Also goes after shortlisted players who are off contract and would make your best 24.'], ['fill', 'Weak spots', 'Also looks for players who would lift your weakest positions, and signs free agents when your list runs short.']];
 const BIG = 0.05, NEW_A_WEEK = 3;
 const dgOf = w => { const pl = ensurePl(w); return pl.dg || (pl.dg = { on: {}, log: [], new: 0 }); };
 export function ensure(w) {
   const g = dgOf(w);
-  return g.con || (g.con = { sign: 'big', push: 'mid', keep: 0, chase: '', go: {}, mine: {}, no: {}, ok: {}, ask: [], told: [], last: '' });
+  return g.con || (g.con = { sign: 'big', push: 'mid', keep: 0, chase: 'fill', go: {}, mine: {}, no: {}, ok: {}, ask: [], told: [], last: '' });
 }
 export const who = w => STAFF.head(w, 'dof');
 export const isOn = w => !!dgOf(w).on.con && !!who(w);
@@ -35,7 +35,7 @@ const named = (w, p) => ensure(w).go[p.id] === w.season;
 export function handles(w, p) {
   const c = ensure(w); if (!who(w) || c.mine[p.id] === w.season) return false;
   if (named(w, p)) return true;
-  return isOn(w) && (isOwn(w, p) || (c.chase === 'short' && (w.short || []).includes(p.id)));
+  return isOn(w) && (isOwn(w, p) || (c.chase && (w.short || []).includes(p.id)) || (c.chase === 'fill' && hunt(w).includes(p.id)));
 }
 // Hand one player over, or take one back. Taking back leaves any offer on the table as yours.
 export function give(w, p) { const c = ensure(w); c.go[p.id] = w.season; delete c.mine[p.id]; delete c.no[p.id]; c.now = p.id; }
@@ -55,6 +55,42 @@ function wanted(w, p, R) {
   const i = R.get(p.id) ?? 99;
   return (i < 24 && p.age <= 33) || (i < 14 && p.age <= 35) || (late(w) && i < 28 && p.age <= 33);
 }
+// ---------- looking for players ----------
+// How a player reads to the director: a sharp one is close, a poor one can be a point out either way.
+const eye = (w, p) => { const by = who(w); return worthTo(p) + rng(`${w.seed}|eye|${by?.id}|${p.id}`).normal(0, (20 - (by?.a || 10)) * 0.05); };
+// What a new player at this position has to beat next season: the last of the ones you need there.
+function bar(w, pos) {
+  const L = squadOf(w, w.userClub).filter(p => p.pos[0] === pos && p.contract.grade !== 'junior' && p.contract.ends > w.season && !(p.next && p.next.clubId !== w.userClub));
+  for (const p of Object.values(w.players)) if (p.next?.clubId === w.userClub && p.pos[0] === pos && !L.includes(p)) L.push(p);
+  return L.map(worthTo).sort((a, b) => b - a)[NEED[pos] - 1] ?? 7;
+}
+const NEED = { FB: 1, WG: 2, CE: 2, FE: 1, HB: 1, HK: 1, PR: 3, SR: 2, LK: 1 }, HUNT = 4;
+// Up to four rival players at a time who would improve the weakest positions. Picked once, then followed until they sign somewhere.
+const hunt = w => ensure(w).hunt?.[0] === w.season ? ensure(w).hunt[1] : [];
+function lookFor(w) {
+  const c = ensure(w); if (c.chase !== 'fill' || !isOn(w)) { delete c.hunt; return; }
+  const live = id => { const p = w.players[id]; return p && !isOwn(w, p) && !p.next && offContract(w, p) && c.no[id]?.[0] !== w.season; };
+  const L = hunt(w).filter(live), nx = capNext(w, w.userClub), room = nx.room - c.keep * nx.cap; c.hunt = [w.season, L];
+  if (L.length >= HUNT || nx.topMax - nx.topCount < 3) return;
+  const bars = {}, taken = L.map(id => w.players[id].pos[0]);
+  const all = Object.values(w.players).filter(p => !isOwn(w, p) && live(p.id) && DL.canRace(w, p) && p.age <= 31 && DL.askFor(w, p).wage < room * 0.5)
+    .map(p => [p, eye(w, p) - (bars[p.pos[0]] ??= bar(w, p.pos[0]))]).filter(x => x[1] > 0.6).sort((a, b) => b[1] - a[1]);
+  for (const [p] of all) { if (L.length >= HUNT) break; if (taken.includes(p.pos[0])) continue; L.push(p.id); taken.push(p.pos[0]); }
+}
+// Free agents: when the list is short, or one would start for you. Cheap, short deals, one a week.
+function pickUp(w, free) {
+  const c = ensure(w); if (c.chase !== 'fill' || !isOn(w) || w.phase === 'post' || !windowOpen(w)) return;
+  const now = capInfo(w, w.userClub), n = now.topCount, short = n < now.topMax - 3; if (n >= now.topMax) return;
+  const mine = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'junior' && p.contract.grade !== 'cup'), last = (pos, k) => mine.filter(p => p.pos[0] === pos).map(worthTo).sort((a, b) => b - a)[k - 1] ?? 6;
+  const L = Object.values(w.players).filter(p => p.contract.clubId === 'FA' && p.gender === w.clubs[w.userClub].gender && p.age <= 33 && c.no[p.id]?.[0] !== w.season)
+    .map(p => { const v = eye(w, p), k = NEED[p.pos[0]], start = v - last(p.pos[0], k), cover = v - last(p.pos[0], k + 1); return [p, start > 0.4 ? start + 3 : short ? cover : -9, faAsk(w, p)]; })
+    .filter(([, v, a]) => v > 0.2 && a.wage <= now.room - c.keep * now.cap).sort((a, b) => b[1] - a[1]);
+  const [p, , a] = L[0] || []; if (!p) return;
+  if (!free && c.sign === 'all') { request(w, { pid: p.id, wage: a.wage, years: a.years, kind: 'free', own: false }); return; }
+  takeOn(w, p, a);
+}
+function takeOn(w, p, a) { const r = signFree(w, p, a.wage, a.years); clear(w, p); if (r.ok) note(w, `Signed free agent ${p.name} until ${p.contract.ends} on ${money(p.contract.wage)} a season.`); return r; }
+
 // Your players whose deals end this season and who have nothing signed.
 const open = w => squadOf(w, w.userClub).filter(p => DL.canRace(w, p) && px(w, p).nore !== w.season);
 const targets = w => Object.values(w.players).filter(p => !isOwn(w, p) && handles(w, p) && DL.canRace(w, p));
@@ -130,7 +166,7 @@ function extend(w, free, held) {
 }
 function doExtend(w, p, a) { const r = offer(w, p, a.wage, a.years); if (r.ok) { clear(w, p); note(w, `Extended ${p.name} to ${p.contract.ends} on ${money(a.wage)} a season.`); } return r; }
 
-const stale = (w, a) => { const p = w.players[a.pid]; return !p || p.next || !handles(w, p) || (a.kind === 'extend' ? !isOwn(w, p) || p.contract.ends !== w.season + 1 : !DL.canRace(w, p)); };
+const stale = (w, a) => { const p = w.players[a.pid]; if (a.kind === 'free') return !p || p.contract.clubId !== 'FA' || !windowOpen(w) || w.phase === 'post'; return !p || p.next || !handles(w, p) || (a.kind === 'extend' ? !isOwn(w, p) || p.contract.ends !== w.season + 1 : !DL.canRace(w, p)); };
 const active = w => isOn(w) || Object.values(ensure(w).go).includes(w.season);
 // Once a week. free: nobody is there to sign off (a whole season simmed in one go), so the director decides alone.
 export function run(w, free = false) {
@@ -142,6 +178,7 @@ export function run(w, free = false) {
   indexed(w, () => {
     for (const k of ['go', 'mine', 'no', 'ok']) for (const id of Object.keys(c[k])) if ((Array.isArray(c[k][id]) ? c[k][id][0] : c[k][id]) < w.season) delete c[k][id];
     c.ask = c.ask.filter(a => !stale(w, a));
+    lookFor(w); pickUp(w, free);
     const { keep, pass, chase } = work(w), wait = w.phase === 'pre' || w.phase === 'season';
     let fresh = 0, held = 0;
     // Anyone you named comes first, then your own best players. Money the next ones will need is held back from the rest.
@@ -166,6 +203,7 @@ export function answer(w, pid, yes) {
   const c = ensure(w), a = c.ask.find(x => x.pid === pid), p = w.players[pid]; if (!a || stale(w, a)) { c.ask = c.ask.filter(x => x !== a); return { ok: false, msg: 'That one has already been settled.' }; }
   c.ask = c.ask.filter(x => x !== a);
   if (!yes) { c.no[pid] = [w.season, a.kind === 'open' ? 'open' : a.kind]; return { ok: true, msg: a.kind === 'open' ? `No offer goes to ${p.name}.` : a.kind === 'extend' ? `${p.name} stays on the current deal.` : `The offer to ${p.name} stays where it is.` }; }
+  if (a.kind === 'free') return takeOn(w, p, faAsk(w, p));
   c.ok[pid] = [w.season, a.wage];
   return indexed(w, () => {
     const x = DL.warOf(w, pid);

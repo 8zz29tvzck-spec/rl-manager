@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261224112024';
-import { weight, title } from './highlights.js?v=20261224112024';
-import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261224112024';
+import { CONFIG } from './config.js?v=20261224114833';
+import { weight, title } from './highlights.js?v=20261224114833';
+import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261224114833';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,7 +65,7 @@ export function feed(m, level, W) {
   for (let i = m.log.length - 1; i >= 0 && rows.length < 90; i--) {
     const l = m.log[i]; if (l.k < level) continue;
     const col = l.s >= 0 ? W.clubs[m.t[l.s].clubId].colours[0] : 'transparent';
-    rows.push(`<li class="k${l.k}${l.score ? ' sc' : ''}" style="--tc:${col}"><span class="min">${minute(m, l.c, l.h)}</span><span class="tx">${esc(l.txt)}</span>${clips.has(i) ? `<button class="watch" data-watch="${clips.get(i).i}" aria-label="Watch: ${esc(title(clips.get(i), m))}, ${minute(m, l.c, l.h)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg></button>` : ''}</li>`);
+    rows.push(`<li class="k${l.k}${l.score ? ' sc' : ''}" style="--tc:${col}"><span class="min">${minute(m, l.c, l.h)}</span><span class="tx">${esc(l.txt)}</span>${clips.has(i) ? `<button class="watch" data-clip="${clips.get(i).i}" aria-label="Watch: ${esc(title(clips.get(i), m))}, ${minute(m, l.c, l.h)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg></button>` : ''}</li>`);
   }
   return `<ol class="feed">${rows.join('')}</ol>`;
 }

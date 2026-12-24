@@ -1,10 +1,10 @@
 // Screens for the director of football. Pure functions that return markup; app.js owns state and clicks.
-import * as DOF from './director.js?v=20261224112024';
-import * as DL from './deals.js?v=20261224112024';
-import * as STAFF from './staff.js?v=20261224112024';
-import { rating, money, squadOf } from './club.js?v=20261224112024';
-import { esc } from './lifeui.js?v=20261224112024';
-import { judgement } from './delegate.js?v=20261224112024';
+import * as DOF from './director.js?v=20261224114833';
+import * as DL from './deals.js?v=20261224114833';
+import * as STAFF from './staff.js?v=20261224114833';
+import { rating, money, squadOf } from './club.js?v=20261224114833';
+import { esc } from './lifeui.js?v=20261224114833';
+import { judgement } from './delegate.js?v=20261224114833';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const first = n => esc(n.split(' ')[0]);
@@ -22,7 +22,7 @@ export function card(W) {
 }
 export function askLine(W, a) {
   const p = W.players[a.pid], m = `${money(a.wage)} for ${a.years} year${a.years === 1 ? '' : 's'}`;
-  return a.kind === 'over' ? `Go past the limit for ${p.name}? It would take ${m}.` : a.kind === 'raise' ? `Raise the offer to ${p.name}: ${m}.` : a.kind === 'extend' ? `Extend ${p.name} early: ${m}.` : `Offer ${p.name} ${m}.`;
+  return a.kind === 'over' ? `Go past the limit for ${p.name}? It would take ${m}.` : a.kind === 'raise' ? `Raise the offer to ${p.name}: ${m}.` : a.kind === 'free' ? `Sign free agent ${p.name}: ${m}.` : a.kind === 'extend' ? `Extend ${p.name} early: ${m}.` : `Offer ${p.name} ${m}.`;
 }
 const asks = W => { const L = DOF.ensure(W).ask; return L.length ? `<ul class="todo">${L.map(a => `<li><button data-signoff="${a.pid}"><span class="grow"><span class="sub">Needs your sign-off</span>${esc(askLine(W, a))}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>` : ''; };
 
@@ -49,12 +49,12 @@ export function sheet(W) {
 export function askSheet(W, O) {
   const a = DOF.ensure(W).ask.find(x => x.pid === O.id), h = DOF.who(W), p = W.players[O.id];
   if (!a || !h) return '<div class="pc"><h1>Already settled</h1><p>This one no longer needs you.</p><div class="actions"><button class="btn" data-close="1">Okay</button></div></div>';
-  const x = DL.warOf(W, p.id), next = a.kind !== 'extend', room = next ? DL.bidRoom(W, p.id).room - a.wage : null, n = x ? Object.keys(x.b).length : 0;
-  const why = { open: a.own ? `I want to keep ${him(p)}. This is where I would open.` : `This is where I would open.`, raise: 'We are behind. This should put us in front.', over: `The bidding has gone past the limit you set, ${money(a.lim)}. This should put us in front.`, extend: `Rivals can call ${him(p)} from ${DL.openDay(W)}. Let us get in first.` }[a.kind];
-  return `<div class="pc"><p class="eyebrow">Needs your sign-off</p><h1>${esc(p.name)}</h1><p class="sub">${esc(p.pos.join('/'))} · ${p.age} · ${a.own ? `rated ${r1(rating(p))}` : esc(W.clubs[p.contract.clubId].short)} · <button class="link inl" data-player="${p.id}">Player card</button></p>
+  const x = DL.warOf(W, p.id), next = !['extend', 'free'].includes(a.kind), room = next ? DL.bidRoom(W, p.id).room - a.wage : null, n = x ? Object.keys(x.b).length : 0;
+  const why = { open: a.own ? `I want to keep ${him(p)}. This is where I would open.` : `This is where I would open.`, raise: 'We are behind. This should put us in front.', over: `The bidding has gone past the limit you set, ${money(a.lim)}. This should put us in front.`, free: 'Out of contract, and better than what we have.', extend: `Rivals can call ${him(p)} from ${DL.openDay(W)}. Let us get in first.` }[a.kind];
+  return `<div class="pc"><p class="eyebrow">Needs your sign-off</p><h1>${esc(p.name)}</h1><p class="sub">${esc(p.pos.join('/'))} · ${p.age} · ${a.own ? `rated ${r1(rating(p))}` : esc(W.clubs[p.contract.clubId]?.short || 'Free agent')} · <button class="link inl" data-player="${p.id}">Player card</button></p>
   <section class="card"><p><b>${esc(h.name)}:</b> “${esc(why)}”</p><div class="facts"><div><b>${money(a.wage)}</b><span>A season</span></div><div><b>${a.years}</b><span>Year${a.years === 1 ? '' : 's'}</span></div><div><b>${a.own ? money(p.contract.wage) : n || 'None'}</b><span>${a.own ? 'Paid now' : 'Clubs bidding'}</span></div></div>
   ${x ? `<p>${esc(DL.whereYouStand(W, x)[1])} ${x.n} week${x.n === 1 ? '' : 's'} left.</p>` : ''}<p class="sub">${next ? `${W.season + 1} cap room after this: <b class="${room < 0 ? 'bad' : ''}">${money(room)}</b>` : 'The new wage counts on your cap straight away.'}</p></section>
-  <div class="actions"><button class="btn" data-signans="yes">Approve</button><button class="btn alt" data-signans="no">${a.kind === 'open' ? 'No deal' : a.kind === 'extend' ? 'Not now' : 'Hold the offer'}</button><button class="btn alt" data-doftake="${p.id}">I'll handle it</button></div></div>`;
+  <div class="actions"><button class="btn" data-signans="yes">Approve</button><button class="btn alt" data-signans="no">${['open', 'free'].includes(a.kind) ? 'No deal' : a.kind === 'extend' ? 'Not now' : 'Hold the offer'}</button><button class="btn alt" data-doftake="${p.id}">I'll handle it</button></div></div>`;
 }
 
 // One player: leave the talks to the director, or take them back.
