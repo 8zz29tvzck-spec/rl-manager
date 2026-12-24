@@ -1,11 +1,11 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import * as CH from './challenge.js?v=20261224164719';
-import { laterDeal } from './expansion.js?v=20261224164719';
-import { past } from './universe.js?v=20261224164719';
-import { CONFIG } from './config.js?v=20261224164719';
-import { rng } from './rng.js?v=20261224164719';
-import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224164719';
+import * as CH from './challenge.js?v=20261224165140';
+import { laterDeal } from './expansion.js?v=20261224165140';
+import { past } from './universe.js?v=20261224165140';
+import { CONFIG } from './config.js?v=20261224165140';
+import { rng } from './rng.js?v=20261224165140';
+import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224165140';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -34,14 +34,15 @@ export function rivalAsk(w, p) {
   return { wage: Math.max(F[fkOfClub(w.clubs[w.userClub])].minWage, a.wage), years: a.years };
 }
 // Offer a pre-agreement: they join you next season.
-export function approach(w, p, wage, years) {
-  const c = w.clubs[w.userClub], a = rivalAsk(w, p), cap = capNext(w, c.id);
+export function approach(w, p, wage, years, opt = {}) { // opt: see offer() in club.js
+  const c = w.clubs[w.userClub], a = { ...rivalAsk(w, p), ...(opt.ask ? { wage: opt.ask } : {}) }, cap = capNext(w, c.id);
   const mf = F[fkOfClub(c)], bar = CH.barred(w, p); if (bar) return { ok: false, msg: bar };
   if (wage < mf.minWage) return { ok: false, msg: `The minimum wage is ${money(mf.minWage)}.` };
   if (cap.room - wage < 0) return { ok: false, msg: `That puts you ${money(wage - cap.room)} over next season's cap.` };
   if (cap.topCount >= cap.topMax) return { ok: false, msg: `Your top ${cap.topMax} list for next season is full.` };
   if (Math.abs(years - a.years) > 1) return { ok: false, msg: `They want a ${a.years}-year deal, give or take a year.` };
-  if (wage < a.wage * (1 - F.acceptSlack)) return { ok: false, msg: `${first(p)}'s manager says no. To leave ${w.clubs[p.contract.clubId].short} ${pron(p)} wants about ${money(a.wage)}.` };
+  if (wage < a.wage * (1 - F.acceptSlack)) return { ok: false, low: true, msg: `${first(p)}'s manager says no. To leave ${w.clubs[p.contract.clubId].short} ${pron(p)} wants about ${money(a.wage)}.` };
+  if (opt.dry) return { ok: true };
   p.next = { clubId: c.id, wage, years, grade: 'top30' }; p.offer = null;
   return { ok: true, msg: `${p.name} agrees to join ${c.name} in ${w.season + 1} on ${money(wage)} a season for ${years} year${years > 1 ? 's' : ''}.` };
 }
@@ -51,8 +52,8 @@ export function faAsk(w, p) {
   const uc = w.clubs[w.userClub], f = F[fkOfClub(uc)], a = asking(p, { w, c: uc });
   return { wage: Math.max(f.minWage, Math.round(a.wage * 0.85 / 5000) * 5000), years: Math.min(a.years, 2) };
 }
-export function signFree(w, p, wage, years) {
-  const c = w.clubs[w.userClub], g = fkOfClub(c), sz = CONFIG.squad[g], a = faAsk(w, p);
+export function signFree(w, p, wage, years, opt = {}) {
+  const c = w.clubs[w.userClub], g = fkOfClub(c), sz = CONFIG.squad[g], a = { ...faAsk(w, p), ...(opt.ask ? { wage: opt.ask } : {}) };
   if (p.contract.clubId !== 'FA') return { ok: false, msg: 'They are not a free agent.' };
   const bar = CH.barred(w, p); if (bar) return { ok: false, msg: bar };
   if (!windowOpen(w)) return { ok: false, msg: 'Signings are closed until the season ends.' };
@@ -62,8 +63,9 @@ export function signFree(w, p, wage, years) {
     const cap = w.phase === 'post' ? capNext(w, c.id) : capInfo(w, c.id);
     if (cap.topCount >= cap.topMax) return { ok: false, msg: `Your top ${cap.topMax} list is full. Release someone first.` };
     if (cap.room - wage < 0) return { ok: false, msg: `That puts you ${money(wage - cap.room)} over the cap.` };
-    if (wage < Math.max(F[g].minWage, a.wage * (1 - F.acceptSlack))) return { ok: false, msg: `${first(p)} wants about ${money(a.wage)} a season.` };
+    if (wage < Math.max(F[g].minWage, a.wage * (1 - F.acceptSlack))) return { ok: false, low: true, msg: `${first(p)} wants about ${money(a.wage)} a season.` };
   }
+  if (opt.dry) return { ok: true, dev: devDeal };
   Object.assign(p.contract, { clubId: c.id, grade: devDeal ? 'dev' : 'top30', wage: devDeal ? F[g].devWage : wage, ends: endsFor(w, years) });
   p.morale = Math.max(p.morale, 13); p.fitness = Math.min(p.fitness ?? 90, 90);
   w.trialled = (w.trialled || []).filter(x => x !== p.id); w.trials = (w.trials || []).filter(x => x !== p.id);

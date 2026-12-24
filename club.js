@@ -1,11 +1,11 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224164719';
-import { CONFIG } from './config.js?v=20261224164719';
-import * as STAFF from './staff.js?v=20261224164719';
-import { rng } from './rng.js?v=20261224164719';
-import { rateAt } from './gen.js?v=20261224164719';
-import { pers, noteMood } from './pers.js?v=20261224164719';
-import * as CO from './coach.js?v=20261224164719';
+import { past } from './universe.js?v=20261224165140';
+import { CONFIG } from './config.js?v=20261224165140';
+import * as STAFF from './staff.js?v=20261224165140';
+import { rng } from './rng.js?v=20261224165140';
+import { rateAt } from './gen.js?v=20261224165140';
+import { pers, noteMood } from './pers.js?v=20261224165140';
+import * as CO from './coach.js?v=20261224165140';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -125,9 +125,9 @@ export function asking(p, toClub) {
   return { wage: Math.max((F[key] || F[p.gender]).minWage, wage), years };
 }
 
-// Returns {ok, msg}. Mutates the contract on success.
-export function offer(w, p, wage, years) {
-  const a = asking(p), f = F[fkOf(p)];
+// Returns {ok, msg}. Mutates the contract on success. opt (haggle.js): ask = the wage they want on these terms, dry = only say whether it would work.
+export function offer(w, p, wage, years, opt = {}) {
+  const a = { ...asking(p), ...(opt.ask ? { wage: opt.ask } : {}) }, f = F[fkOf(p)];
   if (wage < f.minWage) return { ok: false, msg: `The minimum wage is ${money(f.minWage)}.` };
   const renewal = p.contract.ends <= w.season;
   if (renewal) { // the new deal starts next season, so it has to fit next season's cap
@@ -142,8 +142,9 @@ export function offer(w, p, wage, years) {
     if (extra > 0 && nx.room - extra < 0) return { ok: false, msg: `That puts you ${money(extra - nx.room)} over next season's cap.` };
   }
   const slack = p.morale >= CONFIG.morale.base ? F.acceptSlack : 0;
-  if (wage < a.wage * (1 - slack)) return { ok: false, msg: `${p.name.split(' ')[0]}'s manager says no. They want about ${money(a.wage)} a season.` };
   if (Math.abs(years - a.years) > 1) return { ok: false, msg: `They want a ${a.years}-year deal, give or take a year.` };
+  if (wage < a.wage * (1 - slack)) return { ok: false, low: true, msg: `${p.name.split(' ')[0]}'s manager says no. They want about ${money(a.wage)} a season.` };
+  if (opt.dry) return { ok: true };
   if (renewal) p.next = { clubId: p.contract.clubId, wage, years, grade: 'top30' }; // starts next season
   else { p.contract.wage = wage; p.contract.ends = p.contract.ends + years; if (p.contract.grade !== 'top30') p.contract.grade = 'top30'; }
   p.morale = Math.min(20, p.morale + 2); noteMood(w, p, 'New contract', 2);

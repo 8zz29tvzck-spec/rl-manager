@@ -128,6 +128,7 @@ export const CONFIG = {
     // asking-price modifiers
     ageAsk: [[0, 0.8], [23, 1], [30, 0.9], [33, 0.75]],
     moraleAsk: 0.02, // +2% per morale point below 12
+    haggle: { years: 0.04, game: 0.06, sore: 0.03, cold: 5, base: 0.62, steep: 6 }, // contract talks: what a length they like and a promised game are worth, extra asked after each walk-out, matches they stay away, chance a final offer just under the limit works, and how fast that falls
     acceptSlack: 0.04, // accepts offers within 4% of the ask when happy
   },
 
