@@ -210,6 +210,10 @@ At half-time a coach picks one of up to three players who stand out and says a w
 
 Super League places are decided by club grading (`grading.js`, `gradingui.js`, `data/grading.js`). Five pillars from the RFL's 2026 handbook add up to 20 points; clubs start from their published 2026 scores (clubs that were not graded use an older score or an estimate). The Championship winners replace the lowest-graded Super League club if they score more. Coaches in both leagues pick up to two jobs a season to lift the club's score.
 
+## A pro's last season
+
+Announcing a final season brings its own stories (`data/prolast.js`), and the end of a career now has words from the people around the pro.
+
 ## A brother or sister
 
 After a dozen first-grade games a pro's younger brother or sister can sign with a club (`sibling.js`, `data/prosib.js`). They are a real player in the world: they develop, get picked, play with or against the pro and can end up better.

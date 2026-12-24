@@ -1,10 +1,10 @@
 // Championship clubs: small decisions about a small club. Rules only, no DOM. State: w.pl.town = [ids met lately].
-import { squadOf, money } from './club.js?v=20261224183434';
-import { CONFIG } from './config.js?v=20261224183434';
-import { mood, ensurePl } from './pers.js?v=20261224183434';
-import * as CR from './career.js?v=20261224183434';
-import * as GR from './grading.js?v=20261224183434';
-import { TOWN } from './data/town.js?v=20261224183434';
+import { squadOf, money } from './club.js?v=20261224183736';
+import { CONFIG } from './config.js?v=20261224183736';
+import { mood, ensurePl } from './pers.js?v=20261224183736';
+import * as CR from './career.js?v=20261224183736';
+import * as GR from './grading.js?v=20261224183736';
+import { TOWN } from './data/town.js?v=20261224183736';
 
 const KEEP = 6, PILLAR = { fan: 'fans', fin: 'money', sta: 'stadium', com: 'community' };
 const unit = w => { const c = w.clubs[w.userClub]; return (CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]).unit; };

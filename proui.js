@@ -1,33 +1,33 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224183434';
-import * as DR from './drills.js?v=20261224183434';
-import * as NEW from './whatsnew.js?v=20261224183434';
-import * as KK from './kick.js?v=20261224183434';
-import * as AW from './awards.js?v=20261224183434';
-import * as AU from './awardsui.js?v=20261224183434';
-import { CONFIG } from './config.js?v=20261224183434';
-import * as SH from './shelf.js?v=20261224183434';
-import { OTHER } from './data/proother.js?v=20261224183434';
-import * as RH from './rehab.js?v=20261224183434';
-import * as IV from './interview.js?v=20261224183434';
-import * as CH from './chat.js?v=20261224183434';
-import * as SWU from './proshowui.js?v=20261224183434';
-import * as SHU from './shelfui.js?v=20261224183434';
-import * as SP from './prospend.js?v=20261224183434';
-import * as SB from './sibling.js?v=20261224183434';
-import * as P from './pro.js?v=20261224183434';
-import * as UNI from './universe.js?v=20261224183434';
-import * as CP from './cup.js?v=20261224183434';
-import { badgeInk, badgeText } from './theme.js?v=20261224183434';
-import * as SEC from './second.js?v=20261224183434';
-import * as REP from './rep.js?v=20261224183434';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224183434';
-import { rating, money, exact, squadOf } from './club.js?v=20261224183434';
-import { overall } from './gen.js?v=20261224183434';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224183434';
-import { esc } from './lifeui.js?v=20261224183434';
-import * as RV from './prorival.js?v=20261224183434';
-import { champsSheet } from './yearui.js?v=20261224183434';
+import { posWeights } from './gen.js?v=20261224183736';
+import * as DR from './drills.js?v=20261224183736';
+import * as NEW from './whatsnew.js?v=20261224183736';
+import * as KK from './kick.js?v=20261224183736';
+import * as AW from './awards.js?v=20261224183736';
+import * as AU from './awardsui.js?v=20261224183736';
+import { CONFIG } from './config.js?v=20261224183736';
+import * as SH from './shelf.js?v=20261224183736';
+import { OTHER } from './data/proother.js?v=20261224183736';
+import * as RH from './rehab.js?v=20261224183736';
+import * as IV from './interview.js?v=20261224183736';
+import * as CH from './chat.js?v=20261224183736';
+import * as SWU from './proshowui.js?v=20261224183736';
+import * as SHU from './shelfui.js?v=20261224183736';
+import * as SP from './prospend.js?v=20261224183736';
+import * as SB from './sibling.js?v=20261224183736';
+import * as P from './pro.js?v=20261224183736';
+import * as UNI from './universe.js?v=20261224183736';
+import * as CP from './cup.js?v=20261224183736';
+import { badgeInk, badgeText } from './theme.js?v=20261224183736';
+import * as SEC from './second.js?v=20261224183736';
+import * as REP from './rep.js?v=20261224183736';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224183736';
+import { rating, money, exact, squadOf } from './club.js?v=20261224183736';
+import { overall } from './gen.js?v=20261224183736';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224183736';
+import { esc } from './lifeui.js?v=20261224183736';
+import * as RV from './prorival.js?v=20261224183736';
+import { champsSheet } from './yearui.js?v=20261224183736';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -341,6 +341,7 @@ export function ending(W, O, coaching) { // coaching: the coach's career already
   const e = W.pro.end, X = W.pro;
   return `<section class="intro"><p class="eyebrow">${esc(e.why || 'The end of a career')}</p><h1>${esc(e.name)}</h1><p class="lead">${e.tier}.</p></section>
   <div class="facts"><div><b>${e.games}</b><span>Games</span></div><div><b>${e.tries}</b><span>Tries</span></div><div><b>${e.titles}</b><span>Premierships</span></div><div><b>${e.o}</b><span>Origins</span></div><div><b>${e.t}</b><span>Tests</span></div><div><b>${e.v}</b><span>Legacy points</span></div></div>
+  ${e.said?.length ? `<section class="card"><h2>What they say</h2>${e.said.map(([n, who, t]) => `<blockquote class="said"><p>${esc(t)}</p><footer><b>${esc(n)}</b>, ${esc(who)}</footer></blockquote>`).join('')}</section>` : ''}
   <section class="card"><h2>What came next</h2><p>${esc(e.next)}</p><p class="sub">${esc(e.name)} can now be a parent of your next player.</p></section>
   ${e.own?.length ? `<section class="card"><h2>What football bought</h2><p>${esc(e.own.join(', '))}. Worth ${money(e.worth)} in all.</p></section>` : ''}
   ${W.players.pro ? `<section class="card"><h2>Take up coaching</h2><p>The same world, the season after. The players you ran out with are still in it, and one of them may want a pay rise.</p><div class="choices">${SEC.jobs(W).map(j => { const c = W.clubs[j.id]; return `<button class="choice" data-p="job:${j.id}" aria-pressed="${O?.job === j.id}"><span class="phead">${badge(c)}<span class="grow"><b>${esc(c.name)}</b><span class="sub">${esc(j.why)}</span></span></span></button>`; }).join('')}</div>${O?.job ? `${coaching ? `<div class="alert" role="alert">${SH.full('coach') ? 'This replaces' : 'This puts away'} your coaching career${coaching.club ? ` at ${esc(coaching.club)}` : ''}, now in ${coaching.season}. ${SH.full('coach') ? 'Back it up first if you want to keep it.' : 'You can open it again under Settings and saves.'}</div>` : ''}${btn(`takejob:${O.job}`, `Coach ${esc(W.clubs[O.job].short)}`)}` : ''}</section>` : ''}
