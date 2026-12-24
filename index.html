@@ -615,6 +615,7 @@ nav#tabs button{position:relative}
 .pair .toward{background:color-mix(in srgb,var(--ink) calc(var(--p,0) * 22%),var(--bg))}
 .pair .armed,.pair .armed:hover{background:var(--ink);color:var(--bg)}.pair .armed .sub,.pair .armed .dir{color:inherit}
 /* three or more: the row slides over the word that says what will happen */
+.shelf{display:flex}.shelf>button:first-child{flex:1;width:auto}.shelf .drop{flex:none;width:44px;justify-content:center}
 .todo li[data-drop]{display:flex}.todo li[data-drop]>button:first-child{flex:1;width:auto}.todo .drop{flex:none;width:44px;justify-content:center}
 .inboxfoot{display:flex;flex-wrap:wrap;gap:0 var(--s5)}
 .pick li.sliding,.todo li.sliding{position:relative;overflow:hidden;isolation:isolate;background:var(--card2)}
@@ -858,6 +859,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261224163733"></script>
+<script type="module" src="boot.js?v=20261224164136"></script>
 </body>
 </html>

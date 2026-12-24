@@ -1,7 +1,7 @@
 // The coach's box: shouts, called plays, and the decisions that stop the match for you.
 // Pure rules and wording, no DOM. The engine asks this file what a shout is worth. Numbers live in CONFIG.bench.
-import { CONFIG } from './config.js?v=20261224163733';
-import { PLAYS } from './playbook.js?v=20261224163733';
+import { CONFIG } from './config.js?v=20261224164136';
+import { PLAYS } from './playbook.js?v=20261224164136';
 
 const B = CONFIG.bench;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

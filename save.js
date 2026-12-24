@@ -1,12 +1,12 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261224163733';
-import { addExpansion, signDeals } from './expansion.js?v=20261224163733';
-import { buildWorld, addMissingSquads } from './world.js?v=20261224163733';
-import { simRound } from './season.js?v=20261224163733';
-import { resetIds } from './gen.js?v=20261224163733';
-import { ensureSeason, makeFixtures } from './season.js?v=20261224163733';
+import { ATTRS } from './config.js?v=20261224164136';
+import { addExpansion, signDeals } from './expansion.js?v=20261224164136';
+import { buildWorld, addMissingSquads } from './world.js?v=20261224164136';
+import { simRound } from './season.js?v=20261224164136';
+import { resetIds } from './gen.js?v=20261224164136';
+import { ensureSeason, makeFixtures } from './season.js?v=20261224164136';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -124,6 +124,10 @@ export async function clearLocal(key = KEY) {
   queue = queue.then(() => within(dbDo('readwrite', o => o.delete(key)), 8000)).catch(() => {});
   return queue;
 }
+// Careers put away (shelf.js): the database only, so true means it is really there.
+export function putAside(key, s) { const txt = JSON.stringify(s), job = queue.then(() => within(dbDo('readwrite', o => o.put(txt, key)), 8000)).then(() => true, e => { console.warn('could not put the career away', e); return false; }); queue = job; return job; }
+export async function getAside(key) { try { const t = await within(dbDo('readonly', o => o.get(key)), 8000); return t ? JSON.parse(t) : null; } catch (e) { console.warn(e); return null; } }
+export function dropAside(key) { queue = queue.then(() => within(dbDo('readwrite', o => o.delete(key)), 8000)).catch(() => {}); return queue; }
 // Ask the browser not to clear the career when space runs low. It decides; true means it agreed.
 export async function keepSafe() {
   try { const s = navigator.storage; if (!s?.persist) return false; return (await s.persisted()) || (await s.persist()); } catch { return false; }

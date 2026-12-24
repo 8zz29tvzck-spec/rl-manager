@@ -1,9 +1,9 @@
 // A picture of a career or a premiership, to keep or to send to someone. Drawn on this device and never uploaded.
-import { CONFIG } from './config.js?v=20261224163733';
-import { esc } from './lifeui.js?v=20261224163733';
-import { hexRgb, contrast } from './theme.js?v=20261224163733';
-import * as CO from './coach.js?v=20261224163733';
-import * as YB from './yearbook.js?v=20261224163733';
+import { CONFIG } from './config.js?v=20261224164136';
+import { esc } from './lifeui.js?v=20261224164136';
+import { hexRgb, contrast } from './theme.js?v=20261224164136';
+import * as CO from './coach.js?v=20261224164136';
+import * as YB from './yearbook.js?v=20261224164136';
 
 const W0 = 1080, H0 = 1350, PAD = 84, INK = '#171614', PAPER = '#f0efea', FONT = 'Archivo, system-ui, sans-serif';
 const plural = (n, a, b = a + 's') => (n === 1 ? a : b);

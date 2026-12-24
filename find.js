@@ -1,7 +1,7 @@
 // Find: one box for any player, club or page. PAGES also builds the More page, so a new page only needs adding here.
-import { rating } from './club.js?v=20261224163733';
-import * as SC from './scout.js?v=20261224163733';
-import { esc } from './lifeui.js?v=20261224163733';
+import { rating } from './club.js?v=20261224164136';
+import * as SC from './scout.js?v=20261224164136';
+import { esc } from './lifeui.js?v=20261224164136';
 
 const more = m => ({ tab: 'more', more: m });
 // key: [name, group, other words people might type, where it is, sheet to open there]
@@ -22,7 +22,7 @@ export const PAGES = {
   browse: ['Every club and player', 'league', 'browse squads teams rosters', { ...more('browse'), browseClub: null }],
   cup: ['Challenge Cup', 'league', 'wembley knockout world club challenge draw trophy', more('cup')],
   media: ['Headlines', 'league', 'news media results', more('media')],
-  settings: ['Settings and saves', 'game', 'backup back up export import load save appearance dark light theme swipe new career restart sim season', more('settings')],
+  settings: ['Settings and saves', 'game', 'backup back up export import load save appearance dark light theme swipe new career restart sim season put away swap second another slot', more('settings')],
   help: ['Help and tour', 'game', 'tutorial hints how to', more('help')],
   contracts: ['Contracts and salary cap', '', 'wages re-sign resign extend expiring', { tab: 'squad', squadView: 'contracts' }],
   academy: ['Academy', '', 'juniors youth prospects', { tab: 'squad', squadView: 'academy' }],

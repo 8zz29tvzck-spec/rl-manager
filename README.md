@@ -166,6 +166,10 @@ Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime
 
 A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the NRL since 2021 and across the English professional game from 2027. Rival coaches try one on the half-time siren and when they are one or two behind late on. Player lines keep `fg` as the number kicked and `fg2` as how many of those were worth two.
 
+## More than one career
+
+`shelf.js` and `shelfui.js`: careers put away on the same device, up to six in each mode. The one being played stays in its usual place (`save.js`); the others are only in the browser's database, with a short list in localStorage (`rlm.shelf`). A career is never removed from one place before it is stored in the other. When a retired pro takes up coaching, the coaching career that was there is put away.
+
 ## A pro's money
 
 `prospend.js`: what a pro can buy (homes, gifts, two businesses, savings). `THINGS` holds the prices and effects; prices follow wages, so they are lower in the NRLW and in England (`CONFIG.pro.spend`). Nothing here changes how a match is decided, apart from the usual body, morale and family numbers. What you own is listed when you retire.
