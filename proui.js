@@ -1,38 +1,40 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224234028';
-import * as DR from './drills.js?v=20261224234028';
-import * as NG from './nextgen.js?v=20261224234028';
-import * as TPU from './tipsui.js?v=20261224234028';
-import * as NEW from './whatsnew.js?v=20261224234028';
-import * as KK from './kick.js?v=20261224234028';
-import * as AW from './awards.js?v=20261224234028';
-import * as AU from './awardsui.js?v=20261224234028';
-import { CONFIG } from './config.js?v=20261224234028';
-import * as SH from './shelf.js?v=20261224234028';
-import { OTHER } from './data/proother.js?v=20261224234028';
-import * as NNU from './ninesui.js?v=20261224234028';
-import * as KS from './keepsake.js?v=20261224234028';
-import * as NK from './nick.js?v=20261224234028';
-import * as RH from './rehab.js?v=20261224234028';
-import * as IV from './interview.js?v=20261224234028';
-import * as CH from './chat.js?v=20261224234028';
-import * as SWU from './proshowui.js?v=20261224234028';
-import * as SHU from './shelfui.js?v=20261224234028';
-import * as SP from './prospend.js?v=20261224234028';
-import * as SB from './sibling.js?v=20261224234028';
-import * as P from './pro.js?v=20261224234028';
-import * as UNI from './universe.js?v=20261224234028';
-import * as CP from './cup.js?v=20261224234028';
-import { badgeInk, badgeText } from './theme.js?v=20261224234028';
-import * as SEC from './second.js?v=20261224234028';
-import * as REP from './rep.js?v=20261224234028';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224234028';
-import { rating, money, exact, squadOf } from './club.js?v=20261224234028';
-import { overall } from './gen.js?v=20261224234028';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224234028';
-import { esc } from './lifeui.js?v=20261224234028';
-import * as RV from './prorival.js?v=20261224234028';
-import { champsSheet } from './yearui.js?v=20261224234028';
+import { SAY } from './weather.js?v=20261224234711';
+import * as PLAN from './plan.js?v=20261224234711';
+import { posWeights } from './gen.js?v=20261224234711';
+import * as DR from './drills.js?v=20261224234711';
+import * as NG from './nextgen.js?v=20261224234711';
+import * as TPU from './tipsui.js?v=20261224234711';
+import * as NEW from './whatsnew.js?v=20261224234711';
+import * as KK from './kick.js?v=20261224234711';
+import * as AW from './awards.js?v=20261224234711';
+import * as AU from './awardsui.js?v=20261224234711';
+import { CONFIG } from './config.js?v=20261224234711';
+import * as SH from './shelf.js?v=20261224234711';
+import { OTHER } from './data/proother.js?v=20261224234711';
+import * as NNU from './ninesui.js?v=20261224234711';
+import * as KS from './keepsake.js?v=20261224234711';
+import * as NK from './nick.js?v=20261224234711';
+import * as RH from './rehab.js?v=20261224234711';
+import * as IV from './interview.js?v=20261224234711';
+import * as CH from './chat.js?v=20261224234711';
+import * as SWU from './proshowui.js?v=20261224234711';
+import * as SHU from './shelfui.js?v=20261224234711';
+import * as SP from './prospend.js?v=20261224234711';
+import * as SB from './sibling.js?v=20261224234711';
+import * as P from './pro.js?v=20261224234711';
+import * as UNI from './universe.js?v=20261224234711';
+import * as CP from './cup.js?v=20261224234711';
+import { badgeInk, badgeText } from './theme.js?v=20261224234711';
+import * as SEC from './second.js?v=20261224234711';
+import * as REP from './rep.js?v=20261224234711';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224234711';
+import { rating, money, exact, squadOf } from './club.js?v=20261224234711';
+import { overall } from './gen.js?v=20261224234711';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224234711';
+import { esc } from './lifeui.js?v=20261224234711';
+import * as RV from './prorival.js?v=20261224234711';
+import { champsSheet } from './yearui.js?v=20261224234711';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -46,6 +48,8 @@ const lvl = v => (v >= 75 ? 'good' : v < 20 ? 'bad' : '');
 
 // ---------- creating a player ----------
 export const shelfAt = (a, id) => `data-p="shelf:${a}.${id}"`;
+// Only worth a line when the weather will change the game. Representative and cup days are played from other seeds, so they get none.
+const sky = (W, f) => { const k = f && !f.tag && !f.res && PLAN.forecast(W, f); return k && k !== 'dry' ? `<p class="sub"><b>Forecast: ${SAY[k][0].toLowerCase()}.</b> ${SAY[k][1]}</p>` : ''; };
 export function start(saved, hall) {
   return `<section class="intro"><h1>Be a pro</h1><p>One player, one career. Choose the parents, grow up, get signed, and see how far it goes.</p></section>
   ${saved ? btn('resume', 'Carry on with your career') : ''}${btn('new', saved ? 'Start a new pro' : 'Create your player', saved ? 'alt' : '')}
@@ -140,7 +144,7 @@ export function home(W, g) {
   const D = CONFIG.positions, tk = P.FOCUS[X.plan.focus];
   return `<section class="hero" style="--c1:${c?.colours[0] || '#333'}"><h1>${esc(p.name)}</h1><p>${NK.name(W) ? `“${esc(NK.name(W))}” · ` : ''}${esc(D[p.pos[0]])} · ${p.age} · ${esc(c?.name || 'No club')}${X.f.captain ? ' · Captain' : ''}</p><div class="kpis"><div><b>${r1(rating(p))}</b><span>Rating</span></div><div><b>${X.tot.g}</b><span>First-grade games</span></div><div><b>${money(X.cash)}</b><span>In the bank</span></div></div></section>
   ${post ? '' : W.phase === 'pre' ? `<section class="card next"><p class="eyebrow">Pre-season week ${W.week} of ${CONFIG.season.preWeeks}</p><h2>Getting ready</h2><p>Training only. The season starts after week ${CONFIG.season.preWeeks}.</p></section>`
-    : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.tag ? ` · ${esc(g.fix.tag)}` : g?.fix?.occ ? ` · ${esc(g.fix.occ.name)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${g.fix.neutral ? 'Against' : at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.fix.lead ? 'A lead-in to the NRLW season' : g.reserve ? 'Reserve grade' : g.fix.cup ? `${esc(g.fix.ground)}. Midweek, with a league game to follow` : g.fix.ground ? esc(g.fix.ground) : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div>${!g.reserve && !g.fix.cup && !g.fix.tag && KS.stake(W, c.id, opp.id) ? `<p class="sub"><b>Derby.</b> ${esc(KS.stake(W, c.id, opp.id))}</p>` : ''}<p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? !eliminated(W, c.id) ? 'A week off before your next final' : 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
+    : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.tag ? ` · ${esc(g.fix.tag)}` : g?.fix?.occ ? ` · ${esc(g.fix.occ.name)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${g.fix.neutral ? 'Against' : at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.fix.lead ? 'A lead-in to the NRLW season' : g.reserve ? 'Reserve grade' : g.fix.cup ? `${esc(g.fix.ground)}. Midweek, with a league game to follow` : g.fix.ground ? esc(g.fix.ground) : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div>${!g.reserve && !g.fix.cup && !g.fix.tag && KS.stake(W, c.id, opp.id) ? `<p class="sub"><b>Derby.</b> ${esc(KS.stake(W, c.id, opp.id))}</p>` : ''}${sky(W, g.fix)}<p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? !eliminated(W, c.id) ? 'A week off before your next final' : 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
   ${NNU.card(W, 'data-p="nines"')}${rehabCard(W)}${NEW.card('pro', 'data-p="seennew"', 'data-p="allnew"')}
   ${post ? '' : `<section class="card"><div class="actions three">${btn('moves', 'Make a move', 'alt')}${btn('drills', 'Drills', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
   ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}

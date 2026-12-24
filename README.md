@@ -285,6 +285,10 @@ A retired pro's child can start a career in the same world (`nextgen.js`). The s
 
 In the week of an away game something may go wrong on the way (`data/trips.js`, dealt and settled by `town.js`). Some belong to one ground: heat in Townsville, a passport for Auckland. Effects are on morale, fans, money and the squad's fitness for that game.
 
+## Wind and heat
+
+`weather.js` decides from the match's own seed whether a dry game is windy or hot, so the forecast (`forecast()` in `plan.js`) is always what you get. `CONFIG.weather` holds the chances by place and what each one does. In a wind the toss matters: `tac.toss` is which half you want it in. It starts at the end of a week (`w.uni.wx`), so a match under way in an older save replays as it was.
+
 ## A week off
 
 When your club has the bye there is always one decision about it: `data/byes.js` for the coach (dealt and settled by `town.js`, gone once that week is over) and `data/probye.js` for a pro (sent by `pro.js`, the one you have not seen for longest first).

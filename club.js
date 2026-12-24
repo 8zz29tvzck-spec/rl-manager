@@ -1,13 +1,13 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { line, BACK } from './data/voices.js?v=20261224234028';
-import { past } from './universe.js?v=20261224234028';
-import { CONFIG } from './config.js?v=20261224234028';
-import * as STAFF from './staff.js?v=20261224234028';
-import * as PTM from './parttime.js?v=20261224234028';
-import { rng } from './rng.js?v=20261224234028';
-import { rateAt } from './gen.js?v=20261224234028';
-import { pers, noteMood } from './pers.js?v=20261224234028';
-import * as CO from './coach.js?v=20261224234028';
+import { line, BACK } from './data/voices.js?v=20261224234711';
+import { past } from './universe.js?v=20261224234711';
+import { CONFIG } from './config.js?v=20261224234711';
+import * as STAFF from './staff.js?v=20261224234711';
+import * as PTM from './parttime.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224234711';
+import { rateAt } from './gen.js?v=20261224234711';
+import { pers, noteMood } from './pers.js?v=20261224234711';
+import * as CO from './coach.js?v=20261224234711';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -180,6 +180,7 @@ export function initCondition(w, only) {
 }
 
 export function weekTick(w) {
+  if (w.uni) w.uni.wx = 1; // wind and heat from the next match on (weather.js)
   const r = rng(`${w.seed}|week|${w.season}|${w.week}`);
   const news = [];
   const me = w.userClub, hc = me ? STAFF.healChance(w) : 0, fb = me ? STAFF.fitBonus(w) : 0, tm = me ? STAFF.trainInjMult(w) : 1, ml = me ? STAFF.moraleLift(w) : 0;

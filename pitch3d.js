@@ -1,9 +1,9 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three-2.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224234028';
-import { createPlayers, createArms } from './body3d.js?v=20261224234028';
-import * as LOOK from './looks.js?v=20261224234028';
-import { paintField, APRON } from './pitch2d.js?v=20261224234028';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224234711';
+import { createPlayers, createArms } from './body3d.js?v=20261224234711';
+import * as LOOK from './looks.js?v=20261224234711';
+import { paintField, APRON } from './pitch2d.js?v=20261224234711';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and arms in the air, darker towards the feet of the row behind
@@ -19,7 +19,8 @@ function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and
 }
 function tex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 const turfTex = () => { const t = tex(256, 256, g => { for (let i = 0; i < 5200; i++) { const d = Math.random(); g.strokeStyle = d < 0.5 ? `rgba(12,40,16,${0.1 + d * 0.5})` : `rgba(150,205,120,${(d - 0.45) * 0.42})`; const x = Math.random() * 256, y = Math.random() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.random() * 5 - 2.5, y - 3 - Math.random() * 6); g.stroke(); } }); t.wrapS = t.wrapT = 1000; t.repeat.set(64, 40); t.anisotropy = 8; return t; };
-const skyTex = () => tex(8, 256, g => { const k = g.createLinearGradient(0, 0, 0, 256); k.addColorStop(0, '#070d1f'); k.addColorStop(0.55, '#14254a'); k.addColorStop(0.85, '#3a4f7d'); k.addColorStop(1, '#6d7da0'); g.fillStyle = k; g.fillRect(0, 0, 8, 256); });
+const NIGHT = ['#070d1f', '#14254a', '#3a4f7d', '#6d7da0'], DAY = ['#2f74bd', '#5a9bd8', '#a3cbea', '#e2edf2']; // hot games are played in the afternoon
+const skyTex = L => tex(8, 256, g => { const k = g.createLinearGradient(0, 0, 0, 256); [0, 0.55, 0.85, 1].forEach((at, i) => k.addColorStop(at, L[i])); g.fillStyle = k; g.fillRect(0, 0, 8, 256); });
 const lampTex = () => tex(208, 128, g => { g.fillStyle = '#141a28'; g.fillRect(34, 24, 140, 80); for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) { const X = 44 + x * 20, Y = 34 + y * 20, k = g.createRadialGradient(X, Y, 1, X, Y, 26); k.addColorStop(0, 'rgba(255,252,235,1)'); k.addColorStop(0.3, 'rgba(255,246,215,.75)'); k.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = k; g.fillRect(X - 26, Y - 26, 52, 52); } });
 const ballTex = () => tex(512, 256, g => { // white with club-neutral panels, seams running end to end and a grippy surface
   g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(60,60,60,.10)'; for (let y = 6; y < 256; y += 7) for (let x = (y % 2) * 3; x < 512; x += 7) g.fillRect(x, y, 2, 2);
@@ -54,7 +55,7 @@ export function create3D(canvas, { onLost } = {}) {
   // the ground
   const field = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam()); field.rotation.x = -Math.PI / 2; field.receiveShadow = true; scene.add(field);
   const turf = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam({ map: turfTex(), transparent: true, depthWrite: false })); turf.rotation.x = -Math.PI / 2; turf.position.y = 0.012; scene.add(turf); // blades of grass, only worth drawing from head height
-  const sky = new T.Mesh(new T.SphereGeometry(230, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: skyTex(), side: T.BackSide, fog: false })); scene.add(sky);
+  const sky = new T.Mesh(new T.SphereGeometry(230, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: skyTex(NIGHT), side: T.BackSide, fog: false })); scene.add(sky); const skies = { night: sky.material.map, day: null };
   const towers = new T.Object3D(); scene.add(towers); const lampMat = new T.MeshBasicMaterial({ map: lampTex(), fog: false, transparent: true, side: T.DoubleSide }), mastMat = new T.MeshBasicMaterial({ color: '#0d1220', fog: false });
   for (const x of [-74, -26, 26, 74]) for (const z of [-66, 66]) { const m = new T.Mesh(new T.CylinderGeometry(0.4, 0.6, 38, 6), mastMat), l = new T.Mesh(new T.PlaneGeometry(13, 8), lampMat); m.position.set(x, 19, z); l.position.set(x, 38, z * 0.98); l.lookAt(0, 6, 0); towers.add(m, l); }
   for (const z of [-22, 22]) for (const x of [-92, 92]) { const m = new T.Mesh(new T.CylinderGeometry(0.4, 0.6, 38, 6), mastMat), l = new T.Mesh(new T.PlaneGeometry(13, 8), lampMat); m.position.set(x, 19, z); l.position.set(x * 0.98, 38, z); l.lookAt(0, 6, 0); towers.add(m, l); }
@@ -130,9 +131,9 @@ export function create3D(canvas, { onLost } = {}) {
       free(); clip = c; worn = k; at = sampler(c); dir = c.k.poss ? -1 : 1; goals = c.marks.filter(m => m.kind === 'goalcam'); tryAt = c.marks.find(m => m.kind === 'try')?.t ?? Infinity;
       const own = t => { owned.push(t); return t; };
       const f = own(new T.CanvasTexture(paintField(12, k[0], k[1], c.wet))); f.colorSpace = T.SRGBColorSpace; f.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); field.material.map = f; field.material.needsUpdate = true;
-      crowdMat.map = own(crowdTex([k[0].body, k[0].trim, k[0].body, k[1].body])); crowdMat.color.set(c.wet ? '#7d8594' : '#a5a6ad'); crowdMat.needsUpdate = true;
+      crowdMat.map = own(crowdTex([k[0].body, k[0].trim, k[0].body, k[1].body])); crowdMat.color.set(c.wet ? '#7d8594' : c.hot ? '#dcdde2' : '#a5a6ad'); crowdMat.needsUpdate = true;
       boardMat.map = own(boardTex(k[0], names[0])); boardMat.needsUpdate = true; pad.color.set(k[0].body);
-      const sky = c.wet ? '#39424f' : '#16233f'; R.setClearColor(sky); scene.fog = new T.Fog(sky, 90, 210); hemi.intensity = c.wet ? 1.35 : 1.4; sun.intensity = c.wet ? 1.5 : 2.7; rim.intensity = c.wet ? 0.9 : 1.1; rain.visible = !!c.wet;
+      const far = c.wet ? '#39424f' : c.hot ? '#b9d3e4' : '#16233f'; R.setClearColor(far); scene.fog = new T.Fog(far, c.hot ? 130 : 90, c.hot ? 330 : 210); hemi.intensity = c.wet ? 1.35 : c.hot ? 2 : 1.4; sun.intensity = c.wet ? 1.5 : c.hot ? 3.2 : 2.7; rim.intensity = c.wet ? 0.9 : 1.1; sky.material.map = c.hot ? (skies.day ||= skyTex(DAY)) : skies.night; lampMat.color.set(c.hot ? '#8a93a3' : '#ffffff'); mastMat.color.set(c.hot ? '#6d7480' : '#0d1220'); rain.visible = !!c.wet;
       const kitOf = i => (i === REF ? { body: '#ff5fa2', trim: '#1a1a1a', shorts: '#1a1a1a', ink: '#1a1a1a', no: 0 } : c.who[i] ? { ...k[c.who[i].side], shorts: k[c.who[i].side].trim, no: c.who[i].no, look: LOOK.of(c.who[i].id, c.who[i].look) } : { body: '#888', trim: '#888', shorts: '#888' });
       squad.colours(kitOf); if (c.pov) reachers.colour({ ...k[c.who[c.pov.me].side], shorts: k[c.who[c.pov.me].side].trim, look: LOOK.of(c.who[c.pov.me].id, c.who[c.pov.me].look) }); flight.t = null; lens.t = null; feel.t = null;
     },

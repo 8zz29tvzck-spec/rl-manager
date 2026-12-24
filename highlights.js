@@ -3,10 +3,10 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import * as KIT from './kit.js?v=20261224234028';
-import { callName } from './bench.js?v=20261224234028';
-import { rng } from './rng.js?v=20261224234028';
-import { START, legs } from './design.js?v=20261224234028';
+import * as KIT from './kit.js?v=20261224234711';
+import { callName } from './bench.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224234711';
+import { START, legs } from './design.js?v=20261224234711';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -580,7 +580,7 @@ function finishClip(m, k, out) {
   // tries, and tries the Bunker looks at, are shown again from another angle: after the celebration, or before the verdict
   const hit = out.marks.find(q => q.kind === 'try'), no = out.marks.find(q => q.kind === 'notry'), was = hit || (no && out.marks.filter(q => q.t < no.t && q.kind === 'say').at(-1));
   const re = was ? { a: Math.max(0, was.t - 2.7), b: was.t + 0.6, at: no ? no.t - 0.05 : (out.marks.find(q => q.kind === 'goalcam')?.t ?? (n - 1) / HZ) - 0.05 } : null;
-  return { re, n, dur: (n - 1) / HZ, men, ball, cam, cuts: out.cuts, marks: out.marks, who, wet: m.wet, title: title(k, m), k };
+  return { re, n, dur: (n - 1) / HZ, men, ball, cam, cuts: out.cuts, marks: out.marks, who, wet: m.wet, hot: m.sky?.k === 'heat', title: title(k, m), k };
 }
 
 // Where everything is at time t. Reuses one object, so drawing makes no garbage.

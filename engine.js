@@ -1,17 +1,18 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import * as RB from './rulebook.js?v=20261224234028';
-import { call, carry } from './data/calls.js?v=20261224234028';
-import { themeOf, wetChance } from './universe.js?v=20261224234028';
-import { CONFIG } from './config.js?v=20261224234028';
-import { rng } from './rng.js?v=20261224234028';
-import { compileAll, flip } from './design.js?v=20261224234028';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224234028';
-import { strange } from './club.js?v=20261224234028';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224234028';
-import { rateAt, knowHow } from './gen.js?v=20261224234028';
+import * as RB from './rulebook.js?v=20261224234711';
+import { call, carry } from './data/calls.js?v=20261224234711';
+import * as WX from './weather.js?v=20261224234711';
+import { themeOf, wetChance } from './universe.js?v=20261224234711';
+import { CONFIG } from './config.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224234711';
+import { compileAll, flip } from './design.js?v=20261224234711';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224234711';
+import { strange } from './club.js?v=20261224234711';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224234711';
+import { rateAt, knowHow } from './gen.js?v=20261224234711';
 
-const M = CONFIG.match, BX = CONFIG.bench;
+const M = CONFIG.match, BX = CONFIG.bench, W = CONFIG.weather;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
 const FWD_SLOTS = [7, 9, 10, 11, 12, 8];
 const HELP = { left: [6, 11, 2, 12, 9, 8], right: [5, 10, 3, 12, 7, 8] }; // second into a tackle on the edge: the half on that side first, then the back-rower and centre next to them
@@ -83,9 +84,11 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
   }
   for (const T of m.t) [...T.on, ...T.bench].forEach((id, i) => { if (id) m.num[id] = i + 1; });
   for (const T of m.t) { T.mk = marked(m, m.t[1 - T.i], T.tac.mark); T.mkOn = T.mk ? markWorth(m, m.t[1 - T.i], T.mk, T.tac.mark) : 0; T.own = pick4(T.tac); }
+  m.sky = m.wet ? null : WX.sky(w, seed, [home.clubId, away.clubId], m.t.map(T => T.tac)); // wind or heat (weather.js)
   // away kicks off the first half
   m.kickTo = 0;
-  say(m, 2, -1, `${m.t[1].name} kick off${m.wet ? ' on a wet night' : ''}. We're under way.`);
+  say(m, 2, -1, `${m.t[1].name} kick off${m.wet ? ' on a wet night' : m.sky?.k === 'heat' ? ' in the heat' : ''}. We're under way.`);
+  if (m.sky?.k === 'wind') say(m, 2, -1, `${m.t[m.sky.toss].name} win the toss. ${m.t[m.sky.first].name} have the wind behind them until half-time.`);
   if (!quiet) for (const l of ctx) say(m, 2, -1, l);
   return m;
 }
@@ -134,12 +137,12 @@ function tick(m, secs) {
   m.clock += dt;
   const A = m.t[m.poss]; A.st.possSecs += dt;
   for (const T of m.t) {
-    const fat = sx(T, 'fat') * sx(m.t[1 - T.i], 'fatO') * e(T, 'tempo', 'fat', 1) * (m.poss !== T.i ? e(T, 'defence', 'fat', 1) : 1);
+    const fat = sx(T, 'fat') * sx(m.t[1 - T.i], 'fatO') * e(T, 'tempo', 'fat', 1) * (m.poss !== T.i ? e(T, 'defence', 'fat', 1) : 1), hot = m.sky?.k === 'heat';
     for (let s = 0; s < T.on.length; s++) {
       const id = T.on[s]; if (!id) continue;
       const st = m.ps[id], at = m.P[id].attr;
       st.secs += dt;
-      const rate = (s >= 7 ? M.drain.fwd : M.drain.back) * (1.3 - at.stam / 20 * 0.6) * (1.12 - at.natFit / 20 * 0.24) * fat;
+      const rate = (s >= 7 ? M.drain.fwd : M.drain.back) * (1.3 - at.stam / 20 * 0.6) * (1.12 - at.natFit / 20 * 0.24) * fat * (hot ? (s >= 7 ? W.hotFwd : W.hotBack) : 1);
       st.cond = Math.max(15, st.cond - rate * dt / 60);
     }
     for (const id of T.bench) { const st = m.ps[id]; st.cond = Math.min(100, st.cond + M.recover * dt / 60); }
@@ -358,7 +361,7 @@ function finish(m) {
   rateAll(m);
 }
 const scoreLine = m => { const [a, b] = m.t; return a.score === b.score ? `${a.name} ${a.score}, ${b.name} ${b.score}. All square` : a.score > b.score ? `${a.name} ${a.score}, ${b.name} ${b.score}` : `${b.name} ${b.score}, ${a.name} ${a.score}`; };
-function secondHalf(m) { m.half = 2; m.phase = 'kickoff'; m.kickTo = 1; say(m, 2, -1, `The second half is under way. ${m.t[0].name} kick off.`); }
+function secondHalf(m) { m.half = 2; m.phase = 'kickoff'; m.kickTo = 1; say(m, 2, -1, `The second half is under way. ${m.t[0].name} kick off.${m.sky?.k === 'wind' ? ` ${m.t[1 - m.sky.first].name} have the wind now.` : ''}`); }
 
 function newSet(m, side, x, extra) {
   const A = m.t[m.poss];
@@ -450,7 +453,7 @@ function runPlay(m) {
   const offload = r.chance(offP);
   // error?
   const tap = A.tap > 0 ? BX.tap : null; if (tap) A.tap--;
-  const errP = (M.error * sx(A, 'err') * sx(D, 'force') * (tap ? tap.err : 1) * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * cl.err * (m.wet ? M.wetError : 1)
+  const errP = (M.error * sx(A, 'err') * sx(D, 'force') * (tap ? tap.err : 1) * e(A, 'attack', 'err', 1) * e(A, 'tempo', 'err', 1) * e(D, 'defence', 'force', 1) * cl.err * (m.wet ? M.wetError : m.sky?.k === 'wind' ? W.err : 1)
     * (pl ? pl.err * (1 - pe * 0.35) : 1) * (1 + (12 - P('hand')) / 40) * (1 + (100 - m.ps[c].cond) / 220)) + (offload ? M.offloadErr * (instr === 'offload' ? 1.2 : 1) : 0);
   if (r.chance(errP)) { run.end = 'error'; run.off = offload; if (call) A.used2[call][4]++; return error(m, A, D, c, offload); }
   if (offload) { m.ps[c].off++; A.st.offloads++; }
@@ -572,10 +575,10 @@ function wantTwo(m, A) {
   const D = m.t[1 - A.i], diff = A.score - D.score, late = m.clock > M.full - 900, dist = 100 - m.x;
   return dist <= 40 && (m.gp || (late && diff >= -2 && diff <= 6) || (late && diff >= -8 && diff <= -7) || (m.clock > M.full - 300 && diff === -1) || (!late && dist < 22 && m.r.chance(0.12)));
 }
-const penP = (m, k) => clamp(0.92 - (100 - m.x - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0), 0.2, 0.98);
+const penP = (m, k) => clamp(0.92 - (100 - m.x - 10) * 0.012 + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.05 : 0) + WX.wind(m, m.ps[k]?.side ?? 0) * W.goal, 0.2, 0.98);
 // From 40 metres or more a field goal is worth two (the NRL since 2021, England from 2027).
 const fgWorth = m => (100 - m.x >= M.fgTwo && !m.rl.nofg ? 2 : 1);
-const fgP = (m, k) => clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0) - (100 - m.x >= M.fgTwo ? 0.1 : 0), 0.06, 0.85);
+const fgP = (m, k) => clamp(0.38 + (pv(m, k, 'kickGen') - 12) * 0.03 + (pv(m, k, 'comp') - 12) * 0.015 + (m.x - 60) / 90 - (m.wet ? 0.08 : 0) + WX.wind(m, m.ps[k]?.side ?? 0) * W.goal - (100 - m.x >= M.fgTwo ? 0.1 : 0), 0.06, 0.85);
 function penaltyGo(m, A, D, won) {
   if (won) { m.tackle++; tick(m, M.secs.run); return; }
   tick(m, M.secs.pen);
@@ -675,7 +678,7 @@ function tryScored(m, A, D, scorer, assist, where, how) {
   if (k === m.tee) { m.kick = { kind: 'conv', p, where }; return; } // you are taking it: see takeKick
   conversion(m, A, D, k, where, r.chance(p));
 }
-export const convP = (m, k, where) => clamp(M.conv[where] + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.06 : 0), 0.15, 0.99);
+export const convP = (m, k, where) => clamp(M.conv[where] + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.06 : 0) + WX.wind(m, m.ps[k]?.side ?? 0) * W.goal, 0.15, 0.99);
 function conversion(m, A, D, k, where, good) {
   rec(m, { t: 'goal', kind: 'conv', k, ok: good, where });
   if (good) { A.score += 2; A.st.conv++; m.ps[k].goals++; say(m, 1, A.i, `${sur(m.P[k])} converts${where === 'wide' ? ' from out wide' : ''}. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 }); }
@@ -706,6 +709,8 @@ function atmosphere(m) {
   const all = [...H.on, ...V.on].filter(Boolean), star = all.sort((a, b) => (m.ps[b].metres + m.ps[b].tk * 4 + m.ps[b].tries * 60) - (m.ps[a].metres + m.ps[a].tk * 4 + m.ps[a].tries * 60))[0], tired = all.slice().sort((a, b) => m.ps[a].cond - m.ps[b].cond)[0];
   const L = [`${sur(m.P[star])} is everywhere: ${m.ps[star].metres} metres and ${m.ps[star].tk} tackles already.`];
   if (m.ps[tired].cond < 62) L.push(`${sur(m.P[tired])} has hands on hips. That edge is worth a look.`);
+  if (m.sky?.k === 'wind') L.push('The corner flags are pointing at the car park.', 'That wind has moved the ball a metre while the kicker was looking at it.', 'The big screen is flapping, and it is not meant to flap.');
+  if (m.sky?.k === 'heat') L.push('There is a queue for the water, and the referee is in it.', 'Hot enough out there to cook an egg on the crossbar.', 'The forwards are walking between plays now. So would you.');
   if (m.wet) L.push('The ball is like a cake of soap out there.', 'Steam coming off the scrum. Proper winter football.');
   if (big) L.push(`The noise has gone out of the ${two.name} end.`, `${one.name} are playing with a smile.`);
   else if (late) L.push('Nobody is sitting down.', 'Every tackle is being cheered like a try.', 'You can hear the coaches from here.');
@@ -777,7 +782,7 @@ function kickPlay(m) {
     say(m, 0, D.i, call_(m, runBack > 9 ? 'safeRun' : 'safe', A, D, defender)); newSet(m, D.i, clamp(100 - m.x - 4 + runBack, 2, 40)); return;
   }
   // territory kick
-  const dist = Math.max(18, M.kickDist + (kg - 12) * 1.6 + e(A, 'kicking', 'dist', 0) + r.normal(0, 6) - (m.wet ? 3 : 0));
+  const dist = Math.max(18, M.kickDist + (kg - 12) * 1.6 + e(A, 'kicking', 'dist', 0) + r.normal(0, 6) - (m.wet ? 3 : 0) + WX.wind(m, A.i) * W.kick);
   let land = m.x + dist;
   // a well-placed long kick pins them deep instead of rolling dead
   if (land >= 100 && m.r.chance(A.tac.kicking === 'territory' ? 0.7 : 0.35 + (kg - 12) * 0.03)) land = 92 + m.r.next() * 6;

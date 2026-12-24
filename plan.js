@@ -1,18 +1,19 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261224234028';
-import { CONFIG } from './config.js?v=20261224234028';
-import * as STAFF from './staff.js?v=20261224234028';
-import { rng } from './rng.js?v=20261224234028';
-import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261224234028';
-import { matchSeed } from './season.js?v=20261224234028';
-import * as PE from './pers.js?v=20261224234028';
-import * as DZ from './design.js?v=20261224234028';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261224234028';
-import { marked, markGap } from './engine.js?v=20261224234028';
-import { coachOf } from './universe.js?v=20261224234028';
-import * as LE from './leaders.js?v=20261224234028';
-import * as CO from './coach.js?v=20261224234028';
+import * as WX from './weather.js?v=20261224234711';
+import { past } from './universe.js?v=20261224234711';
+import { CONFIG } from './config.js?v=20261224234711';
+import * as STAFF from './staff.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224234711';
+import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261224234711';
+import { matchSeed } from './season.js?v=20261224234711';
+import * as PE from './pers.js?v=20261224234711';
+import * as DZ from './design.js?v=20261224234711';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261224234711';
+import { marked, markGap } from './engine.js?v=20261224234711';
+import { coachOf } from './universe.js?v=20261224234711';
+import * as LE from './leaders.js?v=20261224234711';
+import * as CO from './coach.js?v=20261224234711';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -133,7 +134,7 @@ function rivalPrep(w, oppId) {
   pl.seen = [...(pl.seen || []), `${t.attack}/${t.tempo}`].slice(-HABIT.games);
 }
 
-export function forecast(w, f) { return !!f && rng(matchSeed(w, f)).chance(wetChance(w)); }
+export const forecast = (w, f) => (f ? WX.forecast(w, f, matchSeed(w, f)) : null);
 
 const THREATS = [['pace', 'Pace to burn'], ['offl', 'Offloads out of the tackle'], ['run', 'Hard ball runner'], ['kickGen', 'Dangerous kicker'], ['tack', 'Defensive rock'], ['pass', 'Good distributor'], ['agi', 'Hard to tackle'], ['lead', 'Drives the team']];
 export function report(w, oppId, fix) {
@@ -149,7 +150,6 @@ export function report(w, oppId, fix) {
     });
   }
   if (level >= 1) out.soft = softSide(w, oppId);
-  if (fix) out.wet = forecast(w, fix);
   return out;
 }
 

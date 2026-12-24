@@ -2,13 +2,13 @@
 // No DOM here. State lives in w.pl.dg.con: { sign, push, keep, chase, go: {pid: season}, mine: {pid: season}, no: {pid: [season, kind]},
 // ok: {pid: [season, wage]}, ask: [{ pid, wage, years, pitch, kind, own }], told: [pids], last }.
 // Offers go through the same bid() and offer() you use, so the player, the agent and the cap treat both of you alike.
-import { CONFIG } from './config.js?v=20261224234028';
-import { rng } from './rng.js?v=20261224234028';
-import { ensurePl, px } from './pers.js?v=20261224234028';
-import { rating, squadOf, capInfo, capNext, asking, marketWage, money, offer, indexed, fkOfClub } from './club.js?v=20261224234028';
-import { offContract, needs, lastRound, windowOpen, faAsk, signFree } from './market.js?v=20261224234028';
-import * as DL from './deals.js?v=20261224234028';
-import * as STAFF from './staff.js?v=20261224234028';
+import { CONFIG } from './config.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224234711';
+import { ensurePl, px } from './pers.js?v=20261224234711';
+import { rating, squadOf, capInfo, capNext, asking, marketWage, money, offer, indexed, fkOfClub } from './club.js?v=20261224234711';
+import { offContract, needs, lastRound, windowOpen, faAsk, signFree } from './market.js?v=20261224234711';
+import * as DL from './deals.js?v=20261224234711';
+import * as STAFF from './staff.js?v=20261224234711';
 
 // Each setting: [value, button label, what it means]
 export const SIGN = [['all', 'Every offer', 'You approve each offer before it goes out.'], ['big', 'Big deals', 'You approve deals worth 5% of the cap or more. The rest go ahead.'], ['none', 'Nothing', 'Every offer inside your limits goes ahead.']];

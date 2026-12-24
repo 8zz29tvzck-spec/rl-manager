@@ -1,7 +1,7 @@
 // One player on a turntable, for choosing how they look. Loaded only when that page opens, because it brings three.js with it.
 import * as T from './vendor/three-2.mjs';
-import { MEN, F, ST } from './highlights.js?v=20261224234028';
-import { createPlayers } from './body3d.js?v=20261224234028';
+import { MEN, F, ST } from './highlights.js?v=20261224234711';
+import { createPlayers } from './body3d.js?v=20261224234711';
 
 export function createStage(canvas) {
   const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.outputColorSpace = T.SRGBColorSpace; R.setClearColor(0, 0);

@@ -1,7 +1,7 @@
 // Match screen markup. Pure functions of the live match; app.js owns the timer and events.
-import { CONFIG } from './config.js?v=20261224234028';
-import { weight, title } from './highlights.js?v=20261224234028';
-import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261224234028';
+import { CONFIG } from './config.js?v=20261224234711';
+import { weight, title } from './highlights.js?v=20261224234711';
+import { SLOT_POS, TACTICS, rateAll, mayCome, icLeft } from './engine.js?v=20261224234711';
 
 const M = CONFIG.match;
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,7 +56,7 @@ export function scoreboard(m, W, badge, note = '') {
     <div class="sbt">${badge(W.clubs[h.clubId])}<span class="sbn">${esc(h.name)}${men(h) < 13 ? ` <span class="tag">${men(h)} men</span>` : ''}</span></div>
     <div class="sbs"><b>${h.score}</b><span aria-hidden="true">–</span><b>${a.score}</b></div>
     <div class="sbt r">${badge(W.clubs[a.clubId])}<span class="sbn">${esc(a.name)}${men(a) < 13 ? ` <span class="tag">${men(a)} men</span>` : ''}</span></div>
-    <p class="sbc">${status}${m.wet ? ' · Wet' : ''}${note ? ` · <b>${esc(note)}</b>` : ''}</p></div>`;
+    <p class="sbc">${status}${m.wet ? ' · Wet' : m.sky?.k === 'heat' ? ' · Hot' : m.sky && !m.done ? ` · ${esc(m.t[(m.half === 1) === (m.sky.first === 0) ? 0 : 1].name)} have the wind` : ''}${note ? ` · <b>${esc(note)}</b>` : ''}</p></div>`;
 }
 
 export function feed(m, level, W) {

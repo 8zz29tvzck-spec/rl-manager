@@ -1,49 +1,49 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224234028';
-import { CONFIG, ATTRS } from './config.js?v=20261224234028';
-import { rng } from './rng.js?v=20261224234028';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224234028';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224234028';
-import * as IV from './interview.js?v=20261224234028';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224234028';
-import { LAST_EVENTS, SAID } from './data/prolast.js?v=20261224234028';
-import * as SB from './sibling.js?v=20261224234028';
-import { SIB_EVENTS } from './data/prosib.js?v=20261224234028';
-import { CAP_MOMENTS, CAP_EVENTS } from './data/procaptain.js?v=20261224234028';
-import { HEIR_EVENTS } from './data/proheir.js?v=20261224234028';
-import { PLACE_EVENTS } from './data/proplace.js?v=20261224234028';
-import * as KS from './keepsake.js?v=20261224234028';
-import * as TP from './tips.js?v=20261224234028';
-import { PRE_MORE, HALF_MORE } from './data/protalks.js?v=20261224234028';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224234028';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER, LANDS } from './data/prolife.js?v=20261224234028';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224234028';
-import { injText, rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224234028';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224234028';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224234028';
-import { advanceYear } from './world.js?v=20261224234028';
-import { inSeasonDev } from './dev.js?v=20261224234028';
-import { marketWeek, needs } from './market.js?v=20261224234028';
-import { lastRound, promotion } from './loop.js?v=20261224234028';
-import * as UNI from './universe.js?v=20261224234028';
-import * as AW from './awards.js?v=20261224234028';
-import * as CR from './career.js?v=20261224234028';
-import { isDerby } from './hooks.js?v=20261224234028';
-import { OTHER, OTHER_EVENTS } from './data/proother.js?v=20261224234028';
-import * as NK from './nick.js?v=20261224234028';
-import { BYE_EVENTS } from './data/probye.js?v=20261224234028';
-import { MILES, MILE_EVENTS } from './data/promile.js?v=20261224234028';
-import { NICK_EVENTS } from './data/pronick.js?v=20261224234028';
-import * as RH from './rehab.js?v=20261224234028';
-import { BACK } from './data/prorehab.js?v=20261224234028';
-import { PRESEASON } from './data/propre.js?v=20261224234028';
-import * as SP from './prospend.js?v=20261224234028';
-import * as RV from './prorival.js?v=20261224234028';
-import * as CP from './cup.js?v=20261224234028';
-import * as RS from './reserves.js?v=20261224234028';
-import * as REP from './rep.js?v=20261224234028';
+import * as DR from './drills.js?v=20261224234711';
+import { CONFIG, ATTRS } from './config.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224234711';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224234711';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224234711';
+import * as IV from './interview.js?v=20261224234711';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224234711';
+import { LAST_EVENTS, SAID } from './data/prolast.js?v=20261224234711';
+import * as SB from './sibling.js?v=20261224234711';
+import { SIB_EVENTS } from './data/prosib.js?v=20261224234711';
+import { CAP_MOMENTS, CAP_EVENTS } from './data/procaptain.js?v=20261224234711';
+import { HEIR_EVENTS } from './data/proheir.js?v=20261224234711';
+import { PLACE_EVENTS } from './data/proplace.js?v=20261224234711';
+import * as KS from './keepsake.js?v=20261224234711';
+import * as TP from './tips.js?v=20261224234711';
+import { PRE_MORE, HALF_MORE } from './data/protalks.js?v=20261224234711';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224234711';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER, LANDS } from './data/prolife.js?v=20261224234711';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224234711';
+import { injText, rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224234711';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224234711';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224234711';
+import { advanceYear } from './world.js?v=20261224234711';
+import { inSeasonDev } from './dev.js?v=20261224234711';
+import { marketWeek, needs } from './market.js?v=20261224234711';
+import { lastRound, promotion } from './loop.js?v=20261224234711';
+import * as UNI from './universe.js?v=20261224234711';
+import * as AW from './awards.js?v=20261224234711';
+import * as CR from './career.js?v=20261224234711';
+import { isDerby } from './hooks.js?v=20261224234711';
+import { OTHER, OTHER_EVENTS } from './data/proother.js?v=20261224234711';
+import * as NK from './nick.js?v=20261224234711';
+import { BYE_EVENTS } from './data/probye.js?v=20261224234711';
+import { MILES, MILE_EVENTS } from './data/promile.js?v=20261224234711';
+import { NICK_EVENTS } from './data/pronick.js?v=20261224234711';
+import * as RH from './rehab.js?v=20261224234711';
+import { BACK } from './data/prorehab.js?v=20261224234711';
+import { PRESEASON } from './data/propre.js?v=20261224234711';
+import * as SP from './prospend.js?v=20261224234711';
+import * as RV from './prorival.js?v=20261224234711';
+import * as CP from './cup.js?v=20261224234711';
+import * as RS from './reserves.js?v=20261224234711';
+import * as REP from './rep.js?v=20261224234711';
 const MOMENTS = [...BASE, ...MORE, ...CAP_MOMENTS, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [BACK, ...OTHER_EVENTS, ...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...PLACE_EVENTS, ...HEIR_EVENTS, ...NICK_EVENTS, ...MILE_EVENTS, ...BYE_EVENTS, ...CAP_EVENTS, ...SIB_EVENTS, ...LAST_EVENTS, ...SUMMERS, ...PRESEASON];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -412,7 +412,7 @@ export function toMoment(w, M) {
 }
 // Your kick for goal. It is yours to aim; anyone who would rather not can leave it to the same chance the match uses.
 function tee(w, M) {
-  const m = M.m, k = m.kick, K = C.kick, T = m.t[M.side], gapTo = T.score - m.t[1 - M.side].score, tight = m.clock > 4200 && Math.abs(gapTo) <= 6, wind = clamp((dice(w, 'wind').next() * 2 - 1) * K.wind + (M.r.next() - 0.5) * 0.08, -K.wind, K.wind);
+  const m = M.m, k = m.kick, K = C.kick, T = m.t[M.side], gapTo = T.score - m.t[1 - M.side].score, tight = m.clock > 4200 && Math.abs(gapTo) <= 6, blow = clamp((dice(w, 'wind').next() * 2 - 1) * K.wind + (M.r.next() - 0.5) * 0.08, -K.wind, K.wind), wind = m.sky?.k === 'wind' ? Math.sign(blow || 1) * Math.max(Math.abs(blow), K.wind * 0.6) : blow; // on a windy day there is always something to aim off
   if (M.auto) { takeKick(m, M.r.chance(k.p)); return toMoment(w, M); }
   M.next = null; M.run = 0; const at = k.kind === 'pen' ? `A penalty goal from ${k.dist} metres` : k.where === 'wide' ? 'The conversion, from the touchline' : k.where === 'mid' ? 'The conversion, from halfway to the touchline' : 'The conversion, from in front';
   return (M.now = { kick: 1, ch: [], k: { ...k, wind, secs: (K.secs + (me(w).attr.comp - 12) * K.comp) * (tight ? K.tight : 1) }, t: `${at}. ${gapTo === -2 ? 'This levels the scores.' : gapTo === -1 ? 'This puts you in front.' : gapTo < 0 ? `You trail by ${-gapTo}.` : gapTo ? `You lead by ${gapTo}.` : 'Scores are level.'}` });
