@@ -1,8 +1,8 @@
 // Screens for targets, your growth as a coach, the title party and the season in review. Markup only; app.js and proapp.js own the taps.
-import * as TG from './targets.js?v=20261224124948';
-import * as CO from './coach.js?v=20261224124948';
-import * as YB from './yearbook.js?v=20261224124948';
-import { esc } from './lifeui.js?v=20261224124948';
+import * as TG from './targets.js?v=20261224125157';
+import * as CO from './coach.js?v=20261224125157';
+import * as YB from './yearbook.js?v=20261224125157';
+import { esc } from './lifeui.js?v=20261224125157';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const meter = (v, l) => `<i class="pmeter" role="img" aria-label="${l}"><i style="width:${Math.round(v * 100)}%"></i></i>`;
@@ -60,6 +60,7 @@ export function seasonSheet(W) {
   const B = YB.book(W), d = B.rank - B.pos;
   return `<div class="pc yearbook"><p class="eyebrow">${W.season} in review</p><h1>${esc(B.title)}</h1><p class="lead">${B.won ? 'Premiers. ' : ''}You came ${ord(B.pos)} with a squad ranked ${ord(B.rank)}${d >= 3 ? ', well above what anyone expected' : d <= -3 ? ', well short of what it could do' : ''}.</p>
   <div class="facts"><div><b>${B.w}–${B.l}${B.d ? `–${B.d}` : ''}</b><span>Won and lost${B.d ? ', drawn' : ''}</span></div><div><b>${B.f}–${B.a}</b><span>Points for, against</span></div><div><b>${B.targets ? `${B.targets.ok}/${B.targets.n}` : '–'}</b><span>Targets met</span></div></div>
+  ${B.coy ? `<p>${B.coy.you ? '<b>You are the coach of the year.</b>' : `${esc(B.coy.n)} of ${esc(W.clubs[B.coy.club].short)} was named coach of the year.`}</p>` : ''}
   ${path(B)}
   <section class="card"><h2>How it went</h2><ol class="beats">${B.moments.map(m => `<li class="${m.k}"><span class="sub">${esc(m.at)}</span>${esc(m.t)}</li>`).join('')}</ol></section>
   ${B.people.length ? `<section class="card"><h2>The people</h2>${B.people.map(p => `<div class="at"><span>${p.l}<span class="sub">${esc(p.t)}</span></span><b>${esc(p.n)}</b></div>`).join('')}</section>` : ''}

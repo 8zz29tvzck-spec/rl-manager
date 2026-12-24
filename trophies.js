@@ -1,11 +1,11 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224124948';
-import * as CO from './coach.js?v=20261224124948';
-import * as CP from './cup.js?v=20261224124948';
-import * as CH from './challenge.js?v=20261224124948';
-import { careerGames } from './hooks.js?v=20261224124948';
-import { games } from './yearbook.js?v=20261224124948';
+import { rating, squadOf } from './club.js?v=20261224125157';
+import * as CO from './coach.js?v=20261224125157';
+import * as CP from './cup.js?v=20261224125157';
+import * as CH from './challenge.js?v=20261224125157';
+import { careerGames } from './hooks.js?v=20261224125157';
+import { games } from './yearbook.js?v=20261224125157';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -40,6 +40,7 @@ export const LIST = {
   grad: ['coach', 'Homegrown star', 'Develop an academy junior to a rating of 15', w => squadOf(w, me(w)).some(p => p.academyGrad && rating(p) >= 15)],
   origin: ['coach', 'Series winner', 'Win an Origin series as coach', w => reps(w).some(x => /Origin/.test(x.n))],
   tests: ['coach', 'National hero', 'Win a Test series or tournament as coach', w => reps(w).some(x => !/Origin/.test(x.n))],
+  coy: ['coach', 'Coach of the year', 'Be named coach of the year', w => (w.honours || []).some(h => h.coy?.you)],
   wise: ['coach', 'Master coach', 'Learn ten coaching skills', ...at(w => CO.state(w).own.length, 10)],
   long: ['coach', 'Ten-year coach', 'Coach ten seasons in one career', ...at(w => new Set((w.pl?.jobs?.hist || []).map(x => x.s)).size, 10)],
   ...Object.fromEntries(Object.entries(CH.LIST).map(([k, c]) => ['ch_' + k, ['chal', c.t, CH.text(k), w => { const c = CH.of(w); return c?.k === k && c.over === 'won'; }]])),

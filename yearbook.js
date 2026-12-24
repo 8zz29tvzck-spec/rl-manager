@@ -1,10 +1,10 @@
 // The season in review: what actually happened, picked out of your own results. Rules only, no DOM.
-import { CONFIG } from './config.js?v=20261224124948';
-import { squadOf, rating } from './club.js?v=20261224124948';
-import { ladderOf, posIn } from './season.js?v=20261224124948';
-import { isDerby } from './hooks.js?v=20261224124948';
-import * as CR from './career.js?v=20261224124948';
-import * as TG from './targets.js?v=20261224124948';
+import { CONFIG } from './config.js?v=20261224125157';
+import { squadOf, rating } from './club.js?v=20261224125157';
+import { ladderOf, posIn } from './season.js?v=20261224125157';
+import { isDerby } from './hooks.js?v=20261224125157';
+import * as CR from './career.js?v=20261224125157';
+import * as TG from './targets.js?v=20261224125157';
 
 const M = CONFIG.targets.model;
 
@@ -83,7 +83,7 @@ export function book(w) {
   return {
     title: cut > 0 ? ch.slice(0, cut + (ch[cut] === '.' ? 0 : 1)) : `The ${w.season} season`, pos: posIn(w, w.userClub), of: L.length, rank: w.board?.rank, target: w.board?.target,
     w: G.filter(g => g.us > g.them).length, l: G.filter(g => g.us < g.them).length, d: G.filter(g => g.us === g.them).length, f: sum('us'), a: sum('them'),
-    path: journey(w), moments: moments(w), people: people(w), next: next(w), targets: TG.tally(w), won: h?.premiers === w.userClub, final: !!w.clubs[w.userClub] && CONFIG.season.finals[w.clubs[w.userClub].comp],
+    path: journey(w), moments: moments(w), people: people(w), next: next(w), targets: TG.tally(w), won: h?.premiers === w.userClub, coy: h?.coy || null, final: !!w.clubs[w.userClub] && CONFIG.season.finals[w.clubs[w.userClub].comp],
   };
 }
 

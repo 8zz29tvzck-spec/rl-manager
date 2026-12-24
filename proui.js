@@ -1,21 +1,21 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as KK from './kick.js?v=20261224124948';
-import * as AW from './awards.js?v=20261224124948';
-import * as AU from './awardsui.js?v=20261224124948';
-import { CONFIG } from './config.js?v=20261224124948';
-import * as P from './pro.js?v=20261224124948';
-import * as UNI from './universe.js?v=20261224124948';
-import * as CP from './cup.js?v=20261224124948';
-import { badgeInk, badgeText } from './theme.js?v=20261224124948';
-import * as SEC from './second.js?v=20261224124948';
-import * as REP from './rep.js?v=20261224124948';
-import { TOWNS } from './data/prolife.js?v=20261224124948';
-import { rating, money, squadOf } from './club.js?v=20261224124948';
-import { overall } from './gen.js?v=20261224124948';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224124948';
-import { esc } from './lifeui.js?v=20261224124948';
-import * as RV from './prorival.js?v=20261224124948';
-import { champsSheet } from './yearui.js?v=20261224124948';
+import * as KK from './kick.js?v=20261224125157';
+import * as AW from './awards.js?v=20261224125157';
+import * as AU from './awardsui.js?v=20261224125157';
+import { CONFIG } from './config.js?v=20261224125157';
+import * as P from './pro.js?v=20261224125157';
+import * as UNI from './universe.js?v=20261224125157';
+import * as CP from './cup.js?v=20261224125157';
+import { badgeInk, badgeText } from './theme.js?v=20261224125157';
+import * as SEC from './second.js?v=20261224125157';
+import * as REP from './rep.js?v=20261224125157';
+import { TOWNS } from './data/prolife.js?v=20261224125157';
+import { rating, money, squadOf } from './club.js?v=20261224125157';
+import { overall } from './gen.js?v=20261224125157';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224125157';
+import { esc } from './lifeui.js?v=20261224125157';
+import * as RV from './prorival.js?v=20261224125157';
+import { champsSheet } from './yearui.js?v=20261224125157';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

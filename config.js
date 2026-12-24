@@ -88,7 +88,7 @@ export const CONFIG = {
     // watch: the more tries you score, the closer defences watch you. par = usual tries a game, early = games before it bites, k and max = what it takes off the odds of a try
   },
   // Medal votes (awards.js): the count is sealed after this share of the season and opened in this many envelopes; ban = most games suspended before a player is ruled out.
-  awards: { sealed: 0.5, envelopes: 4, ban: 1 },
+  awards: { sealed: 0.5, envelopes: 4, ban: 1, coach: { above: 12, wins: 14, first: 1.5 } },
   // Record book (records.js). near = how close a record must be to get a mention, great = games for a send-off, or fewer games with at least this rating, keep = past players remembered.
   records: { near: { T: 4, P: 25 }, great: [40, 18, 14], keep: 80 },
   // Mentoring groups (mentors.js)
@@ -313,7 +313,7 @@ export const CONFIG = {
 
   // Your own growth. level: experience for the first level, and how much more each one takes after it. credit: most a career from before this gets.
   coach: { level: [60, 30], credit: 240,
-    xp: { win: 10, draw: 6, loss: 3, upset: 8, final: 20, title: 100, minor: 30, made: 25, goal: 40 },
+    xp: { win: 10, draw: 6, loss: 3, upset: 8, final: 20, title: 100, minor: 30, made: 25, goal: 40, coy: 60 },
     skill: { quick: 0.2, film: 0.15, speech: 0.2, fresh: 1.5, utility: 0.25, heal: 0.08, youth: 0.08, late: 0.08, calm: 0.2, loyal: 0.03, trust: 0.25, draw: 0.03, board: 0.15, fans: 0.25, gate: 0.06, sponsor: 0.04, eye: 0.2, goal: 0.25 } },
 
   // Scouting. Knowledge of a player runs 0-100; ranges narrow as it rises.

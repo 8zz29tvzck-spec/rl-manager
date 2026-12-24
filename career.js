@@ -1,15 +1,15 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224124948';
-import { chairX, past } from './universe.js?v=20261224124948';
-import { CONFIG } from './config.js?v=20261224124948';
-import * as STAFF from './staff.js?v=20261224124948';
-import { rng } from './rng.js?v=20261224124948';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224124948';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224124948';
-import { wealth, history } from './clubprofile.js?v=20261224124948';
+import { winner } from './awards.js?v=20261224125157';
+import { chairX, past } from './universe.js?v=20261224125157';
+import { CONFIG } from './config.js?v=20261224125157';
+import * as STAFF from './staff.js?v=20261224125157';
+import { rng } from './rng.js?v=20261224125157';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224125157';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224125157';
+import { wealth, history } from './clubprofile.js?v=20261224125157';
 
-import * as WORKS from './works.js?v=20261224124948';
-import * as CO from './coach.js?v=20261224124948';
+import * as WORKS from './works.js?v=20261224125157';
+import * as CO from './coach.js?v=20261224125157';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -161,6 +161,12 @@ export function roundMedia(w, results) {
 }
 
 // ---------- honours ----------
+// Coach of the year: a high finish counts, and so does finishing above what the squad looked worth.
+function bestCoach(w, compId, L) {
+  if (w.comps.find(c => c.id === compId).kind !== 'senior' || !w.uni?.coaches) return null; const A = CONFIG.awards.coach, S = L.map(r => [r.id, strength(w, r.id)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const top = L.map((r, i) => ({ id: r.id, i, v: (S.indexOf(r.id) - i) / L.length * A.above + (r.p ? r.w / r.p : 0) * A.wins + (i ? 0 : A.first) })).sort((a, b) => b.v - a.v)[0], you = top.id === w.userClub, n = you ? w.uni.you?.n || 'Coach' : w.uni.coaches[top.id]?.n;
+  return n ? { n, club: top.id, you, pos: top.i + 1, rank: S.indexOf(top.id) + 1 } : null;
+}
 export function seasonAwards(w, compId) {
   const ps = Object.values(w.players).filter(p => p.ss?.y === w.season && w.clubs[p.contract.clubId]?.comp === compId);
   const n = w.comps.find(c => c.id === compId).clubs.length, minG = compId === 'NRLW' ? 6 : compId === 'CH' ? 8 : 12;
@@ -172,7 +178,7 @@ export function seasonAwards(w, compId) {
   const L = ladder(w, compId);
   const rec = p => p ? { id: p.id, name: p.name, club: p.contract.clubId, v: 0 } : null;
   return {
-    season: w.season, comp: compId, minor: L[0].id, spoon: L[n - 1].id,
+    season: w.season, comp: compId, coy: bestCoach(w, compId, L), minor: L[0].id, spoon: L[n - 1].id,
     poy: poy && { ...rec(poy), v: Math.round(avg(poy) * 100) / 100, ...(W1 ? { votes: W1.v } : {}) }, rookie: rookie && { ...rec(rookie), v: Math.round(avg(rookie) * 100) / 100 },
     tries: tries && { ...rec(tries), v: tries.ss.t }, points: points && { ...rec(points), v: points.ss.pts },
   };
