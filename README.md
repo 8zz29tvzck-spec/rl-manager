@@ -222,6 +222,10 @@ Announcing a final season brings its own stories (`data/prolast.js`), and the en
 
 After a dozen first-grade games a pro's younger brother or sister can sign with a club (`sibling.js`, `data/prosib.js`). They are a real player in the world: they develop, get picked, play with or against the pro and can end up better.
 
+## Living where you play
+
+Each town has one story for a pro who plays there (`data/proplace.js`), told once in a career: bats in Townsville, frost in Canberra, the river in Hull, gravy in Lancashire. A new club needs its id adding to a line there.
+
 ## Being captain
 
 A pro who is captain gets their own match moments and stories (`data/procaptain.js`), and a record as captain on the Career page.

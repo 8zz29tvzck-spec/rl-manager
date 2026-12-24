@@ -1,6 +1,6 @@
 // The power rankings page, for both games. Markup only.
-import * as PW from './power.js?v=20261224184222';
-import { esc } from './lifeui.js?v=20261224184222';
+import * as PW from './power.js?v=20261224185034';
+import { esc } from './lifeui.js?v=20261224185034';
 
 const odds = v => (v <= 0 ? '<1%' : v >= 100 ? '>99%' : `${v}%`);
 export function rankings(W, compId, mine, badge) {
