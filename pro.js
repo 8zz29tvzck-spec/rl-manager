@@ -1,26 +1,27 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224121715';
-import { rng } from './rng.js?v=20261224121715';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224121715';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224121715';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224121715';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224121715';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224121715';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224121715';
-import { createMatch, step, input, summary } from './engine.js?v=20261224121715';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224121715';
-import { advanceYear } from './world.js?v=20261224121715';
-import { inSeasonDev } from './dev.js?v=20261224121715';
-import { marketWeek, needs } from './market.js?v=20261224121715';
-import { lastRound, promotion } from './loop.js?v=20261224121715';
-import * as UNI from './universe.js?v=20261224121715';
-import * as AW from './awards.js?v=20261224121715';
-import * as CR from './career.js?v=20261224121715';
-import * as RV from './prorival.js?v=20261224121715';
-import * as CP from './cup.js?v=20261224121715';
-import * as REP from './rep.js?v=20261224121715';
+import { CONFIG, ATTRS } from './config.js?v=20261224122930';
+import { rng } from './rng.js?v=20261224122930';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224122930';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224122930';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224122930';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224122930';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224122930';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224122930';
+import { createMatch, step, input, summary } from './engine.js?v=20261224122930';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224122930';
+import { advanceYear } from './world.js?v=20261224122930';
+import { inSeasonDev } from './dev.js?v=20261224122930';
+import { marketWeek, needs } from './market.js?v=20261224122930';
+import { lastRound, promotion } from './loop.js?v=20261224122930';
+import * as UNI from './universe.js?v=20261224122930';
+import * as AW from './awards.js?v=20261224122930';
+import * as CR from './career.js?v=20261224122930';
+import * as RV from './prorival.js?v=20261224122930';
+import * as CP from './cup.js?v=20261224122930';
+import * as RS from './reserves.js?v=20261224122930';
+import * as REP from './rep.js?v=20261224122930';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -211,7 +212,7 @@ export function sign(w, i) {
 function arrive(w, quiet) { const P = w.pro; P.kn = coachName(w); P.st.coach = 50; P.st.mates = Math.min(P.st.mates, 45) + 5; delete P.f.captain; P.lastRole = null; if (!quiet) P.st.fans = clamp(P.st.fans * 0.8, 0, 100); }
 
 // ---------- news ----------
-export const when = w => (w.phase === 'pre' ? `Pre-season week ${w.week}` : w.phase === 'post' ? 'Season over' : w.phase === 'finals' ? `Finals week ${w.fweek}` : compRound(w, compId(w)) >= 1 ? `Round ${compRound(w, compId(w))}` : 'Pre-season');
+export const when = w => (w.phase === 'pre' ? `Pre-season week ${w.week}` : w.phase === 'post' ? (w.pro && repDue(w) ? 'After the season' : 'Season over') : w.phase === 'finals' ? `Finals week ${w.fweek}` : compRound(w, compId(w)) >= 1 ? `Round ${compRound(w, compId(w))}` : 'Pre-season');
 export const compId = w => clubOf(w)?.comp || (w.pro.g === 'F' ? 'NRLW' : 'NRL');
 export function say(w, t) { const P = w.pro; P.news.unshift({ s: w.season, r: P.id && w.players.pro ? when(w) : '', t }); P.news.length = Math.min(P.news.length, 60); }
 function log(w, t) { w.pro.log.unshift({ s: w.season, a: me(w).age, t }); if (w.pro.log.length > 120) w.pro.log.length = 120; }
@@ -248,17 +249,21 @@ export function game(w) {
   if (['start', 'bench'].includes(sel.role) && senior) return { fix: senior, sel, reserve: false, senior };
   const rs = reserveClub(w), rf = rs && userFixture(w, rs.id);
   if (sel.role === 'reserve' && rf && !rf.bye) return { fix: rf, sel, reserve: true, senior };
+  const lf = rs ? null : RS.fixtureFor(w, c.id, sel.role, senior); if (lf) return { fix: lf, sel: lf.lead ? { ...sel, role: 'start', rival: null } : sel, reserve: true, senior };
   return { fix: null, sel, senior, bye: !!f?.bye };
 }
+
+// The club whose side you are in this week.
+export const sideId = (w, g) => (g?.reserve ? reserveClub(w)?.id : null) || clubOf(w)?.id;
 
 // ---------- playing ----------
 export function startMatch(w) {
   const g = game(w); if (!g?.fix) return null;
-  const { fix, sel, reserve } = g, P = w.pro, p = me(w), id = reserve ? reserveClub(w).id : clubOf(w).id, home = fix.home === id, sides = { [fix.home]: sideOf(w, fix.home), [fix.away]: sideOf(w, fix.away) }, mine = sides[id];
+  const { fix, sel, reserve } = g, P = w.pro, p = me(w), id = sideId(w, g), home = fix.home === id, sides = fix.res ? RS.sides(w, fix, id, sel.sheet?.slice(0, daySize(w.clubs[id]))) : { [fix.home]: sideOf(w, fix.home), [fix.away]: sideOf(w, fix.away) }, mine = sides[id];
   if (!reserve) mine.sheet = sel.sheet.slice(0, 19);
   else { mine.sheet = mine.sheet.map(x => (x === 'pro' ? null : x)); const opts = CONFIG_SLOTS.map((s, i) => [i, suit(p, s) - (w.players[mine.sheet[i]] ? suit(w.players[mine.sheet[i]], s) : 0) + (p.pos.includes(s) ? 5 : 0)]).sort((a, b) => b[1] - a[1]); const i = opts[0][0], off = mine.sheet[i]; mine.sheet[i] = 'pro'; const hole = mine.sheet.findIndex((x, k) => !x && k !== i); if (hole >= 0) mine.sheet[hole] = off; }
   if (P.f.captain && !reserve) mine.tac.captain = 'pro';
-  w.clubs[id].sheet = mine.sheet;
+  if (!fix.res) w.clubs[id].sheet = mine.sheet;
   return kickoff(w, createMatch(w, { home: sides[fix.home], away: sides[fix.away], seed: matchSeed(w, fix), kind: fix.final || fix.cup ? 'final' : 'round', neutral: !!fix.neutral }), { fix, reserve, side: home ? 0 : 1, id, role: reserve ? 'reserve' : sel.role });
 }
 function kickoff(w, m, M) {
@@ -434,10 +439,12 @@ export const auto = (w, M) => M.now.plan ? 0 : M.now.ch.map((ch, i) => { const p
 // Plays on for you until the clock reaches a point in the match, then hands back the next moment (or null at full-time).
 export function simTo(w, M, clock) { let mo = M.now; while (mo && M.m.clock < clock) { play(w, M, auto(w, M)); mo = toMoment(w, M); } return mo; }
 // Season points you can sim to: [id, name, what it means]. Only the ones still ahead of you.
+// The shared season has started but your own competition has not, and there is nothing to play this week.
+export const waiting = w => w.phase === 'season' && compRound(w, compId(w)) < 1 && !game(w)?.fix;
 export function simPoints(w) {
   const P = w.pro, L = [['next', 'To the next choice', 'Stops whenever life asks you something']], cid = compId(w), off = CONFIG.season.offset[cid] || 0, dl = (CONFIG.season.deadline[cid] ?? 17) + off, o = REP.nextOrigin(w, P.g), r = w.round;
   L.push(['one', 'One week', 'Just this game, without playing it'], ['four', 'Four weeks', 'About a month']);
-  if (w.phase === 'pre') L.push(['round1', 'To the first game', 'Skips the rest of the pre-season']);
+  if (w.phase === 'pre' || waiting(w)) L.push(['round1', 'To your first game', 'Skips to the week you next play']);
   if (w.phase !== 'finals') {
     const sel = w.phase === 'season' ? selection(w).role : ''; if (!['start', 'bench'].includes(sel)) L.push(['picked', 'Until I am picked in first grade', 'Stops before you play']);
     if (me(w).injury || me(w).susp) L.push(['fit', 'Until I can play again', 'Stops the week you are available']);
@@ -451,7 +458,7 @@ export function simPoints(w) {
 export function simStop(w, to, n, from) {
   const cid = compId(w), dl = (CONFIG.season.deadline[cid] ?? 17) + (CONFIG.season.offset[cid] || 0);
   if (to === 'one') return n >= 1; if (to === 'four') return n >= 4; if (to === 'point') return Math.floor(w.pro.xp / 100) > from.pt; if (to === 'finals') return w.phase === 'finals';
-  if (to === 'round1') return w.phase === 'season' && compRound(w, cid) >= 1; if (w.phase !== 'season') return false;
+  if (to === 'round1') return w.phase === 'season' && !waiting(w); if (w.phase !== 'season') return false;
   if (to === 'deadline') return w.round >= dl; if (to === 'origin') return w.round >= from.origin; if (to === 'fit') return available(me(w)); if (to === 'picked') return ['start', 'bench'].includes(selection(w).role) && compRound(w, cid) >= 1; return false;
 }
 export const simFrom = w => ({ pt: Math.floor(w.pro.xp / 100), origin: REP.nextOrigin(w, w.pro.g)?.round || 99 });
@@ -466,7 +473,7 @@ export function endMatch(w, M) {
   const { m, fix, reserve } = M, P = w.pro, p = me(w), s = m.ps.pro, sm = summary(m), was = !!p.injury;
   swing(M);
   applyMatch(w, m, { reserve, cup: !!fix.cup }); const res = [sm.hs, sm.as, sm.gp ? 1 : 0];
-  if (fix.cup) heads(w, CP.store(w, fix, res).media); else if (fix.final) w.finals[fix.comp][fix.i].res = res; else w.fx[fix.comp][fix.round - 1][fix.i][2] = res;
+  if (fix.cup) heads(w, CP.store(w, fix, res).media); else if (fix.final) w.finals[fix.comp][fix.i].res = res; else if (fix.res) RS.clear(w); else w.fx[fix.comp][fix.round - 1][fix.i][2] = res;
   const us = M.side ? sm.as : sm.hs, them = M.side ? sm.hs : sm.as, won = us > them, lost = us < them, played = s.secs > 0, rt = s.rating ?? null, best = Object.entries(m.ps).filter(([, x]) => x.rating != null).sort((a, b) => b[1].rating - a[1].rating)[0]?.[0] === 'pro', b0 = M.b0;
   if (played) {
     const pts = s.tries * 4 + s.goals * 2 + s.fg;
@@ -488,7 +495,7 @@ export function endMatch(w, M) {
   const opp = w.clubs[fix.home === M.id ? fix.away : fix.home], duel = reserve ? null : RV.met(w, m); if (duel?.ok) { addXp(w, duel.xp); bump(w, { fans: 2 }); }
   if (won && played && (fix.k === 4 || fix.k < 0)) { const t = fix.k < 0 ? `World club champions with ${w.clubs[M.id].name}` : `Won the Challenge Cup with ${w.clubs[M.id].name}`; addXp(w, 30); P.aw.push({ s: w.season, t }); log(w, `${t}.`); bump(w, { fans: 6, mates: 6, fam: 3 }); M.honour = t; }
   M.sum = { cup: fix.cup ? { k: fix.k, tag: fix.tag } : null, honour: M.honour || '', calls: M.done.filter(d => !d.free).map(({ pick, ok, kind, min, step }) => ({ pick, ok, kind, min, step })), xp, duel, votes: M.votes || 0, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.tag || '' };
-  say(w, `${reserve ? 'Reserves: ' : fix.cup ? `${fix.tag}: ` : ''}${won ? 'Beat' : lost ? 'Lost to' : 'Drew with'} ${opp.short} ${us}–${them}. ${played ? `You rated ${rt.toFixed(1)}${s.tries ? ` and scored ${s.tries === 1 ? 'a try' : `${s.tries} tries`}` : ''}.` : 'You did not get on.'}`);
+  say(w, `${fix.lead ? 'State premiership: ' : reserve ? 'Reserves: ' : fix.cup ? `${fix.tag}: ` : ''}${won ? 'Beat' : lost ? 'Lost to' : 'Drew with'} ${opp.short} ${us}–${them}. ${played ? `You rated ${rt.toFixed(1)}${s.tries ? ` and scored ${s.tries === 1 ? 'a try' : `${s.tries} tries`}` : ''}.` : 'You did not get on.'}`);
   if (M.sum.inj) { say(w, `You are out for ${p.injury.weeks} week${p.injury.weeks === 1 ? '' : 's'}: ${p.injury.type.toLowerCase()}.`); if (p.injury.weeks >= 8) log(w, `Injured: ${p.injury.type.toLowerCase()}, ${p.injury.weeks} weeks.`); }
   P.played = 1; if (!reserve) P.lost = lost ? (P.lost || 0) + 1 : 0; return M.sum;
 }
@@ -523,7 +530,7 @@ function train(w, role) {
 // ---------- choices ----------
 export function ctx(w) {
   const P = w.pro, p = me(w);
-  return { age: p.age, sg: P.tot.g, lost: P.lost || 0, role: P.role, st: P.st, f: P.f, cash: P.cash, rt: rating(p), form: p.form ?? 10, mor: p.morale, nat: p.nat, camp: P.campY === w.season, heritage: P.her ? REP.teamName(P.her) : '', dadHome: parentInfo(P.dad).home, mumHome: parentInfo(P.mum).home };
+  return { age: p.age, sg: P.tot.g, lost: P.lost || 0, role: P.role, st: P.st, f: P.f, cash: P.cash, rt: rating(p), form: p.form ?? 10, mor: p.morale, nat: p.nat, camp: P.campY === w.season, heritage: P.her && REP.playsTests(P.her, P.g) ? REP.teamName(P.her) : '', dadHome: parentInfo(P.dad).home, mumHome: parentInfo(P.mum).home };
 }
 const firstN = n => n.split(' ')[0];
 export function fill(w, t, v = {}) {

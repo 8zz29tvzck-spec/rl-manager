@@ -1,6 +1,6 @@
 // Player generation: expands roster lines, makes fillers and regens.
-import { CONFIG, ATTRS } from './config.js?v=20261224121715';
-import { NAMES, NATION_MIX } from './data/names.js?v=20261224121715';
+import { CONFIG, ATTRS } from './config.js?v=20261224122930';
+import { NAMES, NATION_MIX } from './data/names.js?v=20261224122930';
 
 const C = CONFIG;
 const clamp = (v, lo = C.attrMin, hi = C.attrMax) => Math.max(lo, Math.min(hi, v));
@@ -61,6 +61,8 @@ export function nameFor(r, pool, gender) {
 
 let uid = 0;
 export const resetIds = n => { uid = n || 0; };
+// Players made inside do not use up ids, so a game with made-up opponents changes nothing for anyone born later.
+export function setAside(fn) { const n = uid; try { return fn(); } finally { uid = n; } }
 const newId = () => 'p' + (++uid).toString(36);
 
 function basePlayer(o) {

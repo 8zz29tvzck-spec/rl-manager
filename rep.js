@@ -1,13 +1,13 @@
 // Representative football: State of Origin in mid-season and Tests after the grand finals.
 // Rep sides are picked from every eligible player (the strongest 19 by position). They are not clubs:
 // a match runs on a copy of the world with the two rep sides added as clubs for that match only.
-import { CONFIG } from './config.js?v=20261224121715';
-import { rng } from './rng.js?v=20261224121715';
-import { rating, available, pickFrom } from './club.js?v=20261224121715';
-import { simMatch, summary, defaultTactics } from './engine.js?v=20261224121715';
-import { applyMatch } from './season.js?v=20261224121715';
-import * as RJ from './repjob.js?v=20261224121715';
-import { ORIGIN } from './data/origin.js?v=20261224121715';
+import { CONFIG } from './config.js?v=20261224122930';
+import { rng } from './rng.js?v=20261224122930';
+import { rating, available, pickFrom } from './club.js?v=20261224122930';
+import { simMatch, summary, defaultTactics } from './engine.js?v=20261224122930';
+import { applyMatch } from './season.js?v=20261224122930';
+import * as RJ from './repjob.js?v=20261224122930';
+import { ORIGIN } from './data/origin.js?v=20261224122930';
 
 const R = CONFIG.rep;
 const KNOWN = {}; for (const [st, list] of Object.entries(ORIGIN)) for (const n of list.split('|')) KNOWN[n] = st;
@@ -123,6 +123,8 @@ export function repWeek(w) {
 
 // ---------- Tests after the season ----------
 export const intlPlan = season => R.intl[season % 2 ? 'odd' : 'even'];
+// Whether a country has Tests in the game for men or women, so nobody is talked into a side that never plays.
+export const playsTests = (code, g) => [...R.intl.odd, ...R.intl.even].some(e => e.g === g && (e.teams || [e.a, e.b]).includes(code));
 export const nationPool = (w, g, code) => Object.values(w.players).filter(p => p.gender === g && p.nat === code && w.clubs[p.contract.clubId]);
 
 // The Tests go one at a time, so a pro can play their own. nextTest() is the next one with both sides picked, or null when they are done.

@@ -1,11 +1,11 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224121715';
-import { CONFIG } from './config.js?v=20261224121715';
-import * as STAFF from './staff.js?v=20261224121715';
-import { rng } from './rng.js?v=20261224121715';
-import { rateAt } from './gen.js?v=20261224121715';
-import { pers, noteMood } from './pers.js?v=20261224121715';
-import * as CO from './coach.js?v=20261224121715';
+import { past } from './universe.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224122930';
+import * as STAFF from './staff.js?v=20261224122930';
+import { rng } from './rng.js?v=20261224122930';
+import { rateAt } from './gen.js?v=20261224122930';
+import { pers, noteMood } from './pers.js?v=20261224122930';
+import * as CO from './coach.js?v=20261224122930';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -38,7 +38,8 @@ export function marketWage(p, key = fkOf(p)) {
   // a player moved to a new main position this season is still priced on the better of the two
   const f = F[key] || F[p.gender], mv = p.lt?.m, ca = mv && WREF && mv[0] === WREF.season ? Math.max(rating(p), rateAt(p, mv[1])) : rating(p);
   const x = Math.max(0, (ca - 9) / 10);
-  const base = f.minWage + (f.starWage - f.minWage) * x ** 1.3;
+  let base = f.minWage + (f.starWage - f.minWage) * x ** 1.3;
+  if (key === 'CH') { const S = F.SL, U = F.stepUp; base = Math.max(base, (S.minWage + (S.starWage - S.minWage) * x ** 1.3) * U.max * Math.max(0, Math.min(1, (ca - U.from) / (U.to - U.from)))); } // good enough for Super League, so they expect most of a Super League wage
   return Math.round(base * (F.premiumPos[p.pos[0]] || 1) * lookup(F.ageAsk, p.age) / 5000) * 5000;
 }
 

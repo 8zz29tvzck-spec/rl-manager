@@ -138,6 +138,10 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro one more moment.
 
+## Reserve grade for a pro
+
+NRL clubs have a reserve side in the game. NRLW, Super League and Championship clubs do not, so `reserves.js` makes both sides up on the day: whoever the clubs left out, and local players (`contract.clubId` `FIL`) who are removed at full-time and never saved. Women also play three State premiership games before the NRLW starts.
+
 ## From player to coach
 
 When a pro retires, `second.js` offers three or four clubs in the same world. `takeOver` turns the pro's save into a coach's one and removes the player. The retired pro's own save stays, so their legacy screen still works. It replaces the coaching career on the phone, and says so first.

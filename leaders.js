@@ -1,10 +1,10 @@
 // The leadership group: a captain, a vice-captain and three more. They carry the dressing room, tell you
 // what they think of a signing or a sale, and bring you things the players want sorted. No DOM here.
 // State lives in w.pl.lg: { club, cap, vice, g: [3 ids], trust 0-100, met, std, call: {pid: season}, guest, log }.
-import { rng } from './rng.js?v=20261224121715';
-import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261224121715';
-import { pers, px, mood, ensurePl } from './pers.js?v=20261224121715';
-import * as CO from './coach.js?v=20261224121715';
+import { rng } from './rng.js?v=20261224122930';
+import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261224122930';
+import { pers, px, mood, ensurePl } from './pers.js?v=20261224122930';
+import * as CO from './coach.js?v=20261224122930';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');

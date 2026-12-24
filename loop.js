@@ -1,32 +1,33 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261224121715';
-import * as UNI from './universe.js?v=20261224121715';
-import * as VO from './voices.js?v=20261224121715';
-import * as STORY from './stories.js?v=20261224121715';
-import { CONFIG } from './config.js?v=20261224121715';
-import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224121715';
-import { simMatch, summary } from './engine.js?v=20261224121715';
-import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224121715';
-import { advanceYear } from './world.js?v=20261224121715';
-import * as SC from './scout.js?v=20261224121715';
-import * as HK from './hooks.js?v=20261224121715';
-import { inSeasonDev } from './dev.js?v=20261224121715';
-import { marketWeek } from './market.js?v=20261224121715';
-import { madMonday } from './scandals.js?v=20261224121715';
-import * as DL from './deals.js?v=20261224121715';
-import { firstCoach } from './jobs.js?v=20261224121715';
-import * as CR from './career.js?v=20261224121715';
-import * as RJ from './repjob.js?v=20261224121715';
-import * as REP from './rep.js?v=20261224121715';
-import * as MG from './mentors.js?v=20261224121715';
-import * as PT from './positions.js?v=20261224121715';
-import * as PLAN from './plan.js?v=20261224121715';
-import * as AW from './awards.js?v=20261224121715';
-import * as BK from './records.js?v=20261224121715';
-import * as PE from './people.js?v=20261224121715';
-import * as CO from './coach.js?v=20261224121715';
-import * as CP from './cup.js?v=20261224121715';
-import * as TG from './targets.js?v=20261224121715';
+import * as WORKS from './works.js?v=20261224122930';
+import * as UNI from './universe.js?v=20261224122930';
+import * as VO from './voices.js?v=20261224122930';
+import * as STORY from './stories.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224122930';
+import { rng } from './rng.js?v=20261224122930';
+import { weekTick, autoPick, squadOf, rating, indexed, reindex } from './club.js?v=20261224122930';
+import { simMatch, summary } from './engine.js?v=20261224122930';
+import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224122930';
+import { advanceYear } from './world.js?v=20261224122930';
+import * as SC from './scout.js?v=20261224122930';
+import * as HK from './hooks.js?v=20261224122930';
+import { inSeasonDev } from './dev.js?v=20261224122930';
+import { marketWeek } from './market.js?v=20261224122930';
+import { madMonday } from './scandals.js?v=20261224122930';
+import * as DL from './deals.js?v=20261224122930';
+import { firstCoach } from './jobs.js?v=20261224122930';
+import * as CR from './career.js?v=20261224122930';
+import * as RJ from './repjob.js?v=20261224122930';
+import * as REP from './rep.js?v=20261224122930';
+import * as MG from './mentors.js?v=20261224122930';
+import * as PT from './positions.js?v=20261224122930';
+import * as PLAN from './plan.js?v=20261224122930';
+import * as AW from './awards.js?v=20261224122930';
+import * as BK from './records.js?v=20261224122930';
+import * as PE from './people.js?v=20261224122930';
+import * as CO from './coach.js?v=20261224122930';
+import * as CP from './cup.js?v=20261224122930';
+import * as TG from './targets.js?v=20261224122930';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -198,6 +199,13 @@ export function promotion(w) {
   const g = up.group;
   Object.assign(up, { comp: 'SL', fk: 'SL', level: -2, rep: up.rep + 1 }); delete up.group;
   Object.assign(down, { comp: 'CH', fk: 'CH', level: -3.4, group: g, rep: Math.max(8, down.rep - 1) });
+  { // relegation clauses: wages come down to fit the new cap, and some of the best walk away
+    const F = CONFIG.finance, r = rng(`${w.seed}|drop|${w.season}`), sq = squadOf(w, low).filter(p => p.contract.grade === 'top30'), gone = [];
+    for (const p of sq) if (!p.next && p.contract.ends > w.season && rating(p) >= F.drop.leave && r.chance(F.drop.chance)) { p.contract.ends = w.season; gone.push(p.name); }
+    const wage = p => (p.next?.clubId === low ? p.next.wage : p.contract.wage), coming = Object.values(w.players).filter(p => p.next?.clubId === low && p.contract.clubId !== low), stay = [...sq, ...coming].filter(p => (p.next ? p.next.clubId === low : p.contract.ends > w.season)), k = Math.min(1, F.CH.cap * F.drop.fill / Math.max(1, stay.reduce((t, p) => t + wage(p), 0)));
+    const cut = v => Math.max(F.CH.minWage, Math.round(v * k / 1000) * 1000); if (k < 1) for (const p of stay) { if (p.contract.clubId === low) p.contract.wage = cut(p.contract.wage); if (p.next?.clubId === low) p.next.wage = cut(p.next.wage); }
+    if (low === w.userClub) news.push(`Every contract has a relegation clause. ${k < 1 ? `Wages are cut by ${Math.round((1 - k) * 100)}% to fit the Championship cap.` : 'Your wages already fit the Championship cap.'}${gone.length ? ` ${gone.slice(0, 5).join(', ')}${gone.length > 5 ? ` and ${gone.length - 5} more` : ''} used theirs to leave.` : ''}`);
+  }
   media.push(`${up.name} promoted to Super League; ${down.name} drop to the Championship`);
   if (w.userClub === up.id) news.push(`Promoted! ${up.name} will play in Super League next season.`);
   if (w.userClub === down.id) news.push(`Relegated. ${down.name} drop to the Championship after the gradings.`);

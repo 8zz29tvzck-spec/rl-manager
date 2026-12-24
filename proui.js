@@ -1,20 +1,20 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224121715';
-import * as AU from './awardsui.js?v=20261224121715';
-import { CONFIG } from './config.js?v=20261224121715';
-import * as P from './pro.js?v=20261224121715';
-import * as UNI from './universe.js?v=20261224121715';
-import * as CP from './cup.js?v=20261224121715';
-import { badgeInk } from './theme.js?v=20261224121715';
-import * as SEC from './second.js?v=20261224121715';
-import * as REP from './rep.js?v=20261224121715';
-import { TOWNS } from './data/prolife.js?v=20261224121715';
-import { rating, money, squadOf } from './club.js?v=20261224121715';
-import { overall } from './gen.js?v=20261224121715';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224121715';
-import { esc } from './lifeui.js?v=20261224121715';
-import * as RV from './prorival.js?v=20261224121715';
-import { champsSheet } from './yearui.js?v=20261224121715';
+import * as AW from './awards.js?v=20261224122930';
+import * as AU from './awardsui.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224122930';
+import * as P from './pro.js?v=20261224122930';
+import * as UNI from './universe.js?v=20261224122930';
+import * as CP from './cup.js?v=20261224122930';
+import { badgeInk } from './theme.js?v=20261224122930';
+import * as SEC from './second.js?v=20261224122930';
+import * as REP from './rep.js?v=20261224122930';
+import { TOWNS } from './data/prolife.js?v=20261224122930';
+import { rating, money, squadOf } from './club.js?v=20261224122930';
+import { overall } from './gen.js?v=20261224122930';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224122930';
+import { esc } from './lifeui.js?v=20261224122930';
+import * as RV from './prorival.js?v=20261224122930';
+import { champsSheet } from './yearui.js?v=20261224122930';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -92,24 +92,24 @@ function feel(W) {
 // What moves the career on, for the button at the top of every page but Home: [tap, label].
 export function step(W, g) {
   if (W.phase === 'post') return ['nextseason', 'Next season'];
-  const me = g?.reserve ? P.reserveClub(W).id : W.pro && P.clubOf(W)?.id, o = g?.fix ? W.clubs[g.fix.home === me ? g.fix.away : g.fix.home] : null;
+  const me = W.pro && P.sideId(W, g), o = g?.fix ? W.clubs[g.fix.home === me ? g.fix.away : g.fix.home] : null;
   return o ? ['play', `Play ${esc(o.short)}`] : ['week', 'Next week'];
 }
 export function home(W, g) {
-  const X = W.pro, p = P.me(W), c = P.clubOf(W), post = W.phase === 'post', opp = g?.fix ? W.clubs[g.fix.home === (g.reserve ? P.reserveClub(W).id : c.id) ? g.fix.away : g.fix.home] : null, at = g?.fix && g.fix.home === (g.reserve ? P.reserveClub(W).id : c.id);
+  const X = W.pro, p = P.me(W), c = P.clubOf(W), post = W.phase === 'post', opp = g?.fix ? W.clubs[g.fix.home === P.sideId(W, g) ? g.fix.away : g.fix.home] : null, at = g?.fix && g.fix.home === P.sideId(W, g);
   const sel = g?.sel, rv = sel?.rival, why = !sel ? '' : sel.role === 'start' ? (rv ? `You have the jersey ahead of ${esc(rv.name)}.` : 'The jersey is yours.') : sel.role === 'bench' ? `${rv ? `${esc(rv.name)} starts. ` : ''}You will come on during the game.` : sel.role === 'reserve' ? (rv ? `${esc(rv.name)} is ahead of you, rated ${r1(rating(rv))}${sel.gap > -0.8 ? '. It is close' : ''}.` : 'The coach has gone another way.') : esc(sel.why || '');
   const D = CONFIG.positions, tk = P.FOCUS[X.plan.focus];
   return `<section class="hero" style="--c1:${c?.colours[0] || '#333'}"><h1>${esc(p.name)}</h1><p>${esc(D[p.pos[0]])} · ${p.age} · ${esc(c?.name || 'No club')}${X.f.captain ? ' · Captain' : ''}</p><div class="kpis"><div><b>${r1(rating(p))}</b><span>Rating</span></div><div><b>${X.tot.g}</b><span>First-grade games</span></div><div><b>${money(X.cash)}</b><span>In the bank</span></div></div></section>
   ${post ? '' : W.phase === 'pre' ? `<section class="card next"><p class="eyebrow">Pre-season week ${W.week} of ${CONFIG.season.preWeeks}</p><h2>Getting ready</h2><p>Training only. The season starts after week ${CONFIG.season.preWeeks}.</p></section>`
-    : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.tag ? ` · ${esc(g.fix.tag)}` : g?.fix?.occ ? ` · ${esc(g.fix.occ.name)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${g.fix.neutral ? 'Against' : at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.reserve ? 'Reserve grade' : g.fix.cup ? `${esc(g.fix.ground)}. Midweek, with a league game to follow` : g.fix.ground ? esc(g.fix.ground) : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div><p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? !eliminated(W, c.id) ? 'A week off before your next final' : 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
+    : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.tag ? ` · ${esc(g.fix.tag)}` : g?.fix?.occ ? ` · ${esc(g.fix.occ.name)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${g.fix.neutral ? 'Against' : at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.fix.lead ? 'A lead-in to the NRLW season' : g.reserve ? 'Reserve grade' : g.fix.cup ? `${esc(g.fix.ground)}. Midweek, with a league game to follow` : g.fix.ground ? esc(g.fix.ground) : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div><p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? !eliminated(W, c.id) ? 'A week off before your next final' : 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
   ${post ? '' : `<section class="card"><div class="actions">${btn('moves', 'Make a move', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
   ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}
-  ${rivalCard(W, opp?.id)}
+  ${rivalCard(W, g?.reserve ? null : opp?.id)}
   <section class="card"><h2>How things are</h2>${feel(W)}<p class="sub">Fitness ${p.fitness}%. ${p.injury ? `Injured, ${p.injury.weeks} weeks.` : ''} Form ${r1((p.form ?? 10) / 2)} out of 10. Coach: ${esc(P.coachName(W))}.</p></section>
   ${post ? '' : `<section class="card"><h2>Your week</h2><p class="sub">These stay the same until you change them.</p><h3>Work on</h3><div class="chips">${Object.entries(P.FOCUS).map(([k, [l]]) => `<button data-p="focus:${k}" aria-pressed="${X.plan.focus === k}">${l}</button>`).join('')}</div><p class="sub">${tk[1].map(P.attrName).join(', ')}</p>
   <h3>Spare time</h3><div class="chips">${Object.entries(P.LIFE).map(([k, [l]]) => `<button data-p="life:${k}" aria-pressed="${X.plan.life === k}">${l}</button>`).join('')}</div><p class="sub">${esc(P.LIFE[X.plan.life][1])}.</p><p class="fxs">${chipRow([...P.chipsOf({ fit: P.LIFE[X.plan.life][2].fit, ...P.LIFE[X.plan.life][2].st }), ...(P.LIFE[X.plan.life][2].grow ? [['Training +30%', 1]] : [])])}<span class="sub">a week</span></p></section>`}
   <section class="card"><h2>Lately</h2>${newsList(X.news.slice(0, 6))}</section>
-  ${post ? `<div class="sticky-cta">${btn('nextseason', `Start the ${W.season + 1} pre-season`)}</div>` : `<div class="sticky-cta">${btn('simmenu', 'Sim ahead', 'sim')}${opp ? btn('play', `Play ${esc(opp.short)}`) : btn('week', 'Next week')}</div>`}`;
+  ${post ? `<div class="sticky-cta">${btn('nextseason', `Start the ${W.season + 1} pre-season`)}</div>` : `<div class="sticky-cta">${P.waiting(W) ? btn('week', 'Next week', 'sim') : btn('simmenu', 'Sim ahead', 'sim')}${P.waiting(W) ? btn('sim:round1', 'Skip to your first game') : opp ? btn('play', `Play ${esc(opp.short)}`) : btn('week', 'Next week')}</div>`}`;
 }
 const newsList = L => (L.length ? `<ul class="news">${L.map(n => `<li><span class="sub">${n.s}${n.r ? ` · ${esc(n.r)}` : ''}</span>${esc(n.t)}</li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>');
 
@@ -231,7 +231,7 @@ export function repSheet(W, R) {
 }
 export function result(W, s) {
   const N = { coach: 'Coach', mates: 'Teammates', fans: 'Fans', fam: 'Family', body: 'Body' };
-  return `<div class="pc"><p class="eyebrow">${s.rep ? esc(s.title) : s.reserve ? 'Reserve grade' : s.final ? esc(s.final) : 'Full-time'}</p><h1>${s.won ? 'Win' : s.lost ? 'Loss' : 'Draw'}, ${s.us}–${s.them}</h1>
+  return `<div class="pc"><p class="eyebrow">${s.rep ? esc(s.title) : s.final && s.reserve ? esc(s.final) : s.reserve ? 'Reserve grade' : s.final ? esc(s.final) : 'Full-time'}</p><h1>${s.won ? 'Win' : s.lost ? 'Loss' : 'Draw'}, ${s.us}–${s.them}</h1>
   ${s.played ? `<div class="facts"><div><b>${r1(s.rating)}</b><span>Your rating</span></div><div><b>${s.s.tries}</b><span>Tries</span></div><div><b>${s.s.ta}</b><span>Try assists</span></div><div><b>${s.s.metres}</b><span>Metres</span></div><div><b>${s.s.tk}</b><span>Tackles</span></div><div><b>${s.mins}</b><span>Minutes</span></div></div>${s.best ? '<p class="good lead">Best player on the field.</p>' : ''}${s.honour ? `<p class="good lead">${esc(s.honour)}.</p>` : s.cup ? `<p>${s.won ? s.cup.k >= 0 && s.cup.k < 4 ? `Through to the ${CP.roundName(s.cup.k + 1)}.` : '' : s.cup.k >= 0 ? s.cup.k === 4 ? 'Beaten in the final.' : 'Out of the cup.' : ''} Your league game is still to come this week.</p>` : s.series ? `<p>The series is ${s.series.QLD === s.series.NSW ? `level at ${s.series.QLD}–${s.series.NSW}` : `${s.series.QLD > s.series.NSW ? 'Queensland' : 'New South Wales'} ${Math.max(s.series.QLD, s.series.NSW)}–${Math.min(s.series.QLD, s.series.NSW)}`}.</p>` : ''}${s.votes ? `<p><b>${s.votes} medal vote${s.votes > 1 ? 's' : ''}.</b></p>` : ''}<p class="sub">+${s.xp} experience. ${100 - W.pro.xp % 100} more for your next ability point.</p>` : '<p>You did not get on the field.</p>'}
   ${s.calls?.length ? `<section class="card"><h2>Your big moments</h2><ul class="calls">${s.calls.map(c => `<li class="${c.ok ? 'up' : 'dn'}${c.step ? ' then' : ''}"><span class="sub">${c.min}'</span><span>${esc(c.pick)}</span><b>${c.ok ? ({ try: 'Try', assist: 'Try assist', fieldgoal: 'Field goal', pengoal: 'Two points', steal: 'Won the ball', save: 'Saved it', break: 'Break' })[c.kind] || 'Came off' : ({ concede: 'They scored', error: 'Lost the ball', penalty: 'Penalty' })[c.kind] || 'Missed'}</b></li>`).join('')}</ul></section>` : ''}
   ${s.duel ? `<section class="gain ${s.duel.ok ? 'ok' : s.duel.ok === 0 ? 'miss' : ''}"><p><b>${s.duel.ok ? `You outplayed ${esc(s.duel.name)}` : s.duel.ok === 0 ? `${esc(s.duel.name)} had the better of you` : `Nothing between you and ${esc(s.duel.name)}`}</b>, ${r1(s.duel.me)} to ${r1(s.duel.them)}.${s.duel.xp ? ` +${s.duel.xp} experience.` : ''}</p></section>` : ''}

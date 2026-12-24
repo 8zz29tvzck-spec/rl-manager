@@ -82,6 +82,7 @@ export const CONFIG = {
     hot: { up: 0.02, down: 0.015, max: 3 }, lift: 0.24, sig: { add: 0.2, max: 2 }, combo: 2, // odds for each good or bad choice in a row; the most your abilities can add to one choice; signature plays; points to combine two abilities
     rival: { game: 20, season: 60, least: 8, drop: 1.5 }, // experience for beating your rival on the day and over a season; games both need for the season to count (half in the NRLW); how far behind you a rival can fall before you get a new one
     goal: { per: { FB: ['t', 0.45], WG: ['t', 0.7], CE: ['t', 0.45], FE: ['t', 0.3], HB: ['t', 0.25], PR: ['m', 100], HK: ['tk', 23], SR: ['tk', 24], LK: ['tk', 24] }, votes: { HB: 0.4, FE: 0.3, FB: 0.33, WG: 0.4, CE: 0.33, PR: 0.16, HK: 0.19, SR: 0.28, LK: 0.24 }, xp: [40, 80, 150], miss: [6, 3, 1] }, // season goals: what is counted for each position and its usual rate per game
+    reserves: { lead: 4, gap: 2.2, spread: 2 }, // reserve sides made up on the day: State premiership weeks before the NRLW, how far below the club's best 17 the local players are, and how much they vary
     marked: 0.1, tryKnee: 0.36, watch: { par: { FB: 0.6, WG: 0.8, CE: 0.55, FE: 0.42, HB: 0.36, HK: 0.24, PR: 0.16, SR: 0.34, LK: 0.2 }, early: 5, k: 0.4, max: 0.4 }, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
     // watch: the more tries you score, the closer defences watch you. par = usual tries a game, early = games before it bites, k and max = what it takes off the odds of a try
   },
@@ -118,6 +119,8 @@ export const CONFIG = {
     SL: { cap: 4300000, minWage: 60000, starWage: 620000, devWage: 30000, capFill: [0.88, 0.99] }, // about £2.1m
     CH: { cap: 1400000, minWage: 15000, starWage: 140000, devWage: 8000, capFill: [0.6, 0.95] },
     QC: { cap: 600000, minWage: 8000, starWage: 50000, devWage: 5000, capFill: [0.6, 0.95] },
+    stepUp: { from: 9.8, to: 12, max: 0.8 }, // Championship players of Super League quality: the ratings over which their price climbs, and the share of a Super League wage it reaches
+    drop: { fill: 0.97, leave: 11, chance: 0.5 }, // relegation: wages are cut to this share of the new cap, and players this good have an even chance of a way out
     premiumPos: { HB: 1.15, FB: 1.1, FE: 1.08, HK: 1.05 },
     // asking-price modifiers
     ageAsk: [[0, 0.8], [23, 1], [30, 0.9], [33, 0.75]],
@@ -296,7 +299,7 @@ export const CONFIG = {
 
   // The board. Confidence runs 0-100.
   board: { start: 62, win: 1.6, loss: -1.8, upset: 1.2, ladderPull: 0.35, debt: -0.8, sackMid: 12, sackEnd: 25, afterRound: 8, review: 6,
-    squadWeight: 0.6, maxEase: 2, again: 6, // target: squad rank against last finish, most places it can ease in a year; extra cost of a second miss in a row
+    squadWeight: 0.6, maxEase: 2, again: 6, newcomer: 0.75, // target: squad rank against last finish, most places it can ease in a year; extra cost of a second miss in a row; the best place asked of a promoted club, as a share of the ladder
     wear: [1, 0.6, 0.3, 0] }, // how much a press line counts each time you repeat it
 
   // Short-term targets you choose from: safe, solid, bold. up/down is board confidence, xp is yours.

@@ -1,15 +1,15 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224121715';
-import { chairX, past } from './universe.js?v=20261224121715';
-import { CONFIG } from './config.js?v=20261224121715';
-import * as STAFF from './staff.js?v=20261224121715';
-import { rng } from './rng.js?v=20261224121715';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224121715';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224121715';
-import { wealth, history } from './clubprofile.js?v=20261224121715';
+import { winner } from './awards.js?v=20261224122930';
+import { chairX, past } from './universe.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224122930';
+import * as STAFF from './staff.js?v=20261224122930';
+import { rng } from './rng.js?v=20261224122930';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224122930';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224122930';
+import { wealth, history } from './clubprofile.js?v=20261224122930';
 
-import * as WORKS from './works.js?v=20261224121715';
-import * as CO from './coach.js?v=20261224121715';
+import * as WORKS from './works.js?v=20261224122930';
+import * as CO from './coach.js?v=20261224122930';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -82,15 +82,17 @@ export function newBoard(w) {
   const scale = n / 17, old = w.board?.club === id ? w.board : null; // NRLW has 12 clubs
   const place = r => Math.min(n - 1, Math.max(1, Math.round(TARGETS.find(([maxRank]) => r <= Math.round(maxRank * scale))[1] * scale)));
   let pos = place(rank), why = 'your squad ranking';
-  if (old?.fin) {
+  const other = old?.comp && old.comp !== w.clubs[id].comp, up = other && w.clubs[id].comp === 'SL'; // promoted or relegated: last year's ladder says nothing about this one
+  if (up && pos < Math.round(n * BD.newcomer)) { pos = Math.round(n * BD.newcomer); why = 'this being your first season in Super League'; }
+  if (old?.fin && !other) {
     const now = pos;
     pos = Math.round(now * BD.squadWeight + place(old.fin) * (1 - BD.squadWeight));
     if (pos !== now) why = `your squad ranking and last season's finish of ${ord(old.fin)}`;
   }
-  if (old && old.fin && old.season < w.season && pos > old.target + BD.maxEase) { pos = old.target + BD.maxEase; why = `last season's goal. They will only ease it by ${BD.maxEase} places a year`; }
+  if (old && old.fin && !other && old.season < w.season && pos > old.target + BD.maxEase) { pos = old.target + BD.maxEase; why = `last season's goal. They will only ease it by ${BD.maxEase} places a year`; }
   if (w.uni?.deal?.k === 'finals' && pos > cut) { pos = cut; why = 'your promise to make the finals'; }
   pos = Math.min(n - 1, pos);
-  w.board = { club: id, season: w.season, conf: old ? Math.round((old.conf + BD.start) / 2) : BD.start, target: pos, goal: goalText(w, id, pos, n), rank, why, miss: old?.miss || 0, trend: [] };
+  w.board = { club: id, comp: w.clubs[id].comp, season: w.season, conf: old ? Math.round((old.conf + BD.start) / 2) : BD.start, target: pos, goal: goalText(w, id, pos, n), rank, why, miss: old?.miss || 0, trend: [] };
 }
 export const boardMood = c => c >= 75 ? 'Delighted' : c >= 58 ? 'Pleased' : c >= 42 ? 'Content' : c >= 28 ? 'Concerned' : 'Losing patience';
 // After each round you play (or sit out on a bye).
