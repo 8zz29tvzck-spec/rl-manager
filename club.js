@@ -1,12 +1,12 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224180025';
-import { CONFIG } from './config.js?v=20261224180025';
-import * as STAFF from './staff.js?v=20261224180025';
-import * as PTM from './parttime.js?v=20261224180025';
-import { rng } from './rng.js?v=20261224180025';
-import { rateAt } from './gen.js?v=20261224180025';
-import { pers, noteMood } from './pers.js?v=20261224180025';
-import * as CO from './coach.js?v=20261224180025';
+import { past } from './universe.js?v=20261224180718';
+import { CONFIG } from './config.js?v=20261224180718';
+import * as STAFF from './staff.js?v=20261224180718';
+import * as PTM from './parttime.js?v=20261224180718';
+import { rng } from './rng.js?v=20261224180718';
+import { rateAt } from './gen.js?v=20261224180718';
+import { pers, noteMood } from './pers.js?v=20261224180718';
+import * as CO from './coach.js?v=20261224180718';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };

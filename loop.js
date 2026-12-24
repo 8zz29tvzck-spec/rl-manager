@@ -1,40 +1,41 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as AC from './academy.js?v=20261224180025';
-import * as PTM from './parttime.js?v=20261224180025';
-import * as SW from './switch.js?v=20261224180025';
-import * as LAST from './lastday.js?v=20261224180025';
-import * as CN from './clubnight.js?v=20261224180025';
-import * as CH from './challenge.js?v=20261224180025';
-import * as WORKS from './works.js?v=20261224180025';
-import * as UNI from './universe.js?v=20261224180025';
-import * as VO from './voices.js?v=20261224180025';
-import * as STORY from './stories.js?v=20261224180025';
-import { CONFIG } from './config.js?v=20261224180025';
-import { rng } from './rng.js?v=20261224180025';
-import { weekTick, autoPick, squadOf, rating, indexed, reindex } from './club.js?v=20261224180025';
-import { simMatch, summary } from './engine.js?v=20261224180025';
-import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224180025';
-import { advanceYear } from './world.js?v=20261224180025';
-import * as SC from './scout.js?v=20261224180025';
-import * as HK from './hooks.js?v=20261224180025';
-import * as LN from './loans.js?v=20261224180025';
-import { inSeasonDev } from './dev.js?v=20261224180025';
-import { marketWeek } from './market.js?v=20261224180025';
-import { madMonday } from './scandals.js?v=20261224180025';
-import * as DL from './deals.js?v=20261224180025';
-import { firstCoach } from './jobs.js?v=20261224180025';
-import * as CR from './career.js?v=20261224180025';
-import * as RJ from './repjob.js?v=20261224180025';
-import * as REP from './rep.js?v=20261224180025';
-import * as MG from './mentors.js?v=20261224180025';
-import * as PT from './positions.js?v=20261224180025';
-import * as PLAN from './plan.js?v=20261224180025';
-import * as AW from './awards.js?v=20261224180025';
-import * as BK from './records.js?v=20261224180025';
-import * as PE from './people.js?v=20261224180025';
-import * as CO from './coach.js?v=20261224180025';
-import * as CP from './cup.js?v=20261224180025';
-import * as TG from './targets.js?v=20261224180025';
+import * as AC from './academy.js?v=20261224180718';
+import * as PTM from './parttime.js?v=20261224180718';
+import * as SW from './switch.js?v=20261224180718';
+import * as LAST from './lastday.js?v=20261224180718';
+import * as CN from './clubnight.js?v=20261224180718';
+import * as CH from './challenge.js?v=20261224180718';
+import * as WORKS from './works.js?v=20261224180718';
+import * as UNI from './universe.js?v=20261224180718';
+import * as VO from './voices.js?v=20261224180718';
+import * as STORY from './stories.js?v=20261224180718';
+import { CONFIG } from './config.js?v=20261224180718';
+import { rng } from './rng.js?v=20261224180718';
+import { weekTick, autoPick, squadOf, rating, indexed, reindex } from './club.js?v=20261224180718';
+import { simMatch, summary } from './engine.js?v=20261224180718';
+import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224180718';
+import { advanceYear } from './world.js?v=20261224180718';
+import * as SC from './scout.js?v=20261224180718';
+import * as HK from './hooks.js?v=20261224180718';
+import * as LN from './loans.js?v=20261224180718';
+import { inSeasonDev } from './dev.js?v=20261224180718';
+import { marketWeek } from './market.js?v=20261224180718';
+import { madMonday } from './scandals.js?v=20261224180718';
+import * as DL from './deals.js?v=20261224180718';
+import { firstCoach } from './jobs.js?v=20261224180718';
+import * as CR from './career.js?v=20261224180718';
+import * as RJ from './repjob.js?v=20261224180718';
+import * as GR from './grading.js?v=20261224180718';
+import * as REP from './rep.js?v=20261224180718';
+import * as MG from './mentors.js?v=20261224180718';
+import * as PT from './positions.js?v=20261224180718';
+import * as PLAN from './plan.js?v=20261224180718';
+import * as AW from './awards.js?v=20261224180718';
+import * as BK from './records.js?v=20261224180718';
+import * as PE from './people.js?v=20261224180718';
+import * as CO from './coach.js?v=20261224180718';
+import * as CP from './cup.js?v=20261224180718';
+import * as TG from './targets.js?v=20261224180718';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -197,18 +198,19 @@ export function newSeason(w) {
 }
 
 // Super League places go on gradings: the Championship winners come up if they grade above the
-// lowest-graded Super League club, which goes down. Grading here: club standing plus this season's finish.
+// lowest-graded Super League club, which goes down. The scores are in grading.js.
 export function promotion(w) {
   const news = [], media = [];
   const SL = w.comps.find(c => c.id === 'SL'), CH = w.comps.find(c => c.id === 'CH');
   if (!SL || !CH) return { news, media };
   const champ = (w.honours || []).find(h => h.season === w.season && h.comp === 'CH')?.premiers; if (!champ) return { news, media };
-  const L = ladder(w, 'SL').map(r => r.id), n = L.length;
-  const grade = id => (w.clubs[id].rep || 10) + (w.clubs[id].comp === 'SL' ? (n - 1 - L.indexOf(id)) / (n - 1) * 3 : 3.5);
-  const low = L.slice().sort((a, b) => grade(a) - grade(b))[0];
+  const T = GR.table(w), at = id => T.find(x => x.id === id).v, low = GR.lowest(w).id, tag = id => `grade ${GR.grade(at(id))}, ${at(id).toFixed(2)}`;
+  if (GR.inUK(w)) news.push(`The club gradings are out: ${w.clubs[w.userClub].name} are ${tag(w.userClub)} of 20.`);
+  GR.close(w, T);
   const up = w.clubs[champ], down = w.clubs[low];
-  if (grade(champ) <= grade(low)) { media.push(`${up.short} win the Championship but miss out on a Super League place in the gradings`); return { news, media }; }
+  if (at(champ) <= at(low)) { if (w.userClub === champ) news.push(`You won the Championship, and stay in it. Your ${at(champ).toFixed(2)} did not beat ${down.name} on ${at(low).toFixed(2)}. See Club grading.`); media.push(`${up.short} win the Championship but miss out on a Super League place in the gradings`); return { news, media }; }
   SL.clubs[SL.clubs.indexOf(low)] = champ; CH.clubs[CH.clubs.indexOf(champ)] = low;
+  GR.moved(w, champ, low);
   const g = up.group;
   Object.assign(up, { comp: 'SL', fk: 'SL', level: -2, rep: up.rep + 1 }); delete up.group;
   Object.assign(down, { comp: 'CH', fk: 'CH', level: -3.4, group: g, rep: Math.max(8, down.rep - 1) });

@@ -310,6 +310,9 @@ export const CONFIG = {
   // What the money is for. Costs are in units, set by competition above; the stadium is priced as a share of a year's gate.
   // In the money blocks: run = share of sponsor, merchandise and gate income that goes back into running the club,
   // reserve = what the owners leave in the bank, debt = when they step in, fees = most you can pay in transfer fees a year.
+  // Club grading in Super League and the Championship (grading.js): points for each fan above 55, each stand level, debt, a full bank; jobs a season.
+  grading: { fans: 0.02, stand: 0.25, debt: -0.6, rich: 0.3, jobs: 2, offers: 4, price: 1, small: 1.6, drift: 0.5, up: 0.8, down: 0.7 },
+
   works: {
     list: {
       train: { n: 'Training centre', cost: [5, 8, 12], weeks: 30 },
