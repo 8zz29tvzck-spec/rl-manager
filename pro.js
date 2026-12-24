@@ -1,28 +1,28 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224125420';
-import { rng } from './rng.js?v=20261224125420';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224125420';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224125420';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224125420';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224125420';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224125420';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224125420';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224125420';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224125420';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224125420';
-import { advanceYear } from './world.js?v=20261224125420';
-import { inSeasonDev } from './dev.js?v=20261224125420';
-import { marketWeek, needs } from './market.js?v=20261224125420';
-import { lastRound, promotion } from './loop.js?v=20261224125420';
-import * as UNI from './universe.js?v=20261224125420';
-import * as AW from './awards.js?v=20261224125420';
-import * as CR from './career.js?v=20261224125420';
-import * as RV from './prorival.js?v=20261224125420';
-import * as CP from './cup.js?v=20261224125420';
-import * as RS from './reserves.js?v=20261224125420';
-import * as REP from './rep.js?v=20261224125420';
+import { CONFIG, ATTRS } from './config.js?v=20261224125545';
+import { rng } from './rng.js?v=20261224125545';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224125545';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224125545';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224125545';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224125545';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224125545';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224125545';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224125545';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224125545';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224125545';
+import { advanceYear } from './world.js?v=20261224125545';
+import { inSeasonDev } from './dev.js?v=20261224125545';
+import { marketWeek, needs } from './market.js?v=20261224125545';
+import { lastRound, promotion } from './loop.js?v=20261224125545';
+import * as UNI from './universe.js?v=20261224125545';
+import * as AW from './awards.js?v=20261224125545';
+import * as CR from './career.js?v=20261224125545';
+import * as RV from './prorival.js?v=20261224125545';
+import * as CP from './cup.js?v=20261224125545';
+import * as RS from './reserves.js?v=20261224125545';
+import * as REP from './rep.js?v=20261224125545';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...SUMMERS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -363,7 +363,7 @@ export function toMoment(w, M) {
 function tee(w, M) {
   const m = M.m, k = m.kick, K = C.kick, T = m.t[M.side], gapTo = T.score - m.t[1 - M.side].score, tight = m.clock > 4200 && Math.abs(gapTo) <= 6, wind = clamp((dice(w, 'wind').next() * 2 - 1) * K.wind + (M.r.next() - 0.5) * 0.08, -K.wind, K.wind);
   if (M.auto) { takeKick(m, M.r.chance(k.p)); return toMoment(w, M); }
-  M.next = null; M.run = 0; const at = k.kind === 'pen' ? `A penalty goal from ${k.dist} metres` : k.where === 'wide' ? 'The conversion, from the touchline' : k.where === 'half' ? 'The conversion, from halfway to the touchline' : 'The conversion, from in front';
+  M.next = null; M.run = 0; const at = k.kind === 'pen' ? `A penalty goal from ${k.dist} metres` : k.where === 'wide' ? 'The conversion, from the touchline' : k.where === 'mid' ? 'The conversion, from halfway to the touchline' : 'The conversion, from in front';
   return (M.now = { kick: 1, ch: [], k: { ...k, wind, secs: (K.secs + (me(w).attr.comp - 12) * K.comp) * (tight ? K.tight : 1) }, t: `${at}. ${gapTo === -2 ? 'This levels the scores.' : gapTo === -1 ? 'This puts you in front.' : gapTo < 0 ? `You trail by ${-gapTo}.` : gapTo ? `You lead by ${gapTo}.` : 'Scores are level.'}` });
 }
 // ok: whether you kicked it. Left out, the match decides.
@@ -407,7 +407,7 @@ export function play(w, M, i) {
   const m = M.m, mo = M.now, ch = mo.ch[i], pct = chance(w, M, mo, ch), ok = M.r.chance(pct), s = m.ps.pro, T = m.t[M.side], O = m.t[1 - M.side], kind = ok ? ch[3] : ch[4], sur = me(w).name.split(' ').slice(1).join(' ');
   const note = t => m.log.push({ c: m.clock, h: m.half, k: 2, s: M.side, txt: t, sc: [m.t[0].score, m.t[1].score], me: 1 });
   const restart = side => { m.phase = 'kickoff'; m.kickTo = side; m.lastBall = 0; m.clock += 100; };
-  const four = (X, id) => { X.score += 4; X.st.tries++; if (id) m.ps[id].tries++; X.st.convAtt++; if (X === T && !M.auto && X.tac.goalKicker === 'pro' && X.on.includes('pro')) { const where = M.r.pick(['mid', 'half', 'wide']); m.kick = { kind: 'conv', where, p: convP(m, 'pro', where) }; restart(X.i); return false; } const c = M.r.chance(0.74); if (c) { X.score += 2; X.st.conv++; if (m.ps[X.tac.goalKicker]) m.ps[X.tac.goalKicker].goals++; } restart(X.i); return c; };
+  const four = (X, id) => { X.score += 4; X.st.tries++; if (id) m.ps[id].tries++; X.st.convAtt++; if (X === T && !M.auto && X.tac.goalKicker === 'pro' && X.on.includes('pro')) { const where = M.r.pick(['centre', 'mid', 'wide']); m.kick = { kind: 'conv', where, p: convP(m, 'pro', where) }; restart(X.i); return false; } const c = M.r.chance(0.74); if (c) { X.score += 2; X.st.conv++; if (m.ps[X.tac.goalKicker]) m.ps[X.tac.goalKicker].goals++; } restart(X.i); return c; };
   const ball = (side, x) => { m.poss = side; m.x = clamp(x, 5, 95); m.tackle = 0; };
   if (mo.on !== 'x' && M.spot != null && (m.poss === M.side) !== (mo.on === 'd')) m.x = clamp(mo.on === 'd' ? 100 - M.spot : M.spot, 1, 99); // the match carries on from where you saw it
   const mine = m.poss === M.side; let extra = '';

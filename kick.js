@@ -1,8 +1,8 @@
 // Kicking for goal yourself in Be a pro. The rules and the picture; the match decides when (engine.js m.tee, pro.js kicked()).
 // A marker sweeps across the posts and you stop it. The wind then moves the ball, so aim to the other side of it.
 // The gap between the posts comes from the same chance the match would have used, tuned so that a steady hand gets about that chance.
-import { CONFIG } from './config.js?v=20261224125420';
-import * as SND from './sound.js?v=20261224125420';
+import { CONFIG } from './config.js?v=20261224125545';
+import * as SND from './sound.js?v=20261224125545';
 
 const K = CONFIG.pro.kick, W = 360, H = 250, MID = W / 2, BASE = 150, TEE = 226, SPAN = 150; // SPAN: pixels for an aim of 1
 export const gap = p => K.gap[0] + K.gap[1] * p * p; // half the space between the posts, on the scale of the sweep (-1 to 1)
@@ -14,7 +14,7 @@ export const windText = k => {
   return `Wind to the ${way}. It will carry the ball ${v < 0.4 ? 'a little' : v < 0.8 ? 'about a quarter of the gap' : v < 1.3 ? 'about half the gap' : v < 2.2 ? 'most of the gap' : 'more than the whole gap'}, so aim ${k.wind > 0 ? 'left' : 'right'}.`;
 };
 export function scene(k) {
-  const g = gap(k.p) * SPAN, far = k.kind === 'pen' ? k.dist : { mid: 20, half: 28, wide: 36 }[k.where] || 26, top = BASE - 96 + far * 0.4, bar = BASE - 34 + far * 0.15, side = k.wind > 0 ? 1 : -1, a = Math.min(26, 6 + Math.abs(k.wind) * 70);
+  const g = gap(k.p) * SPAN, far = k.kind === 'pen' ? k.dist : { centre: 20, mid: 28, wide: 36 }[k.where] || 26, top = BASE - 96 + far * 0.4, bar = BASE - 34 + far * 0.15, side = k.wind > 0 ? 1 : -1, a = Math.min(26, 6 + Math.abs(k.wind) * 70);
   const crowd = Array.from({ length: 90 }, (_, i) => `<circle cx="${(i * 47) % W}" cy="${70 + (i * 29) % 62}" r="1.6"/>`).join('');
   return `<svg class="kick" viewBox="0 0 ${W} ${H}" role="img" aria-label="The goal posts from behind the ball">
   <defs><linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101c33"/><stop offset="1" stop-color="#2b4468"/></linearGradient><linearGradient id="kturf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d7a3c"/><stop offset="1" stop-color="#1f5c2c"/></linearGradient></defs>
