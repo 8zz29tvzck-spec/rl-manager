@@ -1,8 +1,8 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three-2.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224123825';
-import { createPlayers, createArms } from './body3d.js?v=20261224123825';
-import { paintField, APRON } from './pitch2d.js?v=20261224123825';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224124010';
+import { createPlayers, createArms } from './body3d.js?v=20261224124010';
+import { paintField, APRON } from './pitch2d.js?v=20261224124010';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and arms in the air, darker towards the feet of the row behind

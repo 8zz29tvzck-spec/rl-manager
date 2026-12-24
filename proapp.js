@@ -1,20 +1,20 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as KK from './kick.js?v=20261224123825';
-import * as TR from './trophies.js?v=20261224123825';
-import * as TRU from './trophyui.js?v=20261224123825';
-import { buildWorld } from './world.js?v=20261224123825';
-import { rng } from './rng.js?v=20261224123825';
-import { resetIds, nameFor } from './gen.js?v=20261224123825';
-import { setCurrency, bindWorld } from './club.js?v=20261224123825';
-import * as UNI from './universe.js?v=20261224123825';
-import * as SV from './save.js?v=20261224123825';
-import * as AW from './awards.js?v=20261224123825';
-import * as P from './pro.js?v=20261224123825';
-import * as U from './proui.js?v=20261224123825';
-import * as SEC from './second.js?v=20261224123825';
-import * as PV from './povui.js?v=20261224123825';
-import { initBack, syncBack } from './nav.js?v=20261224123825';
-import { clubTheme, applyTheme } from './theme.js?v=20261224123825';
+import * as KK from './kick.js?v=20261224124010';
+import * as TR from './trophies.js?v=20261224124010';
+import * as TRU from './trophyui.js?v=20261224124010';
+import { buildWorld } from './world.js?v=20261224124010';
+import { rng } from './rng.js?v=20261224124010';
+import { resetIds, nameFor } from './gen.js?v=20261224124010';
+import { setCurrency, bindWorld } from './club.js?v=20261224124010';
+import * as UNI from './universe.js?v=20261224124010';
+import * as SV from './save.js?v=20261224124010';
+import * as AW from './awards.js?v=20261224124010';
+import * as P from './pro.js?v=20261224124010';
+import * as U from './proui.js?v=20261224124010';
+import * as SEC from './second.js?v=20261224124010';
+import * as PV from './povui.js?v=20261224124010';
+import { initBack, syncBack } from './nav.js?v=20261224124010';
+import { clubTheme, applyTheme } from './theme.js?v=20261224124010';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;

@@ -28,3 +28,7 @@ export function applyTheme() {
   let t = ''; try { t = localStorage.getItem('rlm.theme') || ''; } catch {}
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
 }
+
+// The letters on a badge. Two Hull clubs share a league, so those two go by their initials.
+const TAGS = { HKR: 'HKR', HFC: 'HFC' };
+export const badgeText = c => TAGS[c.id] || c.short.slice(0, 3).toUpperCase();

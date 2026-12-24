@@ -138,6 +138,10 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro one more moment.
 
+## Playing with no connection
+
+`sw.js` keeps a copy of the game on the phone, so it opens and plays with no signal. The page comes from the network whenever there is one, so a new version still shows at once; files are kept by version. `tools/stamp.py` writes the version and the file list into it. The 3D library, player model and font are kept after they are first used. It only registers on the live site.
+
 ## Trophy room and challenge careers
 
 `trophies.js` lists everything you can win across careers in both modes. Each one is a plain test of the world, run after every save, and what you have won is kept on the device (`rlm.trophies`), not in a career. `challenge.js` holds six careers with a rule or a deadline (`CONFIG.challenge`), chosen on the sheet where you take your first job. `barred()` is the one place that stops a signing: free agents, bids, swaps and trialists all ask it. A challenge ends when it is met, when it can no longer be met, or when you change clubs; the career carries on either way.

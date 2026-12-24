@@ -16,7 +16,7 @@ Sam Hallas|HK|30|ENG|9|9||2028|177|96
 { id: 'FEA', name: "Featherstone Rovers", short: "Rovers", region: 'UK', colours: ['#1d3d8f', '#ffffff'], ground: "Millennium Stadium", rep: 11, group: 'E', players: `
 Will Dagger|FB|28|ENG|10|10|GK|2027|180|75|c
 ` },
-{ id: 'GOO', name: "Goole Vikings", short: "Vikings", region: 'UK', colours: ['#e4002b', '#1a1a1a'], ground: "Victoria Pleasure Grounds", rep: 9, group: 'E', players: `
+{ id: 'GOO', name: "Goole Vikings", short: "Goole", region: 'UK', colours: ['#e4002b', '#1a1a1a'], ground: "Victoria Pleasure Grounds", rep: 9, group: 'E', players: `
 
 ` },
 { id: 'HAL', name: "Halifax Panthers", short: "Panthers", region: 'UK', colours: ['#003a70', '#ffffff'], ground: "The Shay", rep: 11, group: 'E', players: `
@@ -66,7 +66,7 @@ Jake Ramsden|PR|27|ENG|9|9||2028
 { id: 'WHI', name: "Whitehaven RLFC", short: "Whitehaven", region: 'UK', colours: ['#0057b8', '#ffffff'], ground: "LEL Arena", rep: 9, group: 'W', players: `
 
 ` },
-{ id: 'WID', name: "Widnes Vikings", short: "Vikings", region: 'UK', colours: ['#000000', '#ffffff'], ground: "DCBL Stadium", rep: 11, group: 'W', players: `
+{ id: 'WID', name: "Widnes Vikings", short: "Widnes", region: 'UK', colours: ['#000000', '#ffffff'], ground: "DCBL Stadium", rep: 11, group: 'W', players: `
 
 ` },
 { id: 'WOR', name: "Workington Town", short: "Town", region: 'UK', colours: ['#0057b8', '#ffffff'], ground: "Derwent Park", rep: 9, group: 'W', players: `

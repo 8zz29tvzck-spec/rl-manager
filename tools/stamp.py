@@ -10,4 +10,6 @@ for f in list(root.glob('*.js')) + list(root.glob('data/*.js')):
     if n != s: f.write_text(n)
 idx = root / 'index.html'; s = idx.read_text()
 idx.write_text(re.sub(r'src="boot\.js(\?v=\w+)?"', f'src="boot.js?v={v}"', s))
+sw = root / 'sw.js'; files = sorted(str(f.relative_to(root)) for f in list(root.glob('*.js')) + list(root.glob('data/*.js')) if f.name != 'sw.js') # what a phone keeps for playing with no connection
+sw.write_text(re.sub(r"const V = '\w*', FILES = \[.*?\];", f"const V = '{v}', FILES = {files};", sw.read_text()))
 print('stamped', v)

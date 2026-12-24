@@ -1,8 +1,8 @@
 // Challenge careers: a rule or a deadline you take on when you start. Rules only, no DOM.
 // State: w.uni.chal = { k, club, y0, n, seen: last season counted, over: 'won' | 'lost' | undefined, why }
-import { CONFIG } from './config.js?v=20261224123825';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261224123825';
-import * as UNI from './universe.js?v=20261224123825';
+import { CONFIG } from './config.js?v=20261224124010';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261224124010';
+import * as UNI from './universe.js?v=20261224124010';
 
 const C = CONFIG.challenge;
 const honour = (w, id = w.userClub) => (w.honours || []).find(h => h.season === w.season && h.comp === w.clubs[id].comp);

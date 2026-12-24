@@ -1,7 +1,7 @@
 // Find: one box for any player, club or page. PAGES also builds the More page, so a new page only needs adding here.
-import { rating } from './club.js?v=20261224123825';
-import * as SC from './scout.js?v=20261224123825';
-import { esc } from './lifeui.js?v=20261224123825';
+import { rating } from './club.js?v=20261224124010';
+import * as SC from './scout.js?v=20261224124010';
+import { esc } from './lifeui.js?v=20261224124010';
 
 const more = m => ({ tab: 'more', more: m });
 // key: [name, group, other words people might type, where it is]
