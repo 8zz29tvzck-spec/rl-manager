@@ -1,13 +1,13 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224164452';
-import * as CO from './coach.js?v=20261224164452';
-import * as CP from './cup.js?v=20261224164452';
-import * as SP from './prospend.js?v=20261224164452';
-import * as SN from './scenario.js?v=20261224164452';
-import * as CH from './challenge.js?v=20261224164452';
-import { careerGames } from './hooks.js?v=20261224164452';
-import { games } from './yearbook.js?v=20261224164452';
+import { rating, squadOf } from './club.js?v=20261224164719';
+import * as CO from './coach.js?v=20261224164719';
+import * as CP from './cup.js?v=20261224164719';
+import * as SP from './prospend.js?v=20261224164719';
+import * as SN from './scenario.js?v=20261224164719';
+import * as CH from './challenge.js?v=20261224164719';
+import { careerGames } from './hooks.js?v=20261224164719';
+import { games } from './yearbook.js?v=20261224164719';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -70,6 +70,7 @@ export const LIST = {
   p_combo: ['pro', 'Signature play', 'Combine two abilities', w => (w.pro.ab?.mix || []).length > 0],
   p_mill: ['pro', 'Set for life', 'Have $1 million in the bank', w => w.pro.cash >= 1e6],
   p_house: ['pro', 'For Mum and Dad', 'Buy your parents a house', w => (w.pro.own || []).some(o => o.id === 'folks')],
+  p_show: ['pro', 'On the air', 'Get 50,000 listeners for your podcast', w => (w.pro.show?.best || 0) >= 50000, w => [w.pro.show?.best || 0, 50000]],
   p_rich: ['pro', 'Good with money', 'Be worth two million', w => SP.worth(w) >= 2e6, w => [Math.round(SP.worth(w) / 1000), 2000]],
   p_riv: ['pro', 'Number one', 'Finish three seasons ahead of your rival', w => (w.pro.riv?.years[0] || 0) >= 3],
   p_hof: ['pro', 'Hall of fame', 'Retire as a hall of famer', w => /hall of famer|Immortal/i.test(w.pro.end?.tier || '')],
