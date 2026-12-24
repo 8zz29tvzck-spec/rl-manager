@@ -11,25 +11,34 @@ const FLIP = { 1: 4, 4: 1, 2: 3, 3: 2, 5: 6, 6: 5, 7: 9, 9: 7, 10: 11, 11: 10 };
 export const flip = s => FLIP[s] ?? s;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-export const LINES = { straight: 'Straight', in: 'Cut in', out: 'Swing wide' };
-export const lineTo = (slot, how) => spot([START[slot][0] + ({ in: -7, out: 8 }[how] || 0), 7]);
 export const spot = ([x, y]) => [Math.round(clamp(x, -13, 31.5) * 10) / 10, Math.round(clamp(y, 2, 11.5) * 10) / 10];
-export const lineOf = d => slot => { const e = d.run[slot]; return Object.keys(LINES).find(h => dist(lineTo(slot, h), e) < 0.2) || ''; };
 export const decoys = d => Object.keys(d.run).map(Number).filter(s => !d.path.includes(s));
 
-// ---------- drawing ----------
-export const blank = () => ({ id: '', n: '', path: [], run: {} });
+// ---------- building one ----------
+// You make three choices: who runs it, which way they go, and how many decoys. Everything else is worked out from those: who
+// passes to who, where the passers run, and who the decoys are. k is the way the runner goes.
+export const RUNNERS = [0, 2, 1, 5, 11, 9];
+export const WAYS = { close: ['Straight', 'Power through'], inside: ['Cut back', 'Wrong-foot them'], wide: ['Swing wide', 'Go around them'] };
 export const copy = d => ({ ...d, path: d.path.slice(), run: Object.fromEntries(Object.entries(d.run).map(([k, v]) => [k, v.slice()])) });
-export function addBall(d, slot) {
-  if (slot === 8 || d.path.includes(slot) || d.path.length >= 4) return false;
-  if (!d.run[slot]) { // a full-back coming from behind swings around the last man; everyone else runs straight until told otherwise
-    const last = d.path.at(-1); d.run[slot] = slot === 0 && last != null ? spot([Math.max(START[last][0] + 8, 22), 7]) : lineTo(slot, 'straight');
-  }
-  d.path.push(slot); return true;
+const AIM = { 0: { inside: 3.5, close: 14, wide: 25 }, 1: { inside: 21, close: 27.5, wide: 31.5 } }; // the full-back comes from behind, and a winger has little room outside
+const aimX = (s, k) => AIM[s]?.[k] ?? START[s][0] + { inside: -7, close: 0, wide: 7.5 }[k];
+const VIA = { 0: { wide: [6, 5] }, 1: [6, 5], 2: [6, 5], 4: [12], 6: [], 7: [], 9: { inside: [6], wide: [], close: [] } };
+const via = (s, k) => { const v = VIA[s]; return Array.isArray(v) ? v : v?.[k] || [6]; };
+export function build(slot, k, n, base = {}) {
+  const d = { id: '', n: '', ...base, k, path: [...via(slot, k), slot], run: {} };
+  for (const s of d.path) d.run[s] = s === slot ? spot([aimX(s, k), 7.5]) : spot([START[s][0] + 1.5, 4]);
+  addDecoys(d, n); return d;
 }
-export function setRun(d, slot, to) { if (slot === 8) return false; d.run[slot] = spot(to); return true; }
-export function setDecoy(d, slot) { d.path = d.path.filter(s => s !== slot); d.run[slot] = d.run[slot] || lineTo(slot, 'straight'); }
-export function drop(d, slot) { d.path = d.path.filter(s => s !== slot); delete d.run[slot]; }
+// Decoys hit the line just inside the runner, then just outside, using whoever is closest.
+function addDecoys(d, n) {
+  const z = d.run[d.path.at(-1)][0], put = [-4.5, 4.5].map(v => (z + v > 31 ? z - 9 : z + v));
+  for (const x of put.slice(0, n)) { const s = [11, 9, 2, 12, 5, 1].filter(q => !d.path.includes(q) && !d.run[q]).sort((a, b) => Math.abs(START[a][0] - x) - Math.abs(START[b][0] - x))[0]; if (s != null) d.run[s] = spot([x, 7]); }
+}
+// Move the end of the run. The way they go follows from where you put it, and the decoys shift to suit.
+export function aim(d, to) {
+  const s = d.path.at(-1), n = decoys(d).length, e = spot(to), w = Object.keys(WAYS).sort((a, b) => Math.abs(aimX(s, a) - e[0]) - Math.abs(aimX(s, b) - e[0]))[0];
+  Object.assign(d, build(s, w, 0, { id: d.id, n: d.n })); d.run[s] = e; addDecoys(d, n);
+}
 export function valid(d) {
   return !!d && Array.isArray(d.path) && d.path.length >= 1 && d.path.length <= 4 && new Set(d.path).size === d.path.length && !!d.run
     && d.path.every(s => START[s] && s !== 8 && d.run[s]) && Object.entries(d.run).every(([s, e]) => START[s] && +s !== 8 && Array.isArray(e) && e.length === 2 && e.every(Number.isFinite));
@@ -56,8 +65,9 @@ const KIND = {
   close: { t: 'Power play', beats: ['ruck', 'clean'], fails: ['ruck', 'wrestle'], use: ['run', 'str'], own: { run: 0.4, str: 0.35, acc: 0.25 }, lb: 1.2, err: 0.9, near: 1.5, m: 0.6 },
 };
 // How closely defences watch each jersey. Everyone looks for the full-back and the halves; nobody expects a prop out there.
-const WATCH = { 0: 0.46, 5: 0.65, 6: 0.65, 7: 1.4, 9: 1.4, 12: 1.4, 10: 1.15, 11: 1.15 };
+const WATCH = { 0: 0.6, 5: 0.65, 6: 0.65, 7: 1.4, 9: 1.4, 12: 1.4, 10: 1.15, 11: 1.15 };
 export function kindOf(d) {
+  if (WAYS[d.k]) return d.k; // plays drawn before the three choices have no k, so read it from the drawing
   const L = legs(d), z = L.at(-1), cut = z.end[0] - START[z.s][0], back = L.length > 1 && z.get[0] < z.from[0] - 1;
   return back || cut <= -4 ? 'inside' : z.end[0] <= 19 ? 'close' : 'wide';
 }
@@ -88,24 +98,17 @@ export function compile(d) {
     lb: K.lb * w * (zone === 4 ? 0.82 : 1) * [0.94, 1, 1, 1][n - 1], err: K.err * [0.92, 1, 1.12, 1.26][n - 1] + D.length * 0.04,
   };
 }
+// About how many points a game a play is worth to this side, fitted to simulated matches of every combination. own and feed
+// are the runner's and passer's ratings for the job, foe is 1 if it suits the opponent, -1 if they defend it well.
+export function worth(c, own, feed, foe = 0) {
+  const x = c.spot.right;
+  return 0.37 * own + 0.1 * (feed - 13) + 0.46 * Math.log(c.lb) - 0.64 * c.near + 3.5 * c.q - 3.95 * c.err + (x === 4 ? 2.4 : x === 12 || x === 7 ? -0.7 : 0) - 0.42 + foe * 1.05;
+}
 export const compileAll = L => Object.fromEntries((L || []).filter(valid).map(d => [d.id, compile(d)]));
 // Has this become a different play? If so the squad has some relearning to do, and the tape on it is out of date.
 export const sameCall = (a, b) => a.path.join() === b.path.join() && decoys(a).sort().join() === decoys(b).sort().join() && kindOf(a) === kindOf(b);
 
-// ---------- a starting point ----------
-const IDEAS = [
-  { path: [6, 0], run: { 6: [11, 5], 0: [23, 7], 11: [17, 7] } },
-  { path: [6, 5, 2], run: { 6: [11, 5], 5: [17, 5], 2: [27, 7], 11: [18.5, 8] } },
-  { path: [6, 5, 0], run: { 6: [11, 5], 5: [17, 5], 0: [27, 7], 11: [18, 8], 2: [22, 7] } },
-  { path: [6, 5, 2], run: { 6: [11, 5], 5: [18, 5], 2: [16.5, 8], 1: [25, 7] } },
-  { path: [6, 0], run: { 6: [13, 5], 0: [4, 7], 11: [13, 7] } },
-  { path: [6, 12], run: { 6: [10, 5], 12: [-1, 7], 9: [6, 7] } },
-  { path: [6, 11], run: { 6: [9, 5], 11: [16, 8], 5: [22, 6] } },
-  { path: [9], run: { 9: [5, 8], 6: [12, 6] } },
-  { path: [7], run: { 7: [-9, 8], 12: [-3, 7] } },
-  { path: [12, 9], run: { 12: [1, 4], 9: [7, 8], 6: [13, 6] } },
-];
-export const ideas = () => IDEAS.map(x => copy({ id: '', n: '', ...x }));
+// ---------- names ----------
 const CALLS = ['Magpie', 'Ironbark', 'Red eye', 'Sidewinder', 'Lamington', 'Bluebottle', 'Night train', 'Postcode', 'Kelpie', 'Brickworks', 'Southerly', 'Pickpocket', 'Roundabout', 'Dropbear', 'Early mark', 'Jacaranda'];
 export const freshName = L => CALLS.find(c => !L.some(d => d.n === c)) || `Play ${L.length + 1}`;
 export const cleanName = s => String(s || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
