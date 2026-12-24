@@ -1,14 +1,15 @@
 // Club life screens: training, the report on your next opponent, half-time talks, the dressing room and decisions.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261224181208';
-import { TAC_UI } from './matchui.js?v=20261224181208';
-import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261224181208';
-import * as PLAN from './plan.js?v=20261224181208';
-import * as PE from './people.js?v=20261224181208';
-import * as LE from './leaders.js?v=20261224181208';
-import * as SC from './scout.js?v=20261224181208';
-import { moraleLabel, squadOf } from './club.js?v=20261224181208';
-import { pairButtons, swipeTip } from './swipe.js?v=20261224181208';
+import { CONFIG } from './config.js?v=20261224181802';
+import { TAC_UI } from './matchui.js?v=20261224181802';
+import { PLAYS, MARK, LEAD, CHASE, KSTYLE } from './playbook.js?v=20261224181802';
+import * as SH from './sheds.js?v=20261224181802';
+import * as PLAN from './plan.js?v=20261224181802';
+import * as PE from './people.js?v=20261224181802';
+import * as LE from './leaders.js?v=20261224181802';
+import * as SC from './scout.js?v=20261224181802';
+import { moraleLabel, squadOf } from './club.js?v=20261224181802';
+import { pairButtons, swipeTip } from './swipe.js?v=20261224181802';
 
 export const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`;
@@ -92,6 +93,15 @@ export function talkCard(LM, us, brief) {
   const lead = LM.t[us].score - LM.t[1 - us].score;
   return `<section class="card"><h2>Team talk</h2><p class="sub">${lead > 0 ? `You lead by ${lead}.` : lead < 0 ? `You trail by ${-lead}.` : 'Scores are level.'} One word before the second half.</p>
   <ul class="pick">${PLAN.TALKS.map(([k, l, h]) => `<li><button data-talk="${k}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(h)}</span></span></button></li>`).join('')}</ul></section>`;
+}
+
+// One word with one player. id: the player you have walked over to.
+export function shedCard(W, LM, us, id) {
+  if (LM.phase !== 'ht') return ''; const said = LM.inputs.find(x => x.type === 'word' && x.side === us);
+  if (said) return `<section class="card"><h2>In the sheds</h2><p>${esc(said.line)}</p><p class="fxs"><span class="fx ${said.d > 0 ? 'up' : 'dn'}">${esc(W.players[said.id]?.name || '')}, second half ${said.d > 0 ? '+' : '−'}${Math.abs(Math.round(said.d * 100))}%</span></p></section>`;
+  const L = SH.room(W, LM, us); if (!L.length) return ''; const x = L.find(q => q.p.id === id);
+  if (x) return `<section class="card"><h2>${esc(x.p.name)}</h2><p>${esc(x.see)}</p><p class="sub">${x.words.length ? `${esc(x.words.join(', '))}. ` : ''}${x.p.age} years old.</p><ul class="pick">${SH.TELLS.map(([k, l, h]) => `<li><button data-shedsay="${k}"><span class="grow"><b>${esc(l)}</b><span class="sub">${esc(h)}</span></span></button></li>`).join('')}</ul><button class="link" data-shed="none">Somebody else</button></section>`;
+  return `<section class="card"><h2>In the sheds</h2><p class="sub">There is time for a word with one player.</p><ul class="pick">${L.map(q => `<li><button data-shed="${q.p.id}"><span class="grow"><b>${esc(q.p.name)}</b><span class="sub">${esc(q.see)}</span></span></button></li>`).join('')}</ul></section>`;
 }
 
 // ---------- decisions ----------

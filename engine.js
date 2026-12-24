@@ -1,14 +1,14 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { call, carry } from './data/calls.js?v=20261224181208';
-import { themeOf, wetChance } from './universe.js?v=20261224181208';
-import { CONFIG } from './config.js?v=20261224181208';
-import { rng } from './rng.js?v=20261224181208';
-import { compileAll, flip } from './design.js?v=20261224181208';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224181208';
-import { strange } from './club.js?v=20261224181208';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224181208';
-import { rateAt, knowHow } from './gen.js?v=20261224181208';
+import { call, carry } from './data/calls.js?v=20261224181802';
+import { themeOf, wetChance } from './universe.js?v=20261224181802';
+import { CONFIG } from './config.js?v=20261224181802';
+import { rng } from './rng.js?v=20261224181802';
+import { compileAll, flip } from './design.js?v=20261224181802';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224181802';
+import { strange } from './club.js?v=20261224181802';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224181802';
+import { rateAt, knowHow } from './gen.js?v=20261224181802';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -185,6 +185,7 @@ function applyInput(m, inp) {
   if (inp.type === 'asks') { m.asks = !!inp.on; m.big = inp.on === 'big'; }
   if (inp.type === 'auto') { m.auto = true; m.asks = false; } // skipped to full-time: both benches go quiet
   if (inp.type === 'sub') sub(m, T, inp.off, inp.on, false);
+  if (inp.type === 'word' && m.phase === 'ht' && !T.word && m.ps[inp.id]) { T.word = inp.id; m.ps[inp.id].boost += inp.d; say(m, 1, T.i, inp.line); } // a word with one player
   if (inp.type === 'talk' && m.phase === 'ht' && !T.talk) { // half-time team talk: a small lift (or drag) on everyone for the second half
     T.talk = inp.kind;
     for (const id of [...T.on, ...T.bench]) if (id && m.ps[id]) m.ps[id].boost += inp.d;
