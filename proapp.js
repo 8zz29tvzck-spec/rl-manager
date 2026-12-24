@@ -1,23 +1,23 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224130249';
-import * as PWU from './powerui.js?v=20261224130249';
-import * as NEW from './whatsnew.js?v=20261224130249';
-import * as KK from './kick.js?v=20261224130249';
-import * as TR from './trophies.js?v=20261224130249';
-import * as TRU from './trophyui.js?v=20261224130249';
-import { buildWorld } from './world.js?v=20261224130249';
-import { rng } from './rng.js?v=20261224130249';
-import { resetIds, nameFor } from './gen.js?v=20261224130249';
-import { setCurrency, bindWorld } from './club.js?v=20261224130249';
-import * as UNI from './universe.js?v=20261224130249';
-import * as SV from './save.js?v=20261224130249';
-import * as AW from './awards.js?v=20261224130249';
-import * as P from './pro.js?v=20261224130249';
-import * as U from './proui.js?v=20261224130249';
-import * as SEC from './second.js?v=20261224130249';
-import * as PV from './povui.js?v=20261224130249';
-import { initBack, syncBack } from './nav.js?v=20261224130249';
-import { clubTheme, applyTheme } from './theme.js?v=20261224130249';
+import * as DR from './drills.js?v=20261224130640';
+import * as PWU from './powerui.js?v=20261224130640';
+import * as NEW from './whatsnew.js?v=20261224130640';
+import * as KK from './kick.js?v=20261224130640';
+import * as TR from './trophies.js?v=20261224130640';
+import * as TRU from './trophyui.js?v=20261224130640';
+import { buildWorld } from './world.js?v=20261224130640';
+import { rng } from './rng.js?v=20261224130640';
+import { resetIds, nameFor } from './gen.js?v=20261224130640';
+import { setCurrency, bindWorld } from './club.js?v=20261224130640';
+import * as UNI from './universe.js?v=20261224130640';
+import * as SV from './save.js?v=20261224130640';
+import * as AW from './awards.js?v=20261224130640';
+import * as P from './pro.js?v=20261224130640';
+import * as U from './proui.js?v=20261224130640';
+import * as SEC from './second.js?v=20261224130640';
+import * as PV from './povui.js?v=20261224130640';
+import { initBack, syncBack } from './nav.js?v=20261224130640';
+import { clubTheme, applyTheme } from './theme.js?v=20261224130640';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -51,7 +51,7 @@ function render() {
   $('#tabs').innerHTML = live ? TABS.map(([k, l, ic]) => `<button data-p="tab:${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('') : '';
   let theme = ''; try { theme = localStorage.getItem('rlm.theme') || ''; } catch {}
   $('#view').innerHTML = D ? createView() : !W?.pro ? U.start(!!kept, hall()) : W.pro.stage === 'done' ? U.ending(W, O, coaching) : W.pro.stage === 'offers' ? U.offersPage(W, O || {}) : tab === 'you' ? U.you(W, span) : tab === 'career' ? U.career(W) : tab === 'league' ? U.league(W, allFx) : tab === 'more' ? U.more(theme, saved) : U.home(W, W.phase === 'season' || W.phase === 'finals' ? P.game(W) : null);
-  const sheet = live && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
+  const sheet = (live || W?.pro?.stage === 'done' && O?.kind === 'trophies') && O ? drawSheet() : '', key = sheet ? `${O.kind}|${O.id || ''}` : `${tab}|${D?.step || ''}`;
   const same = key === shown && ['abilities', 'people', 'contract', 'race'].includes(O?.kind), top = same ? $('#overlay .sheet')?.scrollTop || 0 : 0;
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
   if (top) { const s = $('#overlay .sheet'); if (s) s.scrollTop = top; }
@@ -136,7 +136,7 @@ const DO = {
   simrest() { const M = O.M; P.play(W, M, P.auto(W, M)); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); },
   week() { finishWeek(); }, choose(i) { const o = P.choose(W, +i); if (o) O = { kind: 'outcome', o }; else next(); persist(); },
   moves() { O = { kind: 'moves', shut: 1 }; }, move(v) { if (P.startMove(W, v)) next(); }, archs() { O = { kind: 'archs', shut: 1 }; }, setarch(v) { P.setArch(W, v); persist(true); O = null; toast(`${P.archOf(W).n}. It suits you.`); },
-  seennew() { NEW.done('pro'); }, drills() { O = { kind: 'drills', shut: 1 }; }, drill(id) { O = { kind: 'drills', id, shut: 1, run: 1 }; }, power() { O = { kind: 'power', shut: 1 }; }, trophies() { O = { kind: 'trophies', shut: 1 }; }, abilities() { O = { kind: 'abilities', shut: 1, view: W.pro.ab.own.length ? 'mine' : 'learn' }; }, abview(v) { O.view = v; }, mix(v) { if (P.mix(W, v)) { persist(); O.view = 'mine'; toast(`${P.combos().find(c => c.id === v).n}. Two abilities, one slot.`); } }, unmix(v) { if (P.unmix(W, v)) persist(); }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
+  seennew() { NEW.done('pro'); }, drills() { O = { kind: 'drills', shut: 1 }; }, drill(id) { O = { kind: 'drills', id, shut: 1, run: 1 }; }, power() { O = { kind: 'power', shut: 1 }; }, trophies() { TR.award(W); O = { kind: 'trophies', shut: 1 }; }, abilities() { O = { kind: 'abilities', shut: 1, view: W.pro.ab.own.length ? 'mine' : 'learn' }; }, abview(v) { O.view = v; }, mix(v) { if (P.mix(W, v)) { persist(); O.view = 'mine'; toast(`${P.combos().find(c => c.id === v).n}. Two abilities, one slot.`); } }, unmix(v) { if (P.unmix(W, v)) persist(); }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
   msim(v) { const M = O.M; O.prev = null; O.last = null; const at = { skip: M.m.clock + 1, half: 2400, late: 3900 }[v]; if (!P.simTo(W, M, at)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } }, after(i) { const r = P.answerAfter(W, +i); toast(r.ch.map(([k, v]) => `${k} ${v > 0 ? 'up' : 'down'}`).join(', ') || 'Said.'); persist(); next(); },
   race() { O = { kind: AW.nightReady(W) ? 'night' : 'race', shut: 1 }; }, night() { O = { kind: 'night', shut: 1 }; }, stat(v) { O.stat = v; }, envelope() { O.step = (O.step || 0) + 1; if (O.step >= AW.nightSteps(W.aw.c).length - 1) { W.aw.open = 1; persist(); } $('#overlay .sheet')?.scrollTo(0, 0); }, nightdone() { if (W.pro.q[0]?.k === 'night') W.pro.q.shift(); persist(); next(); },
   nextq() { W.pro.q.shift(); persist(); next(); }, close() { if (O?.shut) O = null; else next(); },
