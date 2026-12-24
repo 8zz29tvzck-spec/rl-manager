@@ -198,6 +198,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 Super League places are decided by club grading (`grading.js`, `gradingui.js`, `data/grading.js`). Five pillars from the RFL's 2026 handbook add up to 20 points; clubs start from their published 2026 scores (clubs that were not graded use an older score or an estimate). The Championship winners replace the lowest-graded Super League club if they score more. Coaches in both leagues pick up to two jobs a season to lift the club's score.
 
+## Being captain
+
+A pro who is captain gets their own match moments and stories (`data/procaptain.js`), and a record as captain on the Career page.
+
 ## Bets between coaches
 
 Now and then the coach you play next offers a bet (`bet.js`, `data/bets.js`): a jersey at the press conference, a car wash, a song. The game settles it.

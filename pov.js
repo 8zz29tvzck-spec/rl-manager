@@ -2,8 +2,8 @@
 // sits on the field, and moves everyone when the choice is made. No DOM here, and nothing here can change a result:
 // pro.js decides what happened, this file only shows it. pitch3d.js draws it, povui.js runs the screen.
 // Metres, as in highlights.js: x runs 0 to 100 from your own try line, y runs 0 to 68 from your left touchline.
-import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224181039';
-import { rng } from './rng.js?v=20261224181039';
+import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224181208';
+import { rng } from './rng.js?v=20261224181208';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -20,7 +20,7 @@ const SCENE = {
   read: 'two', twoonone: 'two', lateintercept: 'two', ruck: 'grip', stripcall: 'grip', p_goal_strip: 'grip', markers: 'marker', kickpressure: 'marker', coldstart: 'runat', p_foe: 'runat', p_foe_ball: 'carry', p_foe_high: 'air', p_foe_word: 'foe', p_foe_edge: 'runat', p_left_again: 'edge', p_left_help: 'edge', p_target: 'runat',
   sledge: 'foe', debutnerves: 'foe', p_war: 'foe', scuffle: 'foe', refchat: 'ref', challenge: 'ref', p_bin: 'ref', p_plan: 'mate', debutant: 'mate', shuffle: 'mate', lasthitup: 'carry', lateplay: 'carry', p_late: 'carry', p_sore: 'help', knock: 'help', brokenboot: 'help',
   f_clear: 'clear', f_foe: 'clear', f_fast: 'ruck', f_counter: 'open', f_celebrate_steal: 'floored', f_makeup: 'away', f_head: 'mate', f_ref: 'ref', f_posts: 'group', f_party: 'party', f_party2: 'crowd', f_foeword: 'foe',
-  n_scramble: 'close', n_wide: 'close', n_posts: 'close', huddle: 'group', captaincall: 'group', cruise: 'group', finalsnerves: 'crowd', reservestar: 'crowd', emptyground: 'crowd', crowdkid: 'crowd', lastten: 'crowd', kickoffcarry: 'carry',
+  n_scramble: 'close', n_wide: 'close', n_posts: 'close', cp_ref: 'ref', cp_posts: 'group', cp_two: 'group', cp_kid: 'mate', cp_blue: 'foe', huddle: 'group', captaincall: 'group', cruise: 'group', finalsnerves: 'crowd', reservestar: 'crowd', emptyground: 'crowd', crowdkid: 'crowd', lastten: 'crowd', kickoffcarry: 'carry',
 };
 export const sceneOf = mo => SCENE[mo.id] || (mo.on === 'd' ? 'runat' : mo.on === 'x' ? 'mate' : 'carry');
 

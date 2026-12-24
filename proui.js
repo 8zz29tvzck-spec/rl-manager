@@ -1,32 +1,32 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224181039';
-import * as DR from './drills.js?v=20261224181039';
-import * as NEW from './whatsnew.js?v=20261224181039';
-import * as KK from './kick.js?v=20261224181039';
-import * as AW from './awards.js?v=20261224181039';
-import * as AU from './awardsui.js?v=20261224181039';
-import { CONFIG } from './config.js?v=20261224181039';
-import * as SH from './shelf.js?v=20261224181039';
-import { OTHER } from './data/proother.js?v=20261224181039';
-import * as RH from './rehab.js?v=20261224181039';
-import * as IV from './interview.js?v=20261224181039';
-import * as CH from './chat.js?v=20261224181039';
-import * as SWU from './proshowui.js?v=20261224181039';
-import * as SHU from './shelfui.js?v=20261224181039';
-import * as SP from './prospend.js?v=20261224181039';
-import * as P from './pro.js?v=20261224181039';
-import * as UNI from './universe.js?v=20261224181039';
-import * as CP from './cup.js?v=20261224181039';
-import { badgeInk, badgeText } from './theme.js?v=20261224181039';
-import * as SEC from './second.js?v=20261224181039';
-import * as REP from './rep.js?v=20261224181039';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224181039';
-import { rating, money, exact, squadOf } from './club.js?v=20261224181039';
-import { overall } from './gen.js?v=20261224181039';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224181039';
-import { esc } from './lifeui.js?v=20261224181039';
-import * as RV from './prorival.js?v=20261224181039';
-import { champsSheet } from './yearui.js?v=20261224181039';
+import { posWeights } from './gen.js?v=20261224181208';
+import * as DR from './drills.js?v=20261224181208';
+import * as NEW from './whatsnew.js?v=20261224181208';
+import * as KK from './kick.js?v=20261224181208';
+import * as AW from './awards.js?v=20261224181208';
+import * as AU from './awardsui.js?v=20261224181208';
+import { CONFIG } from './config.js?v=20261224181208';
+import * as SH from './shelf.js?v=20261224181208';
+import { OTHER } from './data/proother.js?v=20261224181208';
+import * as RH from './rehab.js?v=20261224181208';
+import * as IV from './interview.js?v=20261224181208';
+import * as CH from './chat.js?v=20261224181208';
+import * as SWU from './proshowui.js?v=20261224181208';
+import * as SHU from './shelfui.js?v=20261224181208';
+import * as SP from './prospend.js?v=20261224181208';
+import * as P from './pro.js?v=20261224181208';
+import * as UNI from './universe.js?v=20261224181208';
+import * as CP from './cup.js?v=20261224181208';
+import { badgeInk, badgeText } from './theme.js?v=20261224181208';
+import * as SEC from './second.js?v=20261224181208';
+import * as REP from './rep.js?v=20261224181208';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224181208';
+import { rating, money, exact, squadOf } from './club.js?v=20261224181208';
+import { overall } from './gen.js?v=20261224181208';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224181208';
+import { esc } from './lifeui.js?v=20261224181208';
+import * as RV from './prorival.js?v=20261224181208';
+import { champsSheet } from './yearui.js?v=20261224181208';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -169,7 +169,7 @@ export function career(W) {
   const X = W.pro, p = P.me(W), L = P.legacy(W), ss = p.ss?.y === W.season ? p.ss : null, now = { s: W.season, club: p.contract.clubId, g: ss?.g || 0, t: ss?.t || 0, avg: ss?.g ? ss.rs / ss.g : null, rg: X.sea.rg, to: rating(p) }, rows = [...(W.phase === 'post' ? [] : [now]), ...(X.review ? [X.review] : []), ...(X.rows || [])];
   return `<header class="pagehead"><h1>Career</h1></header>
   <div class="facts"><div><b>${X.tot.g}</b><span>Games</span></div><div><b>${X.tot.t}</b><span>Tries</span></div><div><b>${X.tot.pts}</b><span>Points</span></div><div><b>${X.titles}</b><span>Premierships</span></div><div><b>${X.caps.o}</b><span>Origins</span></div><div><b>${X.caps.t}</b><span>Tests</span></div></div>
-  <section class="card"><h2>If you stopped today</h2><p><b>${L.tier}</b>, on ${L.v} legacy points.</p><p class="sub">Games, tries, rep football, titles, awards and the captaincy all count. 340 makes the hall of fame. Immortals need 500 and at least eight rep games.</p><div class="actions">${btn('trophies', 'Trophy room', 'alt')}${btn('pic', 'Make a picture', 'alt')}</div></section>
+  <section class="card"><h2>If you stopped today</h2><p><b>${L.tier}</b>, on ${L.v} legacy points.</p><p class="sub">Games, tries, rep football, titles, awards and the captaincy all count. 340 makes the hall of fame. Immortals need 500 and at least eight rep games.</p>${X.tot.cap ? `<p>Captain in ${X.tot.cap.g} game${X.tot.cap.g === 1 ? '' : 's'}, and won ${X.tot.cap.w}.</p>` : ''}<div class="actions">${btn('trophies', 'Trophy room', 'alt')}${btn('pic', 'Make a picture', 'alt')}</div></section>
   <section class="card"><h2>Season by season</h2><table><thead><tr><th>Year</th><th>Club</th><th class="num">Gms</th><th class="num">Tries</th><th class="num">Avg</th><th class="num">Rtg</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.s}</td><td>${esc(W.clubs[r.club]?.short || '')}${r.rg ? `<span class="sub">${r.rg} in reserves</span>` : ''}</td><td class="num">${r.g}</td><td class="num">${r.t}</td><td class="num">${r.avg ? r1(r.avg) : '–'}</td><td class="num">${r1(r.to)}</td></tr>`).join('')}</tbody></table></section>
   ${X.aw.length ? `<section class="card"><h2>Honours</h2><ul class="news">${X.aw.slice().reverse().map(a => `<li><span class="sub">${a.s}</span>${esc(a.t)}</li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Your story</h2>${X.log.length ? `<ul class="news">${X.log.map(n => `<li><span class="sub">${n.s} · age ${n.a}</span>${esc(n.t)}</li>`).join('')}</ul>` : '<p class="empty">It starts here.</p>'}</section>

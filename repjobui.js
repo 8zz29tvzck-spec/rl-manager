@@ -1,9 +1,9 @@
 // Screens for coaching a state or a country (rules in repjob.js).
-import { CONFIG } from './config.js?v=20261224181039';
-import * as RJ from './repjob.js?v=20261224181039';
-import * as REP from './rep.js?v=20261224181039';
-import * as MU from './matchui.js?v=20261224181039';
-import { SLOTS, rating } from './club.js?v=20261224181039';
+import { CONFIG } from './config.js?v=20261224181208';
+import * as RJ from './repjob.js?v=20261224181208';
+import * as REP from './rep.js?v=20261224181208';
+import * as MU from './matchui.js?v=20261224181208';
+import { SLOTS, rating } from './club.js?v=20261224181208';
 
 const C = CONFIG.repjob, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => (v > 0 ? `+${v}` : `−${-v}`);
 const POS = { ...CONFIG.positions, INT: 'Interchange', RES: 'Reserve' }, day = g => 13 + (CONFIG.match.bench[g] || CONFIG.match.bench.std).named;
