@@ -1,29 +1,30 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224171911';
-import * as DR from './drills.js?v=20261224171911';
-import * as NEW from './whatsnew.js?v=20261224171911';
-import * as KK from './kick.js?v=20261224171911';
-import * as AW from './awards.js?v=20261224171911';
-import * as AU from './awardsui.js?v=20261224171911';
-import { CONFIG } from './config.js?v=20261224171911';
-import * as SH from './shelf.js?v=20261224171911';
-import * as CH from './chat.js?v=20261224171911';
-import * as SWU from './proshowui.js?v=20261224171911';
-import * as SHU from './shelfui.js?v=20261224171911';
-import * as SP from './prospend.js?v=20261224171911';
-import * as P from './pro.js?v=20261224171911';
-import * as UNI from './universe.js?v=20261224171911';
-import * as CP from './cup.js?v=20261224171911';
-import { badgeInk, badgeText } from './theme.js?v=20261224171911';
-import * as SEC from './second.js?v=20261224171911';
-import * as REP from './rep.js?v=20261224171911';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224171911';
-import { rating, money, exact, squadOf } from './club.js?v=20261224171911';
-import { overall } from './gen.js?v=20261224171911';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224171911';
-import { esc } from './lifeui.js?v=20261224171911';
-import * as RV from './prorival.js?v=20261224171911';
-import { champsSheet } from './yearui.js?v=20261224171911';
+import { posWeights } from './gen.js?v=20261224172438';
+import * as DR from './drills.js?v=20261224172438';
+import * as NEW from './whatsnew.js?v=20261224172438';
+import * as KK from './kick.js?v=20261224172438';
+import * as AW from './awards.js?v=20261224172438';
+import * as AU from './awardsui.js?v=20261224172438';
+import { CONFIG } from './config.js?v=20261224172438';
+import * as SH from './shelf.js?v=20261224172438';
+import * as IV from './interview.js?v=20261224172438';
+import * as CH from './chat.js?v=20261224172438';
+import * as SWU from './proshowui.js?v=20261224172438';
+import * as SHU from './shelfui.js?v=20261224172438';
+import * as SP from './prospend.js?v=20261224172438';
+import * as P from './pro.js?v=20261224172438';
+import * as UNI from './universe.js?v=20261224172438';
+import * as CP from './cup.js?v=20261224172438';
+import { badgeInk, badgeText } from './theme.js?v=20261224172438';
+import * as SEC from './second.js?v=20261224172438';
+import * as REP from './rep.js?v=20261224172438';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224172438';
+import { rating, money, exact, squadOf } from './club.js?v=20261224172438';
+import { overall } from './gen.js?v=20261224172438';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224172438';
+import { esc } from './lifeui.js?v=20261224172438';
+import * as RV from './prorival.js?v=20261224172438';
+import { champsSheet } from './yearui.js?v=20261224172438';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -212,7 +213,7 @@ export function event(W, x) {
   return `<div class="pc"><p class="eyebrow">${W.season} · ${esc(P.when(W))}</p><h1>${esc(P.fill(W, e.t, x.v))}</h1><p class="lead">${esc(P.fill(W, e.x, x.v))}</p><div class="choices">${e.ch.map(([t, f], i) => `<button class="choice" data-p="choose:${i}"><b>${esc(P.fill(W, t, x.v))}</b>${fxOf(W, f)}</button>`).join('')}</div></div>`;
 }
 export const outcome = (W, o) => `<div class="pc"><p class="eyebrow">${esc(P.fill(W, o.pick || '', {}))}</p><h1>${esc(P.fill(W, o.t, {}))}</h1><p class="lead">${esc(o.txt || '')}</p><section class="card">${deltas(o.ch)}</section>${btn('close', 'Continue')}</div>`;
-export function after(W, x) { const [q, L] = P.AFTER[x.id]; return `<div class="pc"><p class="eyebrow">After the game</p><h1>In front of the cameras</h1><p class="lead">${esc(q)}</p><div class="choices">${L.map(([t, e], i) => `<button class="choice" data-p="after:${i}"><b>${esc(t)}</b>${fxOf(W, e)}</button>`).join('')}</div></div>`; }
+export function after(W, x) { const { q, ch } = IV.question(W, x); return `<div class="pc"><p class="eyebrow">After the game</p><h1>In front of the cameras</h1><p class="lead">${esc(q)}</p><div class="choices">${ch.map(([t, e], i) => `<button class="choice" data-p="after:${i}"><b>${esc(t)}</b>${fxOf(W, e)}</button>`).join('')}</div></div>`; }
 // Where the ball is, with your side always running to the right.
 const strip = (W, M) => { const m = M.m, mine = M.now.on === 'x' ? m.poss === M.side : M.now.on !== 'd', x = clampX(M.spot), c = (M.clubs || W.clubs)[M.id] || P.clubOf(W); return `<div class="pfield" role="img" aria-label="${mine ? 'Your side has the ball' : 'They have the ball'}, ${Math.round(x)} metres from your line" style="--c1:${c.colours[0]}"><i style="left:${x}%" class="${mine ? 'us' : ''}"></i></div>`; };
 const clampX = x => Math.max(3, Math.min(97, x));

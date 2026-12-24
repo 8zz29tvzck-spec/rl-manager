@@ -404,6 +404,6 @@ export const EVENTS = [
 ];
 // Press-style questions after a big game: [question, [[answer, effects]]]
 export const AFTER = {
-  star: ['You were the best player out there. What do you say?', [['Thank the forwards', { mates: 4 }], ['Say there is more to come', { fans: 4, mor: 0.5 }], ['Credit the coach', { coach: 3 }]]],
-  bad: ['It was a night to forget. The cameras are waiting.', [['Own it', { coach: 3, fans: 2 }], ['Blame the conditions', { fans: -3, mor: 0.5 }], ['Walk straight past them', { fans: -4 }]]],
+  star: ['You were the best player out there. What do you say?', [['Thank the forwards', { mates: 4 }, 'They want it in writing.'], ['Say there is more to come', { fans: 4, mor: 0.5 }, 'It goes on the front of the match program.'], ['Credit the coach', { coach: 3 }, '{k} says it was all you. You are both being polite.']]],
+  bad: ['It was a night to forget. The cameras are waiting.', [['Own it', { coach: 3, fans: 2 }, 'It is over in a minute, and nobody has anything to add.'], ['Blame the conditions', { fans: -3, mor: 0.5 }, 'The other side played in the same conditions. Someone points that out.'], ['Walk straight past them', { fans: -4 }, 'They film your back all the way to the bus.']]],
 };
