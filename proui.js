@@ -1,40 +1,42 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { SAY } from './weather.js?v=20261224234711';
-import * as PLAN from './plan.js?v=20261224234711';
-import { posWeights } from './gen.js?v=20261224234711';
-import * as DR from './drills.js?v=20261224234711';
-import * as NG from './nextgen.js?v=20261224234711';
-import * as TPU from './tipsui.js?v=20261224234711';
-import * as NEW from './whatsnew.js?v=20261224234711';
-import * as KK from './kick.js?v=20261224234711';
-import * as AW from './awards.js?v=20261224234711';
-import * as AU from './awardsui.js?v=20261224234711';
-import { CONFIG } from './config.js?v=20261224234711';
-import * as SH from './shelf.js?v=20261224234711';
-import { OTHER } from './data/proother.js?v=20261224234711';
-import * as NNU from './ninesui.js?v=20261224234711';
-import * as KS from './keepsake.js?v=20261224234711';
-import * as NK from './nick.js?v=20261224234711';
-import * as RH from './rehab.js?v=20261224234711';
-import * as IV from './interview.js?v=20261224234711';
-import * as CH from './chat.js?v=20261224234711';
-import * as SWU from './proshowui.js?v=20261224234711';
-import * as SHU from './shelfui.js?v=20261224234711';
-import * as SP from './prospend.js?v=20261224234711';
-import * as SB from './sibling.js?v=20261224234711';
-import * as P from './pro.js?v=20261224234711';
-import * as UNI from './universe.js?v=20261224234711';
-import * as CP from './cup.js?v=20261224234711';
-import { badgeInk, badgeText } from './theme.js?v=20261224234711';
-import * as SEC from './second.js?v=20261224234711';
-import * as REP from './rep.js?v=20261224234711';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224234711';
-import { rating, money, exact, squadOf } from './club.js?v=20261224234711';
-import { overall } from './gen.js?v=20261224234711';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224234711';
-import { esc } from './lifeui.js?v=20261224234711';
-import * as RV from './prorival.js?v=20261224234711';
-import { champsSheet } from './yearui.js?v=20261224234711';
+import { SAY } from './weather.js?v=20261224235059';
+import * as PLAN from './plan.js?v=20261224235059';
+import { posWeights } from './gen.js?v=20261224235059';
+import * as DR from './drills.js?v=20261224235059';
+import * as NG from './nextgen.js?v=20261224235059';
+import * as RITE from './rite.js?v=20261224235059';
+import { RITES } from './data/prorite.js?v=20261224235059';
+import * as TPU from './tipsui.js?v=20261224235059';
+import * as NEW from './whatsnew.js?v=20261224235059';
+import * as KK from './kick.js?v=20261224235059';
+import * as AW from './awards.js?v=20261224235059';
+import * as AU from './awardsui.js?v=20261224235059';
+import { CONFIG } from './config.js?v=20261224235059';
+import * as SH from './shelf.js?v=20261224235059';
+import { OTHER } from './data/proother.js?v=20261224235059';
+import * as NNU from './ninesui.js?v=20261224235059';
+import * as KS from './keepsake.js?v=20261224235059';
+import * as NK from './nick.js?v=20261224235059';
+import * as RH from './rehab.js?v=20261224235059';
+import * as IV from './interview.js?v=20261224235059';
+import * as CH from './chat.js?v=20261224235059';
+import * as SWU from './proshowui.js?v=20261224235059';
+import * as SHU from './shelfui.js?v=20261224235059';
+import * as SP from './prospend.js?v=20261224235059';
+import * as SB from './sibling.js?v=20261224235059';
+import * as P from './pro.js?v=20261224235059';
+import * as UNI from './universe.js?v=20261224235059';
+import * as CP from './cup.js?v=20261224235059';
+import { badgeInk, badgeText } from './theme.js?v=20261224235059';
+import * as SEC from './second.js?v=20261224235059';
+import * as REP from './rep.js?v=20261224235059';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224235059';
+import { rating, money, exact, squadOf } from './club.js?v=20261224235059';
+import { overall } from './gen.js?v=20261224235059';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224235059';
+import { esc } from './lifeui.js?v=20261224235059';
+import * as RV from './prorival.js?v=20261224235059';
+import { champsSheet } from './yearui.js?v=20261224235059';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -160,12 +162,21 @@ const newsList = L => (L.length ? `<ul class="news">${L.map(n => `<li><span clas
 // ---------- you ----------
 const chg = v => (v ? `<b class="chg ${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : '−'}${r1(Math.abs(v))}</b>` : '<b class="chg none" aria-label="No change">–</b>');
 const movers = d => Object.entries(d).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+// ---------- a match-day habit ----------
+const streak = W => { const x = RITE.now(W); return x.n ? `${x.n} win${x.n === 1 ? '' : 's'} in a row with it, so every choice in a match is ${Math.round(RITE.worth(W) * 100)}% better.` : x.g ? 'It did not work last time. The next win starts it again.' : 'You have not played with it yet.'; };
+const riteCard = W => { const x = RITE.now(W); return `<section class="card"><h2>Match-day habit</h2>${x ? `<p><b>${esc(P.fill(W, RITE.name(W)))}.</b> ${esc(streak(W))}</p>` : '<p class="sub">Something you do before every game, for luck. You do not have one.</p>'}<button class="link" data-p="rite">${x ? 'Change it' : 'Pick one'}</button></section>`; };
+export function riteList(W) {
+  const x = RITE.now(W), best = W.pro.riteBest, C = CONFIG.pro.rite;
+  return `<div class="pc"><h1>Match-day habit</h1><p>Each win in a row makes every choice in a match ${C.up * 100}% better, up to ${C.max * 100}%. One loss and you start again. So does changing it.</p>${x ? `<p><b>${esc(P.fill(W, RITE.name(W)))}.</b> ${esc(streak(W))}${x.g ? ` Won ${x.w} of ${x.g} since ${x.y}.` : ''}</p>` : ''}${best ? `<p class="sub">Your longest run: ${best[0]} win${best[0] === 1 ? '' : 's'} (${esc(P.fill(W, RITES[best[1]][0]))}).</p>` : ''}
+  <div class="choices">${RITE.KEYS.map(k => `<button class="choice" data-p="riteset:${k}" aria-pressed="${x?.id === k}"><b>${esc(P.fill(W, RITES[k][0]))}</b><span class="sub">${esc(P.fill(W, RITES[k][1]))}</span></button>`).join('')}</div>${x ? btn('riteset:off', 'Give it up', 'alt') : ''}</div>`;
+}
 export function you(W, span = 'season') {
   const G = P.gains(W, span), career = span === 'career', top = movers(G.d).slice(0, 5), A = P.archOf(W), X = W.pro, p = P.me(W), par = [X.dad, X.mum].map(x => [x, P.parentInfo(x)]);
   return `<header class="pagehead"><h1>You</h1><p class="sub">${p.heightCm} cm, ${p.weightKg} kg. ${esc(X.town)}. Contract to ${p.contract.ends} on ${money(p.contract.wage)} a season.</p><button class="link" data-p="look">Your look</button></header>
   <section class="card"><h2>${A ? esc(A.n) : 'Archetype'}</h2>${A ? `<p><b>${esc(A.sig.n)}.</b> ${esc(A.sig.x)}.</p>` : `<p class="sub">What kind of player are you? You choose once.</p>${btn('archs', 'Choose your archetype')}`}
   ${X.ab.on.length ? `<p class="genes"><span class="sub">Abilities</span>${[...P.combos(), ...P.abilities()].filter(a => X.ab.on.includes(a.id)).map(a => `<span class="gene up">${esc(a.n)}</span>`).join('')}</p>` : ''}<div class="actions">${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}${btn('people', 'Your money', 'alt')}</div></section>
   ${SWU.card(W)}${sibCard(W)}
+  ${riteCard(W)}
   <section class="card"><h2>Skills</h2>${seg('span', [['season', 'This season'], ['career', 'Career']], span)}
   <div class="growth"><b class="${G.rt > 0 ? 'good' : G.rt < 0 ? 'bad' : ''}">${G.rt ? `${G.rt > 0 ? '+' : '−'}${r1(Math.abs(G.rt))}` : '0.0'}</b><span>Rating ${r1(rating(p) - G.rt)} to ${r1(rating(p))}<span class="sub">${career ? 'since you turned 18' : G.since ? `since tracking began (${esc(G.since)}, ${W.season})` : `since pre-season ${W.season}`}</span></span></div>
   ${top.length ? `<p class="genes"><span class="sub">Most improved</span>${top.map(([a, v]) => `<span class="gene up">${esc(P.attrName(a))} +${r1(v)}</span>`).join('')}</p>` : '<p class="sub">No change yet. Train for a few weeks and your gains will show here.</p>'}

@@ -1,11 +1,11 @@
 // The tipping competition, in both games: pick the winner of every game in your league, against six regulars. Rules only, no DOM.
 // State: w.uni.tp = { y, c, on: you have joined, n: rounds counted, p: points by person (you, then REGULARS), t: your tips this round by game number,
 // x: 1 if this round counts double, xu: the double round is used, last: { r, p, best }, hot: perfect rounds this season, h: [{ y, c, p, at }] past seasons }.
-import { CONFIG } from './config.js?v=20261224234711';
-import { rng } from './rng.js?v=20261224234711';
-import { indexed } from './club.js?v=20261224234711';
-import { strength } from './career.js?v=20261224234711';
-import { compRound, ladder } from './season.js?v=20261224234711';
+import { CONFIG } from './config.js?v=20261224235059';
+import { rng } from './rng.js?v=20261224235059';
+import { indexed } from './club.js?v=20261224235059';
+import { strength } from './career.js?v=20261224235059';
+import { compRound, ladder } from './season.js?v=20261224235059';
 
 const M = CONFIG.targets.model;
 // id: [name, how they tip, pick(game) → 'h' or 'a']. A game knows h, a, p (the home side's chance), hp and ap (ladder places), mine (your club's side) and r (dice).

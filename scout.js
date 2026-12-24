@@ -1,12 +1,12 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import * as CH from './challenge.js?v=20261224234711';
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261224234711';
-import { rng, hash } from './rng.js?v=20261224234711';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261224234711';
-import { rating, squadOf, capInfo } from './club.js?v=20261224234711';
-import { ensurePl } from './pers.js?v=20261224234711';
-import * as CO from './coach.js?v=20261224234711';
+import * as CH from './challenge.js?v=20261224235059';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261224235059';
+import { rng, hash } from './rng.js?v=20261224235059';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261224235059';
+import { rating, squadOf, capInfo } from './club.js?v=20261224235059';
+import { ensurePl } from './pers.js?v=20261224235059';
+import * as CO from './coach.js?v=20261224235059';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

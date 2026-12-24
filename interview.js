@@ -1,10 +1,10 @@
 // Be a pro: the microphone after a match. Picks a question that fits what happened, and applies the answer.
 // State: w.pro.iv = { ids: the last questions asked, at: week of the last one, dry: games since a try, run: wins in a row (minus for losses), boast: 1 when you have promised a win }.
-import { rng } from './rng.js?v=20261224234711';
-import { CONFIG } from './config.js?v=20261224234711';
-import { me, AFTER, fill, give } from './pro.js?v=20261224234711';
-import { isDerby } from './hooks.js?v=20261224234711';
-import { ASKED } from './data/proask.js?v=20261224234711';
+import { rng } from './rng.js?v=20261224235059';
+import { CONFIG } from './config.js?v=20261224235059';
+import { me, AFTER, fill, give } from './pro.js?v=20261224235059';
+import { isDerby } from './hooks.js?v=20261224235059';
+import { ASKED } from './data/proask.js?v=20261224235059';
 
 const C = CONFIG.pro.press;
 // Everything the questions look at, from the finished match.

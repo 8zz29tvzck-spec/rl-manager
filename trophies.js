@@ -1,14 +1,14 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import * as KS from './keepsake.js?v=20261224234711';
-import { rating, squadOf } from './club.js?v=20261224234711';
-import * as CO from './coach.js?v=20261224234711';
-import * as CP from './cup.js?v=20261224234711';
-import * as SP from './prospend.js?v=20261224234711';
-import * as SN from './scenario.js?v=20261224234711';
-import * as CH from './challenge.js?v=20261224234711';
-import { careerGames } from './hooks.js?v=20261224234711';
-import { games } from './yearbook.js?v=20261224234711';
+import * as KS from './keepsake.js?v=20261224235059';
+import { rating, squadOf } from './club.js?v=20261224235059';
+import * as CO from './coach.js?v=20261224235059';
+import * as CP from './cup.js?v=20261224235059';
+import * as SP from './prospend.js?v=20261224235059';
+import * as SN from './scenario.js?v=20261224235059';
+import * as CH from './challenge.js?v=20261224235059';
+import { careerGames } from './hooks.js?v=20261224235059';
+import { games } from './yearbook.js?v=20261224235059';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -80,6 +80,7 @@ export const LIST = {
   p_riv: ['pro', 'Number one', 'Finish three seasons ahead of your rival', w => (w.pro.riv?.years[0] || 0) >= 3],
   p_hof: ['pro', 'Hall of fame', 'Retire as a hall of famer', w => /hall of famer|Immortal/i.test(w.pro.end?.tier || '')],
   p_tips: ['pro', 'The expert', 'Win the tipping competition', w => (w.uni?.tp?.h || []).some(h => h.at === 1)],
+  p_rite: ['pro', 'It was the socks', 'Win ten in a row with the same match-day habit', w => (w.pro?.riteBest?.[0] || 0) >= 10],
   p_nines: ['pro', 'A plastic nine', 'Win the pre-season Nines', w => (w.uni?.nn?.h || []).some(h => h.r === 3)],
   p_tips9: ['pro', 'Clean sheet', 'Tip every winner in a round', w => (w.uni?.tp?.hot || 0) > 0],
   p_imm: ['pro', 'Immortal', 'Retire as an Immortal', w => w.pro.end?.tier === 'Immortal'],
