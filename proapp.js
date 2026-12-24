@@ -1,32 +1,33 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224225800';
-import * as TP from './tips.js?v=20261224225800';
-import * as TPU from './tipsui.js?v=20261224225800';
-import * as PWU from './powerui.js?v=20261224225800';
-import * as NEW from './whatsnew.js?v=20261224225800';
-import * as KK from './kick.js?v=20261224225800';
-import * as CARD from './card.js?v=20261224225800';
-import * as TR from './trophies.js?v=20261224225800';
-import * as TRU from './trophyui.js?v=20261224225800';
-import { buildWorld } from './world.js?v=20261224225800';
-import { rng } from './rng.js?v=20261224225800';
-import { resetIds, nameFor } from './gen.js?v=20261224225800';
-import { setCurrency, bindWorld } from './club.js?v=20261224225800';
-import * as UNI from './universe.js?v=20261224225800';
-import * as SV from './save.js?v=20261224225800';
-import * as AW from './awards.js?v=20261224225800';
-import * as SW from './proshow.js?v=20261224225800';
-import * as RH from './rehab.js?v=20261224225800';
-import * as CH from './chat.js?v=20261224225800';
-import * as SWU from './proshowui.js?v=20261224225800';
-import * as SH from './shelf.js?v=20261224225800';
-import * as SP from './prospend.js?v=20261224225800';
-import * as P from './pro.js?v=20261224225800';
-import * as U from './proui.js?v=20261224225800';
-import * as SEC from './second.js?v=20261224225800';
-import * as PV from './povui.js?v=20261224225800';
-import { initBack, syncBack } from './nav.js?v=20261224225800';
-import { clubTheme, applyTheme } from './theme.js?v=20261224225800';
+import * as DR from './drills.js?v=20261224230257';
+import * as NG from './nextgen.js?v=20261224230257';
+import * as TP from './tips.js?v=20261224230257';
+import * as TPU from './tipsui.js?v=20261224230257';
+import * as PWU from './powerui.js?v=20261224230257';
+import * as NEW from './whatsnew.js?v=20261224230257';
+import * as KK from './kick.js?v=20261224230257';
+import * as CARD from './card.js?v=20261224230257';
+import * as TR from './trophies.js?v=20261224230257';
+import * as TRU from './trophyui.js?v=20261224230257';
+import { buildWorld } from './world.js?v=20261224230257';
+import { rng } from './rng.js?v=20261224230257';
+import { resetIds, nameFor } from './gen.js?v=20261224230257';
+import { setCurrency, bindWorld } from './club.js?v=20261224230257';
+import * as UNI from './universe.js?v=20261224230257';
+import * as SV from './save.js?v=20261224230257';
+import * as AW from './awards.js?v=20261224230257';
+import * as SW from './proshow.js?v=20261224230257';
+import * as RH from './rehab.js?v=20261224230257';
+import * as CH from './chat.js?v=20261224230257';
+import * as SWU from './proshowui.js?v=20261224230257';
+import * as SH from './shelf.js?v=20261224230257';
+import * as SP from './prospend.js?v=20261224230257';
+import * as P from './pro.js?v=20261224230257';
+import * as U from './proui.js?v=20261224230257';
+import * as SEC from './second.js?v=20261224230257';
+import * as PV from './povui.js?v=20261224230257';
+import { initBack, syncBack } from './nav.js?v=20261224230257';
+import { clubTheme, applyTheme } from './theme.js?v=20261224230257';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -109,7 +110,22 @@ function begin() {
   const seed = seedOf(), pick = a => a[Math.floor(Math.random() * a.length)];
   D = { step: 1, seed, first: '', last: '', g: 'M', pos: 'HB', state: 'NSW', town: pick(U.towns('NSW')), dad: null, mum: null, youth: [], n: 0, years: P.yearsOf(seed) }; D.dads = P.rollParents(seed, 'dad', hall()); D.mums = P.rollParents(seed, 'mum', hall()); D.hint = nameFor(rng(seedOf()), 'AUS', 'M').split(/ (.*)/); W = null; O = null;
 }
+// Your retired pro's child: the same world, some years on. The parent is already chosen.
+function beginHeir() {
+  const w = W, e = w.pro.end, h = NG.heir(w), side = e.g === 'F' ? 'mum' : 'dad', own = { k: 'own', nat: e.nat, name: e.name, own: { job: e.line, up: e.up, body: e.body || [0, 0] } }, last = w.pro.last, st = w.pro.state, town = w.pro.town;
+  begin(); Object.assign(D, { heir: h, world: w, last, state: st, town, [side]: own, [side + 's']: [own] }); W = null;
+}
+async function growUp() {
+  const d = D, w = d.world, kid = d.first.trim() || d.hint[0], L = [], told = []; NG.handOver(w); D = null; busy = true;
+  const show = () => { $('#view').innerHTML = U.growing(kid, w.season, L); }; show(); await later(40);
+  try {
+    for (let i = 0; i < d.heir.wait; i++) { NG.summer(w); show(); await later(0); while (!NG.play(w, 5)) await later(0); L.unshift(NG.year(w, d.g, kid, d.heir.y - 18, told)); show(); await later(0); }
+    NG.summer(w); w.uni.tp = null; P.create(w, { ...d, first: kid, last: d.last.trim() || d.hint[1] }); W = w; persist(true);
+  } catch (x) { console.error(x); W = null; toast('Something went wrong there. Your old career is still saved.'); if (kept) open(kept); }
+  busy = false; O = null; tab = 'home'; render();
+}
 async function born() {
+  if (D.heir) return growUp();
   busy = true; $('#view').innerHTML = '<section class="intro"><h1>Turning 18</h1><p>Clubs are watching you.</p></section>'; await later(40);
   const w = buildWorld(D.seed, { mode: 'open' }); UNI.ensureUniverse(w); P.create(w, { ...D, first: D.first.trim() || D.hint[0], last: D.last.trim() || D.hint[1] }); W = w; D = null; O = null; busy = false; NEW.done('pro'); persist(true); render();
 }
@@ -138,7 +154,7 @@ const DO = {
   show() { O = { kind: 'show', shut: 1 }; }, showname(i) { if (SW.start(W, +i)) persist(); }, showguest(v) { O.guest = v; O.back = { kind: 'show', shut: 1 }; }, showgo(k) { const r = SW.episode(W, O.guest, k); if (r) { O = { kind: 'show', shut: 1, r }; persist(); } },
   showstop() { O = { kind: 'confirm', shut: 1, t: 'End the show?', x: `"${W.pro.show.n}" stops for good, and the listeners go with it.`, yes: 'showend', label: 'End it', danger: 1, back: { kind: 'show', shut: 1 } }; }, showend() { SW.stop(W); O = null; persist(); },
   shelf(v) { shelf(v); }, resume() { open(kept); next(); }, new() { begin(); }, coach() { flush().then(() => { try { localStorage.setItem('rlm.mode', ''); } catch {} location.reload(); }); },
-  back() { if (D.step === 1) { D = null; if (kept) W = null; } else D.step--; }, next() { if (D.step < 8) D.step++; else return born(); },
+  heir() { beginHeir(); }, back() { if (D.step === 1) { const w = D.world; D = null; if (w) W = w; else if (kept) W = null; } else D.step--; }, next() { if (D.step < 8) D.step++; else return born(); },
   g(v) { D.g = v; D.hint = nameFor(rng(seedOf()), P.homeNat(D.state), v).split(/ (.*)/); }, pos(v) { D.pos = v; D.arch = null; }, arch(v) { D.arch = v; }, other(v) { D.other = v; }, state(v) { D.state = v; D.town = U.towns(v)[0]; D.dad = D.mum = null; D.dads = P.rollParents(D.seed, 'dad', hall(), v); D.mums = P.rollParents(D.seed, 'mum', hall(), v); D.hint = nameFor(rng(seedOf()), P.homeNat(v), D.g).split(/ (.*)/); }, town() { const L = U.towns(D.state); D.town = L[(L.indexOf(D.town) + 1) % L.length]; },
   dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall(), D.state); D[side] = null; }, youth(i) { D.youth[D.step - 5] = +i; if (D.step < 8) D.step++; }, // the last one waits for Turn 18
   anyname() { [D.first, D.last] = nameFor(rng(seedOf()), P.homeNat(D.state), D.g).split(/ (.*)/); }, allfx() { allFx = true; },

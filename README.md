@@ -262,6 +262,10 @@ Both games: pick the winner of every game in your league, against six regulars (
 
 `kit.js` holds the styles, which clubs are known for one, and the yearly design page. The 3D shirt draws the style in the shader (`style()` in `body3d.js`) from a number in the player texture; `draw()` is the same thing as a picture. A new style needs both.
 
+## The next generation
+
+A retired pro's child can start a career in the same world (`nextgen.js`). The seasons in between are played with nobody in the chair, and the old pro's id is changed in the record books, because the new player is `pro` too. The new career keeps its own seed in `w.pro.sd`.
+
 ## Away trips
 
 In the week of an away game something may go wrong on the way (`data/trips.js`, dealt and settled by `town.js`). Some belong to one ground: heat in Townsville, a passport for Auckland. Effects are on morale, fans, money and the squad's fitness for that game.

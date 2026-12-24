@@ -1,44 +1,45 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224225800';
-import { CONFIG, ATTRS } from './config.js?v=20261224225800';
-import { rng } from './rng.js?v=20261224225800';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224225800';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224225800';
-import * as IV from './interview.js?v=20261224225800';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224225800';
-import { LAST_EVENTS, SAID } from './data/prolast.js?v=20261224225800';
-import * as SB from './sibling.js?v=20261224225800';
-import { SIB_EVENTS } from './data/prosib.js?v=20261224225800';
-import { CAP_MOMENTS, CAP_EVENTS } from './data/procaptain.js?v=20261224225800';
-import { PLACE_EVENTS } from './data/proplace.js?v=20261224225800';
-import * as TP from './tips.js?v=20261224225800';
-import { PRE_MORE, HALF_MORE } from './data/protalks.js?v=20261224225800';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224225800';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER, LANDS } from './data/prolife.js?v=20261224225800';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224225800';
-import { injText, rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224225800';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224225800';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224225800';
-import { advanceYear } from './world.js?v=20261224225800';
-import { inSeasonDev } from './dev.js?v=20261224225800';
-import { marketWeek, needs } from './market.js?v=20261224225800';
-import { lastRound, promotion } from './loop.js?v=20261224225800';
-import * as UNI from './universe.js?v=20261224225800';
-import * as AW from './awards.js?v=20261224225800';
-import * as CR from './career.js?v=20261224225800';
-import { isDerby } from './hooks.js?v=20261224225800';
-import { OTHER, OTHER_EVENTS } from './data/proother.js?v=20261224225800';
-import * as RH from './rehab.js?v=20261224225800';
-import { BACK } from './data/prorehab.js?v=20261224225800';
-import { PRESEASON } from './data/propre.js?v=20261224225800';
-import * as SP from './prospend.js?v=20261224225800';
-import * as RV from './prorival.js?v=20261224225800';
-import * as CP from './cup.js?v=20261224225800';
-import * as RS from './reserves.js?v=20261224225800';
-import * as REP from './rep.js?v=20261224225800';
-const MOMENTS = [...BASE, ...MORE, ...CAP_MOMENTS, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [BACK, ...OTHER_EVENTS, ...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...PLACE_EVENTS, ...CAP_EVENTS, ...SIB_EVENTS, ...LAST_EVENTS, ...SUMMERS, ...PRESEASON];
+import * as DR from './drills.js?v=20261224230257';
+import { CONFIG, ATTRS } from './config.js?v=20261224230257';
+import { rng } from './rng.js?v=20261224230257';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224230257';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224230257';
+import * as IV from './interview.js?v=20261224230257';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224230257';
+import { LAST_EVENTS, SAID } from './data/prolast.js?v=20261224230257';
+import * as SB from './sibling.js?v=20261224230257';
+import { SIB_EVENTS } from './data/prosib.js?v=20261224230257';
+import { CAP_MOMENTS, CAP_EVENTS } from './data/procaptain.js?v=20261224230257';
+import { HEIR_EVENTS } from './data/proheir.js?v=20261224230257';
+import { PLACE_EVENTS } from './data/proplace.js?v=20261224230257';
+import * as TP from './tips.js?v=20261224230257';
+import { PRE_MORE, HALF_MORE } from './data/protalks.js?v=20261224230257';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224230257';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER, LANDS } from './data/prolife.js?v=20261224230257';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224230257';
+import { injText, rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224230257';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224230257';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224230257';
+import { advanceYear } from './world.js?v=20261224230257';
+import { inSeasonDev } from './dev.js?v=20261224230257';
+import { marketWeek, needs } from './market.js?v=20261224230257';
+import { lastRound, promotion } from './loop.js?v=20261224230257';
+import * as UNI from './universe.js?v=20261224230257';
+import * as AW from './awards.js?v=20261224230257';
+import * as CR from './career.js?v=20261224230257';
+import { isDerby } from './hooks.js?v=20261224230257';
+import { OTHER, OTHER_EVENTS } from './data/proother.js?v=20261224230257';
+import * as RH from './rehab.js?v=20261224230257';
+import { BACK } from './data/prorehab.js?v=20261224230257';
+import { PRESEASON } from './data/propre.js?v=20261224230257';
+import * as SP from './prospend.js?v=20261224230257';
+import * as RV from './prorival.js?v=20261224230257';
+import * as CP from './cup.js?v=20261224230257';
+import * as RS from './reserves.js?v=20261224230257';
+import * as REP from './rep.js?v=20261224230257';
+const MOMENTS = [...BASE, ...MORE, ...CAP_MOMENTS, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [BACK, ...OTHER_EVENTS, ...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...PLACE_EVENTS, ...HEIR_EVENTS, ...CAP_EVENTS, ...SIB_EVENTS, ...LAST_EVENTS, ...SUMMERS, ...PRESEASON];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
 const C = CONFIG.pro;
@@ -86,13 +87,13 @@ function born(seed, d) {
   return { r, cap, at };
 }
 export function create(w, d) {
-  const { r, cap, at } = born(w.seed, d), parents = [d.dad, d.mum];
+  const sd = d.seed || w.seed, { r, cap, at } = born(sd, d), parents = [d.dad, d.mum];
   const b = body(r, d.pos, d.g), st = { coach: 50, mates: 50, fans: 20, fam: 65, body: 100 };
   for (const p of parents) { const x = parentInfo(p).body; b.heightCm += Math.round(x[0] * 0.6); b.weightKg += Math.round(x[1] * 0.6); }
-  const P = { v: 1, n: 0, id: 'pro', first: d.first, last: d.last, g: d.g, state: d.state, town: d.town, dad: { ...d.dad }, mum: { ...d.mum }, cap, at, st, cash: 2000, f: {}, seen: {}, later: [], q: [], news: [], media: [], log: [], aw: [], sea: null, tot: { g: 0, t: 0, pts: 0, rg: 0, rt: 0, best: 0 }, caps: { o: 0, t: 0 }, titles: 0, plan: { focus: 'skill', life: 'rest' }, miss: 0, stage: 'offers', role: null, body0: [b.heightCm, b.weightKg] };
+  const P = { v: 1, n: 0, ...(sd === w.seed ? {} : { sd }), id: 'pro', first: d.first, last: d.last, g: d.g, state: d.state, town: d.town, dad: { ...d.dad }, mum: { ...d.mum }, cap, at, st, cash: 2000, f: d.heir ? { heir: w.season } : {}, seen: {}, later: [], q: [], news: [], media: [], log: [], aw: [], sea: null, tot: { g: 0, t: 0, pts: 0, rg: 0, rt: 0, best: 0 }, caps: { o: 0, t: 0 }, titles: 0, plan: { focus: 'skill', life: 'rest' }, miss: 0, stage: 'offers', role: null, body0: [b.heightCm, b.weightKg] };
   w.pro = P; P.sea = freshSeason();
   if (OTHER[d.other]) { P.xs = d.other; for (const [a, v] of Object.entries(OTHER[d.other][2])) { cap[a] = clamp(cap[a] + v, 1, 20); at[a] += v; } }
-  yearsOf(w.seed).forEach((y, i) => { const e = y[3][d.youth[i] ?? 0][2]; for (const [a, v] of Object.entries(e.cap || {})) cap[a] = clamp(cap[a] + v, 1, 20); for (const [a, v] of Object.entries(e.att || {})) at[a] += v; for (const [k, v] of Object.entries(e.st || {})) st[k] = clamp(st[k] + v, 0, 100); if (e.flag) P.f[e.flag] = w.season; if (e.cash) P.cash += e.cash; if (e.body) { b.heightCm += e.body[0]; b.weightKg += e.body[1]; } });
+  yearsOf(sd).forEach((y, i) => { const e = y[3][d.youth[i] ?? 0][2]; for (const [a, v] of Object.entries(e.cap || {})) cap[a] = clamp(cap[a] + v, 1, 20); for (const [a, v] of Object.entries(e.att || {})) at[a] += v; for (const [k, v] of Object.entries(e.st || {})) st[k] = clamp(st[k] + v, 0, 100); if (e.flag) P.f[e.flag] = w.season; if (e.cash) P.cash += e.cash; if (e.body) { b.heightCm += e.body[0]; b.weightKg += e.body[1]; } });
   const p = { id: 'pro', name: `${d.first} ${d.last}`, nat: homeNat(d.state), gender: d.g, age: 18, pos: [d.pos], heightCm: b.heightCm, weightKg: b.weightKg - 5, attr: {}, pa: 15, tags: [], form: 10, morale: 14, fitness: 100, contract: { clubId: 'FA', ends: w.season, grade: 'dev', wage: 0 }, isFiller: false, isRegen: false, real: false, injury: null, susp: null, history: [], ss: null, next: null, offer: null };
   w.players.pro = p; P.pos0 = d.pos; if (d.arch) setArch(w, d.arch); sync(w); 
   const her = [d.mum, d.dad].map(x => x.nat).find(n => n !== p.nat && n !== 'IND'); if (her) P.her = her;
@@ -164,7 +165,7 @@ export function marks(w) {
   if (!P.at0) {
     if (!P.tot.g && !P.tot.rg && P.stage === 'offers') P.at0 = shownNow(w);
     else {
-      const b = born(w.seed, { first: P.first, last: P.last, pos: P.pos0 || p.pos[0], dad: P.dad, mum: P.mum }), Y = yearsOf(w.seed).map(y => y[3].map(c => c[2])); let best = null, off = Infinity;
+      const sd = P.sd || w.seed, b = born(sd, { first: P.first, last: P.last, pos: P.pos0 || p.pos[0], dad: P.dad, mum: P.mum }), Y = yearsOf(sd).map(y => y[3].map(c => c[2])); let best = null, off = Infinity;
       for (let n = 0; n < 81; n++) {
         const pick = [0, 1, 2, 3].map(i => Y[i][Math.floor(n / 3 ** i) % 3]), cap = { ...b.cap }; for (const e of pick) for (const [a, v] of Object.entries(e.cap || {})) cap[a] = clamp(cap[a] + v, 1, 20);
         const d = ATTRS.reduce((t, a) => t + Math.abs(cap[a] - P.cap[a]), 0); if (d < off) { off = d; best = pick; }
@@ -188,7 +189,7 @@ function sync(w) { const p = me(w), P = w.pro; for (const a of ATTRS) p.attr[a] 
 // ---------- clubs who want you ----------
 export const rivalFor = (w, id, pos) => squadOf(w, id).filter(q => q.id !== 'pro' && q.pos.includes(pos) && q.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a))[({ WG: 1, CE: 1, SR: 1, PR: 1 })[pos] || 0] || null;
 function firstOffers(w) {
-  const S = w.pro.state, uk = S === 'ENG' && w.pro.g === 'M', r = rng(w.seed + '|first'), comp = w.comps.find(c => c.id === (uk ? 'SL' : w.pro.g === 'F' ? 'NRLW' : 'NRL')), f = CONFIG.finance[uk ? 'SL' : w.pro.g];
+  const S = w.pro.state, uk = S === 'ENG' && w.pro.g === 'M', r = rng((w.pro.sd || w.seed) + '|first'), comp = w.comps.find(c => c.id === (uk ? 'SL' : w.pro.g === 'F' ? 'NRLW' : 'NRL')), f = CONFIG.finance[uk ? 'SL' : w.pro.g];
   const L = comp.clubs.map(id => w.clubs[id]).sort((a, b) => (b.rep || 12) - (a.rep || 12)), n = L.length, near_ = L.filter(c => (S === 'NZ' ? /^NZW/.test(c.id) : c.region === S)), out = [];
   const take = list => { const c = r.pick(list.filter(x => !out.includes(x))); if (c) out.push(c); };
   take(L.slice(0, Math.ceil(n / 3))); take(near_.length ? near_ : L); take(L.slice(-Math.ceil(n / 3)));
@@ -601,7 +602,7 @@ export function ctx(w) {
 const firstN = n => n.split(' ')[0];
 export function fill(w, t, v = {}) {
   const P = w.pro, c = clubOf(w), who = k => { const a = parentInfo(P.dad).home === k ? P.dad : P.mum; return firstN(a.name); };
-  const p = me(w), map = { ...(/\{(sib|kin)\}/.test(t) ? { sib: SB.name(w), kin: SB.word(w) } : {}), wage: money(p.contract.wage), worth: c ? money(worth(w)) : '', wks: `${p.injury?.weeks || 0} week${p.injury?.weeks === 1 ? '' : 's'}`, c: c?.name || 'the club', k: coachName(w), mum: firstN(P.mum.name), dad: firstN(P.dad.name), age: me(w).age, nation: REP.teamName(homeNat(P.state)), flags: homeNat(P.state) === 'AUS' ? 'You could still play State of Origin, but not Tests for Australia.' : `You would give up Tests for ${REP.teamName(homeNat(P.state))}.`, heritage: P.her ? REP.teamName(P.her) : '', coachp: who('coach'), famousp: who('famous'), pushyp: who('pushy'), awayp: who('away'), ...v };
+  const p = me(w), map = { ...(/\{(sib|kin)\}/.test(t) ? { sib: SB.name(w), kin: SB.word(w) } : {}), wage: money(p.contract.wage), worth: c ? money(worth(w)) : '', wks: `${p.injury?.weeks || 0} week${p.injury?.weeks === 1 ? '' : 's'}`, c: c?.name || 'the club', k: coachName(w), mum: firstN(P.mum.name), dad: firstN(P.dad.name), age: me(w).age, nation: REP.teamName(homeNat(P.state)), flags: homeNat(P.state) === 'AUS' ? 'You could still play State of Origin, but not Tests for Australia.' : `You would give up Tests for ${REP.teamName(homeNat(P.state))}.`, heritage: P.her ? REP.teamName(P.her) : '', leg: (P.dad.own ? P.dad : P.mum).name, coachp: who('coach'), famousp: who('famous'), pushyp: who('pushy'), awayp: who('away'), ...v };
   return t.replace(/\{(\w+)\}/g, (_, k) => map[k] ?? '').replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase());
 }
 function cast(w, r) { const L = squadOf(w, me(w).contract.clubId).filter(q => q.id !== 'pro' && q.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a)); return { mate: r.pick(L.slice(0, 25))?.name || 'A teammate', star: L[0]?.name || 'The captain' }; }
