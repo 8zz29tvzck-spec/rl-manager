@@ -1,7 +1,7 @@
 // Screens for the Challenge Cup and the World Club Challenge (rules in cup.js).
-import { CONFIG } from './config.js?v=20261224132238';
-import * as CP from './cup.js?v=20261224132238';
-import { CUP, paper } from './yearui.js?v=20261224132238';
+import { CONFIG } from './config.js?v=20261224132609';
+import * as CP from './cup.js?v=20261224132609';
+import { CUP, paper } from './yearui.js?v=20261224132609';
 
 const C = CONFIG.cup, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cap = s => s[0].toUpperCase() + s.slice(1);

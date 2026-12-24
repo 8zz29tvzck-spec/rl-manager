@@ -1,8 +1,8 @@
 // Two players side by side. Markup only. Your own players are exact; anyone else is shown the way your scouts see them, ranges and all.
-import { CONFIG, LABEL } from './config.js?v=20261224132238';
-import { money } from './club.js?v=20261224132238';
-import * as SC from './scout.js?v=20261224132238';
-import { esc } from './lifeui.js?v=20261224132238';
+import { CONFIG, LABEL } from './config.js?v=20261224132609';
+import { money } from './club.js?v=20261224132609';
+import * as SC from './scout.js?v=20261224132609';
+import { esc } from './lifeui.js?v=20261224132609';
 
 const show = (V, r) => (V.own && r && r[0] === r[1] ? r[0].toFixed(1) : SC.fmtR(r)); // your own players to one decimal place, like everywhere else
 const mid = SC.midR, last = p => p.name.split(' ').slice(1).join(' ') || p.name;
@@ -18,7 +18,7 @@ export function sheet(W, O, recent, badge) {
   const A = SC.view(W, a), B = SC.view(W, b), ss = p => (p.ss?.y === W.season && p.ss.g ? p.ss : null), sa = ss(a), sb = ss(b), head = p => `<th class="num"><button class="link" data-player="${p.id}">${esc(last(p))}</button></th>`;
   // up: more is better (1), less is better (-1), or neither (0). x and y are what is shown, m and n what is compared.
   const row = (l, x, y, m, n, up = 1) => { const d = m == null || n == null ? 0 : (m - n) * up; return `<tr><td>${l}</td><td class="num ${up && d > 0.4 ? 'up' : ''}">${x}</td><td class="num ${up && d < -0.4 ? 'up' : ''}">${y}</td></tr>`; };
-  const table = (t, rows) => `<section class="card"><h2>${t}</h2><table class="cmp"><thead><tr><th></th>${head(a)}${head(b)}</tr></thead><tbody>${rows}</tbody></table></section>`;
+  const table = (t, rows) => `<section class="card"><h2>${t}</h2><table class="cmp"><thead><tr><th><span class="sr">Measure</span></th>${head(a)}${head(b)}</tr></thead><tbody>${rows}</tbody></table></section>`;
   const wage = p => (p.contract.clubId === 'FA' ? 'None' : money(p.contract.wage || 0)), ends = p => (p.contract.clubId === 'FA' ? '–' : p.contract.ends), at = (V, k) => (V.attr ? show(V, V.attr[k]) : '?'), am = (V, k) => (V.attr ? mid(V.attr[k]) : null);
   const st = (l, f, d = 0) => row(l, sa ? f(sa).toFixed(d) : '–', sb ? f(sb).toFixed(d) : '–', sa && f(sa) * (d ? 4 : 1), sb && f(sb) * (d ? 4 : 1));
   return `<div class="pc"><h1>${esc(last(a))} or ${esc(last(b))}?</h1><div class="cmpn">${[a, b].map(p => `<p>${W.clubs[p.contract.clubId] ? badge(W.clubs[p.contract.clubId]) : ''}<span><b>${esc(p.name)}</b><span class="sub">${esc(p.pos.map(x => CONFIG.positions[x]).join(' / '))}</span></span></p>`).join('')}</div>

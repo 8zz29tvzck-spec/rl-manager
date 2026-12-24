@@ -1,23 +1,23 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as DR from './drills.js?v=20261224132238';
-import * as NEW from './whatsnew.js?v=20261224132238';
-import * as KK from './kick.js?v=20261224132238';
-import * as AW from './awards.js?v=20261224132238';
-import * as AU from './awardsui.js?v=20261224132238';
-import { CONFIG } from './config.js?v=20261224132238';
-import * as P from './pro.js?v=20261224132238';
-import * as UNI from './universe.js?v=20261224132238';
-import * as CP from './cup.js?v=20261224132238';
-import { badgeInk, badgeText } from './theme.js?v=20261224132238';
-import * as SEC from './second.js?v=20261224132238';
-import * as REP from './rep.js?v=20261224132238';
-import { TOWNS } from './data/prolife.js?v=20261224132238';
-import { rating, money, squadOf } from './club.js?v=20261224132238';
-import { overall } from './gen.js?v=20261224132238';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224132238';
-import { esc } from './lifeui.js?v=20261224132238';
-import * as RV from './prorival.js?v=20261224132238';
-import { champsSheet } from './yearui.js?v=20261224132238';
+import * as DR from './drills.js?v=20261224132609';
+import * as NEW from './whatsnew.js?v=20261224132609';
+import * as KK from './kick.js?v=20261224132609';
+import * as AW from './awards.js?v=20261224132609';
+import * as AU from './awardsui.js?v=20261224132609';
+import { CONFIG } from './config.js?v=20261224132609';
+import * as P from './pro.js?v=20261224132609';
+import * as UNI from './universe.js?v=20261224132609';
+import * as CP from './cup.js?v=20261224132609';
+import { badgeInk, badgeText } from './theme.js?v=20261224132609';
+import * as SEC from './second.js?v=20261224132609';
+import * as REP from './rep.js?v=20261224132609';
+import { TOWNS } from './data/prolife.js?v=20261224132609';
+import { rating, money, squadOf } from './club.js?v=20261224132609';
+import { overall } from './gen.js?v=20261224132609';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224132609';
+import { esc } from './lifeui.js?v=20261224132609';
+import * as RV from './prorival.js?v=20261224132609';
+import { champsSheet } from './yearui.js?v=20261224132609';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -152,7 +152,7 @@ export const night = (W, step) => AU.night(W, step, isMe, null, nightBtn);
 function rivalCard(W, foe) {
   const x = RV.compare(W); if (!x) return ''; const [gw, gl] = x.V.games, [yw, yl] = x.V.years, f = (v, d) => (d ? (v ? r1(v) : '–') : v);
   return `<section class="card duel"><h2>You and ${esc(x.p.name)}</h2><p class="sub">${foe === x.club.id && W.phase !== 'post' ? `<b class="warn">You meet this week.</b> ` : ''}${esc(x.club.name)}, ${x.p.age}.${x.p.injury && W.phase !== 'post' ? ` Injured, ${x.p.injury.weeks} week${x.p.injury.weeks === 1 ? '' : 's'}.` : ''} ${gw + gl ? `Head to head ${gw}–${gl}.` : 'You have not met yet.'}${yw + yl ? ` Seasons ${yw}–${yl}.` : ''}</p>
-  <table><thead><tr><th></th><th class="num">You</th><th class="num">${esc(x.p.name.split(' ').slice(1).join(' ') || x.p.name)}</th></tr></thead><tbody>${x.rows.map(([l, a, b, d]) => `<tr><td>${l}</td><td class="num ${a > b ? 'up' : ''}">${f(a, d)}</td><td class="num ${b > a ? 'up' : ''}">${f(b, d)}</td></tr>`).join('')}</tbody></table></section>`;
+  <table><thead><tr><th><span class="sr">Measure</span></th><th class="num">You</th><th class="num">${esc(x.p.name.split(' ').slice(1).join(' ') || x.p.name)}</th></tr></thead><tbody>${x.rows.map(([l, a, b, d]) => `<tr><td>${l}</td><td class="num ${a > b ? 'up' : ''}">${f(a, d)}</td><td class="num ${b > a ? 'up' : ''}">${f(b, d)}</td></tr>`).join('')}</tbody></table></section>`;
 }
 export const champs = W => champsSheet(W, W.pro.review.club, { line: `${W.pro.titles > 1 ? `That is ${W.pro.titles} rings.` : 'Your first ring.'} Your name goes on the trophy with the rest.`, btn: btn('nextq', 'Continue') });
 const goalCard = W => { const g = P.goalNow(W); if (!g) return ''; const v = g.seen ?? null; return `<section class="card goal"><h2>Season goal</h2><p><b>${esc(g.t)}.</b> ${g.hide ? `The count is sealed.${v != null ? ` You had ${v} when it closed.` : ''}` : g.done ? '<b class="good">Done.</b>' : `${g.got.toLocaleString('en-AU')} so far.`}</p>${g.hide ? '' : `<i class="pmeter good" role="img" aria-label="${g.got} of ${g.n}"><i style="width:${Math.min(100, Math.round(g.got / g.n * 100))}%"></i></i>`}</section>`; };
