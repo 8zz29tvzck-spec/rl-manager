@@ -1,92 +1,94 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261224173951';
-import { buildWorld } from './world.js?v=20261224173951';
-import { resetIds } from './gen.js?v=20261224173951';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf, bindWorld } from './club.js?v=20261224173951';
-import * as UNI from './universe.js?v=20261224173951';
-import * as VO from './voices.js?v=20261224173951';
-import * as STORY from './stories.js?v=20261224173951';
-import * as SU from './storyui.js?v=20261224173951';
-import * as DL from './deals.js?v=20261224173951';
-import * as DU from './dealui.js?v=20261224173951';
-import * as LE from './leaders.js?v=20261224173951';
-import * as LDU from './leadui.js?v=20261224173951';
-import * as SV from './save.js?v=20261224173951';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224173951';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, firstFinal, premiers } from './season.js?v=20261224173951';
-import * as CPU from './cupui.js?v=20261224173951';
-import * as LOOP from './loop.js?v=20261224173951';
-import * as MK from './market.js?v=20261224173951';
-import * as CR from './career.js?v=20261224173951';
-import * as MU from './matchui.js?v=20261224173951';
-import * as BX from './boxui.js?v=20261224173951';
-import * as HL from './replay.js?v=20261224173951';
-import * as SND from './sound.js?v=20261224173951';
-import * as OC from './occasions.js?v=20261224173951';
-import * as HK from './hooks.js?v=20261224173951';
-import * as SC from './scout.js?v=20261224173951';
-import * as RJ from './repjob.js?v=20261224173951';
-import * as RJU from './repjobui.js?v=20261224173951';
-import * as REP from './rep.js?v=20261224173951';
-import * as PLAN from './plan.js?v=20261224173951';
-import * as LU from './lifeui.js?v=20261224173951';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224173951';
-import * as PLE from './people.js?v=20261224173951';
-import * as MED from './medical.js?v=20261224173951';
-import * as XP from './expansion.js?v=20261224173951';
-import * as JOBS from './jobs.js?v=20261224173951';
-import * as WORKS from './works.js?v=20261224173951';
-import * as STAFF from './staff.js?v=20261224173951';
-import * as DG from './delegate.js?v=20261224173951';
-import * as PR from './press.js?v=20261224173951';
-import * as SS from './simstop.js?v=20261224173951';
-import * as IMP from './impact.js?v=20261224173951';
-import * as CF from './capfix.js?v=20261224173951';
-import * as CFU from './capui.js?v=20261224173951';
-import { clubTheme, applyTheme, badgeInk, badgeText } from './theme.js?v=20261224173951';
-import * as GUIDE from './guide.js?v=20261224173951';
-import * as MG from './mentors.js?v=20261224173951';
-import * as MGU from './mentorui.js?v=20261224173951';
-import * as PT from './positions.js?v=20261224173951';
-import * as PTU from './posui.js?v=20261224173951';
-import * as IMU from './impactui.js?v=20261224173951';
-import * as DOF from './director.js?v=20261224173951';
-import * as DOFU from './directorui.js?v=20261224173951';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261224173951';
-import * as MEDIA from './media.js?v=20261224173951';
-import * as CN from './clubnight.js?v=20261224173951';
-import * as CNU from './clubnightui.js?v=20261224173951';
-import * as HG from './haggle.js?v=20261224173951';
-import * as AC from './academy.js?v=20261224173951';
-import * as ACU from './academyui.js?v=20261224173951';
-import * as SWI from './switch.js?v=20261224173951';
-import * as PTM from './parttime.js?v=20261224173951';
-import { LEVELS } from './data/dayjobs.js?v=20261224173951';
-import * as CAMP from './camp.js?v=20261224173951';
-import * as SH from './shelf.js?v=20261224173951';
-import * as SHU from './shelfui.js?v=20261224173951';
-import * as PD from './playerdraft.js?v=20261224173951';
-import * as PDU from './playerdraftui.js?v=20261224173951';
-import * as SN from './scenario.js?v=20261224173951';
-import * as SNU from './scenarioui.js?v=20261224173951';
-import * as CARD from './card.js?v=20261224173951';
-import * as LN from './loans.js?v=20261224173951';
-import * as LNU from './loanui.js?v=20261224173951';
-import * as AW from './awards.js?v=20261224173951';
-import * as AU from './awardsui.js?v=20261224173951';
-import * as TR from './trophies.js?v=20261224173951';
-import * as TRU from './trophyui.js?v=20261224173951';
-import * as CH from './challenge.js?v=20261224173951';
-import * as CMP from './compareui.js?v=20261224173951';
-import * as PWU from './powerui.js?v=20261224173951';
-import * as NEW from './whatsnew.js?v=20261224173951';
-import * as FIND from './find.js?v=20261224173951';
-import * as DZU from './designui.js?v=20261224173951';
-import { initBack, syncBack } from './nav.js?v=20261224173951';
-import { px as PX, noteMood, pers } from './pers.js?v=20261224173951';
-import * as CO from './coach.js?v=20261224173951';
-import * as TG from './targets.js?v=20261224173951';
-import * as YU from './yearui.js?v=20261224173951';
+import { CONFIG, LABEL } from './config.js?v=20261224174433';
+import { buildWorld } from './world.js?v=20261224174433';
+import { resetIds } from './gen.js?v=20261224174433';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf, bindWorld } from './club.js?v=20261224174433';
+import * as UNI from './universe.js?v=20261224174433';
+import * as VO from './voices.js?v=20261224174433';
+import * as STORY from './stories.js?v=20261224174433';
+import * as SU from './storyui.js?v=20261224174433';
+import * as DL from './deals.js?v=20261224174433';
+import * as DU from './dealui.js?v=20261224174433';
+import * as LE from './leaders.js?v=20261224174433';
+import * as LDU from './leadui.js?v=20261224174433';
+import * as SV from './save.js?v=20261224174433';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224174433';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, firstFinal, premiers } from './season.js?v=20261224174433';
+import * as CPU from './cupui.js?v=20261224174433';
+import * as LOOP from './loop.js?v=20261224174433';
+import * as MK from './market.js?v=20261224174433';
+import * as CR from './career.js?v=20261224174433';
+import * as MU from './matchui.js?v=20261224174433';
+import * as BX from './boxui.js?v=20261224174433';
+import * as HL from './replay.js?v=20261224174433';
+import * as SND from './sound.js?v=20261224174433';
+import * as OC from './occasions.js?v=20261224174433';
+import * as HK from './hooks.js?v=20261224174433';
+import * as SC from './scout.js?v=20261224174433';
+import * as RJ from './repjob.js?v=20261224174433';
+import * as RJU from './repjobui.js?v=20261224174433';
+import * as REP from './rep.js?v=20261224174433';
+import * as PLAN from './plan.js?v=20261224174433';
+import * as LU from './lifeui.js?v=20261224174433';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224174433';
+import * as PLE from './people.js?v=20261224174433';
+import * as MED from './medical.js?v=20261224174433';
+import * as XP from './expansion.js?v=20261224174433';
+import * as JOBS from './jobs.js?v=20261224174433';
+import * as WORKS from './works.js?v=20261224174433';
+import * as STAFF from './staff.js?v=20261224174433';
+import * as DG from './delegate.js?v=20261224174433';
+import * as PR from './press.js?v=20261224174433';
+import * as SS from './simstop.js?v=20261224174433';
+import * as IMP from './impact.js?v=20261224174433';
+import * as CF from './capfix.js?v=20261224174433';
+import * as CFU from './capui.js?v=20261224174433';
+import { clubTheme, applyTheme, badgeInk, badgeText } from './theme.js?v=20261224174433';
+import * as GUIDE from './guide.js?v=20261224174433';
+import * as MG from './mentors.js?v=20261224174433';
+import * as MGU from './mentorui.js?v=20261224174433';
+import * as PT from './positions.js?v=20261224174433';
+import * as PTU from './posui.js?v=20261224174433';
+import * as IMU from './impactui.js?v=20261224174433';
+import * as DOF from './director.js?v=20261224174433';
+import * as DOFU from './directorui.js?v=20261224174433';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261224174433';
+import * as MEDIA from './media.js?v=20261224174433';
+import * as CN from './clubnight.js?v=20261224174433';
+import * as CNU from './clubnightui.js?v=20261224174433';
+import * as HG from './haggle.js?v=20261224174433';
+import * as AC from './academy.js?v=20261224174433';
+import * as ACU from './academyui.js?v=20261224174433';
+import * as LAST from './lastday.js?v=20261224174433';
+import * as LASTU from './lastdayui.js?v=20261224174433';
+import * as SWI from './switch.js?v=20261224174433';
+import * as PTM from './parttime.js?v=20261224174433';
+import { LEVELS } from './data/dayjobs.js?v=20261224174433';
+import * as CAMP from './camp.js?v=20261224174433';
+import * as SH from './shelf.js?v=20261224174433';
+import * as SHU from './shelfui.js?v=20261224174433';
+import * as PD from './playerdraft.js?v=20261224174433';
+import * as PDU from './playerdraftui.js?v=20261224174433';
+import * as SN from './scenario.js?v=20261224174433';
+import * as SNU from './scenarioui.js?v=20261224174433';
+import * as CARD from './card.js?v=20261224174433';
+import * as LN from './loans.js?v=20261224174433';
+import * as LNU from './loanui.js?v=20261224174433';
+import * as AW from './awards.js?v=20261224174433';
+import * as AU from './awardsui.js?v=20261224174433';
+import * as TR from './trophies.js?v=20261224174433';
+import * as TRU from './trophyui.js?v=20261224174433';
+import * as CH from './challenge.js?v=20261224174433';
+import * as CMP from './compareui.js?v=20261224174433';
+import * as PWU from './powerui.js?v=20261224174433';
+import * as NEW from './whatsnew.js?v=20261224174433';
+import * as FIND from './find.js?v=20261224174433';
+import * as DZU from './designui.js?v=20261224174433';
+import { initBack, syncBack } from './nav.js?v=20261224174433';
+import { px as PX, noteMood, pers } from './pers.js?v=20261224174433';
+import * as CO from './coach.js?v=20261224174433';
+import * as TG from './targets.js?v=20261224174433';
+import * as YU from './yearui.js?v=20261224174433';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -773,7 +775,7 @@ function viewMore() {
 const saveAgo = () => { const m = saveState.at ? Math.max(0, Math.round((Date.now() - saveState.at) / 60000)) : null; return m == null ? 'Your career saves automatically after every change.' : `Career saved ${m < 1 ? 'just now' : `${m} min ago`}.`; };
 // ---------- careers put away ----------
 const shelfAt = (a, id) => `data-shelf="${a}:${id}"`;
-const careerName = () => [`${W.clubs[W.userClub].name}`, `${W.uni?.you?.n && W.uni.you.n !== 'Coach' ? `${W.uni.you.n}, ` : ''}${W.season}${W.phase === 'season' ? `, round ${Math.max(1, compRound(W, compOf()))}` : ''}`];
+const careerName = () => [`${W.clubs[W.userClub].name}`, `${W.uni?.you?.n && W.uni.you.n !== 'Coach' ? `${W.uni.you.n}, ` : ''}${W.season}${LAST.isOver(W) ? ', retired' : W.phase === 'season' ? `, round ${Math.max(1, compRound(W, compOf()))}` : ''}`];
 let shelving = false;
 async function shelf(v) {
   const [a, id] = v.split(':'), x = SH.list('coach').find(y => y.id === id); if (shelving) return;
@@ -1177,11 +1179,12 @@ function sackedSheet() {
   return `<div class="pc"><h1>You've been sacked</h1><p>${esc(W.sacked.why || 'The board has lost confidence in you.')} ${esc(club().name)} have decided to make a change.</p>
   <p>These clubs want to talk to you about their vacancy:</p>
   <div class="list">${offers.map(id => W.clubs[id]).map(c => `<button class="row" data-job="${c.id}">${badge(c)}<span class="grow"><b>${esc(c.name)}</b><span class="sub">Squad rank ${ord(rankOf(c.id))} · ${ord(ladderPos(c.id))} ${where(c.id)}</span></span></button>`).join('')}</div>
-  <div class="actions"><button class="btn alt danger-text" data-act="newgame">Start a new career instead</button></div></div>`;
+  <div class="actions"><button class="btn alt danger-text" data-act="newgame">Start a new career instead</button></div>${W.uni?.tot?.g ? '<button class="link" data-act="lastday">Retire from coaching</button>' : ''}</div>`;
 }
 function overlay() {
   if (!O) return '';
   if (O.kind === 'press') return wrapSheet(pressSheet()).replace('<div class="bar"><button data-close="1">‹ Back</button></div>', '');
+  if (O.kind === 'lastday') return wrapSheet(LASTU.sheet(W)).replace('<div class="bar"><button data-close="1">‹ Back</button></div>', '');
   if (O.kind === 'sacked') return wrapSheet(sackedSheet()).replace('<div class="bar"><button data-close="1">‹ Back</button></div>', '');
   if (O.kind === 'assign') return wrapSheet(assignSheet());
   if (O.kind === 'pickscout') return wrapSheet(pickScoutSheet());
@@ -1429,7 +1432,7 @@ function doWeek(res, imps) {
   O = fin ? { kind: 'round', fw: played, just: true } : { kind: 'round', r: played, just: true, voices: !!res };
   O.imps = (imps || []).filter(Boolean);
   if (W.phase === 'post') { const end = lookBack(); if (end.kind === 'champs') { O = end; SND.cheer(true); } else O.back = end; }
-  if (W.sacked) O = { kind: 'sacked' };
+  if (W.sacked) O = { kind: 'sacked' }; if (LAST.isOver(W)) O = { kind: 'lastday' };
   persist(); render();
 }
 
@@ -1498,7 +1501,7 @@ let asked = false, kept = false;
 const flushSave = () => { if (!saveT || !W?.userClub || W.scn) return; clearTimeout(saveT); saveT = 0; const s = SV.pack(W); Promise.all([SV.saveLocal(s), SV.saveCloud(s)]).then(([a, b]) => noteSave(a, b)); };
 addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
-function loadSave(s) { trail = []; recent = []; const { w, maxId } = SV.unpack(s); W = w; resetIds(maxId); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W); O = W.sacked ? { kind: 'sacked' } : null; }
+function loadSave(s) { trail = []; recent = []; const { w, maxId } = SV.unpack(s); W = w; resetIds(maxId); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W); O = LAST.isOver(W) ? { kind: 'lastday' } : W.sacked ? { kind: 'sacked' } : null; }
 const news = text => { const pl = PLE.ensure(W); pl.newsN = (pl.newsN || 0) + 1; W.inbox = W.inbox || []; W.inbox.unshift({ when: weekLabel(), text }); W.inbox.length = Math.min(W.inbox.length, 60); };
 // News, newest first, with each week named once.
 const newsList = (L, fresh = 0) => `<ul class="news weeks">${L.map((n, i) => `<li class="${i < fresh ? 'unread' : ''}${i && L[i - 1].when === n.when ? ' same' : ''}">${i && L[i - 1].when === n.when ? '' : `<span class="sub wk">${esc(n.when)}</span>`}${esc(n.text)}</li>`).join('')}</ul>`;
@@ -1527,8 +1530,8 @@ function beginCareer() {
   NEW.done('coach'); GUIDE.freshCareer(); O = { kind: 'deal', first: true, opts: VO.dealOptions(W) }; scrollTo(0, 0); persist(); render();
 }
 // ---------- going back ----------
-const closable = () => !['sacked', 'press', 'simming', 'draft'].includes(O?.kind) && !(O?.kind === 'deal' && O.first);
-function closeSheet() { O = O?.back || null; if (O?.kind === 'capfix') O.plans = CF.plans(W, O.keep); }
+const closable = () => !['sacked', 'lastday', 'press', 'simming', 'draft'].includes(O?.kind) && !(O?.kind === 'deal' && O.first);
+function closeSheet() { O = O?.back || (LAST.isOver(W) ? { kind: 'lastday' } : W?.sacked ? { kind: 'sacked' } : null); if (O?.kind === 'capfix') O.plans = CF.plans(W, O.keep); }
 // Opens a card and remembers both the sheet underneath and the list it came from.
 function openPlayer(id, from) {
   recent = [id, ...recent.filter(x => x !== id)].slice(0, 5);
@@ -1559,6 +1562,9 @@ function act(name) {
   if (name === 'begincareer') return beginCareer();
   if (name === 'night') { O = { kind: 'night', step: 0 }; render(); return; }
   if (name === 'envelope') { O.step++; if (O.step >= AW.nightSteps(W.aw.c).length - 1) { if (!W.aw.open && W.phase === 'post') CR.headline(W, `${AW.winner(W, W.aw.c).p.name} named ${compById(W.aw.c).short || W.aw.c} player of the year`, 'award'); W.aw.open = 1; persist(); } render(); $('#overlay .sheet')?.scrollTo(0, 0); return; }
+  if (name === 'lastday') { ask('Retire from coaching?', 'You get your farewell, and this career ends. You can come back, but they will not let you forget it.', 'Retire', () => { LAST.finish(W); O = { kind: 'lastday' }; persist(); render(); }); render(); return; }
+  if (name === 'lastback') { LAST.comeBack(W); O = W.sacked ? { kind: 'sacked' } : null; toast('Welcome back. That did not take long.'); persist(); render(); return; }
+  if (name === 'lastnew') return SH.full('coach') ? act('newgame') : shelf('park:');
   if (name === 'switch') { if (SWI.due(W)) O = { kind: 'switch', id: 0 }; render(); return; }
   if (name === 'swpass') { SWI.pass(W); O = null; persist(); render(); return; }
   if (name === 'camp') { if (CAMP.due(W)) O = { kind: 'camp', id: 0 }; render(); return; }
@@ -1922,7 +1928,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (SIM) return;
-  if (e.key === 'Escape' && O && !['match', 'press', 'sacked'].includes(O.kind) && !O.first) { O = O.back || null; render(); }
+  if (e.key === 'Escape' && O && O.kind !== 'match' && !O.first && closable()) { closeSheet(); render(); }
   if (e.key === '/' && !O && W?.userClub && !e.target.matches('input,textarea,select')) { e.preventDefault(); act('find'); }
   if (e.key === 'Enter' && e.target.matches('tr[data-club]')) e.target.click();
   if (e.key === 'Enter' && e.target.matches('tr[data-player]')) { O = { kind: 'player', id: e.target.dataset.player }; render(); }
@@ -1944,7 +1950,7 @@ async function start(hot) {
   if (local) { try { loadSave(local); saveState = { where: 'local', at: local.savedAt }; } catch { W = null; } }
   if (!W) W = newWorld();
   ensureSeason(W); SC.ensureScouting(W); CR.ensureCareer(W); UNI.ensureUniverse(W); if (W.userClub) DL.ensure(W);
-  if (W.sacked) O = { kind: 'sacked' };
+  if (W.sacked) O = { kind: 'sacked' }; if (LAST.isOver(W)) O = { kind: 'lastday' };
   if (W.uni?.first) { delete W.uni.first; O = { kind: 'deal', first: true, opts: VO.dealOptions(W) }; }
   if (W.migrated) { W.migrated = false; news('The game now has a full season with byes, finals and transfers. Your save restarts at this season\'s pre-season with your squad intact.'); toast('Your save moved to the new season format.'); }
   if (W.userClub) leagueNote();

@@ -194,6 +194,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `LANDS` and `TOWNS` in `data/prolife.js`: New South Wales, Queensland, New Zealand or England. It decides the nation, the parents' backgrounds, whether State of Origin is possible and which clubs make the first offers. English men start in the Super League; NRL clubs can come for them later.
 
+## Retiring as a coach
+
+`lastday.js` keeps the best players you coached (written down each off-season), and when you retire from Your story it works out how you are remembered, what people say and what happens next. `lastdayui.js` draws it. The career can be put away or taken up again.
+
 ## Athletes from other sports
 
 Every pre-season, NRLW clubs can sign one of three athletes from another sport (`switch.js`, `data/switchers.js`, `CONFIG.switchers`). They have rare physical skills and little football, and get extra coaching at each development step until they have had nine lessons.

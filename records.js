@@ -1,8 +1,8 @@
 // The record book: club and league marks set in this career, the people who set them, and the players you honour. No DOM here.
 // State: w.bk = { c: { clubId: { p, T, P, greats } }, l: { comp: { T, P } }, hit }. Kept apart from the players, so a record outlives the career that set it.
-import { CONFIG } from './config.js?v=20261224173951';
-import { squadOf, rating } from './club.js?v=20261224173951';
-import { ensurePl } from './pers.js?v=20261224173951';
+import { CONFIG } from './config.js?v=20261224174433';
+import { squadOf, rating } from './club.js?v=20261224174433';
+import { ensurePl } from './pers.js?v=20261224174433';
 
 const R = CONFIG.records;
 // Real league records for a season, so there is something to chase from day one. Checked on Wikipedia, 24 December 2026.
