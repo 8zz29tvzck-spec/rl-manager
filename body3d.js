@@ -4,9 +4,9 @@
 // on a man, on his hips), then his feet, which stay where they were put down. When he changes what he is doing the difference
 // from the old pose fades out, so nothing snaps.
 import * as T from './vendor/three-2.mjs';
-import * as LOOK from './looks.js?v=20261224233024';
-import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224233024';
-import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224233024';
+import * as LOOK from './looks.js?v=20261224233406';
+import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224233406';
+import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224233406';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sat = v => clamp(v, 0, 1), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
 const LOW = [ST.DOWN, ST.UP, ST.TACKLE, ST.DIVE], GAITS = [MOVES.walk, MOVES.jog, MOVES.run, MOVES.sprint], strideOf = m => m.speed * m.time;
@@ -111,8 +111,10 @@ const list = (name, hexes) => `const vec3 ${name}[${hexes.length}] = vec3[${hexe
 const COLS = N * 3 + 5; // per man: 3 texels a bone, then shirt, trim, shorts, number colour with what to hide, and his looks: skin, then hair + 10 boots + 100 headgear
 const VERT = `attribute float man; attribute float kind; attribute vec4 bones; attribute vec4 weights; attribute vec3 bulk; attribute vec2 shade; uniform highp sampler2D men; varying vec3 vR; varying vec3 vRN; varying vec2 vShade; flat varying float vKind; flat varying vec4 vBody, vTrim, vShorts, vInk, vLook;
 mat3x4 boneAt(int m, float b) { int c = int(b + 0.5) * 3; return mat3x4(texelFetch(men, ivec2(c, m), 0), texelFetch(men, ivec2(c + 1, m), 0), texelFetch(men, ivec2(c + 2, m), 0)); }`;
+const FORE = Object.entries(B).filter(([k]) => /^(fore|twist|hand|fing|tips|thumb)[LR]$/.test(k)).map(([, i]) => i); // while the big pair of hands is on the screen, your own body is only drawn from the waist down
 const SKINNED = `int mi = int(man + 0.5); mat3x4 bm = boneAt(mi, bones.x) * weights.x + boneAt(mi, bones.y) * weights.y + boneAt(mi, bones.z) * weights.z + boneAt(mi, bones.w) * weights.w; vec4 mBody = texelFetch(men, ivec2(${N * 3}, mi), 0); vec3 rest = position * 3.0 - 1.0; vR = rest; vRN = normal; vShade = shade; rest += bulk * 0.08 * mBody.w; vec3 placed = vec4(rest, 1.0) * bm;
-  vKind = kind; vBody = mBody; vTrim = texelFetch(men, ivec2(${N * 3 + 1}, mi), 0); vShorts = texelFetch(men, ivec2(${N * 3 + 2}, mi), 0); vInk = texelFetch(men, ivec2(${N * 3 + 3}, mi), 0); vLook = texelFetch(men, ivec2(${N * 3 + 4}, mi), 0); if (vInk.w > 0.5 && (kind > 4.5 || rest.y > 1.5 || bones.x < 4.5 && bones.x > 2.5)) placed = (vec4(${REST[B.chest].map((v, k) => (v + (k === 1 ? 0.1 : 0)).toFixed(3)).join(',')}, 1.0) * boneAt(mi, ${B.chest}.0));`;
+  vKind = kind; vBody = mBody; vTrim = texelFetch(men, ivec2(${N * 3 + 1}, mi), 0); vShorts = texelFetch(men, ivec2(${N * 3 + 2}, mi), 0); vInk = texelFetch(men, ivec2(${N * 3 + 3}, mi), 0); vLook = texelFetch(men, ivec2(${N * 3 + 4}, mi), 0); if (vInk.w > 1.5) { if (rest.y > 1.06 || ${FORE.map(b => `abs(bones.x - ${b}.0) < 0.5`).join(' || ')}) placed = (vec4(${REST[B.hips].map(v => v.toFixed(3)).join(',')}, 1.0) * boneAt(mi, ${B.hips}.0)); }
+  else if (vInk.w > 0.5 && (kind > 4.5 || rest.y > 1.5 || bones.x < 4.5 && bones.x > 2.5)) placed = (vec4(${REST[B.chest].map((v, k) => (v + (k === 1 ? 0.1 : 0)).toFixed(3)).join(',')}, 1.0) * boneAt(mi, ${B.chest}.0));`;
 const f2 = v => v.toFixed(4), EYE = EYES[0];
 const FRAG = `uniform sampler2D digits; varying vec3 vR; varying vec3 vRN; varying vec2 vShade; flat varying float vKind; flat varying vec4 vBody, vTrim, vShorts, vInk, vLook; float bump_, rough_, wide_;
 ${list('HAIRS', LOOK.HAIR.map(x => x[0] || LOOK.HAIR[1][0]))}
@@ -197,7 +199,7 @@ export function createPlayers(scene) {
     camera(cam, h) { eye = cam.position; zoom = h / (2 * Math.tan(cam.fov * PI / 360)); },
     colours(kitOf) { for (let i = 0; i < MEN; i++) { const c = kitOf(i), o = (i * COLS + N * 3) * 4; data.set([...lin(c.body), 0, ...lin(c.trim), c.no || 0, ...lin(c.shorts), c.pat || 0, ...lin(c.ink || '#fff'), 0, ...face(c.look || LOOK.of())], o); } for (const m of men) { m.fresh = true; m.held = -9; m.rise = 0; } clock = null; },
     // o: the sampler's frame. at: the time it shows. self: the man whose eyes we are using. each(i, m): called with his pose worked out
-    draw(o, at, clip, { calm = false, self = -1, legs = false, each } = {}) {
+    draw(o, at, clip, { calm = false, self = -1, legs = false, hands = false, each } = {}) {
       let dt = clock === null ? 0 : at - clock; const jump = clock === null || dt < 0 || dt > 0.3 || o.cut !== cut; clock = at; cut = o.cut; if (jump) dt = 0;
       const holder = o.ball[3], bx = o.ball[0], by = o.ball[2], bz = o.ball[1]; if (was !== holder) { if (was >= 0 && holder < 0 && !jump) { men[was].held = at; men[was].side = 0; } was = holder; }
       // who gets a loose ball next, when that is known: only he bends or reaches for it
@@ -220,7 +222,7 @@ export function createPlayers(scene) {
           if (holder === i && man && man[1] > -0.35) { const r = 0.6 / Math.max(0.5, Math.hypot(...man)); fend = [clamp(man[1] * r + 0.12, 0.05, 0.6), 1.44, clamp(man[0] * r, 0.1, 0.58)]; } }
         const c = { now: at, dt, calm, holds: holder === i, thrown, side: m.side || 1, reach: reachTo, near, low, fend, man, manLow, look: far > 0.4 && holder !== i ? Math.atan2(lx, Math.max(0.05, lz)) * (lz > -1 ? 1 : 0.6) : 0, lookUp: far > 1 && holder !== i ? Math.atan2(by - 1.7, Math.max(2, far)) : 0 }; if (calm && !free) c.look *= 0.3;
         pose(m, c); if (i !== self || legs) {
-          const o4 = i * COLS * 4; pack(data, o4, W, m.x, 0, m.z, PI / 2 - h, m.k); data[o4 + N * 12 + 3] = fwd ? 1 : -0.15; data[o4 + N * 12 + 15] = i === self ? 1 : 0;
+          const o4 = i * COLS * 4; pack(data, o4, W, m.x, 0, m.z, PI / 2 - h, m.k); data[o4 + N * 12 + 3] = fwd ? 1 : -0.15; data[o4 + N * 12 + 15] = i === self ? (hands ? 2 : 1) : 0;
           const px = eye ? 1.85 * zoom / Math.max(0.5, Math.hypot(eye.x - m.x, eye.y - 1, eye.z - m.z)) : 300, l = px > 330 ? 0 : px > 105 ? 1 : 2, s = sets[l], d = dark[px > 200 ? 0 : 1]; s.g.attributes.man.array[s.n++] = i; d.g.attributes.man.array[d.n++] = i; }
         m.fresh = false; each?.(i, m);
       }

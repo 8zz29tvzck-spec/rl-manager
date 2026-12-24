@@ -1,8 +1,8 @@
 // The laws of the game can change between seasons, for every league at once. A coach gets a vote; in Be a pro it just happens to you. Rules only, no DOM.
 // State: w.uni.rl = { on: [ids in force], next: [id, 1 in or 0 out] agreed for next season, y: season of the last vote, h: [[season, text]] }.
 // engine.js reads effects() once, when a match is made, so a change can never land in the middle of one.
-import { rng } from './rng.js?v=20261224233024';
-import { squadOf } from './club.js?v=20261224233024';
+import { rng } from './rng.js?v=20261224233406';
+import { squadOf } from './club.js?v=20261224233406';
 
 // k: what it does to a match. ic interchanges more or fewer, bin seconds in the bin, six times as many set restarts, nogp no golden point, nofg no two-point field goals. g: rules in one group replace each other.
 // a: the skill it favours, and what to call the squads that have it.

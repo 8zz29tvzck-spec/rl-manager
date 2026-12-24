@@ -1,9 +1,9 @@
 // Pre-season camp: one choice a year, before the first trial. Each does one thing well and costs something. Rules only, no DOM.
 // State: w.pl.camp = { y: season, k: which }.
-import { rng } from './rng.js?v=20261224233024';
-import { squadOf } from './club.js?v=20261224233024';
-import { pers, mood, ensurePl } from './pers.js?v=20261224233024';
-import * as LD from './leaders.js?v=20261224233024';
+import { rng } from './rng.js?v=20261224233406';
+import { squadOf } from './club.js?v=20261224233406';
+import { pers, mood, ensurePl } from './pers.js?v=20261224233406';
+import * as LD from './leaders.js?v=20261224233406';
 
 const clamp = v => Math.round(Math.max(1, Math.min(20, v)) * 10) / 10;
 // at: skills everyone gains. young: only players 23 and under. mood: everyone, or only the less professional. hurt: chance somebody is injured.

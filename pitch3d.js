@@ -1,9 +1,9 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three-2.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224233024';
-import { createPlayers, createArms } from './body3d.js?v=20261224233024';
-import * as LOOK from './looks.js?v=20261224233024';
-import { paintField, APRON } from './pitch2d.js?v=20261224233024';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224233406';
+import { createPlayers, createArms } from './body3d.js?v=20261224233406';
+import * as LOOK from './looks.js?v=20261224233406';
+import { paintField, APRON } from './pitch2d.js?v=20261224233406';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and arms in the air, darker towards the feet of the row behind
@@ -140,7 +140,7 @@ export function create3D(canvas, { onLost } = {}) {
     draw(t, again) {
       const o = at(t), holder = o.ball[3], pv = clip.pov, now = pv ? pv.t || 0 : t; if (!pv) arms.visible = false;
       if (pv) { o.cut = pv.cut || 0; if (pv.boot > 0) { const q = pv.me * F; o.men[q + 2] = pv.kickYaw; o.men[q + 4] = ST.KICK; o.men[q + 5] = pv.boot * 0.62; } }
-      clock = now; squad.camera(cam, H); squad.draw(o, now, clip, { calm: !!pv?.calm, self: pv ? pv.me : -1, legs: !!pv && (pv.eye ?? 1.7) > 1.35, each: (i, m) => {
+      clock = now; squad.camera(cam, H); squad.draw(o, now, clip, { calm: !!pv?.calm, self: pv ? pv.me : -1, legs: !!pv && (pv.eye ?? 1.7) > 1.35, hands: !!pv && !!(pv.hands || pv.arms), each: (i, m) => {
         if (m && holder === i) inHands(m);
       } });
       if (holder < 0) loose(o, now); flight.t = now; flight.from = holder; flight.x = o.ball[0] - 50; flight.y = Math.max(0.1, o.ball[2]); flight.z = o.ball[1] - WIDE / 2;

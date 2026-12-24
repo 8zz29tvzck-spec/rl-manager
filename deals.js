@@ -1,19 +1,19 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { line as word, MOVE } from './data/voices.js?v=20261224233024';
-import * as CH from './challenge.js?v=20261224233024';
-import { allBack } from './loans.js?v=20261224233024';
-import { CONFIG } from './config.js?v=20261224233024';
-import { rng } from './rng.js?v=20261224233024';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224233024';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224233024';
-import { pers, px, mood } from './pers.js?v=20261224233024';
-import { nameFor } from './gen.js?v=20261224233024';
-import { coming, signedFor } from './expansion.js?v=20261224233024';
-import * as CR from './career.js?v=20261224233024';
-import * as UNI from './universe.js?v=20261224233024';
-import * as LE from './leaders.js?v=20261224233024';
+import { line as word, MOVE } from './data/voices.js?v=20261224233406';
+import * as CH from './challenge.js?v=20261224233406';
+import { allBack } from './loans.js?v=20261224233406';
+import { CONFIG } from './config.js?v=20261224233406';
+import { rng } from './rng.js?v=20261224233406';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224233406';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224233406';
+import { pers, px, mood } from './pers.js?v=20261224233406';
+import { nameFor } from './gen.js?v=20261224233406';
+import { coming, signedFor } from './expansion.js?v=20261224233406';
+import * as CR from './career.js?v=20261224233406';
+import * as UNI from './universe.js?v=20261224233406';
+import * as LE from './leaders.js?v=20261224233406';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
