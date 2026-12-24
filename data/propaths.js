@@ -259,6 +259,38 @@ export const PRE = [
     ['Study {foe}', { d: 0.07, a: -0.02 }, 'You know which foot, which shoulder and which hand.'],
     ['Keep the legs warm', { a: 0.05, legs: -4 }, 'You run more on the sideline than some do on the field.'],
     ['Be the loudest one there', { mates: 3, coach: 1, a: -0.02 }, 'You have no voice left, and you have not played yet.']] },
+  { id: 'b_derby', when: c => c.derby, t: 'Derby day. {k} has pinned up a photo of last time and said nothing at all.', ch: [
+    ['Start a fire early', { a: 0.06, d: 0.02, legs: -10, later: ['p_foe', 10] }, 'You hear your own heartbeat in the tunnel.'],
+    ['Keep a cool head', { late: 0.05, x: 0.03, a: -0.02 }, 'Let them lose theirs.'],
+    ['Do it for the fans', { fans: 4, a: 0.03, d: -0.03 }, 'You run out last, and go straight to the fence.']] },
+  { id: 'b_old', when: c => c.old, t: 'Your old club. Half their crowd wants to hug you. The other half has brought signs.', ch: [
+    ['Show them what they gave up', { a: 0.07, d: -0.05, fans: 1 }, 'You have read every sign. One had your name spelt wrong.'],
+    ['Tell the others what I know', { d: 0.05, mates: 3, a: -0.02 }, 'You know which calls they use close to the line.'],
+    ['Say hello to everyone first', { fans: 2, mates: 1, x: 0.03 }, 'The gear steward still has your old mug.']] },
+  { id: 'b_riv', when: c => c.riv, t: '{riv} is on the other side today. The cameras follow both of you around the warm-up.', ch: [
+    ['Shake hands, and look away first', { x: 0.05, fans: 1 }, 'Friendly. Mostly.'],
+    ['Go straight at {riv}', { a: 0.06, legs: -8, d: -0.02 }, 'You have been waiting for this one.'],
+    ['Let {mate} mark {riv}', { mates: 2, coach: 2, d: 0.03, a: -0.02 }, '{k} likes that you asked.']] },
+  { id: 'b_mile', when: c => c.mile, t: 'Game number {n}. They have put your name on the banner, and your family is on the sideline.', ch: [
+    ['Run out with the kids from my junior club', { fam: 3, fans: 3, a: -0.02 }, 'One of them is faster than you.'],
+    ['Pretend it is any other game', { d: 0.04, a: 0.02, fans: -1 }, 'You almost believe it.'],
+    ['Win it for the photo', { a: 0.06, late: 0.03, legs: -10 }, 'Nobody frames a photo of a loss.']] },
+  { id: 'b_first', when: c => c.g === 0, t: 'Your first game in the top grade. {mate} has hidden one of your boots.', ch: [
+    ['Laugh, and hide one of theirs', { mates: 4, x: 0.03 }, 'You are one of them now.'],
+    ['Find the boot. Find a quiet corner', { d: 0.05, a: -0.02 }, 'Breathe in. Breathe out. Tie both.'],
+    ['Ask for the first carry', { a: 0.05, coach: 2, legs: -6 }, '{k} raises an eyebrow, and then nods.']] },
+  { id: 'b_slump', when: c => c.form < 8.5, t: 'It has been a rough few weeks. {k} sits down next to you. "What do you need?"', ch: [
+    ['"An early touch."', { a: 0.05, more: 1, legs: -6 }, '"The first play is yours."'],
+    ['"One simple job."', { d: 0.06, coach: 2, a: -0.03 }, 'Tackle, get up, tackle. You can do that.'],
+    ['"Nothing. I am fine."', { late: 0.05, coach: -1 }, 'You are not sure that either of you believes it.']] },
+  { id: 'b_hot', when: c => c.form > 12.5, t: 'Everything is coming off for you lately. {foe} has been told to follow you everywhere.', ch: [
+    ['Drag {foe} all over the field', { mates: 3, x: 0.04, legs: -6 }, 'It will be a long day for {foe}.'],
+    ['Back myself anyway', { a: 0.07, d: -0.05 }, 'When it is going like this, you do not think.'],
+    ['Pass more, and surprise them', { a: 0.03, d: 0.02, mates: 1 }, 'They are watching you, so nobody is watching {mate}.']] },
+  { id: 'b_old_legs', when: c => c.age >= 31, t: 'The knees take a bit longer to warm up these days. The young ones have started without you.', ch: [
+    ['Do it my way', { late: 0.06, legs: 4, a: -0.02 }, 'Twenty minutes with a rubber band. It has worked for years.'],
+    ['Race them', { a: 0.05, body: -2, mates: 2 }, 'You win. You will pay for it on Monday.'],
+    ['Talk them through the first set', { mates: 3, d: 0.03, a: -0.02 }, 'They all listen, even the one with the headphones.']] },
 ];
 export const HALFTIME = [
   { id: 'h_down', when: c => c.m < -5, t: 'Behind at half-time. {k} asks, "Who has got something to say?"', ch: [
@@ -293,6 +325,26 @@ export const HALFTIME = [
     ['Get another', { a: 0.07, d: -0.06, fans: 1 }, 'Why not?'],
     ['Use yourself as bait', { a: 0.04, mates: 3, fans: -1 }, 'Two of them will follow you, so {mate} will be free.'],
     ['Stay humble, stay switched on', { d: 0.05, coach: 1, a: -0.02 }, 'It is only half-time.']] },
+  { id: 'h_wet', when: c => c.wet, t: 'Everyone is soaked. There is one dry jersey in your size.', ch: [
+    ['Put it on', { a: 0.05, x: 0.01, mates: -1 }, 'It is dry for about a minute and a half.'],
+    ['Give it to {mate}', { mates: 4, d: 0.02 }, '{mate} looks at you like you have handed over a kidney.'],
+    ['Ask for more grip on the gloves and boots', { d: 0.05, a: -0.01 }, 'The gear steward has been waiting years for that question.']] },
+  { id: 'h_rout', when: c => c.m <= -18, t: 'It is ugly out there. Nobody will look at the scoreboard.', ch: [
+    ['Win the second half', { a: 0.05, d: 0.04, legs: -10 }, '"Forty minutes. Nil-all. Go."'],
+    ['Stop the bleeding', { d: 0.08, a: -0.05 }, 'Nobody else crosses that line.'],
+    ['Crack a joke', { mates: 4, x: 0.02, coach: -2 }, 'It is a very bad joke, and it works.']] },
+  { id: 'h_cruise', when: c => c.m >= 18, t: 'This one looks won. {k} is already thinking about next week.', ch: [
+    ['Ask to stay on', { a: 0.06, legs: -6, d: -0.02 }, '"Go on, then," says {k}.'],
+    ['Let the others have some fun', { mates: 4, a: -0.02 }, 'You spend the half passing to people who never get the ball.'],
+    ['Practise what we got wrong', { d: 0.05, coach: 2 }, '{k} writes that down.']] },
+  { id: 'h_fin', when: c => c.fin, t: 'Forty minutes of the season left, maybe. The room is dead quiet.', ch: [
+    ['Look everyone in the eye', { x: 0.05, late: 0.03, mates: 2 }, 'Nobody says a word, and everybody understands.'],
+    ['Ask for the ball when it matters', { late: 0.09, d: -0.03 }, '"If it is close, it is coming to you."'],
+    ['Empty the tank now', { a: 0.05, d: 0.05, legs: -16 }, 'There is no next week to save it for.']] },
+  { id: 'h_cap', when: c => c.cap, t: 'You are the captain. {k} hands you the pen and steps out of the room.', ch: [
+    ['Draw up one play', { a: 0.06, mates: 1, d: -0.02 }, 'It looks like a spider, but everyone gets it.'],
+    ['Go around the room, one by one', { mates: 4, x: 0.03 }, 'A word each. It takes three minutes.'],
+    ['Give the pen to {mate}', { mates: 2, d: 0.05, a: -0.03 }, '{mate} has been waiting years for that pen.']] },
 ];
 
 // ---------- career stories where one decision leads straight to the next ----------

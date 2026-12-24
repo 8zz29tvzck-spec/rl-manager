@@ -1,29 +1,30 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224134438';
-import { CONFIG, ATTRS } from './config.js?v=20261224134438';
-import { rng } from './rng.js?v=20261224134438';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224134438';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224134438';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224134438';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224134438';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224134438';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224134438';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224134438';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224134438';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224134438';
-import { advanceYear } from './world.js?v=20261224134438';
-import { inSeasonDev } from './dev.js?v=20261224134438';
-import { marketWeek, needs } from './market.js?v=20261224134438';
-import { lastRound, promotion } from './loop.js?v=20261224134438';
-import * as UNI from './universe.js?v=20261224134438';
-import * as AW from './awards.js?v=20261224134438';
-import * as CR from './career.js?v=20261224134438';
-import * as RV from './prorival.js?v=20261224134438';
-import * as CP from './cup.js?v=20261224134438';
-import * as RS from './reserves.js?v=20261224134438';
-import * as REP from './rep.js?v=20261224134438';
+import * as DR from './drills.js?v=20261224134804';
+import { CONFIG, ATTRS } from './config.js?v=20261224134804';
+import { rng } from './rng.js?v=20261224134804';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224134804';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224134804';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224134804';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224134804';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224134804';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224134804';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224134804';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224134804';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224134804';
+import { advanceYear } from './world.js?v=20261224134804';
+import { inSeasonDev } from './dev.js?v=20261224134804';
+import { marketWeek, needs } from './market.js?v=20261224134804';
+import { lastRound, promotion } from './loop.js?v=20261224134804';
+import * as UNI from './universe.js?v=20261224134804';
+import * as AW from './awards.js?v=20261224134804';
+import * as CR from './career.js?v=20261224134804';
+import { isDerby } from './hooks.js?v=20261224134804';
+import * as RV from './prorival.js?v=20261224134804';
+import * as CP from './cup.js?v=20261224134804';
+import * as RS from './reserves.js?v=20261224134804';
+import * as REP from './rep.js?v=20261224134804';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...SUMMERS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -317,7 +318,12 @@ export function chance(w, M, mo, ch) {
 // What kind of game it is right now, for moments that only suit some games.
 function scene(w, M) {
   const m = M.m, P = w.pro, p = me(w), T = m.t[M.side];
-  return { m: T.score - m.t[1 - M.side].score, min: m.clock / 60, res: !!M.reserve, fin: !!M.fix.final, wet: !!m.wet, kick: p.attr.kickGoal, cap: !!P.f.captain && !M.reserve && !M.rep, age: p.age, g: P.tot.g, tries: m.ps.pro.tries, start: M.role !== 'bench', home: M.side === 0, bench: M.role === 'bench', form: p.form ?? 10, chal: T.challenge > 0 };
+  return { m: T.score - m.t[1 - M.side].score, min: m.clock / 60, res: !!M.reserve, fin: !!M.fix.final, wet: !!m.wet, kick: p.attr.kickGoal, cap: !!P.f.captain && !M.reserve && !M.rep, age: p.age, g: P.tot.g, tries: m.ps.pro.tries, start: M.role !== 'bench', home: M.side === 0, bench: M.role === 'bench', form: p.form ?? 10, chal: T.challenge > 0, ...meaning(w, M) };
+}
+// What makes this game matter to you: a derby, your old club, your rival, a round number of games.
+function meaning(w, M) {
+  if (M.reserve || M.rep) return {}; const foe = M.fix.home === M.id ? M.fix.away : M.fix.home;
+  return { derby: isDerby(w, M.id, foe), old: (w.pro.rows || []).some(r => r.club === foe), riv: RV.rival(w)?.contract.clubId === foe, mile: (w.pro.tot.g + 1) % 50 === 0 };
 }
 // Something you have not seen lately: unseen moments first, then the ones seen longest ago. Moments made for this kind of game come up more.
 function fresh(w, M, L) {
@@ -328,7 +334,7 @@ const last = n => n.split(' ').slice(1).join(' ') || n;
 // Puts names to a moment: a teammate, their best player, the two clubs.
 function staged(w, M, mo, keep) {
   const f = t => (typeof t === 'string' ? named(t, M.names) : t), done = () => ({ ...mo, t: f(mo.t), ch: mo.ch.map(c => c.map(f)) }); if (keep && M.names && (!M.mate || M.m.t[M.side].on.includes(M.mate))) return done(); // the same people for the whole play
-  const m = M.m, O = m.t[1 - M.side], foe = O.on.filter(Boolean).sort((a, b) => rating(m.P[b]) - rating(m.P[a]))[M.r.int(0, 2)] || O.on.find(Boolean), mate = mateOn(M, M.side), names = { mate: last(m.P[mate].name), foe: last(m.P[foe].name), them: O.name, us: m.t[M.side].name, k: M.k || coachName(w) };
+  const m = M.m, O = m.t[1 - M.side], foe = O.on.filter(Boolean).sort((a, b) => rating(m.P[b]) - rating(m.P[a]))[M.r.int(0, 2)] || O.on.find(Boolean), mate = mateOn(M, M.side), names = { mate: last(m.P[mate].name), foe: last(m.P[foe].name), them: O.name, us: m.t[M.side].name, k: M.k || coachName(w), riv: last(RV.rival(w)?.name || ''), n: w.pro.tot.g + 1 };
   M.mate = /\{mate\}/.test(JSON.stringify(mo)) || /^(p|b|h)_/.test(mo.id) ? mate : null; M.names = names; return done();
 }
 const named = (t, n) => t.replace(/\{(\w+)\}/g, (_, k) => n[k] ?? '');
@@ -550,9 +556,10 @@ function train(w, role) {
 }
 
 // ---------- choices ----------
+const derbyNext = w => { const f = w.phase === 'season' && game(w)?.fix; return !!f && isDerby(w, f.home, f.away); };
 export function ctx(w) {
   const P = w.pro, p = me(w);
-  return { age: p.age, sg: P.tot.g, lost: P.lost || 0, role: P.role, st: P.st, f: P.f, cash: P.cash, rt: rating(p), form: p.form ?? 10, mor: p.morale, nat: p.nat, comp: compId(w), on: w.phase === 'season' && compRound(w, compId(w)) > 2, kick: p.attr.kickGoal, moved: new Set((P.rows || []).map(r => r.club)).size > 1, camp: P.campY === w.season, heritage: P.her && REP.playsTests(P.her, P.g) ? REP.teamName(P.her) : '', dadHome: parentInfo(P.dad).home, mumHome: parentInfo(P.mum).home };
+  return { age: p.age, sg: P.tot.g, lost: P.lost || 0, role: P.role, st: P.st, f: P.f, cash: P.cash, rt: rating(p), form: p.form ?? 10, mor: p.morale, nat: p.nat, comp: compId(w), on: w.phase === 'season' && compRound(w, compId(w)) > 2, kick: p.attr.kickGoal, moved: new Set((P.rows || []).map(r => r.club)).size > 1, camp: P.campY === w.season, derby: derbyNext(w), heritage: P.her && REP.playsTests(P.her, P.g) ? REP.teamName(P.her) : '', dadHome: parentInfo(P.dad).home, mumHome: parentInfo(P.mum).home };
 }
 const firstN = n => n.split(' ')[0];
 export function fill(w, t, v = {}) {

@@ -287,7 +287,7 @@ export const MORE_EVENTS = [
     ['Say I want it badly', { fans: 5, mor: 1, coach: -1 }, 'It is the truth, and it reads well.'],
     ['Talk only about {c}', { coach: 4, mates: 2 }, '{k} pins the article up.'],
     ['Name who should be picked ahead of me', { mates: 4, fans: 2 }, 'They ring to say thank you.']] },
-  { id: 'derbyweek', w: 3, gap: 2, when: reg, t: 'Derby week', x: 'Somebody has painted your number on the rival club\'s statue. Everyone thinks it was you.', ch: [
+  { id: 'derbyweek', w: 9, gap: 2, when: c => reg(c) && c.derby, t: 'Derby week', x: 'Somebody has painted your number on the rival club\'s statue. Everyone thinks it was you.', ch: [
     ['Say nothing, and grin', { fans: 7, coach: -3 }, 'T-shirts are on sale by lunchtime.'],
     ['Turn up with a bucket and sponge', { fans: 4, coach: 3 }, 'Their fans help you clean it.'],
     ['Find out who did it', { mates: 2, need: ['vis', 11], bad: { mates: -2 } }, 'It was the kit man. You take that to your grave.', 'You accuse the wrong person.']] },
