@@ -1,10 +1,14 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224185524';
+import { esc } from './lifeui.js?v=20261224224857';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
-const NEWS = [{ id: 1, both: [
+const NEWS = [{ id: 2, both: [
+  ['Tipping competition', 'Pick the winner of every game, against the bus driver, somebody\'s nan and a dog.'],
+], coach: [
+], pro: [
+] }, { id: 1, both: [
   ['More than one career', 'Put a career away, start another, and swap whenever you like. Up to six in each game.'], ['A picture to share', 'A premiership or a whole career on one picture. Look under Your story, or on your Career page as a pro.'], ['Trophy room', 'Everything you win, in any career and either game, is kept.'], ['Power rankings', 'Who is really playing well, and their chance of making the finals.'], ['Big days and cups', 'Las Vegas, Magic Round, Anzac Day, the Challenge Cup and the World Club Challenge.'], ['No signal needed', 'The game now opens and plays with no connection.'],
 ], coach: [
   ['Deadline day', 'On the last week for signings, sit by the phone. Five calls, and five o\'clock is five o\'clock.'], ['Life in the Championship', 'Snow on the pitch, a meat raffle and a mascot who has moved to Spain. Small decisions at small clubs.'], ['Away trips', 'A lost kit bag, a gym card for a passport, and a fire alarm at 2 am. What you do shows on game day.'], ['Where to play', 'NRLW clubs can play a home game before the men, on a small ground with a hill, or out in the country.'], ['Pass it on', 'When one of your greats retires, teach them to coach. In two seasons they could be sitting on the other bench.'], ['In the sheds', 'At half-time there is time for a word with one player. Who needs it, and what kind?'], ['Club grading', 'Super League places now go on the real grading pillars. Pick two jobs a season to lift your score. See More.'], ['A friendly bet', 'Rival coaches may want something on the game. The loser has to go through with it.'], ['A last day', 'Retire from Your story: the best side you coached, what people say, and what happens next.'], ['Athletes from other sports', 'NRLW clubs can sign a sprinter, a judo player or a netballer each pre-season, and teach them the game.'], ['Part-time football', 'In the Championship, players have jobs that get in the way. You can pay to go full-time.'], ['The academy', 'See what the youth coach thinks, pick what each junior works on, and send two to train with the first team.'], ['Contract talks', 'Promise a game, pick a length they like, or make a final offer and hope.'], ['Presentation night', 'At the end of the season, pick your player of the year and the coach\'s award, then survive your own speech.'], ['Player draft', 'Start a new coaching career by picking your whole squad. Every club does the same.'], ['Scenarios', 'Take over a match that is already under way. Nine to beat and a new one every day, under More.'], ['Coach a state or a country', 'Build a name and Origin or a national side may call.'], ['Loans', 'Send a young player to a club where they will play. Players up to 23 now improve faster when they get a game.'], ['Challenge careers', 'Six of them, on the sheet where you take a new job.'], ['Compare', 'Put two players side by side from any player card.'], ['Pre-season camp', 'The army, the sea, the mountains or skills school. One a year.'],
@@ -18,6 +22,6 @@ const list = (n, mode) => `<ul class="news">${[...n[mode], ...n.both].map(([t, x
 export function card(mode, tap, all) {
   if (seen(mode) >= NEWS[0].id) return '';
   const L = [...NEWS[0][mode], ...NEWS[0].both].map(x => x[0]);
-  return `<section class="card"><h2>New in this version</h2><p>${L.slice(0, 3).map(esc).join(', ')} and ${L.length - 3} more.</p><div class="actions"><button class="btn alt" ${all}>See the list</button><button class="btn alt" ${tap}>Got it</button></div></section>`;
+  return `<section class="card"><h2>New in this version</h2><p>${L.slice(0, 3).map(esc).join(', ')}${L.length > 3 ? ` and ${L.length - 3} more` : ''}.</p><div class="actions"><button class="btn alt" ${all}>See the list</button><button class="btn alt" ${tap}>Got it</button></div></section>`;
 }
-export const page = mode => `<section class="card" id="newlist"><h2>New in this version</h2>${list(NEWS[0], mode)}</section>`;
+export const page = mode => `<section class="card" id="newlist"><h2>New in this version</h2>${list(NEWS[0], mode)}${NEWS.slice(1).map(n => `<h3>Before that</h3>${list(n, mode)}`).join('')}</section>`;

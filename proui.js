@@ -1,33 +1,34 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224185524';
-import * as DR from './drills.js?v=20261224185524';
-import * as NEW from './whatsnew.js?v=20261224185524';
-import * as KK from './kick.js?v=20261224185524';
-import * as AW from './awards.js?v=20261224185524';
-import * as AU from './awardsui.js?v=20261224185524';
-import { CONFIG } from './config.js?v=20261224185524';
-import * as SH from './shelf.js?v=20261224185524';
-import { OTHER } from './data/proother.js?v=20261224185524';
-import * as RH from './rehab.js?v=20261224185524';
-import * as IV from './interview.js?v=20261224185524';
-import * as CH from './chat.js?v=20261224185524';
-import * as SWU from './proshowui.js?v=20261224185524';
-import * as SHU from './shelfui.js?v=20261224185524';
-import * as SP from './prospend.js?v=20261224185524';
-import * as SB from './sibling.js?v=20261224185524';
-import * as P from './pro.js?v=20261224185524';
-import * as UNI from './universe.js?v=20261224185524';
-import * as CP from './cup.js?v=20261224185524';
-import { badgeInk, badgeText } from './theme.js?v=20261224185524';
-import * as SEC from './second.js?v=20261224185524';
-import * as REP from './rep.js?v=20261224185524';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224185524';
-import { rating, money, exact, squadOf } from './club.js?v=20261224185524';
-import { overall } from './gen.js?v=20261224185524';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224185524';
-import { esc } from './lifeui.js?v=20261224185524';
-import * as RV from './prorival.js?v=20261224185524';
-import { champsSheet } from './yearui.js?v=20261224185524';
+import { posWeights } from './gen.js?v=20261224224857';
+import * as DR from './drills.js?v=20261224224857';
+import * as TPU from './tipsui.js?v=20261224224857';
+import * as NEW from './whatsnew.js?v=20261224224857';
+import * as KK from './kick.js?v=20261224224857';
+import * as AW from './awards.js?v=20261224224857';
+import * as AU from './awardsui.js?v=20261224224857';
+import { CONFIG } from './config.js?v=20261224224857';
+import * as SH from './shelf.js?v=20261224224857';
+import { OTHER } from './data/proother.js?v=20261224224857';
+import * as RH from './rehab.js?v=20261224224857';
+import * as IV from './interview.js?v=20261224224857';
+import * as CH from './chat.js?v=20261224224857';
+import * as SWU from './proshowui.js?v=20261224224857';
+import * as SHU from './shelfui.js?v=20261224224857';
+import * as SP from './prospend.js?v=20261224224857';
+import * as SB from './sibling.js?v=20261224224857';
+import * as P from './pro.js?v=20261224224857';
+import * as UNI from './universe.js?v=20261224224857';
+import * as CP from './cup.js?v=20261224224857';
+import { badgeInk, badgeText } from './theme.js?v=20261224224857';
+import * as SEC from './second.js?v=20261224224857';
+import * as REP from './rep.js?v=20261224224857';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224224857';
+import { rating, money, exact, squadOf } from './club.js?v=20261224224857';
+import { overall } from './gen.js?v=20261224224857';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224224857';
+import { esc } from './lifeui.js?v=20261224224857';
+import * as RV from './prorival.js?v=20261224224857';
+import { champsSheet } from './yearui.js?v=20261224224857';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -139,7 +140,7 @@ export function home(W, g) {
   ${rehabCard(W)}${NEW.card('pro', 'data-p="seennew"', 'data-p="allnew"')}
   ${post ? '' : `<section class="card"><div class="actions three">${btn('moves', 'Make a move', 'alt')}${btn('drills', 'Drills', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
   ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}
-  ${chatCard(W)}${SWU.card(W, true)}${rivalCard(W, g?.reserve ? null : opp?.id)}
+  ${TPU.card(W, P.compId(W), p.contract.clubId, 'data-p="tips"')}${chatCard(W)}${SWU.card(W, true)}${rivalCard(W, g?.reserve ? null : opp?.id)}
   <section class="card"><h2>How things are</h2>${feel(W)}<p class="sub">Fitness ${p.fitness}%. ${p.injury ? `Injured, ${p.injury.weeks} weeks.` : ''} Form ${r1((p.form ?? 10) / 2)} out of 10. Coach: ${esc(P.coachName(W))}.</p></section>
   ${post ? '' : `<section class="card"><h2>Your week</h2><p class="sub">These stay the same until you change them.</p><h3>Work on</h3><div class="chips">${Object.entries(P.FOCUS).map(([k, [l]]) => `<button data-p="focus:${k}" aria-pressed="${X.plan.focus === k}">${l}</button>`).join('')}</div><p class="sub">${tk[1].map(P.attrName).join(', ')}</p>
   <h3>Spare time</h3><div class="chips">${Object.entries(P.LIFE).map(([k, [l]]) => `<button data-p="life:${k}" aria-pressed="${X.plan.life === k}">${l}</button>`).join('')}</div><p class="sub">${esc(P.LIFE[X.plan.life][1])}.</p><p class="fxs">${chipRow([...P.chipsOf({ fit: P.LIFE[X.plan.life][2].fit, ...P.LIFE[X.plan.life][2].st }), ...(P.LIFE[X.plan.life][2].grow ? [['Training +30%', 1]] : [])])}<span class="sub">a week</span></p></section>`}
@@ -198,7 +199,7 @@ export function raceSheet(W, key) {
 export function league(W, all) {
   const c = P.clubOf(W); if (!c) return '<h1>League</h1>'; const L = ladderOf(W, c.id), comp = W.comps.find(x => x.id === c.comp), fx = (W.fx[c.comp] || []).map((rd, i) => [i + 1, rd.find(g => g[0] === c.id || g[1] === c.id)]).filter(x => x[1]);
   const st = REP.stateOf(W, P.me(W)), og = W.rep?.origin?.[W.pro.g] || [], played = fx.filter(([, g]) => g[2]).length, show = all ? fx : fx.slice(Math.max(0, Math.min(played - 3, fx.length - 5)), Math.max(5, played + 2)); // the last three and the next two
-  return `<header class="pagehead"><h1>${esc(comp.name)}</h1></header>${btn('race', AW.nightReady(W) ? 'Medal night: open the votes' : 'Medal race and stat leaders', 'alt')}${btn('power', 'Power rankings', 'alt')}<section class="card"><table><thead><tr><th>Club</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">+/−</th><th class="num">Pts</th></tr></thead><tbody>${L.map((r, i) => `<tr class="${r.id === c.id ? 'mine' : ''}"><td>${i + 1}. ${r.id === c.id ? `<b>${esc(W.clubs[r.id].short)}</b>` : esc(W.clubs[r.id].short)}</td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.pf - r.pa}</td><td class="num">${r.pts}</td></tr>`).join('')}</tbody></table></section>
+  return `<header class="pagehead"><h1>${esc(comp.name)}</h1></header>${btn('race', AW.nightReady(W) ? 'Medal night: open the votes' : 'Medal race and stat leaders', 'alt')}${btn('power', 'Power rankings', 'alt')}${btn('tips', 'Tipping competition', 'alt')}<section class="card"><table><thead><tr><th>Club</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">+/−</th><th class="num">Pts</th></tr></thead><tbody>${L.map((r, i) => `<tr class="${r.id === c.id ? 'mine' : ''}"><td>${i + 1}. ${r.id === c.id ? `<b>${esc(W.clubs[r.id].short)}</b>` : esc(W.clubs[r.id].short)}</td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.pf - r.pa}</td><td class="num">${r.pts}</td></tr>`).join('')}</tbody></table></section>
   ${og.length ? `<section class="card"><h2>State of Origin</h2><ul class="news">${og.map(g => `<li>${esc(REP.teamName(g.h))} ${g.hs}–${g.as} ${esc(REP.teamName(g.a))}${st && g.sheets[st]?.includes('pro') ? `<span class="sub">${g.pro === 'off' ? 'On the bench, not used' : g.pro === 'on' ? 'You played' : 'You were in the side'}</span>` : ''}</li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>${esc(c.short)} games</h2><ul class="news">${show.map(([n, g]) => { const h = g[0] === c.id, o = W.clubs[h ? g[1] : g[0]], r = g[2]; return `<li><span class="sub">Round ${n}</span>${g[1] === 'BYE' ? 'Bye' : `${h ? 'v' : 'at'} ${esc(o.short)}${r ? `, ${(h ? r[0] > r[1] : r[1] > r[0]) ? 'won' : r[0] === r[1] ? 'drew' : 'lost'} ${h ? `${r[0]}–${r[1]}` : `${r[1]}–${r[0]}`}` : ''}`}</li>`; }).join('')}</ul>${fx.length > show.length ? btn('allfx', `All ${fx.length} rounds`, 'alt') : ''}</section>
   <section class="card"><h2>Around the league</h2>${newsList(W.pro.media.slice(0, 8))}</section>`;

@@ -1,8 +1,8 @@
 // The medal race, team of the round and stat leaders, for both games. No DOM here.
 // Every regular-season match gives 3, 2 and 1 votes to its best three players. The count is public until partway
 // through the season, then sealed until medal night. State: p.ss.v (votes), p.ss.sw (games suspended), w.aw.
-import { CONFIG } from './config.js?v=20261224185524';
-import { compRound, roundsOf } from './season.js?v=20261224185524';
+import { CONFIG } from './config.js?v=20261224224857';
+import { compRound, roundsOf } from './season.js?v=20261224224857';
 
 const A = CONFIG.awards;
 const SPOTS = { FB: 1, WG: 2, CE: 2, FE: 1, HB: 1, PR: 2, HK: 1, SR: 2, LK: 1 };

@@ -254,6 +254,10 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## The tipping competition
+
+Both games: pick the winner of every game in your league, against six regulars (`tips.js`, `tipsui.js`). It changes no result. The chance shown comes from squad strength and the home side, with the same model as the targets.
+
 ## Away trips
 
 In the week of an away game something may go wrong on the way (`data/trips.js`, dealt and settled by `town.js`). Some belong to one ground: heat in Townsville, a passport for Auckland. Effects are on morale, fans, money and the squad's fitness for that game.
