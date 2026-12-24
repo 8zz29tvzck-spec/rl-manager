@@ -1,7 +1,7 @@
 // What an event did: a picture of your club before and after, compared player by player. No DOM here.
 // The last few are kept in w.pl.imp: { t: title, when, c: [board, fans, money, leaders' trust], pr: [new promises], r: [[id, morale before, after, fitness change, rating change, note, reasons]] }.
-import { squadOf, rating } from './club.js?v=20261224182916';
-import { ensurePl } from './pers.js?v=20261224182916';
+import { squadOf, rating } from './club.js?v=20261224183243';
+import { ensurePl } from './pers.js?v=20261224183243';
 
 const r1 = v => Math.round(v * 10) / 10, KEEP = 8;
 const promises = w => (ensurePl(w).promises || []).map(x => x.id);

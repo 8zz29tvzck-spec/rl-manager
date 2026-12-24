@@ -1,13 +1,13 @@
 // Scandals, in the spirit of things that really happen to rugby league clubs, and Mad Monday.
 // House rule: real players only ever get harmless mischief. Anything that would be a real accusation lands on
 // invented people (generated players, staff, chairs), and assaults, abuse and the like are left out altogether.
-import * as STAFF from './staff.js?v=20261224182916';
-import * as LE from './leaders.js?v=20261224182916';
-import * as UNI from './universe.js?v=20261224182916';
-import { rng } from './rng.js?v=20261224182916';
-import { rating, money, squadOf } from './club.js?v=20261224182916';
-import { pers, mood, ensurePl } from './pers.js?v=20261224182916';
-import * as CR from './career.js?v=20261224182916';
+import * as STAFF from './staff.js?v=20261224183243';
+import * as LE from './leaders.js?v=20261224183243';
+import * as UNI from './universe.js?v=20261224183243';
+import { rng } from './rng.js?v=20261224183243';
+import { rating, money, squadOf } from './club.js?v=20261224183243';
+import { pers, mood, ensurePl } from './pers.js?v=20261224183243';
+import * as CR from './career.js?v=20261224183243';
 
 const phe = p => (p.gender === 'F' ? 'she' : 'he'), phim = p => (p.gender === 'F' ? 'her' : 'him'), phis = p => (p.gender === 'F' ? 'her' : 'his');
 const cap1 = s => s[0].toUpperCase() + s.slice(1);

@@ -1,17 +1,17 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261224182916';
-import * as STAFF from './staff.js?v=20261224182916';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224182916';
-import { COACH } from './playbook.js?v=20261224182916';
-import { CONFIG } from './config.js?v=20261224182916';
-import { rng } from './rng.js?v=20261224182916';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224182916';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224182916';
-import * as AW from './awards.js?v=20261224182916';
-import * as OC from './occasions.js?v=20261224182916';
-import { SETS, SWAPS } from './data/occasions.js?v=20261224182916';
-import * as CP from './cup.js?v=20261224182916';
-import { noteMood } from './pers.js?v=20261224182916';
+import { played } from './positions.js?v=20261224183243';
+import * as STAFF from './staff.js?v=20261224183243';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224183243';
+import { COACH } from './playbook.js?v=20261224183243';
+import { CONFIG } from './config.js?v=20261224183243';
+import { rng } from './rng.js?v=20261224183243';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224183243';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224183243';
+import * as AW from './awards.js?v=20261224183243';
+import * as OC from './occasions.js?v=20261224183243';
+import { SETS, SWAPS } from './data/occasions.js?v=20261224183243';
+import * as CP from './cup.js?v=20261224183243';
+import { noteMood } from './pers.js?v=20261224183243';
 
 const M = CONFIG.match;
 

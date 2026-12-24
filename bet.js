@@ -1,11 +1,11 @@
 // Bets between coaches: now and then the coach you play next wants something on the game. Rules only, no DOM.
 // State: w.pl.bet = { id: stake, opp: club, n: coach }; w.pl.bets = { w, l } so far.
-import { squadOf, money } from './club.js?v=20261224182916';
-import { userFixture } from './season.js?v=20261224182916';
-import { mood, ensurePl } from './pers.js?v=20261224182916';
-import * as CR from './career.js?v=20261224182916';
-import * as UNI from './universe.js?v=20261224182916';
-import { OPEN, STAKES } from './data/bets.js?v=20261224182916';
+import { squadOf, money } from './club.js?v=20261224183243';
+import { userFixture } from './season.js?v=20261224183243';
+import { mood, ensurePl } from './pers.js?v=20261224183243';
+import * as CR from './career.js?v=20261224183243';
+import * as UNI from './universe.js?v=20261224183243';
+import { OPEN, STAKES } from './data/bets.js?v=20261224183243';
 
 const put = (t, w, opp, n) => t.replace(/\{(\w+)\}/g, (_, k) => ({ n, c: w.clubs[opp].name, o: w.clubs[opp].short }[k] ?? ''));
 const signed = v => `${v > 0 ? '+' : '−'}${Math.abs(v)}`;
