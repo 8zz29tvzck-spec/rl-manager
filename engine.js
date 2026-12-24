@@ -1,13 +1,13 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224061540';
-import { CONFIG } from './config.js?v=20261224061540';
-import { rng } from './rng.js?v=20261224061540';
-import { compileAll, flip } from './design.js?v=20261224061540';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224061540';
-import { strange } from './club.js?v=20261224061540';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224061540';
-import { rateAt, knowHow } from './gen.js?v=20261224061540';
+import { themeOf, wetChance } from './universe.js?v=20261224112024';
+import { CONFIG } from './config.js?v=20261224112024';
+import { rng } from './rng.js?v=20261224112024';
+import { compileAll, flip } from './design.js?v=20261224112024';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224112024';
+import { strange } from './club.js?v=20261224112024';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224112024';
+import { rateAt, knowHow } from './gen.js?v=20261224112024';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -49,7 +49,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     seed, kind, quiet, label, clock: 0, half: 1, poss: 1, tackle: 0, x: 25, plays: 0, phase: 'kickoff', kickTo: 0,
     done: false, gp: false, wet: r.chance(wetChance(w)), r, th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
     // The coach's box, only in a match you watch. coach = your side, asks = stop for decisions, br = its own dice, flow = who is on top.
-    coach: coach ? coach.side : -1, asks: !!coach?.asks, auto: false, ask: null, ans: null, nAsk: 0, lastAsk: -999, br: coach ? rng(seed + '|bench') : null, nextRival: 300, flow: [],
+    coach: coach ? coach.side : -1, asks: !!coach?.asks, big: coach?.asks === 'big', auto: false, ask: null, ans: null, nAsk: 0, lastAsk: -999, br: coach ? rng(seed + '|bench') : null, nextRival: 300, flow: [],
     t: [home, away].map((s, i) => {
       const T = {
         i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, book: { ...PLAYS, ...compileAll(s.mine) }, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', sh: null, shl: [], nx: null, tap: 0, ea: [], sa: [], bx: { sh: BX.shouts, pl: BX.plays }, tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
@@ -171,7 +171,7 @@ function applyInput(m, inp) {
   if (inp.type === 'call' && !T.nx && T.bx.pl > 0) { T.nx = { k: inp.k, c: m.clock }; T.bx.pl--; }
   if (inp.type === 'uncall' && T.nx) { T.nx = null; T.bx.pl++; }
   if (inp.type === 'ans') m.ans = inp.v;
-  if (inp.type === 'asks') m.asks = inp.on;
+  if (inp.type === 'asks') { m.asks = !!inp.on; m.big = inp.on === 'big'; }
   if (inp.type === 'auto') { m.auto = true; m.asks = false; } // skipped to full-time: both benches go quiet
   if (inp.type === 'sub') sub(m, T, inp.off, inp.on, false);
   if (inp.type === 'talk' && m.phase === 'ht' && !T.talk) { // half-time team talk: a small lift (or drag) on everyone for the second half
@@ -321,6 +321,7 @@ function contest(m, T, w, what) {
   if (T.i !== m.coach || !m.asks || T.challenge < 1) return false;
   const C = BX.chal, big = m.clock > M.full - 900 || m.x > 75 || m.x < 25; if (!m.br.chance(big ? C.big : C.on)) return false;
   const sure = m.br.weighted(C.w.map((x, i) => [i, x]));
+  if (m.big && sure < (m.clock > M.full - 900 ? 1 : 2)) return false; // big calls only: your captain has to be sure, or nearly sure late on
   return stop(m, { k: 'chal', w, what, sure, p: C.p[sure] }, false);
 }
 // replay helper: run to the end (or to a play count)
@@ -733,7 +734,7 @@ function kickPlay(m) {
     tick(m, M.secs.kick);
     say(m, 0, A.i, `${sur(m.P[k])} puts up a ${kind}.`);
     if (o === 'try') return tryScored(m, A, D, chaser, k, kind === 'cross-field kick' ? 'wide' : r.pick(['mid', 'wide', 'centre']), 'kick');
-    if (o === 'dropout') { D.st.dropouts++; say(m, 1, A.i, `${sur(m.P[defender])} is forced to ground it in-goal. Goal-line drop-out, ${A.name} get the ball back.`); if (D.i === m.coach && stop(m, { k: 'drop' }, false)) return;
+    if (o === 'dropout') { D.st.dropouts++; say(m, 1, A.i, `${sur(m.P[defender])} is forced to ground it in-goal. Goal-line drop-out, ${A.name} get the ball back.`); if (D.i === m.coach && (!m.big || m.half === 2 || D.score < A.score) && stop(m, { k: 'drop' }, false)) return;
       const go = m.coach >= 0 && !m.auto && D.i !== m.coach && D.score < A.score && m.clock > 3000 && m.br.chance(0.5); return dropOut(m, A, D, go); }
     if (o === 'error') { m.ps[defender].err++; D.st.errors++; say(m, 2, D.i, `${sur(m.P[defender])} drops the ${kind}! ${A.name} have a scrum ten out.`); newSet(m, A.i, 90); return; }
     if (o === 'ingoal') { say(m, 0, D.i, `${sur(m.P[defender])} takes it in-goal. Seven-tackle set from the 20.`); newSet(m, D.i, 20, true); return; }
