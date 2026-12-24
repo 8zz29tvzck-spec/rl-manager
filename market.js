@@ -1,11 +1,12 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import * as CH from './challenge.js?v=20261224231751';
-import { laterDeal } from './expansion.js?v=20261224231751';
-import { past } from './universe.js?v=20261224231751';
-import { CONFIG } from './config.js?v=20261224231751';
-import { rng } from './rng.js?v=20261224231751';
-import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224231751';
+import { line, MOVE, STAY } from './data/voices.js?v=20261224231954';
+import * as CH from './challenge.js?v=20261224231954';
+import { laterDeal } from './expansion.js?v=20261224231954';
+import { past } from './universe.js?v=20261224231954';
+import { CONFIG } from './config.js?v=20261224231954';
+import { rng } from './rng.js?v=20261224231954';
+import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224231954';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -86,8 +87,8 @@ export function marketWeek(w) {
     for (const p of pool.sort(() => r.next() - 0.5).slice(0, n)) {
       const res = aiDecide(w, r, p, true, caps);
       if (p.next) { const o = caps[p.next.clubId]; o.spend += p.next.wage; o.room -= p.next.wage; o.topCount++; }
-      if (res?.moved && (rating(p) >= (comp.gender === 'M' ? 13 : 12) || (w.clubs[p.next.clubId].comp !== comp.id && rating(p) >= 11.5))) media.push(`${p.name} signs with ${w.clubs[p.next.clubId].short}${w.clubs[p.next.clubId].comp !== comp.id ? ` (${w.clubs[p.next.clubId].comp})` : ''} from ${w.season + 1}`);
-      else if (res?.kept && rating(p) >= (comp.gender === 'M' ? 14.5 : 13.5)) media.push(`${w.clubs[p.contract.clubId].short} re-sign ${p.name} until ${w.season + p.next.years}`);
+      if (res?.moved && (rating(p) >= (comp.gender === 'M' ? 13 : 12) || (w.clubs[p.next.clubId].comp !== comp.id && rating(p) >= 11.5))) media.push(line(MOVE, p.id + w.season, { p: p.name, c: `${w.clubs[p.next.clubId].short}${w.clubs[p.next.clubId].comp !== comp.id ? ` (${w.clubs[p.next.clubId].comp})` : ''}`, y: w.season + 1 }));
+      else if (res?.kept && rating(p) >= (comp.gender === 'M' ? 14.5 : 13.5)) media.push(line(STAY, p.id + w.season, { p: p.name, c: w.clubs[p.contract.clubId].short, y: w.season + p.next.years }));
       if (res?.moved && (w.short || []).includes(p.id)) news.push(`${p.name}, on your shortlist, has agreed to join ${w.clubs[p.next.clubId].name} next season.`);
     }
   }

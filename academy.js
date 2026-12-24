@@ -1,10 +1,10 @@
 // The academy: what your youth coach thinks of each junior, what they work on, who trains with the first team, and the under-19s' games.
 // Rules only, no DOM. State: w.pl.acad = { y, up: ids training with the first team, foc: { id: focus }, log: [{ y, r, t }] }.
-import { CONFIG, ATTRS } from './config.js?v=20261224231751';
-import { rng } from './rng.js?v=20261224231751';
-import { squadOf, rating } from './club.js?v=20261224231751';
-import { pers, mood, ensurePl } from './pers.js?v=20261224231751';
-import { posWeights } from './gen.js?v=20261224231751';
+import { CONFIG, ATTRS } from './config.js?v=20261224231954';
+import { rng } from './rng.js?v=20261224231954';
+import { squadOf, rating } from './club.js?v=20261224231954';
+import { pers, mood, ensurePl } from './pers.js?v=20261224231954';
+import { posWeights } from './gen.js?v=20261224231954';
 
 const C = CONFIG.academy, G = CONFIG.groups, clamp = v => Math.max(1, Math.min(20, v));
 export const state = w => { const pl = ensurePl(w), a = pl.acad ||= { up: [], foc: {}, log: [] }; return a; };

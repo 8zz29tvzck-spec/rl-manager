@@ -1,16 +1,17 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224231751';
-import { chairX, past } from './universe.js?v=20261224231751';
-import { CONFIG } from './config.js?v=20261224231751';
-import * as STAFF from './staff.js?v=20261224231751';
-import { rng } from './rng.js?v=20261224231751';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224231751';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224231751';
-import * as VN from './venue.js?v=20261224231751';
-import { wealth, history } from './clubprofile.js?v=20261224231751';
+import * as SAY from './data/voices.js?v=20261224231954';
+import { winner } from './awards.js?v=20261224231954';
+import { chairX, past } from './universe.js?v=20261224231954';
+import { CONFIG } from './config.js?v=20261224231954';
+import * as STAFF from './staff.js?v=20261224231954';
+import { rng } from './rng.js?v=20261224231954';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224231954';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224231954';
+import * as VN from './venue.js?v=20261224231954';
+import { wealth, history } from './clubprofile.js?v=20261224231954';
 
-import * as WORKS from './works.js?v=20261224231751';
-import * as CO from './coach.js?v=20261224231751';
+import * as WORKS from './works.js?v=20261224231954';
+import * as CO from './coach.js?v=20261224231954';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -151,15 +152,15 @@ export function roundMedia(w, results) {
   const comp = w.clubs[w.userClub].comp, mine = results.filter(x => x.comp === comp && !x.reserve);
   if (!mine.length) return;
   const big = mine.slice().sort((a, b) => Math.abs(b.hs - b.as) - Math.abs(a.hs - a.as))[0];
-  if (big && Math.abs(big.hs - big.as) >= 24) { const [wn, ls] = big.hs > big.as ? [big.h, big.a] : [big.a, big.h]; headline(w, r.pick([`${w.clubs[wn].short} run riot against ${w.clubs[ls].short}`, `${w.clubs[ls].short} humbled in ${Math.max(big.hs, big.as)}-${Math.min(big.hs, big.as)} thumping`, `Statement win for ${w.clubs[wn].short}`])); }
+  if (big && Math.abs(big.hs - big.as) >= 24) { const [wn, ls] = big.hs > big.as ? [big.h, big.a] : [big.a, big.h]; headline(w, SAY.line(SAY.BIG, r.next(), { a: w.clubs[wn].short, b: w.clubs[ls].short, x: Math.max(big.hs, big.as), y: Math.min(big.hs, big.as) })); }
   const close = mine.find(x => Math.abs(x.hs - x.as) <= 2 && x !== big);
-  if (close) headline(w, `Thriller: ${w.clubs[close.h].short} ${close.hs}, ${w.clubs[close.a].short} ${close.as}`);
+  if (close) headline(w, SAY.line(close.hs === close.as ? SAY.LEVEL : SAY.TIGHT, r.next(), { h: w.clubs[close.h].short, x: close.hs, g: w.clubs[close.a].short, y: close.as }));
   const best = mine.filter(x => x.motm).sort((a, b) => b.mr - a.mr)[0];
   if (best && w.players[best.motm]) headline(w, `Player of the round: ${w.players[best.motm].name} (${w.clubs[w.players[best.motm].contract.clubId]?.short || ''})`, 'award');
   if (w.phase === 'season') {
     const L = ladderOf(w, w.userClub);
-    if (L[0].p >= 5 && r.chance(0.35)) headline(w, `${w.clubs[L[0].id].short} set the pace on ${L[0].pts} points`);
-    const last = L.at(-1); if (last.p >= 8 && r.chance(0.2)) headline(w, `Pressure mounts at ${w.clubs[last.id].short} after ${last.l} losses`);
+    if (L[0].p >= 5 && r.chance(0.35)) headline(w, SAY.line(SAY.TOP, r.next(), { c: w.clubs[L[0].id].short, p: L[0].pts }));
+    const last = L.at(-1); if (last.p >= 8 && r.chance(0.2)) headline(w, SAY.line(SAY.LAST, r.next(), { c: w.clubs[last.id].short, l: last.l }));
   }
 }
 

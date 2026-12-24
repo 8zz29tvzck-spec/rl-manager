@@ -1,14 +1,15 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { reserve } from './works.js?v=20261224231751';
-import { CONFIG } from './config.js?v=20261224231751';
-import { rng } from './rng.js?v=20261224231751';
-import { squadOf, rating, money, dayIds } from './club.js?v=20261224231751';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261224231751';
-import * as CR from './career.js?v=20261224231751';
-import * as UNI from './universe.js?v=20261224231751';
-import { isDerby } from './hooks.js?v=20261224231751';
-import * as CO from './coach.js?v=20261224231751';
+import { FAN, PRESS, CHAIR, COACH } from './data/voices.js?v=20261224231954';
+import { reserve } from './works.js?v=20261224231954';
+import { CONFIG } from './config.js?v=20261224231954';
+import { rng } from './rng.js?v=20261224231954';
+import { squadOf, rating, money, dayIds } from './club.js?v=20261224231954';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261224231954';
+import * as CR from './career.js?v=20261224231954';
+import * as UNI from './universe.js?v=20261224231954';
+import { isDerby } from './hooks.js?v=20261224231954';
+import * as CO from './coach.js?v=20261224231954';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -17,36 +18,7 @@ const { surname, his, he } = UNI;
 export const fanWord = f => (f >= 80 ? 'In love' : f >= 62 ? 'Behind you' : f >= 45 ? 'Watching' : f >= 30 ? 'Grumbling' : 'In revolt');
 
 // ---------- what people say after a game ----------
-// {o} opponent, {s} score, {b} your best player, {w} your worst, {c} the rival coach, {n} run of results
-const FAN = {
-  thrash: ['{s}. I have watched it back twice and I am watching it again.', 'Somebody check on {o}. Actually, don\'t.', '{b} should be illegal in several states.', 'My voice is gone. Worth it.', 'That is the best I have felt about this club in years and I do not trust it at all.', 'Told my boss I am sick tomorrow. I am. With joy.'],
-  win: ['Two points is two points. I need a lie down.', '{b}. That is the tweet.', 'We do not do easy, do we.', 'Said it all week: {o} do not like it up the middle.', 'Ugly. Beautiful. Ours.', 'Never in doubt (I left the room four times).'],
-  loss: ['{o} did not win that. We lost it.', 'Same time next week for more pain?', 'How is {w} still on the field at the end of that?', 'I have seen better kick chase at a school fete.', 'Not angry. Just sitting in the car park.', 'We were in that. We were IN that.'],
-  hiding: ['{s}. I took my nan to that.', 'The bloke next to me started clapping {o}. I nearly joined in.', 'I want my Sunday back.', 'At what point do we ask what the plan is?', 'My kid asked if we can support somebody else. I had no answer.', 'Even the mascot left early.'],
-  streakW: ['{n} in a row. Nobody move. Nobody change seats.', 'Do not say the P word. Do NOT say it.', '{n} straight. I am ironing the lucky shirt. I have never ironed anything.'],
-  streakL: ['{n} on the bounce. I am running out of ways to be let down.', 'If it is {n} losses, is it still a "blip"?', 'The banner is half painted. Your move, coach.'],
-  derby: ['A win over {o} fixes everything that is wrong with my life.', 'Cannot wait to see my brother-in-law. He follows {o}.'],
-  derbyL: ['Of all the clubs to lose to. OF ALL THE CLUBS.', 'I work with {o} supporters. Pray for me.'],
-};
-const PRESS = {
-  friend: { w: ['There is something building here. {b} is at the heart of it.', 'Credit where it is due: that was a coached performance.'], l: ['The effort was there against {o}. The answers were not.', 'A bad day, not a bad team. Yet.'] },
-  cynic: { w: ['They beat {o}. We have been here before, and we know how it ends.', 'Enjoy it. The hard part of the draw is coming.'], l: ['The surprise is that anybody was surprised.', 'New season, new slogans, same second half.'] },
-  hunter: { w: ['A win, but watch the bench: not everyone was celebrating.', '{b} shone. So why is {b}\'s manager so quiet?'], l: ['Sources say the sheds were silent after {o}. Sources say that is the problem.', 'Questions will be asked upstairs tonight. I will be asking them.'] },
-  stats: { w: ['{s}. The numbers say it was no accident.', '{b} was the difference between a coin toss and a win, and I can prove it.'], l: ['{s}. The spreadsheet is not angry, just disappointed.', 'Everything after half-time went the wrong way. I have a chart.'] },
-};
-const CHAIR = {
-  patient: { w: ['"Good. Same again, please."'], l: ['"It will come. Keep going."'] },
-  ruthless: { w: ['"That is the minimum."'], l: ['"I do not want to hear about injuries."', '"I am reading your contract."'] },
-  showman: { w: ['"Did you SEE it? I was on television!"'], l: ['"If we must lose, can we not lose entertainingly?"'] },
-  miser: { w: ['"A full house and no bonuses triggered. Lovely."'], l: ['"Do you know what the lights cost?"'] },
-  fan: { w: ['"I cried. Do not tell the board."'], l: ['"I have not eaten."'] },
-};
-const COACH = {
-  gent: { w: ['"Too good for us. Fair play to them."'], l: ['"We got the bounce today. They will win plenty."'] },
-  needle: { w: ['"Good for them. Everyone needs a day out."'], l: ['"I thought they would be harder to beat, to be honest."'] },
-  fiery: { w: ['"Ask the referee. ASK the referee."'], l: ['"That is what happens when you run at people."'] },
-  dry: { w: ['"We were outstanding in the warm-up."'], l: ['"We came, we saw, we completed our sets."'] },
-};
+// The lines are in data/voices.js.
 function pickNew(w, r, key, list) { // avoids a line already used recently
   const u = w.uni, seen = u.said || (u.said = []), free = list.filter((_, i) => !seen.includes(key + i));
   const i = list.indexOf(r.pick(free.length ? free : list)); seen.push(key + i); if (seen.length > 60) seen.splice(0, seen.length - 60); return list[i];

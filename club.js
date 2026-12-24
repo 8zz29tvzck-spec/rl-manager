@@ -1,12 +1,13 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224231751';
-import { CONFIG } from './config.js?v=20261224231751';
-import * as STAFF from './staff.js?v=20261224231751';
-import * as PTM from './parttime.js?v=20261224231751';
-import { rng } from './rng.js?v=20261224231751';
-import { rateAt } from './gen.js?v=20261224231751';
-import { pers, noteMood } from './pers.js?v=20261224231751';
-import * as CO from './coach.js?v=20261224231751';
+import { line, BACK } from './data/voices.js?v=20261224231954';
+import { past } from './universe.js?v=20261224231954';
+import { CONFIG } from './config.js?v=20261224231954';
+import * as STAFF from './staff.js?v=20261224231954';
+import * as PTM from './parttime.js?v=20261224231954';
+import { rng } from './rng.js?v=20261224231954';
+import { rateAt } from './gen.js?v=20261224231954';
+import { pers, noteMood } from './pers.js?v=20261224231954';
+import * as CO from './coach.js?v=20261224231954';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -187,7 +188,7 @@ export function weekTick(w) {
     const club = w.clubs[p.contract.clubId]; if (!club) continue;
     if (p.injury) {
       if (club.id === me && p.injury.weeks > 1 && r.chance(hc)) p.injury.weeks--; // medical staff
-      if (--p.injury.weeks <= 0) { if (club.id === w.userClub) news.push(`${p.name} is back in full training after ${injText(p.injury.type, 'the')}.`); p.injury = null; }
+      if (--p.injury.weeks <= 0) { if (club.id === w.userClub) news.push(line(BACK, `${p.id}|${w.season}|${w.week}`, { p: p.name, i: injText(p.injury.type, 'the') })); p.injury = null; }
     } else if (r.chance(CONFIG.trainingInjury * p.attr.injProne / 6 * (club.id === w.userClub ? im * tm : 1))) {
       injure(r, p);
       if (club.id === w.userClub) news.push(`${p.name} picked up ${injText(p.injury.type)} at training. Out for ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''}.`);

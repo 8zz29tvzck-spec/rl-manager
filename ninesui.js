@@ -1,6 +1,6 @@
 // The Nines: the sheet and its card, for both games. Markup only. at(v): the attribute that sends a choice: a way to pick, a number, 'next', 'skip' or 'done'.
-import * as N from './nines.js?v=20261224231751';
-import { esc } from './lifeui.js?v=20261224231751';
+import * as N from './nines.js?v=20261224231954';
+import { esc } from './lifeui.js?v=20261224231954';
 
 const pct = p => Math.round(p * 100), chip = ([t, s]) => `<span class="fx ${s > 0 ? 'up' : s < 0 ? 'dn' : ''}">${esc(t)}</span>`, cash = v => `$${v.toLocaleString('en-AU')}`;
 const score = (W, n, g, badge) => `<div class="ninesc"><span>${badge(W.clubs[n.club])}<b>${g.us}</b></span><span class="sub">${esc(W.clubs[g.o].short)}</span><span><b>${g.them}</b>${badge(W.clubs[g.o])}</span></div>`;
