@@ -1,13 +1,14 @@
-// Small decisions: life at a Championship club, and life at the bigger clubs, and away trips for everybody. Rules only, no DOM. State: w.pl.town, w.pl.home and w.pl.trips = [ids met lately].
-import { squadOf, money } from './club.js?v=20261224233406';
-import { CONFIG } from './config.js?v=20261224233406';
-import { mood, ensurePl } from './pers.js?v=20261224233406';
-import * as CR from './career.js?v=20261224233406';
-import * as GR from './grading.js?v=20261224233406';
-import { userFixture } from './season.js?v=20261224233406';
-import { TOWN } from './data/town.js?v=20261224233406';
-import { HOME } from './data/home.js?v=20261224233406';
-import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224233406';
+// Small decisions: life at a Championship club, and life at the bigger clubs, away trips and weeks without a game for everybody. Rules only, no DOM. State: w.pl.town, w.pl.home, w.pl.trips and w.pl.byes = [ids met lately].
+import { squadOf, money } from './club.js?v=20261224234028';
+import { CONFIG } from './config.js?v=20261224234028';
+import { mood, ensurePl } from './pers.js?v=20261224234028';
+import * as CR from './career.js?v=20261224234028';
+import * as GR from './grading.js?v=20261224234028';
+import { userFixture } from './season.js?v=20261224234028';
+import { TOWN } from './data/town.js?v=20261224234028';
+import { HOME } from './data/home.js?v=20261224234028';
+import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224234028';
+import { BYES } from './data/byes.js?v=20261224234028';
 
 const KEEP = 6, KEEPS_HOME = 4, PILLAR = { fan: 'fans', fin: 'money', sta: 'stadium', com: 'community' };
 const unit = w => { const c = w.clubs[w.userClub]; return (CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]).unit; };
@@ -36,9 +37,15 @@ export function trip(w, r) {
   const L = TRIPS.filter(t => (!t.from || t.from === land) && (!t.to || (t.to.includes(it) && !SEA.includes(me))) && !(t.stay && near) && !(t.road && sea));
   const own = L.filter(t => t.to); return deal(w, r, 'trips', own.length && r.chance(0.8) ? own : L, o);
 }
+// A week with no game. off: the round it is, because the choice is gone once that week is over.
+export function bye(w, r) {
+  if (w.phase !== 'season' || !next(w)?.bye) return null;
+  const land = ['SL', 'CH'].includes(w.clubs[w.userClub].comp) ? 'UK' : 'AU', e = deal(w, r, 'byes', BYES.filter(x => !x.from || x.from === land)); if (e) e.off = w.round + 1; return e;
+}
 export function settle(w, ev, idx, r) {
-  const x = [...TOWN, ...HOME, ...TRIPS].find(q => q.id === ev.tid)?.ch[idx], c = w.clubs[w.userClub]; if (!x) return 'It sorts itself out.';
+  const x = [...TOWN, ...HOME, ...TRIPS, ...BYES].find(q => q.id === ev.tid)?.ch[idx], c = w.clubs[w.userClub]; if (!x) return 'It sorts itself out.';
   if (ev.opp) { const f = userFixture(w); if (!f || f.home !== ev.opp) return 'You think about it for too long. The trip has been and gone, and everybody got home.'; }
+  if (ev.off && w.round !== ev.off) return 'You never did decide. Everybody went home and had a perfectly nice week off.';
   const ok = !x[1].p || r.chance(x[1].p), e = ok ? x[1] : x[1].bad;
   if (e.fans && w.uni) w.uni.fans = Math.max(0, Math.min(100, (w.uni.fans ?? 55) + e.fans)); if (e.board && w.board) w.board.conf = Math.max(0, Math.min(100, w.board.conf + e.board));
   if (e.cash) { if (e.cash > 0) CR.income(w, cash(w, e.cash)); else CR.payout(w, cash(w, e.cash)); } if (e.gr) GR.lift(w, ...e.gr);

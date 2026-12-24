@@ -1,13 +1,13 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { line, BACK } from './data/voices.js?v=20261224233406';
-import { past } from './universe.js?v=20261224233406';
-import { CONFIG } from './config.js?v=20261224233406';
-import * as STAFF from './staff.js?v=20261224233406';
-import * as PTM from './parttime.js?v=20261224233406';
-import { rng } from './rng.js?v=20261224233406';
-import { rateAt } from './gen.js?v=20261224233406';
-import { pers, noteMood } from './pers.js?v=20261224233406';
-import * as CO from './coach.js?v=20261224233406';
+import { line, BACK } from './data/voices.js?v=20261224234028';
+import { past } from './universe.js?v=20261224234028';
+import { CONFIG } from './config.js?v=20261224234028';
+import * as STAFF from './staff.js?v=20261224234028';
+import * as PTM from './parttime.js?v=20261224234028';
+import { rng } from './rng.js?v=20261224234028';
+import { rateAt } from './gen.js?v=20261224234028';
+import { pers, noteMood } from './pers.js?v=20261224234028';
+import * as CO from './coach.js?v=20261224234028';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -37,7 +37,7 @@ export const fkOf = p => { const c = WREF?.clubs[p.contract.clubId]; return c ? 
 // Money is stored in A$ and shown in the user's currency.
 let CUR = ['$', 1];
 export const setCurrency = fk => { CUR = CONFIG.currency[fk] || ['$', 1]; };
-export const money = v => { const x = v * CUR[1], s = x < 0 ? '-' : ''; const a = Math.abs(x); return a < 500 ? `${CUR[0]}0` : a >= 1e6 ? `${s}${CUR[0]}${(a / 1e6).toFixed(2)}m` : `${s}${CUR[0]}${Math.round(a / 1e3)}k`; };
+export const money = v => { const x = v * CUR[1], s = x < 0 ? '-' : ''; const a = Math.abs(x); return a < 995 ? `${a < 5 ? '' : s}${CUR[0]}${Math.round(a / 10) * 10}` : a >= 1e6 ? `${s}${CUR[0]}${(a / 1e6).toFixed(2)}m` : `${s}${CUR[0]}${Math.round(a / 1e3)}k`; };
 // The same, to the last few coins: for a pro's weekly money and price tags.
 export const exact = v => { const x = Math.abs(v) * CUR[1], k = CUR[1] === 1 ? 1 : x >= 2000 ? 100 : 10; return `${v < 0 ? '-' : ''}${CUR[0]}${(Math.round(x / k) * k).toLocaleString('en-AU')}`; };
 export const toA = v => v / CUR[1]; // a shown amount back to A$
