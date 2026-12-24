@@ -1,12 +1,12 @@
 // Clubs that join a competition later on (today: the PNG Chiefs in 2028).
 // Until then the club exists in w.clubs with `joins` set: it can sign players for its first season, but it is not in its
 // competition's club list, so it has no fixtures, ladder place or coach. State lives in w.xp, which is saved.
-import { CONFIG } from './config.js?v=20261224121002';
-import { rng } from './rng.js?v=20261224121002';
-import { rating, squadOf, marketWage } from './club.js?v=20261224121002';
-import { parseLine } from './gen.js?v=20261224121002';
-import { CHIEFS } from './data/chiefs.js?v=20261224121002';
-import { OVERSEAS } from './data/overseas.js?v=20261224121002';
+import { CONFIG } from './config.js?v=20261224121715';
+import { rng } from './rng.js?v=20261224121715';
+import { rating, squadOf, marketWage } from './club.js?v=20261224121715';
+import { parseLine } from './gen.js?v=20261224121715';
+import { CHIEFS } from './data/chiefs.js?v=20261224121715';
+import { OVERSEAS } from './data/overseas.js?v=20261224121715';
 
 const C = CHIEFS, F = CONFIG.finance.M;
 export const coming = w => Object.values(w.clubs).filter(c => c.joins);

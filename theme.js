@@ -8,6 +8,8 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 const mixRgb = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const toHex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 const readable = (col, bg) => { const to = lum(bg) > 0.4 ? [0, 0, 0] : [255, 255, 255]; let c = col; for (let t = 0.05; t <= 1 && contrast(c, bg) < 4.5; t += 0.05) c = mixRgb(col, to, t); return toHex(c); };
+// Text on a badge: white on nearly every club, dark on a white or pale one.
+export const badgeInk = h => (contrast(hexRgb(h), [255, 255, 255]) < 1.9 ? ';color:#171614;text-shadow:none' : '');
 let themedFor = '';
 export function clubTheme(c) {
   const key = c ? c.colours.join() : ''; if (key === themedFor) return; themedFor = key;

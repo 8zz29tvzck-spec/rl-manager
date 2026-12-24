@@ -248,6 +248,13 @@ export const CONFIG = {
       PNG: ['Papua New Guinea', 'Kumuls', ['#ce1126', '#fcd116']], FIJ: ['Fiji', 'Bati', ['#68bfe5', '#ffffff']],
     },
   },
+  // Coaching a state or a country (repjob.js). need = the standing the job calls for, set against jobs.js reputation();
+  // chance = base + (yours - need) / per. week = the pre-season week states choose in, round = the week of the season countries do.
+  repjob: {
+    base: 0.35, per: 40, max: 0.75, week: 2, round: 25, patience: 2, list: 16, longShot: 1, // rating points better across the field
+    need: { M: { AUS: 74, QLD: 62, NSW: 62, NZL: 62, ENG: 56, SAM: 52, TON: 52 }, F: { AUS: 66, QLD: 54, NSW: 54, NZL: 52 } },
+    accept: -4, win: { xp: 14, fans: 1.5 }, lose: { xp: 5, fans: -0.5 }, series: { xp: 50, board: 7, fans: 5 }, lost: { board: -2 }, // board and fan points at the club
+  },
   market: {
     rivalChance: 0.05, // weekly chance a rival opens the bidding for a good player of yours who is off contract (scaled by rating)
     crossShare: 0.25, // share of other clubs' moves that cross between leagues

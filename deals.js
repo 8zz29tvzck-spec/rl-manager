@@ -1,16 +1,16 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261224121002';
-import { rng } from './rng.js?v=20261224121002';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224121002';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224121002';
-import { pers, px, mood } from './pers.js?v=20261224121002';
-import { nameFor } from './gen.js?v=20261224121002';
-import { coming, signedFor } from './expansion.js?v=20261224121002';
-import * as CR from './career.js?v=20261224121002';
-import * as UNI from './universe.js?v=20261224121002';
-import * as LE from './leaders.js?v=20261224121002';
+import { CONFIG } from './config.js?v=20261224121715';
+import { rng } from './rng.js?v=20261224121715';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224121715';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224121715';
+import { pers, px, mood } from './pers.js?v=20261224121715';
+import { nameFor } from './gen.js?v=20261224121715';
+import { coming, signedFor } from './expansion.js?v=20261224121715';
+import * as CR from './career.js?v=20261224121715';
+import * as UNI from './universe.js?v=20261224121715';
+import * as LE from './leaders.js?v=20261224121715';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -461,6 +461,7 @@ function tradeWeek(w, news, media) {
   if (!canNow(w)) return;
   const rivals = signers(w, uc.gender).filter(c => c.id !== uc.id && c.comp === uc.comp && !c.joins), sq = squadOf(w, uc.id).filter(p => tradeable(w, p));
   const add = o => { if (!o || M.tr.length >= 3) return; M.tr.push(o); const c = w.clubs[o.from]; news.push(`${c.name} want ${w.players[o.pid].name}. ${o.get.length ? `They offer ${names(w, o.get)}${o.cash < 0 ? ` and ${money(-o.cash)}` : ''}.` : `They offer ${money(-o.cash)}.`}`); };
+  M.block = M.block.filter(id => w.players[id]?.contract.clubId === uc.id); // someone on the list may have been released since
   for (const id of M.block) { const p = w.players[id]; if (p && r.chance(MK.blockIn) && !M.tr.some(o => o.pid === id)) add(offerFor(w, r.fork(id), p, rivals, 'block')); }
   if (r.chance(late ? MK.tradeInDeadline : MK.tradeIn)) {
     const going = sq.filter(p => p.next && p.next.clubId !== uc.id && w.clubs[p.next.clubId]?.comp === uc.comp);

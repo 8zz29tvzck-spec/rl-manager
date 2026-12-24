@@ -1,23 +1,24 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224121002';
-import * as AU from './awardsui.js?v=20261224121002';
-import { CONFIG } from './config.js?v=20261224121002';
-import * as P from './pro.js?v=20261224121002';
-import * as UNI from './universe.js?v=20261224121002';
-import * as CP from './cup.js?v=20261224121002';
-import * as SEC from './second.js?v=20261224121002';
-import * as REP from './rep.js?v=20261224121002';
-import { TOWNS } from './data/prolife.js?v=20261224121002';
-import { rating, money, squadOf } from './club.js?v=20261224121002';
-import { overall } from './gen.js?v=20261224121002';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224121002';
-import { esc } from './lifeui.js?v=20261224121002';
-import * as RV from './prorival.js?v=20261224121002';
-import { champsSheet } from './yearui.js?v=20261224121002';
+import * as AW from './awards.js?v=20261224121715';
+import * as AU from './awardsui.js?v=20261224121715';
+import { CONFIG } from './config.js?v=20261224121715';
+import * as P from './pro.js?v=20261224121715';
+import * as UNI from './universe.js?v=20261224121715';
+import * as CP from './cup.js?v=20261224121715';
+import { badgeInk } from './theme.js?v=20261224121715';
+import * as SEC from './second.js?v=20261224121715';
+import * as REP from './rep.js?v=20261224121715';
+import { TOWNS } from './data/prolife.js?v=20261224121715';
+import { rating, money, squadOf } from './club.js?v=20261224121715';
+import { overall } from './gen.js?v=20261224121715';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224121715';
+import { esc } from './lifeui.js?v=20261224121715';
+import * as RV from './prorival.js?v=20261224121715';
+import { champsSheet } from './yearui.js?v=20261224121715';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
-export const badge = c => `<span class="badge" style="--c1:${c.colours[0]};--c2:${c.colours[1]}">${esc(c.short.slice(0, 3).toUpperCase())}</span>`;
+export const badge = c => `<span class="badge" style="--c1:${c.colours[0]};--c2:${c.colours[1]}${badgeInk(c.colours[0])}">${esc(c.short.slice(0, 3).toUpperCase())}</span>`;
 const btn = (p, label, cls = '') => `<button class="btn ${cls}" data-p="${p}">${label}</button>`;
 const seg = (p, opts, cur, cls = '') => `<div class="seg ${cls}" role="group">${opts.map(([v, l]) => `<button data-p="${p}:${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
 const NAT = { IND: 'Indigenous Australian', AUS: 'Australian' };
@@ -220,8 +221,8 @@ const dark = c => { const l = h => { const n = parseInt(h.slice(1), 16); return 
 // Picked for your state or your country: who you play, who you play with, and what is at stake.
 export function repSheet(W, R) {
   const { S, code, foe, slot, role, test, caps } = R, me = S.wx.clubs[code], opp = S.wx.clubs[foe], n = 13 + (CONFIG.match.bench[W.pro.g] || CONFIG.match.bench.std).named, name = c => REP.teamName(c), first = !(test ? caps.t : caps.o), L = S.sheets[code].slice(0, n).filter(id => id && id !== 'pro').map(id => W.players[id]), mates = L.filter(p => p.contract.clubId === P.me(W).contract.clubId);
-  const ser = test ? null : REP.originSeries(W.rep.origin[W.pro.g]), foes = S.sheets[foe].slice(0, n).filter(Boolean).map(id => W.players[id]), top = a => a.slice().sort((x, y) => rating(y) - rating(x)).slice(0, 3), av = a => { const v = a.slice(0, 13); return v.reduce((t, p) => t + rating(p), 0) / v.length; }, d = av(L) - av(foes);
-  const G = test ? S.v.games : [], stake = !test ? (ser.QLD + ser.NSW === 0 ? 'First blood in the series.' : ser[code] === ser[foe] ? 'The series is level.' : ser[code] > ser[foe] ? `You lead the series ${ser[code]}–${ser[foe]}.${ser[code] === 1 ? ' Win tonight and it is yours.' : ''}` : `You trail ${ser[foe]}–${ser[code]}.${ser[foe] === 1 && S.i === 1 ? ' Lose and the series is gone.' : ''}`) : S.e.tests ? (G.length ? `The series so far: ${name(S.e.a)} ${G.filter(g => (g.hs > g.as ? g.h : g.as > g.hs ? g.a : '') === S.e.a).length}, ${name(S.e.b)} ${G.filter(g => (g.hs > g.as ? g.h : g.as > g.hs ? g.a : '') === S.e.b).length}.` : 'The first Test of the series.') : S.k === 2 ? 'Win, and you go home with the trophy.' : 'Win, and you are in the final.';
+  const foes = S.sheets[foe].slice(0, n).filter(Boolean).map(id => W.players[id]), top = a => a.slice().sort((x, y) => rating(y) - rating(x)).slice(0, 3), av = a => { const v = a.slice(0, 13); return v.reduce((t, p) => t + rating(p), 0) / v.length; }, d = av(L) - av(foes);
+  const stake = REP.stake(W, S, code);
   const who = L => L.map(p => `${esc(p.name)} (${r1(rating(p))})`).join(', ');
   return `<div class="pc"><section class="hero repday" style="background:${dark(me.colours)};border-bottom-color:${me.colours.find(x => x !== dark(me.colours))}"><p>${test ? 'Test football' : S.g === 'F' ? "Women's State of Origin" : 'State of Origin'}</p><h1>${esc(test ? S.label : `Origin ${S.i + 1}`)}</h1><div class="phead">${badge(me)}<b>${esc(me.name)}</b><span>v</span><b>${esc(opp.name)}</b>${badge(opp)}</div>${S.ground ? `<p>${esc(S.ground)}</p>` : ''}</section>
   <section class="card next"><p class="lead">${first ? `Your first ${test ? 'Test' : 'Origin'}. ` : ''}You ${role === 'start' ? `start at ${esc(CONFIG.positions[['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'][slot]].toLowerCase())}` : 'are on the bench'} for ${esc(name(code))}.</p><p>${stake} ${d > 0.35 ? 'You are the stronger side on paper.' : d < -0.35 ? 'They are the stronger side on paper.' : 'There is nothing between the sides on paper.'}</p></section>

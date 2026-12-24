@@ -1,11 +1,12 @@
 // Applying for other coaching jobs. State lives in w.pl.jobs so saves need no new fields.
-import { vacant, past } from './universe.js?v=20261224121002';
-import { CONFIG } from './config.js?v=20261224121002';
-import { rng } from './rng.js?v=20261224121002';
-import { squadOf, rating } from './club.js?v=20261224121002';
-import { ladderOf, posIn } from './season.js?v=20261224121002';
-import { ensurePl } from './pers.js?v=20261224121002';
-import * as CR from './career.js?v=20261224121002';
+import { vacant, past } from './universe.js?v=20261224121715';
+import { CONFIG } from './config.js?v=20261224121715';
+import { rng } from './rng.js?v=20261224121715';
+import { squadOf, rating } from './club.js?v=20261224121715';
+import { ladderOf, posIn } from './season.js?v=20261224121715';
+import { ensurePl } from './pers.js?v=20261224121715';
+import * as RJ from './repjob.js?v=20261224121715';
+import * as CR from './career.js?v=20261224121715';
 
 const PLAYABLE = ['NRL', 'NRLW', 'SL', 'CH'];
 const TIER = { NRL: 12, SL: 0, NRLW: 2, CH: -14 };
@@ -82,7 +83,8 @@ export function weekly(w) {
   const gone = j.offers.filter(o => o.until < j.t);
   gone.forEach(o => news.push(`${w.clubs[o.c].name}'s offer has lapsed.`));
   j.offers = j.offers.filter(o => o.until >= j.t);
-  return { news, offer };
+  const rj = RJ.weekly(w); news.push(...rj.news);
+  return { news, offer: offer || rj.offer };
 }
 
 // A new club asks you to be its first coach. The offer stands through pre-season.

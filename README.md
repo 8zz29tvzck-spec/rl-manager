@@ -142,6 +142,10 @@ A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro
 
 When a pro retires, `second.js` offers three or four clubs in the same world. `takeOver` turns the pro's save into a coach's one and removes the player. The retired pro's own save stays, so their legacy screen still works. It replaces the coaching career on the phone, and says so first.
 
+## Coaching a state or a country
+
+`repjob.js` (rules) and `repjobui.js` (screens). States pick a coach in the pre-season and countries late in the season, by your standing in `jobs.js` against `CONFIG.repjob.need`. One job at a time, in `w.rep.job`. `rep.js` asks it for the side and the tactics, and tells it each result, so a game you skip counts just the same. Rep sides are clubs only in the copy of the world made for the match, so the match screen reads clubs through `mw()` in `app.js`, never through `W`.
+
 ## Targets, coaching skills and looking back
 
 - **Targets** (`targets.js`): every few weeks you pick one of three, safe, solid or bold. The chance shown comes from your next opponents, and a harder target is worth more with the board. If you don't pick, the safe one runs. Numbers are in `CONFIG.targets`. Checked over 294 matches: the chances shown for single results land within about 7 points of what happens.

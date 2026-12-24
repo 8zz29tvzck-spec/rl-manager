@@ -1,12 +1,13 @@
 // Representative football: State of Origin in mid-season and Tests after the grand finals.
 // Rep sides are picked from every eligible player (the strongest 19 by position). They are not clubs:
 // a match runs on a copy of the world with the two rep sides added as clubs for that match only.
-import { CONFIG } from './config.js?v=20261224121002';
-import { rng } from './rng.js?v=20261224121002';
-import { rating, available, pickFrom } from './club.js?v=20261224121002';
-import { simMatch, summary, defaultTactics } from './engine.js?v=20261224121002';
-import { applyMatch } from './season.js?v=20261224121002';
-import { ORIGIN } from './data/origin.js?v=20261224121002';
+import { CONFIG } from './config.js?v=20261224121715';
+import { rng } from './rng.js?v=20261224121715';
+import { rating, available, pickFrom } from './club.js?v=20261224121715';
+import { simMatch, summary, defaultTactics } from './engine.js?v=20261224121715';
+import { applyMatch } from './season.js?v=20261224121715';
+import * as RJ from './repjob.js?v=20261224121715';
+import { ORIGIN } from './data/origin.js?v=20261224121715';
 
 const R = CONFIG.rep;
 const KNOWN = {}; for (const [st, list] of Object.entries(ORIGIN)) for (const n of list.split('|')) KNOWN[n] = st;
@@ -43,13 +44,13 @@ function pickSide(w, pool, last = []) {
   const prev = new Set(last);
   return pickFrom(top, p => (prev.has(p.id) ? 0.4 : 0));
 }
-const repClub = (code, g, ground) => ({ id: code, name: teamName(code, g), short: nickname(code, g), colours: R.teams[code]?.[2] || ['#444', '#ddd'], ground: ground || '', rep: 20, gender: g });
+export const repClub = (code, g, ground) => ({ id: code, name: teamName(code, g), short: nickname(code, g), colours: R.teams[code]?.[2] || ['#444', '#ddd'], ground: ground || '', rep: 20, gender: g });
 
 const repSize = g => 13 + (CONFIG.match.bench[g] || CONFIG.match.bench.std).named;
 // One rep match, ready to play: opt goes to the engine with the world wx. bankRep() stores the result, whoever played it out.
 function setRep(w, { h, a, g, sheets, seed, label, ground, neutral = false }) {
   const wx = { ...w, clubs: { ...w.clubs, [h]: repClub(h, g, ground), [a]: repClub(a, g, ground) } }, bn = CONFIG.match.bench[g] || CONFIG.match.bench.std;
-  const side = code => ({ clubId: code, bn: { ...bn }, sheet: sheets[code].slice(), tac: defaultTactics() });
+  const side = code => ({ clubId: code, bn: { ...bn }, sheet: sheets[code].slice(), tac: RJ.tacFor(w, code) || defaultTactics() });
   return { wx, h, a, g, sheets, label, ground, opt: { home: side(h), away: side(a), seed, kind: 'rep', neutral } };
 }
 function bankRep(w, R, m) {
@@ -81,6 +82,7 @@ export function originNow(w, g) {
   const n = nextOrigin(w, g); if (!n || n.round !== w.round || w.phase !== 'season') return null;
   const O = R.origin[g], i = n.i, games = w.rep.origin[g], h = O.home[i], a = h === 'QLD' ? 'NSW' : 'QLD', last = games[games.length - 1];
   const sheets = { QLD: pickSide(w, originPool(w, g, 'QLD'), last?.sheets.QLD), NSW: pickSide(w, originPool(w, g, 'NSW'), last?.sheets.NSW) };
+  if (RJ.mine(w, { g, h, a })) for (const st of [h, a]) sheets[st] = RJ.sheetFor(w, st, sheets[st], originPool(w, g, st));
   return { ...setRep(w, { h, a, g, sheets, seed: `${w.seed}|${w.season}|origin|${g}|${i}`, label: `Origin ${i + 1}`, ground: O.venues[i], neutral: !!O.neutral?.[i] }), i };
 }
 export function bankOrigin(w, M, m) {
@@ -88,6 +90,7 @@ export function bankOrigin(w, M, m) {
   rec.i = i; rec.venue = O.venues[i]; rec.when = O.when[i];
   games.push(rec);
   const news = [], media = [], tag = g === 'F' ? "Women's Origin" : 'Origin';
+  news.push(...RJ.after(w, M, rec));
   const picked = mine(w, [...sheets.QLD.slice(0, repSize(g)), ...sheets.NSW.slice(0, repSize(g))]);
   const W = rec.hs > rec.as ? rec.h : rec.as > rec.hs ? rec.a : null;
   const score = `${teamName(rec.h)} ${rec.hs}–${rec.as} ${teamName(rec.a)}`;
@@ -120,7 +123,7 @@ export function repWeek(w) {
 
 // ---------- Tests after the season ----------
 export const intlPlan = season => R.intl[season % 2 ? 'odd' : 'even'];
-const nationPool = (w, g, code) => Object.values(w.players).filter(p => p.gender === g && p.nat === code && w.clubs[p.contract.clubId]);
+export const nationPool = (w, g, code) => Object.values(w.players).filter(p => p.gender === g && p.nat === code && w.clubs[p.contract.clubId]);
 
 // The Tests go one at a time, so a pro can play their own. nextTest() is the next one with both sides picked, or null when they are done.
 const won = r => (r.hs >= r.as ? r.h : r.a);
@@ -133,6 +136,7 @@ export function nextTest(w) {
     if (e.tests) { [h, a] = k % 2 ? [e.b, e.a] : [e.a, e.b]; label = `${e.name.replace(' series', '')}, Test ${k + 1}`; prev = G[k - 1]?.sheets || {}; }
     else { const [t1, t2, t3, t4] = e.teams; [h, a] = k === 0 ? [t1, t4] : k === 1 ? [t2, t3] : [won(G[0]), won(G[1])]; label = k < 2 ? `${e.name}, semi-final ${k + 1}` : `${e.name} final`; neutral = k === 2; if (k === 2) prev = { ...G[0].sheets, ...G[1].sheets }; }
     const sheets = Object.fromEntries([h, a].map(c => [c, pickSide(w, nationPool(w, e.g, c), prev[c])]));
+    if (RJ.mine(w, { g: e.g, h, a, e })) for (const c of [h, a]) sheets[c] = RJ.sheetFor(w, c, sheets[c], nationPool(w, e.g, c));
     return { ...setRep(w, { h, a, g: e.g, sheets, seed: `${w.seed}|${w.season}|intl|${label}|${k}`, label, neutral }), e, v, k };
   }
   return null;
@@ -149,11 +153,16 @@ export function bankTest(w, M, m) {
       media.push(v.winner ? `${nickname(v.winner, e.g)} win the ${e.name} ${Math.max(wa, wb)}–${Math.min(wa, wb)}` : `The ${e.name} is drawn`);
     } else { v.winner = won(rec); media.push(`${nickname(v.winner, e.g)} win the ${e.name}`); }
   }
-  return { rec, news, media };
+  news.push(...RJ.after(w, M, rec)); return { rec, news, media };
 }
 // Plays the rest of the Tests. stop(S) can hold it at one, which is returned.
 export function intlWindow(w, stop) {
   const out = { news: [], media: [], next: null };
   for (let S; (S = nextTest(w));) { if (stop?.(S)) { out.next = S; break; } const r = bankTest(w, S, simMatch(S.wx, S.opt)); out.news.push(...r.news); out.media.push(...r.media); }
   return out;
+}
+// What is riding on a game, for a side in it.
+export function stake(w, S, code) {
+  const foe = S.h === code ? S.a : S.h, ser = S.e ? null : originSeries(w.rep.origin[S.g]), G = S.e ? S.v.games : [];
+  return !S.e ? (ser.QLD + ser.NSW === 0 ? 'First blood in the series.' : ser[code] === ser[foe] ? 'The series is level.' : ser[code] > ser[foe] ? `You lead the series ${ser[code]}–${ser[foe]}.${ser[code] === 1 ? ' Win tonight and it is yours.' : ''}` : `You trail ${ser[foe]}–${ser[code]}.${ser[foe] === 1 && S.i === 1 ? ' Lose and the series is gone.' : ''}`) : S.e.tests ? (G.length ? `The series so far: ${teamName(S.e.a)} ${G.filter(g => (g.hs > g.as ? g.h : g.as > g.hs ? g.a : '') === S.e.a).length}, ${teamName(S.e.b)} ${G.filter(g => (g.hs > g.as ? g.h : g.as > g.hs ? g.a : '') === S.e.b).length}.` : 'The first Test of the series.') : S.k === 2 ? 'Win, and you go home with the trophy.' : 'Win, and you are in the final.';
 }
