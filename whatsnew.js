@@ -1,6 +1,6 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224133550';
+import { esc } from './lifeui.js?v=20261224133729';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
@@ -9,7 +9,7 @@ const NEWS = [{ id: 1, both: [
 ], coach: [
   ['Coach a state or a country', 'Build a name and Origin or a national side may call.'], ['Loans', 'Send a young player to a club where they will play. Players up to 23 now improve faster when they get a game.'], ['Challenge careers', 'Six of them, on the sheet where you take a new job.'], ['Compare', 'Put two players side by side from any player card.'],
 ], pro: [
-  ['Origin and Tests', 'Get picked, and play them yourself.'], ['Kick for goal', 'If you are the kicker, you take the shot.'], ['Drills', 'Three small games between matches. The first run each week teaches you something.'], ['Take up coaching', 'Retire, and carry on in the same world as a coach.'], ['More games', 'Reserve football at every club, and State games before the NRLW.'],
+  ['Origin and Tests', 'Get picked, and play them yourself.'], ['Kick for goal', 'If you are the kicker, you take the shot.'], ['Drills', 'Six small games between matches. The first run each week teaches you something.'], ['Take up coaching', 'Retire, and carry on in the same world as a coach.'], ['More games', 'Reserve football at every club, and State games before the NRLW.'],
 ] }];
 const seen = mode => { try { return +(localStorage.getItem(`${KEY}.${mode}`) || 0); } catch { return Infinity; } };
 export function done(mode) { try { localStorage.setItem(`${KEY}.${mode}`, NEWS[0].id); } catch {} }

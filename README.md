@@ -180,7 +180,7 @@ When your pro is the goal kicker in a game played by hand, the match waits for e
 
 ## Training drills
 
-`drills.js` has three tapping games: goal kicking, the high ball and beating a defender. A run ends at the first miss. The first run each week moves one attribute by up to 0.05 (`CONFIG.pro.drill`), never past its ceiling; the rest is for a personal best. Simulated weeks never play them, so nobody has to.
+`drills.js` has six tapping games: goal kicking, the high ball, beating a defender, passing to a gap, timing a tackle and driving for metres. A run ends at the first miss. The first run each week moves one attribute by up to 0.05 (`CONFIG.pro.drill`), never past its ceiling; the rest is for a personal best. Simulated weeks never play them, so nobody has to.
 
 ## Reserve grade for a pro
 

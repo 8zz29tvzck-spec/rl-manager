@@ -1,8 +1,8 @@
-// Training drills in Be a pro: three small tapping games, each a run that ends with your first miss.
+// Training drills in Be a pro: six small tapping games, each a run that ends with your first miss.
 // The first run of a week teaches you a little; after that it is for fun and your own record (w.pro.best). Simulated weeks never play them.
-import { CONFIG } from './config.js?v=20261224133550';
-import * as KK from './kick.js?v=20261224133550';
-import * as SND from './sound.js?v=20261224133550';
+import { CONFIG } from './config.js?v=20261224133729';
+import * as KK from './kick.js?v=20261224133729';
+import * as SND from './sound.js?v=20261224133729';
 
 const D = CONFIG.pro.drill, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 // n: name. a: what it teaches. x: how to play.
@@ -10,6 +10,9 @@ export const LIST = {
   kick: { n: 'Kick for goal', a: 'kickGoal', x: 'Stop the marker so the wind carries the ball between the posts. They get closer together every time.' },
   bomb: { n: 'Under the high ball', a: 'hand', x: 'Tap Catch as the ball drops through the yellow band. It comes down faster every time.' },
   step: { n: 'Beat the defender', a: 'agi', x: 'The defender leans one way. Step the other. You get less time every time.' },
+  pass: { n: 'Hit the gap', a: 'pass', x: 'Your runner cuts across. Pass early enough that the ball gets there as they reach the gap. The gap shrinks every time.' },
+  tackle: { n: 'Pick your moment', a: 'tack', x: 'A runner comes straight at you. Tap Tackle as they fill the yellow ring. They come faster every time.' },
+  drive: { n: 'Drive for metres', a: 'str', x: 'Tap Drive again and again to reach the line before the whistle. It is a stride further every time.' },
 };
 const W = 360, H = 250;
 const field = (label, body) => `<svg class="kick" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><rect width="${W}" height="${H}" fill="#16243d"/><rect y="190" width="${W}" height="60" fill="#26683a"/><path d="M0 214H${W}" stroke="#fff" stroke-width="2" opacity=".35"/>${body}</svg>`;
@@ -37,6 +40,34 @@ const ROUND = {
     const end = (ok, s) => { if (over) return; over = 1; clearTimeout(timer); B.forEach(b => { b.disabled = true; }); ok ? SND.boot() : SND.hit(); body.setAttribute('transform', ok ? `translate(${way * 70} 0) rotate(${way * 38})` : `translate(${(s || 0) * 26} 0) scale(1.5)`); setTimeout(() => stage.isConnected && back(ok), 420); };
     timer = setTimeout(() => { if (!body.isConnected) return; shown = 1; body.setAttribute('transform', `translate(${way * 16} 0) rotate(${way * 16})`); timer = setTimeout(() => body.isConnected && end(false), ms); }, rnd(600, 1700));
     B.forEach(b => { b.onclick = () => end(shown && +b.dataset.s === -way, +b.dataset.s); });
+  },
+  pass(stage, bar, n, skill, back) {
+    const way = Math.random() < 0.5 ? -1 : 1, from = way > 0 ? 30 : W - 30, gap = rnd(165, 235), wide = Math.max(20, (62 + (skill - 12) * 1.5) * D.closer2 ** n), v = 105 + n * 6, fly = 0.45, secs = Math.abs(way > 0 ? W - from : from) / v;
+    stage.innerHTML = field('Your runner cutting across a line of defenders', `<rect x="${gap - wide / 2}" y="96" width="${wide}" height="94" fill="#ffd54a" opacity=".28"/>${[-1, 1].map(s => player(gap + s * (wide / 2 + 24), 176, '#b3261e')).join('')}<g data-run>${player(0, 196, '#e9e4d6')}</g><g data-ball transform="translate(180 244)"><ellipse rx="11" ry="7" fill="#f4efe4" stroke="#7a2f1d" stroke-width="2"/></g>`);
+    bar.innerHTML = '<button class="btn" type="button">Pass</button>'; const run = stage.querySelector('[data-run]'), ball = stage.querySelector('[data-ball]'), b = bar.firstElementChild, wait = rnd(200, 700); let t0 = 0, sent = 0, x = from, over = 0;
+    const end = ok => { if (over) return; over = 1; b.disabled = true; ok ? SND.boot() : SND.hit(); setTimeout(() => stage.isConnected && back(ok), 420); };
+    const go = t => {
+      if (over || !run.isConnected) return; t0 ||= t + wait; const s = Math.max(0, (t - t0) / 1000); x = from + way * v * s; run.setAttribute('transform', `translate(${x} 0)`);
+      if (sent) { const u = Math.min(1, (t - sent) / 1000 / fly); ball.setAttribute('transform', `translate(${180 + (x - 180) * u} ${244 - 78 * u}) rotate(${u * 420})`); if (u >= 1) return end(Math.abs(x - gap) <= wide / 2 + 4); } else if (s > secs) return end(false);
+      requestAnimationFrame(go);
+    };
+    run.setAttribute('transform', `translate(${from} 0)`); requestAnimationFrame(go); b.onclick = () => { if (!sent) { sent = performance.now(); b.disabled = true; } };
+  },
+  tackle(stage, bar, n, skill, back) {
+    const secs = Math.max(0.6, (2 + (skill - 12) * 0.03) * D.faster ** n), big = 1.7, lo = big * 0.82, hi = big * 1.16, x = rnd(150, 210);
+    stage.innerHTML = field('A runner coming at you', `<ellipse cx="180" cy="150" rx="58" ry="92" fill="none" stroke="#ffd54a" stroke-width="5" opacity=".75"/><g data-come>${player(0, 0, '#b3261e')}</g>`); bar.innerHTML = '<button class="btn" type="button">Tackle</button>';
+    const man = stage.querySelector('[data-come]'), b = bar.firstElementChild, wait = rnd(300, 1000); let t0 = 0, k = 0.35, over = 0; const put = (u, tilt = 0) => man.setAttribute('transform', `translate(${x + (180 - x) * u} ${192 + 28 * u}) scale(${k}) rotate(${tilt})`);
+    const end = ok => { if (over) return; over = 1; b.disabled = true; SND.hit(); if (ok) put(1, 70); setTimeout(() => stage.isConnected && back(ok), 420); };
+    const go = t => { if (over || !man.isConnected) return; t0 ||= t + wait; const u = Math.max(0, (t - t0) / 1000 / secs); k = 0.35 + (big - 0.35) * u * u; put(Math.min(1.2, u), Math.sin(t / 90) * 3); if (k > hi + 0.25) return end(false); requestAnimationFrame(go); };
+    put(0); requestAnimationFrame(go); b.onclick = () => end(k >= lo && k <= hi);
+  },
+  drive(stage, bar, n, skill, back) {
+    const need = Math.max(8, Math.round(11 - (skill - 12) * 0.25)) + n * 2, secs = 3.2; let got = 0, t0 = 0, over = 0;
+    stage.innerHTML = field('Driving into the line', `<path d="M300 60V214" stroke="#fff" stroke-width="5"/><g data-me>${player(0, 196, '#e9e4d6')}${player(34, 196, '#b3261e')}</g><rect x="20" y="22" width="320" height="10" rx="5" fill="#fff" opacity=".2"/><rect data-clock x="20" y="22" width="320" height="10" rx="5" fill="#ffd54a"/>`);
+    bar.innerHTML = '<button class="btn" type="button">Drive</button>'; const me = stage.querySelector('[data-me]'), clock = stage.querySelector('[data-clock]'), b = bar.firstElementChild, put = () => me.setAttribute('transform', `translate(${50 + Math.min(1, got / need) * 220} 0) rotate(${got % 2 ? 2 : -2} 0 196)`); put();
+    const end = ok => { if (over) return; over = 1; b.disabled = true; ok ? SND.boot() : SND.hit(); setTimeout(() => stage.isConnected && back(ok), 420); };
+    const go = t => { if (over || !me.isConnected) return; const left = 1 - (t - t0) / 1000 / secs; clock.setAttribute('width', Math.max(0, left * 320)); if (left <= 0) return end(false); requestAnimationFrame(go); };
+    b.onclick = () => { if (over) return; if (!t0) { t0 = performance.now(); requestAnimationFrame(go); } got++; put(); if (got >= need) end(true); }; // the clock starts with your first tap
   },
 };
 // Plays one run in el. done(score) when it ends.

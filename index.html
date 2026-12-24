@@ -721,6 +721,7 @@ body.pro #toast{top:auto;bottom:calc(132px + env(safe-area-inset-bottom))}body.p
 #top .topfind:hover{background:var(--card2)}#top .grow{min-width:0}#top .grow b,#top .grow .sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast{top:auto;bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:no-preference){#toast:not([hidden]){animation-name:up}}
+[data-bar] .btn{touch-action:manipulation}
 .kick{display:block;width:100%;height:auto;border-radius:10px;margin:var(--s2) 0;touch-action:manipulation}
 .cmpn{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}.cmpn p{display:flex;gap:var(--s2);align-items:center;margin:0;min-width:0}.cmpn .sub{display:block}.cmp{table-layout:fixed}.cmp th:first-child{width:38%}.cmp .num{overflow-wrap:anywhere}.cmp td.up{font-weight:700;color:var(--good)}
 .power{list-style:none;margin:0;padding:0}.power li{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s2);border-top:1px solid var(--line)}.power li.mine{background:var(--card2)}.power .pn{width:22px;text-align:right;font-variant-numeric:tabular-nums}.power .mv{width:30px;font-size:13px;color:var(--sub);text-align:center}.power .mv.up{color:var(--good)}.power .mv.dn{color:var(--bad)}.power .grow{flex:1;min-width:0}.power .sub{display:block}.power .pf{text-align:right;flex:none;font-variant-numeric:tabular-nums}
@@ -857,6 +858,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261224133550"></script>
+<script type="module" src="boot.js?v=20261224133729"></script>
 </body>
 </html>
