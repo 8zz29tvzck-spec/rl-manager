@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261224054105';
-import * as MG from './mentors.js?v=20261224054105';
-import { squadOf, dayIds } from './club.js?v=20261224054105';
+import { CONFIG } from './config.js?v=20261224061124';
+import * as MG from './mentors.js?v=20261224061124';
+import { squadOf, dayIds } from './club.js?v=20261224061124';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

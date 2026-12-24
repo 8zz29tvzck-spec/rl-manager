@@ -1,15 +1,15 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224054105';
-import { chairX, past } from './universe.js?v=20261224054105';
-import { CONFIG } from './config.js?v=20261224054105';
-import * as STAFF from './staff.js?v=20261224054105';
-import { rng } from './rng.js?v=20261224054105';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224054105';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224054105';
-import { wealth, history } from './clubprofile.js?v=20261224054105';
+import { winner } from './awards.js?v=20261224061124';
+import { chairX, past } from './universe.js?v=20261224061124';
+import { CONFIG } from './config.js?v=20261224061124';
+import * as STAFF from './staff.js?v=20261224061124';
+import { rng } from './rng.js?v=20261224061124';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224061124';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224061124';
+import { wealth, history } from './clubprofile.js?v=20261224061124';
 
-import * as WORKS from './works.js?v=20261224054105';
-import * as CO from './coach.js?v=20261224054105';
+import * as WORKS from './works.js?v=20261224061124';
+import * as CO from './coach.js?v=20261224061124';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));

@@ -3,9 +3,9 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import { callName } from './bench.js?v=20261224054105';
-import { rng } from './rng.js?v=20261224054105';
-import { START, legs } from './design.js?v=20261224054105';
+import { callName } from './bench.js?v=20261224061124';
+import { rng } from './rng.js?v=20261224061124';
+import { START, legs } from './design.js?v=20261224061124';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -98,7 +98,7 @@ class Scene {
       b.x = f.x0 + (ex - f.x0) * u; b.y = f.y0 + (ey - f.y0) * u; b.z = f.z0 + (f.z1 - f.z0) * u + 4 * f.apex * u * (1 - u);
       if (u >= 1) { b.fl = null; if (f.to) b.by = f.to; if (f.end) f.end(); }
     } else if (b.by) {
-      const q = b.by, reach = q.st === ST.DIVE ? 0.95 : q.st === ST.DOWN ? 0.5 : 0.32;
+      const q = b.by, reach = q.st === ST.DIVE ? 0.95 + Math.min(1, q.ss / 0.4) * 0.65 : q.st === ST.DOWN ? 0.5 : 0.32;
       const z = q.st === ST.DIVE ? Math.max(0.16, 0.9 - q.ss * 2.4) : q.st === ST.DOWN ? Math.max(0.2, 0.95 - q.ss * 2.2) : q.st === ST.JUMP ? 1.9 : 1.05;
       b.x = q.x + Math.cos(q.h) * reach; b.y = q.y + Math.sin(q.h) * reach; b.z = z;
     }
@@ -378,9 +378,9 @@ function party(S, f, tr, say) { // after the ball is grounded
   S.p[REF].st = 0;
   const pals = []; S.each(0, q => { if (q !== f) pals.push(q); }); pals.sort((a, b) => hyp(a.x - f.x, a.y - f.y) - hyp(b.x - f.x, b.y - f.y));
   if (tr.ok) {
-    S.mark('try', say.main);
-    S.ball.by = null; S.ball.fl = null; S.ball.z = 0.15;
+    S.mark('try', say.main); S.ball.fl = null;
     S.run(2.7, t => {
+      if (t > 0.5 && S.ball.by) { S.ball.by = null; S.ball.z = 0.15; } // he slides with it, then lets it go
       if (t > 0.6 && f.st === ST.DIVE) S.state(f, ST.UP);
       if (t > 1.3 && f.st === ST.UP) { S.state(f, ST.JOY); S.go(f, f.x - 1, f.y, 1); }
       pals.forEach((q, i) => { if (q.st === ST.TACKLE || q.st === ST.DOWN) return; const a = i * 0.9, R = i < 7 ? 1.5 : 7; S.go(q, f.x - 0.6 + Math.cos(a) * R - (i < 7 ? 0 : 5), f.y + Math.sin(a) * R, i < 7 ? 7 : 3.5); if (i < 7 && hyp(q.x - q.tx, q.y - q.ty) < 1.2) S.state(q, ST.JOY); });

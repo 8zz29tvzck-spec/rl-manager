@@ -51,7 +51,12 @@ A decision in Be a pro has a place on the field: the one its words give (`placed
 
 ### How the 3D players move
 
-`body3d.js` holds the player model and every pose. A pose says where the hips, feet and hands go, and the knees and elbows follow. A foot on the ground travels back exactly as fast as the man travels forward, so nobody skates. When a man changes state (`ST` in `highlights.js`), the difference from his old pose fades out, so nothing snaps. `pitch3d.js` keeps the scene, cameras and ball (tucked, spiralling, end over end, or rolling).
+The players move with recorded human movement. `motion.js` is the engine: the recordings (`assets/moves.bin`), a 29-bone skeleton, blending, and arms and legs that reach for a point. `body3d.js` decides what each man does with it, in layers: the recorded move for his state (`ST` in `highlights.js`), his balance, where he looks, his hands (on the ball, on a man, on his hips), then his feet, which stay where they were put down. When he changes what he is doing, the difference from his old pose fades out, so nothing snaps. The body itself (`assets/player.bin`, three levels of detail) is bent and coloured on the graphics card; kit colours, folds, numbers and faces are painted by the shader, so there are no image files. `pitch3d.js` keeps the scene, cameras and ball. Every player has the same face, skin and hair, so nothing is guessed about real people.
+
+To rebuild the two files, fetch the sources and run the scripts in `tools/players/`: `body.py` and `mesh.mjs` for the body, `moves.py` for the recordings. After changing either file, raise `VERSION` in `motion.js` so phones fetch it again.
+
+- Body: made from the [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh, targets and weights, released as CC0.
+- Movement: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." Free for commercial use; read from [the BVH conversion](https://github.com/una-dinosauria/cmu-mocap) by Bruce Hahne.
 
 In the first-person plays, `act()` in `pov.js` only lets the ball change hands when someone reaches it (`get`) or it is thrown to them (`throwTo`). Long runs may dip to black (`skip`), but only after the runner is seen with the ball.
 

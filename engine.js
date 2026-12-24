@@ -1,13 +1,13 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224054105';
-import { CONFIG } from './config.js?v=20261224054105';
-import { rng } from './rng.js?v=20261224054105';
-import { compileAll, flip } from './design.js?v=20261224054105';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224054105';
-import { strange } from './club.js?v=20261224054105';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224054105';
-import { rateAt, knowHow } from './gen.js?v=20261224054105';
+import { themeOf, wetChance } from './universe.js?v=20261224061124';
+import { CONFIG } from './config.js?v=20261224061124';
+import { rng } from './rng.js?v=20261224061124';
+import { compileAll, flip } from './design.js?v=20261224061124';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224061124';
+import { strange } from './club.js?v=20261224061124';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224061124';
+import { rateAt, knowHow } from './gen.js?v=20261224061124';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];

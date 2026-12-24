@@ -1,17 +1,17 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224054105';
-import * as AU from './awardsui.js?v=20261224054105';
-import { CONFIG } from './config.js?v=20261224054105';
-import * as P from './pro.js?v=20261224054105';
-import * as UNI from './universe.js?v=20261224054105';
-import * as REP from './rep.js?v=20261224054105';
-import { TOWNS } from './data/prolife.js?v=20261224054105';
-import { rating, money, squadOf } from './club.js?v=20261224054105';
-import { overall } from './gen.js?v=20261224054105';
-import { ladderOf, compRound, posIn } from './season.js?v=20261224054105';
-import { esc } from './lifeui.js?v=20261224054105';
-import * as RV from './prorival.js?v=20261224054105';
-import { champsSheet } from './yearui.js?v=20261224054105';
+import * as AW from './awards.js?v=20261224061124';
+import * as AU from './awardsui.js?v=20261224061124';
+import { CONFIG } from './config.js?v=20261224061124';
+import * as P from './pro.js?v=20261224061124';
+import * as UNI from './universe.js?v=20261224061124';
+import * as REP from './rep.js?v=20261224061124';
+import { TOWNS } from './data/prolife.js?v=20261224061124';
+import { rating, money, squadOf } from './club.js?v=20261224061124';
+import { overall } from './gen.js?v=20261224061124';
+import { ladderOf, compRound, posIn } from './season.js?v=20261224061124';
+import { esc } from './lifeui.js?v=20261224061124';
+import * as RV from './prorival.js?v=20261224061124';
+import { champsSheet } from './yearui.js?v=20261224061124';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

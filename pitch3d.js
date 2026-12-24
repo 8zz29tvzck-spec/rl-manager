@@ -1,23 +1,20 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224054105';
-import { createPlayers, SKIN } from './body3d.js?v=20261224054105';
-import { paintField, APRON } from './pitch2d.js?v=20261224054105';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224061124';
+import { createPlayers, createArms } from './body3d.js?v=20261224061124';
+import { paintField, APRON } from './pitch2d.js?v=20261224061124';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
-const numberTex = (n, k) => {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  g.font = '800 52px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = k.ink; g.fillText(n, 32, 35);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
-};
-function crowdTex(cols) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#23252b'; g.fillRect(0, 0, 512, 256);
-  const mix = [...cols, ...cols, '#d8d3c8', '#3b4250', '#7a4b3a', '#a9b3bd', '#1b1d22'];
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 42; x++) {
-    if (Math.random() < 0.1) continue; const px = x * 12.2 + Math.random() * 3, py = y * 16 + 5;
-    g.fillStyle = mix[Math.floor(Math.random() * mix.length)]; g.fillRect(px, py + 4, 8, 8); g.fillStyle = ['#c99a78', '#8a5a40', '#e0b797'][Math.floor(Math.random() * 3)]; g.fillRect(px + 2, py - 1, 4, 5);
-  }
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = 1000; return t; // 1000 = repeat
+function crowdTex(cols) { // rows of people: shoulders, heads, a few scarves and arms in the air, darker towards the feet of the row behind
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#15171d'; g.fillRect(0, 0, 1024, 512);
+  const mix = [...cols, ...cols, '#d8d3c8', '#3b4250', '#5d4238', '#8f9aa6', '#1b1d22', '#2b3a55', '#6c6f76'], R = Math.random, faces = ['#c99a78', '#8a5a40', '#e0b797', '#a87455', '#6b4632'], hair = ['#1c1613', '#3a2a20', '#6b4a2c', '#111', '#8a6a42'];
+  for (let y = 0; y < 16; y++) { g.fillStyle = '#23262e'; g.fillRect(0, y * 32 + 27, 1024, 5); for (let x = 0; x < 48; x++) {
+    if (R() < 0.07) continue; const px = x * 21.3 + 10 + R() * 5 - 2.5, py = y * 32 + 13 + R() * 3, shirt = mix[Math.floor(R() * mix.length)], face = faces[Math.floor(R() * 5)];
+    if (R() < 0.12) { g.strokeStyle = shirt; g.lineWidth = 4; g.beginPath(); g.moveTo(px - 6, py + 9); g.lineTo(px - 9, py - 5); g.moveTo(px + 6, py + 9); g.lineTo(px + 9, py - 5); g.stroke(); }
+    g.fillStyle = shirt; g.beginPath(); g.moveTo(px - 9, py + 18); g.quadraticCurveTo(px - 9, py + 5, px, py + 5); g.quadraticCurveTo(px + 9, py + 5, px + 9, py + 18); g.fill(); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(px - 9, py + 12, 18, 6); if (R() < 0.15) { g.fillStyle = cols[Math.floor(R() * cols.length)]; g.fillRect(px - 5, py + 4, 10, 4); }
+    g.fillStyle = face; g.beginPath(); g.ellipse(px, py, 4.8, 5.8, 0, 0, 7); g.fill(); g.fillStyle = R() < 0.2 ? cols[Math.floor(R() * cols.length)] : hair[Math.floor(R() * 5)]; g.beginPath(); g.ellipse(px, py - 2.6, 5.1, 3.7, 0, Math.PI, 7); g.fill();
+  } }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; return t; // 1000 = repeat
 }
 function tex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 const turfTex = () => { const t = tex(256, 256, g => { for (let i = 0; i < 5200; i++) { const d = Math.random(); g.strokeStyle = d < 0.5 ? `rgba(12,40,16,${0.1 + d * 0.5})` : `rgba(150,205,120,${(d - 0.45) * 0.42})`; const x = Math.random() * 256, y = Math.random() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.random() * 5 - 2.5, y - 3 - Math.random() * 6); g.stroke(); } }); t.wrapS = t.wrapT = 1000; t.repeat.set(64, 40); t.anisotropy = 8; return t; };
@@ -44,30 +41,13 @@ export function create3D(canvas, { onLost } = {}) {
   const M = new T.Matrix4(), V = new T.Vector3(), V2 = new T.Vector3();
   const lam = (o = {}) => new T.MeshLambertMaterial(o), squad = createPlayers(scene);
 
-  const backs = [], backGeo = new T.PlaneGeometry(0.3, 0.3); backGeo.rotateY(-Math.PI / 2);
-  for (let i = 0; i < 26; i++) { const b = new T.Mesh(backGeo, lam({ transparent: true, side: T.DoubleSide })); b.matrixAutoUpdate = false; b.frustumCulled = false; scene.add(b); backs.push(b); }
   // the ball: its long axis is x. It turns end over end from a boot, spirals from the hands, and tumbles along the ground
   const ballGeo = new T.SphereGeometry(1, 20, 14); ballGeo.scale(0.098, 0.146, 0.098); ballGeo.rotateZ(-Math.PI / 2); const ballMap = ballTex(), ball = new T.Mesh(ballGeo, lam({ map: ballMap })); ball.castShadow = true; scene.add(ball);
   const flight = { t: null, from: -1, x: 0, y: 0, z: 0, roll: 0, two: true, kicked: false, axis: new T.Quaternion(), hold: 1, off: new T.Vector3() }, QA = new T.Quaternion(), QB = new T.Quaternion(), XA = new T.Vector3(1, 0, 0), ZA = new T.Vector3(0, 0, 1), B3 = new T.Matrix4();
 
-  // your own arms, seen only when you look through a player's eyes. Each hand is built around the ball it holds:
-  // palm on the side, four fingers spread over the front, thumb on the back.
-  const arms = new T.Object3D(), sleeve = lam(), skin = lam({ color: SKIN }), nail = lam({ color: '#d9ab8c' }), mine = new T.Object3D(); cam.add(arms); arms.visible = false;
-  const BR = 0.098, BL = 0.148, shell = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshLambertMaterial({ map: ballMap })); shell.scale.set(BR, BL, BR); mine.add(shell); arms.add(mine);
-  const UP = new T.Vector3(0, 1, 0), P0 = new T.Vector3(), P1 = new T.Vector3(), bone = (parent, a, b, r0, r1, mat) => { // a tapered bone with round ends, from a to b
-    P0.set(...a); P1.set(...b); const d = P1.clone().sub(P0), n = d.length(), m = new T.Mesh(new T.CylinderGeometry(r1, r0, n, 10), mat); m.position.copy(P0).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); const k = new T.Mesh(new T.SphereGeometry(r1, 10, 8), mat); k.position.copy(P1); parent.add(m, k); return m; };
-  const on = (ang, h, off) => { const r = BR * Math.sqrt(Math.max(0, 1 - (h / BL) ** 2)) + off; return [Math.sin(ang) * r, h, Math.cos(ang) * r]; }; // a point on the ball: ang 0 faces you, PI faces away
-  const hand = (s, open) => {
-    const g = new T.Object3D(), P = open ? (a, h) => { const q = (a - 1.62) / 1.2; return [s * (0.02 + q * q * 0.03), 0.02 + h * 0.8, 0.02 - q * 0.115]; } : (a, h, o = 0.011) => { const [x, y, z] = on(a, h, o); return [s * x, y, z]; };
-    const wrist = open ? [s * 0.03, -0.045, 0.085] : [s * 0.118, -0.082, 0.072], elbow = open ? [s * 0.12, -0.2, 0.36] : [s * 0.225, -0.27, 0.3];
-    bone(g, elbow, wrist, 0.05, 0.031, skin); const c = [0, 1, 2].map(i => elbow[i] + (wrist[i] - elbow[i]) * 0.3), cuff = bone(g, elbow, c, 0.07, 0.06, sleeve); cuff.renderOrder = 0;
-    const palm = new T.Mesh(new T.SphereGeometry(0.044, 14, 10), skin); palm.scale.set(0.5, 1.05, 1); const at = P(1.42, -0.022, 0.012); palm.position.set(...at); palm.rotation.set(-0.35, 0, 0); g.add(palm); bone(g, wrist, at, 0.031, 0.034, skin);
-    [[0.058, 2.62, 0.0135], [0.028, 2.82, 0.0142], [-0.004, 2.78, 0.0136], [-0.034, 2.55, 0.0118]].forEach(([h, reach, r]) => { const k0 = P(1.62, h * 0.62 - 0.006, 0.014), k1 = P(1.62 + (reach - 1.62) * 0.42, h * 0.86, 0.0125), k2 = P(1.62 + (reach - 1.62) * 0.75, h, 0.011), k3 = P(reach, h * 1.04, 0.009); bone(g, at, k0, r * 1.15, r * 1.12, skin); bone(g, k0, k1, r * 1.1, r, skin); bone(g, k1, k2, r, r * 0.92, skin); bone(g, k2, k3, r * 0.92, r * 0.8, skin); });
-    const t0 = P(1.12, -0.02, 0.014), t1 = P(0.86, 0.022, 0.0135), t2 = P(0.68, 0.056, 0.011); bone(g, at, t0, 0.02, 0.0175, skin); bone(g, t0, t1, 0.0172, 0.0155, skin); bone(g, t1, t2, 0.0155, 0.0125, skin); const n = new T.Mesh(new T.SphereGeometry(0.009, 8, 6), nail); n.scale.set(0.85, 1.25, 0.45); const q = P(0.7, 0.052, 0.023); n.position.set(...q); g.add(n);
-    arms.add(g); return g;
-  };
-  const held = [hand(-1), hand(1)], empty = [hand(-1, 1), hand(1, 1)];
-  arms.traverse(m => { if (m.isMesh) { m.renderOrder = 10; m.material.transparent = true; m.frustumCulled = false; } }); // drawn last, over a fresh depth buffer, so the ground and other players never cut through them
+  // your own arms, seen only when you look through a player's eyes, and the ball between your hands
+  const arms = new T.Object3D(), mine = new T.Object3D(); cam.add(arms); arms.visible = false; const reachers = createArms(arms), BR = 0.098, BL = 0.148, shell = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshStandardMaterial({ map: ballMap, roughness: 0.62, transparent: true })); shell.scale.set(BR, BL, BR); shell.renderOrder = 10; shell.frustumCulled = false; mine.add(shell); arms.add(mine);
+  // both are drawn last, over a fresh depth buffer, so the ground and other players never cut through them
   const wipe = new T.Mesh(new T.PlaneGeometry(0.001, 0.001), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false })); wipe.renderOrder = 9; wipe.frustumCulled = false; wipe.position.z = -1; wipe.onBeforeRender = r => r.clearDepth(); arms.add(wipe);
 
   // the ground
@@ -99,7 +79,8 @@ export function create3D(canvas, { onLost } = {}) {
   let clip, at, worn, clock = 0, feel = { t: null, cut: 0, has: false, hug: 0, low: 0, swing: 0, show: 0, near: 0, catch: 0 }, lens = { z: 0.9, t: null, cut: 0 }, W = 1, H = 1, view = 'tv', goals = [], tryAt = Infinity, dir = 1; const pos = new T.Vector3(), look = new T.Vector3(), owned = [];
   // in someone's hands: between the palms, or tucked under one arm on the run. A catch slides into place rather than jumping there
   function inHands(m) {
-    const J = squad.J, two = m.v < 2.6 || m.st !== ST.RUN; if (two) { V.set(0, -0.09, 0).applyMatrix4(J.hL); V2.set(0, -0.09, 0).applyMatrix4(J.hR); V.add(V2).multiplyScalar(0.5); B3.extractRotation(J.torso); QA.setFromRotationMatrix(B3); QB.setFromAxisAngle(ZA, Math.PI / 2 - 0.25); QA.multiply(QB); } else { V.set(0.055, -0.13, -0.045).applyMatrix4(J.fR); B3.extractRotation(J.fR); QA.setFromRotationMatrix(B3); QB.setFromAxisAngle(ZA, Math.PI / 2); QA.multiply(QB); }
+    const two = m.carry < 0.5; squad.ballAt(m, V); squad.at(m, 'chest', 0, two ? 0.25 : 0.12, 1, V2, true); QA.setFromUnitVectors(XA, V2.normalize()); // its long axis points where he is going
+    if (two) { squad.at(m, 'chest', 0, 1, 0.15, V2, true); QA.setFromUnitVectors(XA, V2.normalize()); }
     const dt = flight.t === null ? 1 : Math.max(0, clock - flight.t); if (flight.from !== m.i || flight.two !== two) { flight.off.copy(ball.position).sub(V); if (flight.off.length() > 1.6 || flight.t === null) flight.off.set(0, 0, 0); flight.two = two; }
     flight.off.multiplyScalar(Math.exp(-dt * 16)); V.add(flight.off); if (V.y < 0.11) V.y = 0.11; ball.position.copy(V); ball.quaternion.slerp(QA, flight.t === null ? 1 : 1 - Math.exp(-dt * 14)); flight.roll = 0;
   }
@@ -126,11 +107,13 @@ export function create3D(canvas, { onLost } = {}) {
     const has = v.hands === 'ball', up = v.hands === 'up', hug = v.arms === 'hug', low = v.arms === 'ground', dt = feel.t === null || (v.cut || 0) !== feel.cut ? 1 : clamp((v.t || 0) - feel.t, 0, 0.1), go = (k, to, rate) => { feel[k] += (to - feel[k]) * (1 - Math.exp(-dt * rate)); }; feel.t = v.t || 0; feel.cut = v.cut || 0;
     if (has && !feel.has) feel.catch = 1; feel.has = has; feel.catch *= Math.exp(-dt * 9); go('hug', hug ? 1 : 0, 12); go('low', low ? 1 : 0, 9); go('swing', v.swing || 0, 26); go('show', has || ((v.hands || hug) && !(v.zoom > 0.12)) ? 1 : 0, 9); const c3 = o.ball[3] < 0 ? Math.hypot(o.ball[0] - 50 - x, o.ball[1] - WIDE / 2 - z) : 9; go('near', !has && v.hands === 'open' && c3 < 5 ? 1 - c3 / 5 : 0, 12);
     arms.visible = feel.show > 0.03; if (arms.visible) {
-      const k = Math.tan(cam.fov * Math.PI / 360), stepX = Math.sin(step) * 0.014 * run, H1 = feel.hug, G = feel.low, sw = feel.swing; mine.visible = held[0].visible = held[1].visible = has; empty[0].visible = empty[1].visible = !has; sleeve.color.set(worn[clip.who[v.me].side].body);
+      const k = Math.tan(cam.fov * Math.PI / 360), stepX = Math.sin(step) * 0.014 * run, H1 = feel.hug, G = feel.low, sw = feel.swing; mine.visible = has;
       const y0 = (up ? (W > H ? -0.55 : -0.2) : W > H ? -0.72 : -0.43) * k * (has ? 1 : 0.95), y = y0 + bob * 0.5 + (v.lift || 0) - (1 - feel.show) * 0.35 + feel.near * 0.05 - feel.catch * 0.045;
       arms.position.set(stepX + (has ? -sw * 0.15 : sw * 0.16), y + (has ? -H1 * 0.035 + G * 0.05 : H1 * 0.05), -0.52 + (has ? H1 * 0.05 + feel.catch * 0.05 - G * 0.16 : -H1 * 0.1 - Math.abs(sw) * 0.09));
       arms.rotation.set((has ? -0.5 - G * 0.55 : up ? 0.5 : -0.2 - feel.near * 0.15), (has ? sw * 0.5 : -sw * 0.35), has ? stepX * 3.5 + sw * 0.35 : -sw * 0.2);
-      const w = Math.min(0.2, k * W / H * 0.52 * 0.62) * (1 - feel.near * 0.35 - H1 * 0.15); empty.forEach((g, i) => { const s = i ? 1 : -1; g.position.set(s * w, i ? 0 : stepX * 0.6, 0); g.rotation.set(0, s * (0.25 + H1 * 0.5), -s * (up ? 0.12 : 0.2)); });
+      const w = Math.min(0.2, k * W / H * 0.52 * 0.62) * (1 - feel.near * 0.35 - H1 * 0.15), c = 0.2 + feel.catch * 0.05;
+      if (has) reachers.set([-0.113, -0.004, 0.02, 0.3, 0.55, -0.85, 1, 0.05, 0.42, c + 0.12, -0.6], [0.113, -0.004, 0.02, -0.3, 0.55, -0.85, -1, 0.05, 0.42, c + 0.12, -0.6]);
+      else reachers.set([-w, stepX * 0.6, 0, 0.18 + H1 * 0.5, up ? 0.95 : 0.62, up ? -0.2 : -0.75, 0.55, up ? 0.1 : 0.35, up ? -0.9 : -0.5, 0.14 + H1 * 0.2, 0.3], [w, -stepX * 0.6, 0, -0.18 - H1 * 0.5, up ? 0.95 : 0.62, up ? -0.2 : -0.75, -0.55, up ? 0.1 : 0.35, up ? -0.9 : -0.5, 0.14 + H1 * 0.2, 0.3]);
     }
     sun.target.position.set(x + 8, 0, z); sun.position.set(x - 14, 46, z + 24); if (rain.visible) rain.position.set(x, -((t * 17) % 5), z);
     ball.visible = o.ball[3] !== v.me; // yours is drawn in your hands
@@ -148,16 +131,14 @@ export function create3D(canvas, { onLost } = {}) {
       crowdMat.map = own(crowdTex([k[0].body, k[0].trim, k[0].body, k[1].body])); crowdMat.color.set(c.wet ? '#7d8594' : '#a5a6ad'); crowdMat.needsUpdate = true;
       boardMat.map = own(boardTex(k[0], names[0])); boardMat.needsUpdate = true; pad.color.set(k[0].body);
       const sky = c.wet ? '#39424f' : '#16233f'; R.setClearColor(sky); scene.fog = new T.Fog(sky, 90, 210); hemi.intensity = c.wet ? 1.35 : 1.4; sun.intensity = c.wet ? 1.5 : 2.7; rim.intensity = c.wet ? 0.9 : 1.1; rain.visible = !!c.wet;
-      const kitOf = i => (i === REF ? { body: '#ff5fa2', trim: '#1a1a1a', shorts: '#1a1a1a' } : c.who[i] ? { ...k[c.who[i].side], shorts: k[c.who[i].side].trim } : { body: '#888', trim: '#888', shorts: '#888' });
-      squad.colours(kitOf); flight.t = null; lens.t = null; feel.t = null;
-      backs.forEach((b, i) => { const w = c.who[i]; b.visible = !!w; if (w) { b.material.map = own(numberTex(w.no, k[w.side])); b.material.needsUpdate = true; } });
+      const kitOf = i => (i === REF ? { body: '#ff5fa2', trim: '#1a1a1a', shorts: '#1a1a1a', ink: '#1a1a1a', no: 0 } : c.who[i] ? { ...k[c.who[i].side], shorts: k[c.who[i].side].trim, no: c.who[i].no } : { body: '#888', trim: '#888', shorts: '#888' });
+      squad.colours(kitOf); if (c.pov) reachers.colour({ ...k[c.who[c.pov.me].side], shorts: k[c.who[c.pov.me].side].trim }); flight.t = null; lens.t = null; feel.t = null;
     },
     resize(w, h, r) { W = w; H = h; R.setPixelRatio(r); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); },
     draw(t, again) {
       const o = at(t), holder = o.ball[3], pv = clip.pov, now = pv ? pv.t || 0 : t; if (!pv) arms.visible = false;
       if (pv) { o.cut = pv.cut || 0; if (pv.boot > 0) { const q = pv.me * F; o.men[q + 2] = pv.kickYaw; o.men[q + 4] = ST.KICK; o.men[q + 5] = pv.boot * 0.62; } }
-      clock = now; squad.draw(o, now, clip, { calm: !!pv?.calm, self: pv ? pv.me : -1, legs: !!pv && (pv.eye ?? 1.7) > 1.35, each: (i, m) => {
-        if (backs[i]) { backs[i].visible = !!m && !(pv && i === pv.me); if (m) { M.makeTranslation(-0.139, 0.335, 0); backs[i].matrix.multiplyMatrices(squad.J.torso, M); backs[i].matrixWorldNeedsUpdate = true; } }
+      clock = now; squad.camera(cam, H); squad.draw(o, now, clip, { calm: !!pv?.calm, self: pv ? pv.me : -1, legs: !!pv && (pv.eye ?? 1.7) > 1.35, each: (i, m) => {
         if (m && holder === i) inHands(m);
       } });
       if (holder < 0) loose(o, now); flight.t = now; flight.from = holder; flight.x = o.ball[0] - 50; flight.y = Math.max(0.1, o.ball[2]); flight.z = o.ball[1] - WIDE / 2;
