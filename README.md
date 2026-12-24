@@ -254,6 +254,10 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## Away trips
+
+In the week of an away game something may go wrong on the way (`data/trips.js`, dealt and settled by `town.js`). Some belong to one ground: heat in Townsville, a passport for Auckland. Effects are on morale, fans, money and the squad's fitness for that game.
+
 ## Part-time football
 
 Championship clubs train after work. `parttime.js` deals decisions about day jobs (`data/dayjobs.js`) into the inbox, and lets a club pay each season to train half and half or full-time (`CONFIG.partTime`).
