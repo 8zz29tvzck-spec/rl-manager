@@ -194,6 +194,10 @@ A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the 
 
 `LANDS` and `TOWNS` in `data/prolife.js`: New South Wales, Queensland, New Zealand or England. It decides the nation, the parents' backgrounds, whether State of Origin is possible and which clubs make the first offers. English men start in the Super League; NRL clubs can come for them later.
 
+## Where to play a home game
+
+Once or twice a season an NRLW coach chooses where the next home game is played (`venue.js`). It changes the crowd, and the result decides what it does for the fans and the players.
+
 ## Teaching a retired player to coach
 
 When a long-serving player retires, one of the choices is to teach them to coach (`teach` in `universe.js`). After two seasons they take a vacant club, use tactics close to yours, and are marked as having learned from you.

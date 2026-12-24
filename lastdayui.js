@@ -1,6 +1,6 @@
 // The last day on the screen. Markup only; app.js owns the taps.
-import { esc } from './lifeui.js?v=20261224182656';
-import * as LAST from './lastday.js?v=20261224182656';
+import { esc } from './lifeui.js?v=20261224182916';
+import * as LAST from './lastday.js?v=20261224182916';
 
 const plural = (n, a, b = `${a}s`) => (n === 1 ? a : b), fact = (n, l) => `<div><b>${n}</b><span>${l}</span></div>`;
 export const button = w => `<section class="card"><h2>The last day</h2><p>${w.uni.tot?.g ? 'Whenever you are ready. Nobody has to be asked to leave.' : 'You have not coached a game yet.'}</p><button class="btn alt" data-act="lastday"${w.uni.tot?.g ? '' : ' disabled'}>Retire from coaching</button></section>`;

@@ -1,15 +1,16 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224182656';
-import { chairX, past } from './universe.js?v=20261224182656';
-import { CONFIG } from './config.js?v=20261224182656';
-import * as STAFF from './staff.js?v=20261224182656';
-import { rng } from './rng.js?v=20261224182656';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224182656';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224182656';
-import { wealth, history } from './clubprofile.js?v=20261224182656';
+import { winner } from './awards.js?v=20261224182916';
+import { chairX, past } from './universe.js?v=20261224182916';
+import { CONFIG } from './config.js?v=20261224182916';
+import * as STAFF from './staff.js?v=20261224182916';
+import { rng } from './rng.js?v=20261224182916';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224182916';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224182916';
+import * as VN from './venue.js?v=20261224182916';
+import { wealth, history } from './clubprofile.js?v=20261224182916';
 
-import * as WORKS from './works.js?v=20261224182656';
-import * as CO from './coach.js?v=20261224182656';
+import * as WORKS from './works.js?v=20261224182916';
+import * as CO from './coach.js?v=20261224182916';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -63,6 +64,7 @@ export function attendance(w, homeId, awayId, final) {
   const pos = posOf(w, homeId), n = ladderOf(w, homeId).length;
   let x = b.crowd * (1.12 - 0.24 * (pos - 1) / (n - 1)) * (0.9 + r.next() * 0.2) * (1 + repX(w.clubs[awayId]) * 0.15) * (homeId === w.userClub ? 0.88 + (w.uni?.fans ?? 55) * 0.0022 : 1);
   if (final) x *= 1.8;
+  x *= VN.crowd(w, homeId, awayId);
   return Math.round(x / 10) * 10;
 }
 
