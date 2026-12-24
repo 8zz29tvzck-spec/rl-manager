@@ -1,9 +1,9 @@
 // Screens for getting back under the salary cap. Pure functions that return markup; app.js owns state and clicks.
-import * as CF from './capfix.js?v=20261224165838';
-import * as LE from './leaders.js?v=20261224165838';
-import * as IMU from './impactui.js?v=20261224165838';
-import { rating, money } from './club.js?v=20261224165838';
-import { esc } from './lifeui.js?v=20261224165838';
+import * as CF from './capfix.js?v=20261224170210';
+import * as LE from './leaders.js?v=20261224170210';
+import * as IMU from './impactui.js?v=20261224170210';
+import { rating, money } from './club.js?v=20261224170210';
+import { esc } from './lifeui.js?v=20261224170210';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 export const headline = (W, n) => [n.now ? `${money(n.now)} over this season` : '', n.next ? `${money(n.next)} over in ${W.season + 1}` : ''].filter(Boolean).join(' and ');

@@ -166,6 +166,10 @@ Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime
 
 A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the NRL since 2021 and across the English professional game from 2027. Rival coaches try one on the half-time siren and when they are one or two behind late on. Player lines keep `fg` as the number kicked and `fg2` as how many of those were worth two.
 
+## Pre-season camp
+
+`camp.js`: one of four camps in the first three weeks of pre-season. Each lifts something a little and costs something, and what the buttons say is what `go()` does.
+
 ## Academy
 
 `academy.js` and `academyui.js`: the youth coach's words about each junior (read from the junior's own skills), a focus that moves growth around, up to two juniors training with the first team (they grow faster, and it can be too much for them), and an under-19s game every three rounds. Numbers are in `CONFIG.academy`.

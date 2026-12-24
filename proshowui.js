@@ -1,8 +1,8 @@
 // Your own podcast on the screen: starting it, picking a guest, how it went. Markup only; proapp.js owns the taps.
-import { esc } from './lifeui.js?v=20261224165838';
-import { exact } from './club.js?v=20261224165838';
-import * as SW from './proshow.js?v=20261224165838';
-import * as P from './pro.js?v=20261224165838';
+import { esc } from './lifeui.js?v=20261224170210';
+import { exact } from './club.js?v=20261224170210';
+import * as SW from './proshow.js?v=20261224170210';
+import * as P from './pro.js?v=20261224170210';
 
 const n = v => v.toLocaleString('en-AU'), chips = L => L.map(([t, s]) => `<span class="fx ${s > 0 ? 'up' : s < 0 ? 'dn' : ''}">${esc(t)}</span>`).join('');
 const btn = (p, l, c = '') => `<button class="btn ${c}" data-p="${p}">${l}</button>`;

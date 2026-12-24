@@ -1,11 +1,11 @@
 // Ways out of salary cap trouble, worked out from the squad and applied in one go.
 // Every plan is built from moves the coach could make by hand: a sale to a rival (deals.js), a longer deal on less money,
 // or an early release. A plan only counts if it clears this season's cap and next season's.
-import { CONFIG } from './config.js?v=20261224165838';
-import * as DL from './deals.js?v=20261224165838';
-import * as LE from './leaders.js?v=20261224165838';
-import * as CR from './career.js?v=20261224165838';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, offer, release, counts, indexed, reindex } from './club.js?v=20261224165838';
+import { CONFIG } from './config.js?v=20261224170210';
+import * as DL from './deals.js?v=20261224170210';
+import * as LE from './leaders.js?v=20261224170210';
+import * as CR from './career.js?v=20261224170210';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, offer, release, counts, indexed, reindex } from './club.js?v=20261224170210';
 
 const C = CONFIG.capfix;
 const r5 = v => Math.round(v / 5000) * 5000;
