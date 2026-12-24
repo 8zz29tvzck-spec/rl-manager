@@ -45,6 +45,10 @@ A link that jumps to another page calls `goTo()` or `leave()`, which remembers t
 - Be a pro shows the next step on every page too (`step()` in proui.js).
 - Long lists go through `older()` (newest first, the rest folded).
 
+### Through your eyes
+
+A match decision in Be a pro opens as a full-screen view from the player's own eyes. `pov.js` stages it: `SCENE` says which scene each moment uses (a new moment without an entry falls back on who has the ball), `pinFor()` says where each choice sits on the field, and `act()` moves everyone once the choice is made. `povui.js` runs the screen (tags, looking around, the panel at the bottom) and `pitch3d.js` draws it with the highlights' 3D code. pro.js decides every result before anything moves, so the view never changes one. "List" goes back to the plain buttons (`rlm.pov`). Phones without WebGL get the plain buttons, reduced motion gets still pictures, and a phone that struggles loses shadows first. Plans before kick-off and at half-time stay as buttons.
+
 ## Handing decisions to staff
 
 Some stories start on the field: a lead thrown away, a flogging, a young star's big game, missed kicks, a giant beaten, a dressing room that splits after a losing run. A junior you turned down may debut for a rival, and may want to come home. Your players are only charged by the judiciary for a tackle that put them in the bin or got them sent off. Rules live in `stories.js` (the `m_` entries) and `people.js`.

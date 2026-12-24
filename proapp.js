@@ -1,15 +1,16 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261224032416';
-import { rng } from './rng.js?v=20261224032416';
-import { resetIds, nameFor } from './gen.js?v=20261224032416';
-import { setCurrency, bindWorld } from './club.js?v=20261224032416';
-import * as UNI from './universe.js?v=20261224032416';
-import * as SV from './save.js?v=20261224032416';
-import * as AW from './awards.js?v=20261224032416';
-import * as P from './pro.js?v=20261224032416';
-import * as U from './proui.js?v=20261224032416';
-import { initBack, syncBack } from './nav.js?v=20261224032416';
-import { clubTheme, applyTheme } from './theme.js?v=20261224032416';
+import { buildWorld } from './world.js?v=20261224041915';
+import { rng } from './rng.js?v=20261224041915';
+import { resetIds, nameFor } from './gen.js?v=20261224041915';
+import { setCurrency, bindWorld } from './club.js?v=20261224041915';
+import * as UNI from './universe.js?v=20261224041915';
+import * as SV from './save.js?v=20261224041915';
+import * as AW from './awards.js?v=20261224041915';
+import * as P from './pro.js?v=20261224041915';
+import * as U from './proui.js?v=20261224041915';
+import * as PV from './povui.js?v=20261224041915';
+import { initBack, syncBack } from './nav.js?v=20261224041915';
+import { clubTheme, applyTheme } from './theme.js?v=20261224041915';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -48,12 +49,14 @@ function render() {
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
   if (top) { const s = $('#overlay .sheet'); if (s) s.scrollTop = top; }
   $('#view').inert = !!sheet; $('#tabs').inert = !!sheet;
+  const eyes = O?.kind === 'match' && live && PV.wanted() && (O.last ? O.seen : O.M.now && !O.M.now.plan); // the view from the field sits on top of the match sheet
+  if (eyes) { O.seen = 1; PV.show(W, O, render); } else if (O?.kind === 'match') PV.hide(); else PV.close(); if ($('#overlay').firstElementChild) $('#overlay').firstElementChild.inert = !!eyes && PV.able();
   syncBack();
-  if (key !== shown) { shown = key; if (sheet) $('#sheet-title')?.focus({ preventScroll: true }); else scrollTo(0, 0); }
+  if (key !== shown) { shown = key; if (sheet && !eyes) $('#sheet-title')?.focus({ preventScroll: true }); else scrollTo(0, 0); }
 }
 function drawSheet() {
   const x = W.pro.q[0];
-  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'confirm' ? U.confirm(O) : '';
+  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'confirm' ? U.confirm(O) : '';
 }
 function createView() {
   if (D.step === 1) return U.who(D); if (D.step === 2) return U.archetype(D); if (D.step === 3) return U.parent(D, 'dad', D.dads); if (D.step === 4) return U.parent(D, 'mum', D.mums);
@@ -104,9 +107,13 @@ const DO = {
   push(i) { const r = P.push(W, +i); O = { ...(O || {}), msg: r.t }; persist(); }, wait() { W.pro.q.shift(); W.pro.offers = null; persist(); next(); }, stay() { W.pro.q.shift(); W.pro.offers = null; delete W.pro.f.market; persist(); next(); },
   span(v) { span = v; },
   tab(v) { tab = v; allFx = false; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
-  play() { const g = P.game(W); if (!g?.fix) return; W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
+  play() { const g = P.game(W); if (!g?.fix) return; PV.warm(); W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
+  pov(v) { PV.want(v === 'on'); O.seen = 0; },
   moment(i) {
-    if (Date.now() - O.at < 350) return; const o = P.play(W, O.M, +i); $('#overlay .sheet')?.scrollTo(0, 0); O.at = Date.now(); // a play that is still alive goes straight to its next choice
+    if (Date.now() - O.at < 350) return; const eyes = PV.live() && !O.M.now.plan, o = P.play(W, O.M, +i);
+    if (eyes) { busy = true; PV.play(+i, o).then(() => { busy = false; DO.played(o); render(); }); return 'async'; } DO.played(o);
+  }, played(o) {
+    $('#overlay .sheet')?.scrollTo(0, 0); O.at = Date.now(); // a play that is still alive goes straight to its next choice
     if (!o.more) { O.last = o; return; } O.last = null; O.prev = o; if (!P.toMoment(W, O.M)) { O = { kind: 'result', s: P.endMatch(W, O.M) }; persist(); }
   }, sig() { O.M.armed = O.M.armed ? 0 : 1; }, playon() { O.last = null; O.prev = null; O.at = Date.now(); $('#overlay .sheet')?.scrollTo(0, 0); if (!P.toMoment(W, O.M)) { O = { kind: 'result', s: P.endMatch(W, O.M) }; persist(); } },
   simrest() { const M = O.M; P.play(W, M, P.auto(W, M)); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); },

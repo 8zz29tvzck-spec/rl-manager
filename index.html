@@ -821,6 +821,27 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 .path{display:block;width:100%;height:auto;margin:var(--s4) 0}.path polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.path circle{fill:var(--accent)}.path line{stroke:var(--sub);stroke-dasharray:3 4;opacity:.7}.path text{fill:var(--sub);font:600 11px 'Archivo',system-ui,sans-serif}
 .beats{list-style:none;margin:0;padding:0}.beats li{padding:var(--s2) 0 var(--s2) var(--s4);border-left:4px solid var(--line);margin-bottom:var(--s2)}.beats .good{border-left-color:var(--good)}.beats .bad{border-left-color:var(--bad)}.beats .top{border-left-color:var(--gold);font-weight:700}.beats li,.beats li.good,.beats li.bad{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.confetti{display:none}.cup{animation:none}}
+/* Be a pro: a match decision through your eyes (povui.js). Always dark, whatever the theme, because it sits over a night game. */
+#pov{position:fixed;inset:0;z-index:25;background:#14254a;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;--good:#7ee0a0;--bad:#ffa79d;--ink:#fff;--sub:#c4cbda;--card2:rgba(255,255,255,.14)}#pov[hidden]{display:none}
+.pv-pitch{position:absolute;inset:0;touch-action:none;cursor:grab}.pv-pitch canvas{display:block;width:100%;height:100%}.pv-pitch p{position:absolute;top:45%;left:0;right:0;text-align:center;color:var(--sub)}
+.pv-top{position:absolute;top:0;left:0;right:0;pointer-events:none}.pv-head{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:calc(env(safe-area-inset-top) + 4px) var(--s3) 4px;background:rgba(9,13,24,.82)}
+.pv-score{display:flex;align-items:center;gap:var(--s3)}.pv-score b{font:800 28px/1 var(--display);font-variant-numeric:tabular-nums}.pv-score span:not(.badge){font-size:14px;font-weight:600;color:var(--sub);min-width:28px;text-align:center}
+.pv-corner{min-width:56px;min-height:44px;padding:0 var(--s2);border:0;background:transparent;color:#fff;font-weight:600;font-size:15px}.pv-corner:first-child{text-align:left}.pv-corner:last-child{text-align:right}.pv-corner[aria-expanded=true]{text-decoration:underline;text-underline-offset:4px}
+.pv-say{margin:var(--s2) auto 0;max-width:min(560px,calc(100% - 24px));padding:10px 14px;border-radius:10px;background:rgba(9,13,24,.8);font-size:17px;line-height:1.32;font-weight:500;outline:0}.pv-say span{display:block;font-size:14px;margin-bottom:3px}.pv-say .ok{color:var(--good)}.pv-say .no{color:var(--bad)}
+.pv-tags{position:absolute;inset:0;pointer-events:none}.pv-tag{position:absolute;left:0;top:0;pointer-events:auto;width:max-content;max-width:158px;min-height:48px;padding:7px 12px 6px;border:0;border-radius:10px;background:#fff;color:#111;font-size:15px;line-height:1.18;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.45);will-change:transform}
+.pv-tag b{display:block;font-weight:700}.pv-tag span{font:800 20px/1.15 var(--display);font-variant-numeric:tabular-nums}.pv-tag:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+#pov.talk .pv-tag{max-width:min(420px,calc(100vw - 32px));width:min(420px,calc(100vw - 32px));display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.pv-tag.loose:after{display:none}.pv-tag.right:after,.pv-tag.left:after{bottom:auto;top:50%;margin:-8px 0 0;border:8px solid transparent}.pv-tag.right:after{left:auto;right:-7px;border-right:0;border-left-color:#fff}.pv-tag.left:after{left:-7px;border-left:0;border-right-color:#fff}
+.pv-tag[aria-pressed=true]{background:#ffd43b;z-index:2}.pv-tag[aria-pressed=true]:after{border-top-color:#ffd43b}.pv-tag.right[aria-pressed=true]:after{border-color:transparent;border-left-color:#ffd43b}.pv-tag.left[aria-pressed=true]:after{border-color:transparent;border-right-color:#ffd43b}#pov.playing .pv-tags,#pov.playing .pv-say,#pov.playing .pv-corner{visibility:hidden}
+.pv-dock{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(9,13,24,.88);display:grid;gap:7px}.pv-dock p{margin:0}.pv-dock .fxs{margin:0}.pv-dock .fxs em{min-width:44px;color:var(--sub)}
+#pov .fx.up{background:rgba(126,224,160,.17)}#pov .fx.dn{background:rgba(255,167,157,.17)}.pv-why{font-size:13px;color:var(--sub)}.pv-why .up{color:var(--good);font-weight:600}.pv-why .dn{color:var(--bad);font-weight:600}.pv-hint{text-align:center;font-size:15px;color:#fff;padding:4px 0}
+.pv-go{min-height:52px;text-align:center;justify-content:center;border:0;border-radius:8px;background:#fff;color:#111;font-size:17px;font-weight:700;margin-top:3px;padding:6px 14px}.pv-go span{font-variant-numeric:tabular-nums;margin-left:4px}.pv-sig{min-height:44px;border:1px solid rgba(255,255,255,.4);border-radius:8px;background:transparent;color:#fff;font-weight:600;font-size:14px}.pv-sig span{color:var(--sub);font-weight:500}.pv-sig[aria-pressed=true]{background:#ffd43b;color:#111;border-color:#ffd43b}.pv-sig[aria-pressed=true] span{color:#333}
+.pv-pass{min-height:44px;text-align:center;justify-content:center;border:0;background:transparent;color:var(--sub);font-size:14px}#pov.playing .pv-dock:has(.pv-pass){background:transparent}.pv-pass{text-shadow:0 1px 3px #000;color:#fff}
+.pv-skip p{font-size:14px;color:var(--sub);margin-bottom:8px}.pv-skip div{display:flex;gap:8px}.pv-skip button{flex:1;min-height:46px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font-weight:600;font-size:14px;padding:0 4px}
+.pv-how{font-size:14px;font-weight:700}.pv-how.ok{color:var(--good)}.pv-how.no{color:var(--bad)}.pv-txt{font-size:18px;line-height:1.35}
+.pv-big{position:absolute;top:24%;left:50%;transform:translateX(-50%) skewX(-6deg);padding:8px 26px;font:800 clamp(32px,11vw,54px)/1.1 var(--display);text-transform:uppercase;white-space:nowrap;pointer-events:none}.pv-big[hidden]{display:none}
+#pov button:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}.pv-open{display:block;margin:0 auto var(--s3);min-height:44px}
+@media(max-height:560px){.pv-head{padding-top:calc(env(safe-area-inset-top) + 0px)}.pv-say{font-size:15px;padding:6px 12px;margin-top:4px}.pv-dock{padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:4px;right:auto;max-width:360px;border-radius:0 10px 0 0}.pv-go{min-height:44px}.pv-tag{max-width:200px;padding:5px 10px 4px;min-height:44px}#pov.talk .pv-tag{width:min(320px,42vw)}.pv-big{font-size:40px}}
+@media(prefers-reduced-motion:no-preference){.pv-big{animation:pvbig 240ms ease-out}@keyframes pvbig{from{opacity:0;scale:1.35}}}
 </style>
 </head>
 <body>
@@ -829,6 +850,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261224032416"></script>
+<script type="module" src="boot.js?v=20261224041915"></script>
 </body>
 </html>

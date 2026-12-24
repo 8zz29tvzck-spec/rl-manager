@@ -1,5 +1,5 @@
 // The 2D highlight view: the field from above, drawn on a canvas.
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224032416';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224041915';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The painted field, shared with the 3D view. Covers x -14 to 114 and y -6 to 74 at `s` pixels a metre.

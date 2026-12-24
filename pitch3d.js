@@ -1,7 +1,7 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224032416';
-import { paintField, APRON } from './pitch2d.js?v=20261224032416';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224041915';
+import { paintField, APRON } from './pitch2d.js?v=20261224041915';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const SKIN = '#b98260', HAIR = '#2b211c', BOOT = '#17171a';
@@ -63,6 +63,14 @@ function crowdTex(cols) {
   }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = 1000; return t; // 1000 = repeat
 }
+function tex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
+const turfTex = () => { const t = tex(256, 256, g => { for (let i = 0; i < 5200; i++) { const d = Math.random(); g.strokeStyle = d < 0.5 ? `rgba(12,40,16,${0.1 + d * 0.5})` : `rgba(150,205,120,${(d - 0.45) * 0.42})`; const x = Math.random() * 256, y = Math.random() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.random() * 5 - 2.5, y - 3 - Math.random() * 6); g.stroke(); } }); t.wrapS = t.wrapT = 1000; t.repeat.set(64, 40); t.anisotropy = 8; return t; };
+const skyTex = () => tex(8, 256, g => { const k = g.createLinearGradient(0, 0, 0, 256); k.addColorStop(0, '#070d1f'); k.addColorStop(0.55, '#14254a'); k.addColorStop(0.85, '#3a4f7d'); k.addColorStop(1, '#6d7da0'); g.fillStyle = k; g.fillRect(0, 0, 8, 256); });
+const lampTex = () => tex(208, 128, g => { g.fillStyle = '#141a28'; g.fillRect(34, 24, 140, 80); for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) { const X = 44 + x * 20, Y = 34 + y * 20, k = g.createRadialGradient(X, Y, 1, X, Y, 26); k.addColorStop(0, 'rgba(255,252,235,1)'); k.addColorStop(0.3, 'rgba(255,246,215,.75)'); k.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = k; g.fillRect(X - 26, Y - 26, 52, 52); } });
+const ballTex = () => tex(512, 256, g => { // white with club-neutral panels, seams running end to end and a grippy surface
+  g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(60,60,60,.10)'; for (let y = 6; y < 256; y += 7) for (let x = (y % 2) * 3; x < 512; x += 7) g.fillRect(x, y, 2, 2);
+  for (let i = 0; i < 4; i++) { const x = i * 128 + 64; g.fillStyle = i % 2 ? '#c8102e' : '#14233f'; g.beginPath(); g.moveTo(x, 34); g.quadraticCurveTo(x + 34, 128, x, 222); g.quadraticCurveTo(x - 34, 128, x, 34); g.fill(); g.strokeStyle = 'rgba(70,66,60,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 256); g.stroke(); }
+  g.fillStyle = '#14233f'; g.fillRect(0, 0, 512, 14); g.fillRect(0, 242, 512, 14); });
 function boardTex(home, name) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 32; const g = c.getContext('2d');
   for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? home.trim : home.body; g.fillRect(i * 256, 0, 256, 32); g.fillStyle = i % 2 ? home.body : home.ink; g.font = '800 23px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i % 2 ? 'RL MANAGER' : name.toUpperCase(), i * 256 + 128, 17); }
@@ -73,7 +81,7 @@ export function create3D(canvas, { onLost } = {}) {
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.outputColorSpace = T.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   const lost = e => { e.preventDefault(); onLost?.(); }; canvas.addEventListener('webglcontextlost', lost);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.5, 260);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.08, 260); scene.add(cam);
   const hemi = new T.HemisphereLight('#e8f0ff', '#47603f', 1.7), sun = new T.DirectionalLight('#fff4e0', 2.3);
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 10, far: 110 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun, sun.target);
@@ -89,7 +97,9 @@ export function create3D(canvas, { onLost } = {}) {
   add(['torso'], hoop, [0, 0.33, 0], k => k.trim, [0.7, 1, 1.02]);
   add(['hip'], new T.CylinderGeometry(0.185, 0.2, 0.2, 10), [0, 0, 0], k => k.shorts, [0.78, 1, 1.05]);
   add(['head'], new T.SphereGeometry(0.115, 12, 10), [0, 0.06, 0], () => SKIN, [1, 1.15, 0.9]);
-  add(['head'], new T.SphereGeometry(0.122, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), [-0.012, 0.062, 0], () => HAIR, [1, 1.15, 0.92]);
+  add(['head'], new T.SphereGeometry(0.122, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), [-0.022, 0.066, 0], () => HAIR, [1, 1.15, 0.92]);
+  add(['head'], new T.SphereGeometry(0.0125, 8, 6), [0.105, 0.076, 0.04], () => '#1b1513'); add(['head'], new T.SphereGeometry(0.0125, 8, 6), [0.105, 0.076, -0.04], () => '#1b1513');
+  for (const z of [0.041, -0.041]) add(['head'], new T.BoxGeometry(0.014, 0.01, 0.042), [0.103, 0.104, z], () => HAIR); add(['head'], new T.BoxGeometry(0.02, 0.032, 0.022), [0.112, 0.047, 0], () => SKIN); add(['head'], new T.BoxGeometry(0.01, 0.008, 0.044), [0.1, 0.008, 0], () => '#7d4a3c');
   add(['aL', 'aR'], cap(0.068, 0.2), [0, -0.12, 0], k => k.body);
   add(['fL', 'fR'], cap(0.05, 0.22), [0, -0.12, 0], () => SKIN);
   add(['lL', 'lR'], cap(0.088, 0.3), [0, -0.21, 0], () => SKIN);
@@ -99,10 +109,35 @@ export function create3D(canvas, { onLost } = {}) {
   const backs = [], backGeo = new T.PlaneGeometry(0.3, 0.3); backGeo.rotateY(-Math.PI / 2);
   for (let i = 0; i < 26; i++) { const b = new T.Mesh(backGeo, lam({ transparent: true, side: T.DoubleSide })); b.matrixAutoUpdate = false; b.frustumCulled = false; scene.add(b); backs.push(b); }
   const ballGeo = new T.SphereGeometry(0.115, 14, 10); ballGeo.scale(1.45, 1, 1); const ball = new T.Mesh(ballGeo, lam({ color: '#f6f3ea' })); ball.castShadow = true; scene.add(ball);
-  const seam = new T.Mesh(new T.CylinderGeometry(0.1165, 0.1165, 0.03, 14), lam({ color: '#c8102e' })); seam.rotation.z = Math.PI / 2; ball.add(seam);
+  const seam = new T.Mesh(new T.CylinderGeometry(0.1165, 0.1165, 0.03, 14, 1, true), lam({ color: '#c8102e' })); seam.rotation.z = Math.PI / 2; ball.add(seam);
+
+  // your own arms, seen only when you look through a player's eyes. Each hand is built around the ball it holds:
+  // palm on the side, four fingers spread over the front, thumb on the back.
+  const arms = new T.Object3D(), sleeve = lam(), skin = lam({ color: SKIN }), nail = lam({ color: '#d9ab8c' }), mine = new T.Object3D(); cam.add(arms); arms.visible = false;
+  const BR = 0.098, BL = 0.148, shell = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshLambertMaterial({ map: ballTex() })); shell.scale.set(BR, BL, BR); mine.add(shell); arms.add(mine);
+  const UP = new T.Vector3(0, 1, 0), P0 = new T.Vector3(), P1 = new T.Vector3(), bone = (parent, a, b, r0, r1, mat) => { // a tapered bone with round ends, from a to b
+    P0.set(...a); P1.set(...b); const d = P1.clone().sub(P0), n = d.length(), m = new T.Mesh(new T.CylinderGeometry(r1, r0, n, 10), mat); m.position.copy(P0).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); const k = new T.Mesh(new T.SphereGeometry(r1, 10, 8), mat); k.position.copy(P1); parent.add(m, k); return m; };
+  const on = (ang, h, off) => { const r = BR * Math.sqrt(Math.max(0, 1 - (h / BL) ** 2)) + off; return [Math.sin(ang) * r, h, Math.cos(ang) * r]; }; // a point on the ball: ang 0 faces you, PI faces away
+  const hand = (s, open) => {
+    const g = new T.Object3D(), P = open ? (a, h) => { const q = (a - 1.62) / 1.2; return [s * (0.02 + q * q * 0.03), 0.02 + h * 0.8, 0.02 - q * 0.115]; } : (a, h, o = 0.011) => { const [x, y, z] = on(a, h, o); return [s * x, y, z]; };
+    const wrist = open ? [s * 0.03, -0.045, 0.085] : [s * 0.118, -0.082, 0.072], elbow = open ? [s * 0.12, -0.2, 0.36] : [s * 0.225, -0.27, 0.3];
+    bone(g, elbow, wrist, 0.05, 0.031, skin); const c = [0, 1, 2].map(i => elbow[i] + (wrist[i] - elbow[i]) * 0.3), cuff = bone(g, elbow, c, 0.07, 0.06, sleeve); cuff.renderOrder = 0;
+    const palm = new T.Mesh(new T.SphereGeometry(0.044, 14, 10), skin); palm.scale.set(0.5, 1.05, 1); const at = P(1.42, -0.022, 0.012); palm.position.set(...at); palm.rotation.set(-0.35, 0, 0); g.add(palm); bone(g, wrist, at, 0.031, 0.034, skin);
+    [[0.058, 2.62, 0.0135], [0.028, 2.82, 0.0142], [-0.004, 2.78, 0.0136], [-0.034, 2.55, 0.0118]].forEach(([h, reach, r]) => { const k0 = P(1.62, h * 0.62 - 0.006, 0.014), k1 = P(1.62 + (reach - 1.62) * 0.42, h * 0.86, 0.0125), k2 = P(1.62 + (reach - 1.62) * 0.75, h, 0.011), k3 = P(reach, h * 1.04, 0.009); bone(g, at, k0, r * 1.15, r * 1.12, skin); bone(g, k0, k1, r * 1.1, r, skin); bone(g, k1, k2, r, r * 0.92, skin); bone(g, k2, k3, r * 0.92, r * 0.8, skin); });
+    const t0 = P(1.12, -0.02, 0.014), t1 = P(0.86, 0.022, 0.0135), t2 = P(0.68, 0.056, 0.011); bone(g, at, t0, 0.02, 0.0175, skin); bone(g, t0, t1, 0.0172, 0.0155, skin); bone(g, t1, t2, 0.0155, 0.0125, skin); const n = new T.Mesh(new T.SphereGeometry(0.009, 8, 6), nail); n.scale.set(0.85, 1.25, 0.45); const q = P(0.7, 0.052, 0.023); n.position.set(...q); g.add(n);
+    arms.add(g); return g;
+  };
+  const held = [hand(-1), hand(1)], empty = [hand(-1, 1), hand(1, 1)];
+  arms.traverse(m => { if (m.isMesh) { m.renderOrder = 10; m.material.transparent = true; m.frustumCulled = false; } }); // drawn last, over a fresh depth buffer, so the ground and other players never cut through them
+  const wipe = new T.Mesh(new T.PlaneGeometry(0.001, 0.001), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false })); wipe.renderOrder = 9; wipe.frustumCulled = false; wipe.position.z = -1; wipe.onBeforeRender = r => r.clearDepth(); arms.add(wipe);
 
   // the ground
   const field = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam()); field.rotation.x = -Math.PI / 2; field.receiveShadow = true; scene.add(field);
+  const turf = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam({ map: turfTex(), transparent: true, depthWrite: false })); turf.rotation.x = -Math.PI / 2; turf.position.y = 0.012; turf.visible = false; scene.add(turf); // blades of grass, only worth drawing from head height
+  const sky = new T.Mesh(new T.SphereGeometry(230, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: skyTex(), side: T.BackSide, fog: false })); sky.visible = false; scene.add(sky);
+  const towers = new T.Object3D(); towers.visible = false; scene.add(towers); const lampMat = new T.MeshBasicMaterial({ map: lampTex(), fog: false, transparent: true, side: T.DoubleSide }), mastMat = new T.MeshBasicMaterial({ color: '#0d1220', fog: false });
+  for (const x of [-74, -26, 26, 74]) for (const z of [-66, 66]) { const m = new T.Mesh(new T.CylinderGeometry(0.4, 0.6, 38, 6), mastMat), l = new T.Mesh(new T.PlaneGeometry(13, 8), lampMat); m.position.set(x, 19, z); l.position.set(x, 38, z * 0.98); l.lookAt(0, 6, 0); towers.add(m, l); }
+  for (const z of [-22, 22]) for (const x of [-92, 92]) { const m = new T.Mesh(new T.CylinderGeometry(0.4, 0.6, 38, 6), mastMat), l = new T.Mesh(new T.PlaneGeometry(13, 8), lampMat); m.position.set(x, 19, z); l.position.set(x * 0.98, 38, z); l.lookAt(0, 6, 0); towers.add(m, l); }
   const verge = new T.Mesh(new T.PlaneGeometry(400, 400), lam({ color: '#27472c' })); verge.rotation.x = -Math.PI / 2; verge.position.y = -0.05; scene.add(verge);
   const white = lam({ color: '#ffffff' }), pad = lam({ color: '#1d5c3a' });
   for (const x of [-50, 50]) {
@@ -122,13 +157,30 @@ export function create3D(canvas, { onLost } = {}) {
   const rainGeo = new T.BufferGeometry(), drops = new Float32Array(500 * 6); for (let i = 0; i < 500; i++) { const x = Math.random() * 50 - 25, y = Math.random() * 16, z = Math.random() * 50 - 25; drops.set([x, y, z, x + 0.05, y + 0.55, z], i * 6); }
   rainGeo.setAttribute('position', new T.BufferAttribute(drops, 3)); const rain = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: '#cfdcea', transparent: true, opacity: 0.32 })); rain.frustumCulled = false; scene.add(rain);
 
-  let clip, at, W = 1, H = 1, view = 'tv', goals = [], tryAt = Infinity, dir = 1; const pos = new T.Vector3(), look = new T.Vector3(), owned = [];
+  let clip, at, worn, W = 1, H = 1, view = 'tv', goals = [], tryAt = Infinity, dir = 1; const pos = new T.Vector3(), look = new T.Vector3(), owned = [];
   const free = () => { for (const t of owned.splice(0)) t.dispose(); };
+  // Through a player's eyes. clip.pov: { me, look: [x, y, height], hands, eye, roll, pins } (made by pov.js)
+  function eyes(t, o) {
+    const v = clip.pov, q = v.me * F, x = o.men[q] - 50, z = o.men[q + 1] - WIDE / 2, run = sat(o.men[q + 3] / 6), step = o.men[q + 6] / 1.45 * Math.PI, bob = Math.sin(step * 2) * 0.035 * run;
+    look.set(v.look[0] - 50, v.look[2] ?? 1.4, v.look[1] - WIDE / 2);
+    pos.set(x, (v.eye ?? 1.68) + bob, z); if (pos.y < 0.2) pos.y = 0.2;
+    const wide = Math.min(74, Math.max(46, 2 * Math.atan(Math.tan((v.wide || 66) * Math.PI / 360) * H / W) * 180 / Math.PI)); if (Math.abs(cam.fov - wide) > 0.01) { cam.fov = wide; cam.updateProjectionMatrix(); }
+    cam.position.copy(pos); cam.lookAt(look); cam.rotateZ(Math.sin(step) * 0.008 * run + (v.roll || 0));
+    arms.visible = !!v.hands; if (arms.visible) {
+      const k = Math.tan(cam.fov * Math.PI / 360), sway = Math.sin(step) * 0.014 * run, has = v.hands === 'ball', up = v.hands === 'up'; mine.visible = held[0].visible = held[1].visible = has; empty[0].visible = empty[1].visible = !has; sleeve.color.set(worn[clip.who[v.me].side].body);
+      arms.position.set(sway, (up ? (W > H ? -0.55 : -0.2) : W > H ? -0.72 : -0.43) * k * (has ? 1 : 0.95) + bob * 0.5 + (v.lift || 0), -0.52); arms.rotation.set(has ? -0.5 : up ? 0.5 : -0.2, 0, has ? Math.sin(step) * 0.05 * run : 0);
+      const w = Math.min(0.2, k * W / H * 0.52 * 0.62); empty.forEach((g, i) => { const s = i ? 1 : -1; g.position.set(s * w, i ? 0 : sway * 0.6, 0); g.rotation.set(0, s * 0.25, -s * (up ? 0.12 : 0.2)); });
+    }
+    sun.target.position.set(x + 8, 0, z); sun.position.set(x - 14, 46, z + 24); if (rain.visible) rain.position.set(x, -((t * 17) % 5), z);
+    if (o.ball[3] < 0) ball.scale.setScalar(Math.min(2.4, Math.max(1, ball.position.distanceTo(pos) / 11))); // a ball a long way off stays big enough to follow
+    cam.updateMatrixWorld(true); R.render(scene, cam);
+    return (v.pins || []).map(p => { V.set(p[0] - 50, p[2], p[1] - WIDE / 2).project(cam); return { x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, on: V.z < 1 }; });
+  }
   return {
     kind: '3d',
     get view() { return view; }, set view(v) { view = v; },
     load(c, k, names) {
-      free(); clip = c; at = sampler(c); dir = c.k.poss ? -1 : 1; goals = c.marks.filter(m => m.kind === 'goalcam'); tryAt = c.marks.find(m => m.kind === 'try')?.t ?? Infinity;
+      free(); clip = c; worn = k; at = sampler(c); dir = c.k.poss ? -1 : 1; goals = c.marks.filter(m => m.kind === 'goalcam'); tryAt = c.marks.find(m => m.kind === 'try')?.t ?? Infinity;
       const own = t => { owned.push(t); return t; };
       const f = own(new T.CanvasTexture(paintField(12, k[0], k[1], c.wet))); f.colorSpace = T.SRGBColorSpace; f.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); field.material.map = f; field.material.needsUpdate = true;
       crowdMat.map = own(crowdTex([k[0].body, k[0].trim, k[0].body, k[1].body])); crowdMat.color.set(c.wet ? '#7d8594' : '#a5a6ad'); crowdMat.needsUpdate = true;
@@ -141,10 +193,10 @@ export function create3D(canvas, { onLost } = {}) {
     },
     resize(w, h, r) { W = w; H = h; R.setPixelRatio(r); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); },
     draw(t, again) {
-      const o = at(t), holder = o.ball[3];
+      const o = at(t), holder = o.ball[3]; turf.visible = sky.visible = towers.visible = !!clip.pov; if (!clip.pov) arms.visible = false;
       for (let i = 0; i < MEN; i++) {
         const q = i * F, st = o.men[q + 4], big = clip.who[i]?.fwd ? 1.07 : 1;
-        if (st < 0) { for (const p of parts) for (let j = 0; j < p.joints.length; j++) p.im.setMatrixAt(i * p.joints.length + j, HIDE); if (backs[i]) backs[i].visible = false; continue; }
+        if (st < 0 || (clip.pov && i === clip.pov.me)) { for (const p of parts) for (let j = 0; j < p.joints.length; j++) p.im.setMatrixAt(i * p.joints.length + j, HIDE); if (backs[i]) backs[i].visible = false; continue; }
         J.root.position.set(o.men[q] - 50, 0, o.men[q + 1] - WIDE / 2); J.root.rotation.y = -o.men[q + 2]; J.root.scale.set(big, 1 + (big - 1) * 0.3, big);
         pose(J, st, o.men[q + 5], o.men[q + 3], o.men[q + 6], holder === i); J.root.updateMatrixWorld(true);
         for (const p of parts) p.joints.forEach((n, j) => p.im.setMatrixAt(i * p.joints.length + j, J[n].matrixWorld));
@@ -155,6 +207,7 @@ export function create3D(canvas, { onLost } = {}) {
       }
       for (const p of parts) p.im.instanceMatrix.needsUpdate = true;
       if (holder < 0) { ball.position.set(o.ball[0] - 50, Math.max(0.13, o.ball[2]), o.ball[1] - WIDE / 2); const spin = o.ball[2] > 0.4 ? t * 11 : 0; ball.rotation.set(0, dir > 0 ? 0 : Math.PI, -spin); }
+      ball.scale.setScalar(1); if (clip.pov) return eyes(t, o);
       // camera
       const g = goals.find(m => t >= m.t - 1e-3), cx = o.cam[0] - 50, cz = o.cam[1] - WIDE / 2, tall = W < H;
       if (again) { // the replay: low behind the dead-ball line, looking back at the play coming towards you
@@ -174,6 +227,7 @@ export function create3D(canvas, { onLost } = {}) {
       const p = holder >= 0 && holder !== REF && clip.who[holder]; if (!p || g || again) return null;
       V.set(o.men[holder * F] - 50, 2.35, o.men[holder * F + 1] - WIDE / 2).project(cam); return { name: p.name, no: p.no, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H };
     },
+    calm(r) { R.shadowMap.enabled = false; sun.castShadow = false; R.setPixelRatio(r); R.setSize(W, H, false); }, // a slower phone: fewer pixels, no shadows
     info: () => R.info.render,
     dispose() { canvas.removeEventListener('webglcontextlost', lost); free(); scene.traverse(x => { x.geometry?.dispose?.(); x.material?.dispose?.(); x.dispose?.(); }); R.dispose(); R.forceContextLoss?.(); },
   };

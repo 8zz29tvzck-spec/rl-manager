@@ -1,17 +1,17 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224032416';
-import * as AU from './awardsui.js?v=20261224032416';
-import { CONFIG } from './config.js?v=20261224032416';
-import * as P from './pro.js?v=20261224032416';
-import * as UNI from './universe.js?v=20261224032416';
-import * as REP from './rep.js?v=20261224032416';
-import { TOWNS } from './data/prolife.js?v=20261224032416';
-import { rating, money, squadOf } from './club.js?v=20261224032416';
-import { overall } from './gen.js?v=20261224032416';
-import { ladderOf, compRound, posIn } from './season.js?v=20261224032416';
-import { esc } from './lifeui.js?v=20261224032416';
-import * as RV from './prorival.js?v=20261224032416';
-import { champsSheet } from './yearui.js?v=20261224032416';
+import * as AW from './awards.js?v=20261224041915';
+import * as AU from './awardsui.js?v=20261224041915';
+import { CONFIG } from './config.js?v=20261224041915';
+import * as P from './pro.js?v=20261224041915';
+import * as UNI from './universe.js?v=20261224041915';
+import * as REP from './rep.js?v=20261224041915';
+import { TOWNS } from './data/prolife.js?v=20261224041915';
+import { rating, money, squadOf } from './club.js?v=20261224041915';
+import { overall } from './gen.js?v=20261224041915';
+import { ladderOf, compRound, posIn } from './season.js?v=20261224041915';
+import { esc } from './lifeui.js?v=20261224041915';
+import * as RV from './prorival.js?v=20261224041915';
+import { champsSheet } from './yearui.js?v=20261224041915';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -189,13 +189,24 @@ function option(W, M, mo, ch, i) {
    <span class="fxs"><em>Works</em>${chipRow([[WIN[ch[3]], 1], ...feelChips(fy), ...on(['on', 'loose'].includes(ch[3]) ? 0 : x.ok, x.okL)])}</span><span class="fxs"><em>Fails</em>${chipRow([[LOSE[ch[4]], ['nothing', 'held', 'flat'].includes(ch[4]) ? 0 : -1], ...feelChips(fn), ...on(x.no, x.noL)])}</span>
    ${up.length ? `<span class="why">${up.map(([n, v]) => `<span class="${v > 0 ? 'up' : 'dn'}">${esc(n)} ${v > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(v) * 100))}%</span>`).join('')}</span>` : ''}</span><span class="pct ${c >= 65 ? 'good' : c < 35 ? 'bad' : ''}">${c}%</span></button>`;
 }
+// The same facts for the view from the field: a short tag on the grass, and the detail once it is picked.
+export const povHead = (W, M) => { const [h, a] = M.m.t; return `${badge(W.clubs[h.clubId])}<b>${h.score}</b><span>${Math.min(80, Math.floor(M.m.clock / 60) + 1)}'</span><b>${a.score}</b>${badge(W.clubs[a.clubId])}`; };
+export const povPct = (W, M, mo, ch) => Math.round(P.chance(W, M, mo, ch) * 100);
+export function povPick(W, M, mo, ch) {
+  const up = P.boosts(W, M, mo, ch), x = ch[8] || {}, [fy, fn] = ch[7] || [], on = (k, l) => (k ? [['Then you choose again', 0]] : l ? [['Comes back later', 0]] : []);
+  return `<p class="fxs"><em>Works</em>${chipRow([[WIN[ch[3]], 1], ...feelChips(fy), ...on(['on', 'loose'].includes(ch[3]) ? 0 : x.ok, x.okL)])}</p><p class="fxs"><em>Fails</em>${chipRow([[LOSE[ch[4]], ['nothing', 'held', 'flat'].includes(ch[4]) ? 0 : -1], ...feelChips(fn), ...on(x.no, x.noL)])}</p>
+  <p class="pv-why">Uses ${esc(ch[1].map(P.attrName).join(', ').toLowerCase())}${up.map(([n, v]) => ` <span class="${v > 0 ? 'up' : 'dn'}">${esc(n)} ${v > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(v) * 100))}%</span>`).join('')}</p>`;
+}
+export const povSig = M => (!M.now.free && M.sig > 0 ? `<button class="pv-sig" data-p="sig" aria-pressed="${!!M.armed}">${M.armed ? 'Signature play is on' : `Use a signature play: +${Math.round(CONFIG.pro.sig.add * 100)}%`} <span>${M.sig} left</span></button>` : '');
+export const povSkip = m => `<div class="pv-skip"><p>Skip ahead, with sensible choices made for you</p><div><button data-p="msim:skip">This one</button>${m.clock < 2400 ? '<button data-p="msim:half">2nd half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">Last 15</button>' : ''}<button data-p="simrest">Full-time</button></div></div>`;
+export const povDone = o => `<p class="pv-how ${o.ok ? 'ok' : 'no'}">${o.ok ? 'It comes off' : 'It does not come off'}${o.hot >= 2 ? ` · ${o.hot} in a row` : ''}</p><p class="pv-txt">${esc(o.txt)}</p>${o.feel?.length ? `<p class="fxs">${chipRow(o.feel.map(([k, v]) => [`${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`, v]))}</p>` : ''}`;
 const doneCard = (o, small) => (o.plan ? `<section class="card result win small"><p class="eyebrow">Your call</p><p>${esc(o.txt)}</p></section>` : `<section class="card result ${o.ok ? 'win' : 'miss'}${small ? ' small' : ''}"><p class="eyebrow">${o.ok ? 'It comes off' : 'It does not come off'}${o.hot >= 2 ? ` · ${o.hot} in a row` : ''}</p><p class="${small ? '' : 'lead'}">${esc(o.txt)}</p>${o.feel?.length ? `<p class="fxs">${chipRow(o.feel.map(([k, v]) => [`${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`, v]))}</p>` : ''}</section>`);
-export function match(W, O) {
+export function match(W, O, field) { // field: this phone can show the view from the field
   const M = O.M, m = M.m, [h, a] = m.t, mo = M.now, min = Math.min(80, Math.floor(m.clock / 60) + 1), L = m.log.filter(l => l.k >= 2 && l.txt).slice(-7).reverse(), last = O.last;
   const mine = m.ps.pro, sc = `${mine.tries ? `${mine.tries} tr${mine.tries > 1 ? 'ies' : 'y'}, ` : ''}${mine.metres} m, ${mine.tk} tackle${mine.tk === 1 ? '' : 's'}`, pre = mo?.plan === 1;
   const eye = !mo ? '' : pre ? 'Before kick-off' : mo.plan ? 'Half-time' : mo.back ? 'You started this earlier' : mo.step ? `It is still on · step ${mo.step + 1}` : mo.on === 'x' ? 'In the middle of it' : mo.on === 'd' ? 'Defending' : mo.on === 'late' ? 'The game is on the line' : 'With the ball';
   return `<div class="pc promatch"><div class="pscore">${badge(W.clubs[h.clubId])}<b>${h.score}</b><span>${m.done ? 'Full-time' : pre ? 'Kick-off' : mo?.plan ? 'Half-time' : `${min}'`}</span><b>${a.score}</b>${badge(W.clubs[a.clubId])}</div>
-  <h1 class="sr">Match</h1><p class="sub center">${esc(h.name)} v ${esc(a.name)}${pre ? '' : ` · You: ${sc}`}</p>${!mo || mo.plan || last ? '' : strip(W, M)}
+  <h1 class="sr">Match</h1><p class="sub center">${esc(h.name)} v ${esc(a.name)}${pre ? '' : ` · You: ${sc}`}</p>${!mo || mo.plan || last ? '' : `${strip(W, M)}${field ? '<button class="link pv-open" data-p="pov:on">See it through your eyes</button>' : ''}`}
   ${last ? doneCard(last) : `${O.prev ? doneCard(O.prev, 1) : ''}${mo ? `<section class="card moment${mo.step ? ' chain' : ''}"><p class="eyebrow">${eye}</p><p class="lead">${esc(mo.t)}</p>${mo.plan ? `<p class="sub">This lasts until ${pre && M.role !== 'bench' ? 'half-time' : 'full-time'}.</p>` : ''}${!mo.plan && !mo.free && M.sig > 0 ? `<button class="sigbtn" data-p="sig" aria-pressed="${!!M.armed}"><b>Signature play</b><span>${M.armed ? 'On. Pick your choice' : `+${Math.round(CONFIG.pro.sig.add * 100)}% on one choice. ${M.sig} left`}</span></button>` : ''}<div class="choices">${mo.ch.map((ch, i) => option(W, M, mo, ch, i)).join('')}</div></section>` : ''}`}
   ${pre ? '' : `<h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>`}${last ? `<div class="actions dock">${btn('playon', 'Play on')}</div>` : ''}${mo && !last ? `<div class="dock skipto"><p class="sub">Skip ahead, with sensible choices made for you</p><div class="chips fit"><button data-p="msim:skip">This one</button>${m.clock < 2400 ? '<button data-p="msim:half">2nd half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">Last 15</button>' : ''}<button data-p="simrest">Full-time</button></div></div>` : ''}</div>`;
 }
