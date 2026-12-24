@@ -1,32 +1,33 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224181802';
-import * as DR from './drills.js?v=20261224181802';
-import * as NEW from './whatsnew.js?v=20261224181802';
-import * as KK from './kick.js?v=20261224181802';
-import * as AW from './awards.js?v=20261224181802';
-import * as AU from './awardsui.js?v=20261224181802';
-import { CONFIG } from './config.js?v=20261224181802';
-import * as SH from './shelf.js?v=20261224181802';
-import { OTHER } from './data/proother.js?v=20261224181802';
-import * as RH from './rehab.js?v=20261224181802';
-import * as IV from './interview.js?v=20261224181802';
-import * as CH from './chat.js?v=20261224181802';
-import * as SWU from './proshowui.js?v=20261224181802';
-import * as SHU from './shelfui.js?v=20261224181802';
-import * as SP from './prospend.js?v=20261224181802';
-import * as P from './pro.js?v=20261224181802';
-import * as UNI from './universe.js?v=20261224181802';
-import * as CP from './cup.js?v=20261224181802';
-import { badgeInk, badgeText } from './theme.js?v=20261224181802';
-import * as SEC from './second.js?v=20261224181802';
-import * as REP from './rep.js?v=20261224181802';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224181802';
-import { rating, money, exact, squadOf } from './club.js?v=20261224181802';
-import { overall } from './gen.js?v=20261224181802';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224181802';
-import { esc } from './lifeui.js?v=20261224181802';
-import * as RV from './prorival.js?v=20261224181802';
-import { champsSheet } from './yearui.js?v=20261224181802';
+import { posWeights } from './gen.js?v=20261224182436';
+import * as DR from './drills.js?v=20261224182436';
+import * as NEW from './whatsnew.js?v=20261224182436';
+import * as KK from './kick.js?v=20261224182436';
+import * as AW from './awards.js?v=20261224182436';
+import * as AU from './awardsui.js?v=20261224182436';
+import { CONFIG } from './config.js?v=20261224182436';
+import * as SH from './shelf.js?v=20261224182436';
+import { OTHER } from './data/proother.js?v=20261224182436';
+import * as RH from './rehab.js?v=20261224182436';
+import * as IV from './interview.js?v=20261224182436';
+import * as CH from './chat.js?v=20261224182436';
+import * as SWU from './proshowui.js?v=20261224182436';
+import * as SHU from './shelfui.js?v=20261224182436';
+import * as SP from './prospend.js?v=20261224182436';
+import * as SB from './sibling.js?v=20261224182436';
+import * as P from './pro.js?v=20261224182436';
+import * as UNI from './universe.js?v=20261224182436';
+import * as CP from './cup.js?v=20261224182436';
+import { badgeInk, badgeText } from './theme.js?v=20261224182436';
+import * as SEC from './second.js?v=20261224182436';
+import * as REP from './rep.js?v=20261224182436';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224182436';
+import { rating, money, exact, squadOf } from './club.js?v=20261224182436';
+import { overall } from './gen.js?v=20261224182436';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224182436';
+import { esc } from './lifeui.js?v=20261224182436';
+import * as RV from './prorival.js?v=20261224182436';
+import { champsSheet } from './yearui.js?v=20261224182436';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -155,7 +156,7 @@ export function you(W, span = 'season') {
   return `<header class="pagehead"><h1>You</h1><p class="sub">${p.heightCm} cm, ${p.weightKg} kg. ${esc(X.town)}. Contract to ${p.contract.ends} on ${money(p.contract.wage)} a season.</p></header>
   <section class="card"><h2>${A ? esc(A.n) : 'Archetype'}</h2>${A ? `<p><b>${esc(A.sig.n)}.</b> ${esc(A.sig.x)}.</p>` : `<p class="sub">What kind of player are you? You choose once.</p>${btn('archs', 'Choose your archetype')}`}
   ${X.ab.on.length ? `<p class="genes"><span class="sub">Abilities</span>${[...P.combos(), ...P.abilities()].filter(a => X.ab.on.includes(a.id)).map(a => `<span class="gene up">${esc(a.n)}</span>`).join('')}</p>` : ''}<div class="actions">${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}${btn('people', 'Your money', 'alt')}</div></section>
-  ${SWU.card(W)}
+  ${SWU.card(W)}${sibCard(W)}
   <section class="card"><h2>Skills</h2>${seg('span', [['season', 'This season'], ['career', 'Career']], span)}
   <div class="growth"><b class="${G.rt > 0 ? 'good' : G.rt < 0 ? 'bad' : ''}">${G.rt ? `${G.rt > 0 ? '+' : '−'}${r1(Math.abs(G.rt))}` : '0.0'}</b><span>Rating ${r1(rating(p) - G.rt)} to ${r1(rating(p))}<span class="sub">${career ? 'since you turned 18' : G.since ? `since tracking began (${esc(G.since)}, ${W.season})` : `since pre-season ${W.season}`}</span></span></div>
   ${top.length ? `<p class="genes"><span class="sub">Most improved</span>${top.map(([a, v]) => `<span class="gene up">${esc(P.attrName(a))} +${r1(v)}</span>`).join('')}</p>` : '<p class="sub">No change yet. Train for a few weeks and your gains will show here.</p>'}
@@ -180,6 +181,10 @@ const isMe = p => p.id === 'pro';
 export const nightBtn = (l, last) => btn(last ? 'nightdone' : 'envelope', l);
 export const night = (W, step) => AU.night(W, step, isMe, null, nightBtn);
 // You against your rival, side by side. foe: the club you play next.
+function sibCard(W) {
+  const S = W.pro.sib, p = SB.player(W); if (!S) return ''; const c = p && W.clubs[p.contract.clubId], s = p?.ss?.y === W.season ? p.ss : null, [a, b] = S.vs;
+  return `<section class="card"><h2>Your ${SB.word(W)}</h2>${S.due ? `<p><b>${esc(S.name)}</b> is finishing school, and counting the days.</p>` : !c ? `<p><b>${esc(S.name)}</b> ${p ? 'is looking for a club' : 'has finished playing'}.</p>` : `<p><b>${esc(p.name)}</b>, ${p.age}, ${esc(CONFIG.positions[p.pos[0]].toLowerCase())}. ${esc(c.name)}.</p><div class="facts"><div><b>${r1(rating(p))}</b><span>Rating</span></div><div><b>${s?.g || 0}</b><span>Games this season</span></div><div><b>${s?.t || 0}</b><span>Tries</span></div></div>${a + b ? `<p class="sub">Against each other: you ${a}, ${esc(S.name.split(' ')[0])} ${b}.</p>` : ''}`}</section>`;
+}
 function rivalCard(W, foe) {
   const x = RV.compare(W); if (!x) return ''; const [gw, gl] = x.V.games, [yw, yl] = x.V.years, f = (v, d) => (d ? (v ? r1(v) : '–') : v);
   return `<section class="card duel"><h2>You and ${esc(x.p.name)}</h2><p class="sub">${foe === x.club.id && W.phase !== 'post' ? `<b class="warn">You meet this week.</b> ` : ''}${esc(x.club.name)}, ${x.p.age}.${x.p.injury && W.phase !== 'post' ? ` Injured, ${x.p.injury.weeks} week${x.p.injury.weeks === 1 ? '' : 's'}.` : ''} ${gw + gl ? `Head to head ${gw}–${gl}.` : 'You have not met yet.'}${yw + yl ? ` Seasons ${yw}–${yl}.` : ''}</p>

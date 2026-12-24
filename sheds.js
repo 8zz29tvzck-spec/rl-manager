@@ -1,8 +1,8 @@
 // Half-time: who needs a word, and what it does to them. Rules only, no DOM. The match is told through an input of type 'word'.
-import { CONFIG } from './config.js?v=20261224181802';
-import { rng } from './rng.js?v=20261224181802';
-import { pers, traitWords } from './pers.js?v=20261224181802';
-import { SEE, WAYS, SAID } from './data/sheds.js?v=20261224181802';
+import { CONFIG } from './config.js?v=20261224182436';
+import { rng } from './rng.js?v=20261224182436';
+import { pers, traitWords } from './pers.js?v=20261224182436';
+import { SEE, WAYS, SAID } from './data/sheds.js?v=20261224182436';
 
 const S = CONFIG.sheds, sur = p => p.name.split(' ').slice(1).join(' ') || p.name;
 const put = (t, p, k) => t.replace(/\{n\}/g, sur(p)).replace(/\{k\}/g, k);
