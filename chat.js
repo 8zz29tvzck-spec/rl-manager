@@ -1,13 +1,13 @@
 // Be a pro: the players' group chat. Some weeks a short thread turns up that fits what just happened, and you can answer it.
 // State: w.pro.gc = { met: { id: season }, wk: week of the thread, id, cast, said: your answer }.
-import { rng } from './rng.js?v=20261224173409';
-import { CONFIG } from './config.js?v=20261224173409';
-import { me, clubOf, game, sideId, give } from './pro.js?v=20261224173409';
-import { squadOf, rating } from './club.js?v=20261224173409';
-import { compRound } from './season.js?v=20261224173409';
-import { isDerby } from './hooks.js?v=20261224173409';
-import { pers } from './pers.js?v=20261224173409';
-import { CHATS } from './data/groupchat.js?v=20261224173409';
+import { rng } from './rng.js?v=20261224173759';
+import { CONFIG } from './config.js?v=20261224173759';
+import { me, clubOf, game, sideId, give } from './pro.js?v=20261224173759';
+import { squadOf, rating } from './club.js?v=20261224173759';
+import { compRound } from './season.js?v=20261224173759';
+import { isDerby } from './hooks.js?v=20261224173759';
+import { pers } from './pers.js?v=20261224173759';
+import { CHATS } from './data/groupchat.js?v=20261224173759';
 
 const C = CONFIG.pro.chat, QUIET = 'Say nothing';
 const first = p => p.name.split(' ')[0];

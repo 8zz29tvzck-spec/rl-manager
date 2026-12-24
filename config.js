@@ -303,6 +303,10 @@ export const CONFIG = {
   // Championship clubs train part-time unless they pay not to: [part-time, half and half, full-time]. day: covering somebody's day at work.
   partTime: { few: 8, cost: [0, 70000, 190000], fit: [0, 2, 3], grow: [0, 0.12, 0.2], day: 4100, rest: 5 },
 
+  // Athletes from other sports at NRLW clubs. raw: roughly how good their football is; pa: how good they can get, quick to slow learners;
+  // learn: added to their worst skills (at of them, up to top) at each of their first lessons.
+  switchers: { field: 3, start: 8, raw: 8, pa: [[14, 17], [13, 15], [11, 13]], lessons: 9, top: 14, at: 7, learn: [1.1, 0.8, 0.5] },
+
   // What the money is for. Costs are in units, set by competition above; the stadium is priced as a share of a year's gate.
   // In the money blocks: run = share of sponsor, merchandise and gate income that goes back into running the club,
   // reserve = what the owners leave in the bank, debt = when they step in, fees = most you can pay in transfer fees a year.
