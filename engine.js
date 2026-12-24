@@ -1,17 +1,18 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224123646';
-import { CONFIG } from './config.js?v=20261224123646';
-import { rng } from './rng.js?v=20261224123646';
-import { compileAll, flip } from './design.js?v=20261224123646';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224123646';
-import { strange } from './club.js?v=20261224123646';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224123646';
-import { rateAt, knowHow } from './gen.js?v=20261224123646';
+import { themeOf, wetChance } from './universe.js?v=20261224123825';
+import { CONFIG } from './config.js?v=20261224123825';
+import { rng } from './rng.js?v=20261224123825';
+import { compileAll, flip } from './design.js?v=20261224123825';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224123825';
+import { strange } from './club.js?v=20261224123825';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224123825';
+import { rateAt, knowHow } from './gen.js?v=20261224123825';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
 const FWD_SLOTS = [7, 9, 10, 11, 12, 8];
+const HELP = { left: [6, 11, 2, 12, 9, 8], right: [5, 10, 3, 12, 7, 8] }; // second into a tackle on the edge: the half on that side first, then the back-rower and centre next to them
 const EDGE = { left: [3, 4, 10, 0], right: [2, 1, 11, 0] }; // jersey 4/5/11 attack left, 3/2/12 right
 const MIRROR = { 3: 2, 4: 1, 10: 11, 2: 3, 1: 4, 11: 10, 0: 0 };
 export const TACTICS = {
@@ -406,7 +407,7 @@ function runPlay(m) {
     ds = D.on[MIRROR[cs]] ? MIRROR[cs] : pickSlot(m, D, [1, 2, 3, 4, 0, 10, 11]);
     const bps = side === 'left' ? [5, 6] : [6, 5]; bp = A.on[bps[0]] || A.on[bps[1]] || null;
     // the ball-player takes it on himself now and then, more often close to the line
-    if (bp && r.chance(m.x > 80 ? 0.22 : 0.08)) { cs = A.on.indexOf(bp); bp = null; ds = pickSlot(m, D, [5, 6, 12, 10, 11]); }
+    if (bp && r.chance(M.takeOn[m.x > 80 ? 1 : 0])) { cs = A.on.indexOf(bp); bp = null; ds = pickSlot(m, D, [5, 6, 12, 10, 11]); }
   }
   const c = A.on[cs], d = D.on[ds];
   if (!c) { m.tackle++; tick(m, M.secs.run); return; }
@@ -425,7 +426,7 @@ function runPlay(m) {
   const diff = (F >= 0 ? (A.sh.n <= BX.feed.wise - 2 * A.sh.log.again ? BX.feed.edge * A.sh.s : BX.feed.after) : 0) + av - dv - mk + (av - line) * 0.3 + short * 1.2 - aShort * 0.8;
   m.ps[c].runs++; A.st.runs++; involve(m, c); A.ed[lane][0]++;
   if (call) { A.used2[call] = A.used2[call] || [0, 0, 0, 0, 0]; A.used2[call][0]++; }
-  if (d) { m.ps[d].tk++; D.st.tackles += 1; involve(m, d, 0.25); const d2 = D.on[pickSlot(m, D, FWD_SLOTS)]; if (d2 && d2 !== d && r.chance(0.8)) { m.ps[d2].tk++; D.st.tackles++; } }
+  if (d) { m.ps[d].tk++; D.st.tackles += 1; involve(m, d, 0.25); const d2 = D.on[type === 'edge' ? pickSlot(m, D, HELP[side], M.help) : pickSlot(m, D, FWD_SLOTS)]; if (d2 && d2 !== d && r.chance(0.8)) { m.ps[d2].tk++; D.st.tackles++; } }
 
   if (maybeInjure(m, A, c) || (d && maybeInjure(m, D, d))) { run.end = 'injury'; m.tackle++; tick(m, M.secs.injury); return; }
   // penalties and six-agains first (the ruck)

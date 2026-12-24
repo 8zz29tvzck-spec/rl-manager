@@ -182,6 +182,7 @@ export const CONFIG = {
   },
 
   match: {
+    help: [2.6, 1, 0.5, 0.8, 0.5, 0.6], takeOn: [0.15, 0.27], // who joins a tackle on the edge (HELP in engine.js); how often a half runs it instead of passing, and close to the line
     half: 2400, full: 4800, goldenPoint: 600, interchanges: 8, binSecs: 600,
     // Bench rules: players named, how many of them may come on, interchanges, and extra ones in golden point.
     // 2026 NRL and 2027 Super League: six named, four used, eight interchanges. NRLW: four and ten. The rest keep four and eight.

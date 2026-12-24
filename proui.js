@@ -1,21 +1,21 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as KK from './kick.js?v=20261224123646';
-import * as AW from './awards.js?v=20261224123646';
-import * as AU from './awardsui.js?v=20261224123646';
-import { CONFIG } from './config.js?v=20261224123646';
-import * as P from './pro.js?v=20261224123646';
-import * as UNI from './universe.js?v=20261224123646';
-import * as CP from './cup.js?v=20261224123646';
-import { badgeInk } from './theme.js?v=20261224123646';
-import * as SEC from './second.js?v=20261224123646';
-import * as REP from './rep.js?v=20261224123646';
-import { TOWNS } from './data/prolife.js?v=20261224123646';
-import { rating, money, squadOf } from './club.js?v=20261224123646';
-import { overall } from './gen.js?v=20261224123646';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224123646';
-import { esc } from './lifeui.js?v=20261224123646';
-import * as RV from './prorival.js?v=20261224123646';
-import { champsSheet } from './yearui.js?v=20261224123646';
+import * as KK from './kick.js?v=20261224123825';
+import * as AW from './awards.js?v=20261224123825';
+import * as AU from './awardsui.js?v=20261224123825';
+import { CONFIG } from './config.js?v=20261224123825';
+import * as P from './pro.js?v=20261224123825';
+import * as UNI from './universe.js?v=20261224123825';
+import * as CP from './cup.js?v=20261224123825';
+import { badgeInk } from './theme.js?v=20261224123825';
+import * as SEC from './second.js?v=20261224123825';
+import * as REP from './rep.js?v=20261224123825';
+import { TOWNS } from './data/prolife.js?v=20261224123825';
+import { rating, money, squadOf } from './club.js?v=20261224123825';
+import { overall } from './gen.js?v=20261224123825';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224123825';
+import { esc } from './lifeui.js?v=20261224123825';
+import * as RV from './prorival.js?v=20261224123825';
+import { champsSheet } from './yearui.js?v=20261224123825';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
