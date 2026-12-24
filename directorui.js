@@ -1,10 +1,10 @@
 // Screens for the director of football. Pure functions that return markup; app.js owns state and clicks.
-import * as DOF from './director.js?v=20261224173759';
-import * as DL from './deals.js?v=20261224173759';
-import * as STAFF from './staff.js?v=20261224173759';
-import { rating, money, squadOf } from './club.js?v=20261224173759';
-import { esc } from './lifeui.js?v=20261224173759';
-import { judgement } from './delegate.js?v=20261224173759';
+import * as DOF from './director.js?v=20261224173951';
+import * as DL from './deals.js?v=20261224173951';
+import * as STAFF from './staff.js?v=20261224173951';
+import { rating, money, squadOf } from './club.js?v=20261224173951';
+import { esc } from './lifeui.js?v=20261224173951';
+import { judgement } from './delegate.js?v=20261224173951';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const first = n => esc(n.split(' ')[0]);

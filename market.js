@@ -1,11 +1,11 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import * as CH from './challenge.js?v=20261224173759';
-import { laterDeal } from './expansion.js?v=20261224173759';
-import { past } from './universe.js?v=20261224173759';
-import { CONFIG } from './config.js?v=20261224173759';
-import { rng } from './rng.js?v=20261224173759';
-import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224173759';
+import * as CH from './challenge.js?v=20261224173951';
+import { laterDeal } from './expansion.js?v=20261224173951';
+import { past } from './universe.js?v=20261224173951';
+import { CONFIG } from './config.js?v=20261224173951';
+import { rng } from './rng.js?v=20261224173951';
+import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224173951';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
