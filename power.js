@@ -1,9 +1,9 @@
 // Power rankings: how good each side looks right now, and how the rest of the season might go. Worked out from the results each time, never stored.
-import { CONFIG } from './config.js?v=20261224164136';
-import { rng } from './rng.js?v=20261224164136';
-import { indexed } from './club.js?v=20261224164136';
-import { strength } from './career.js?v=20261224164136';
-import { ladder } from './season.js?v=20261224164136';
+import { CONFIG } from './config.js?v=20261224164452';
+import { rng } from './rng.js?v=20261224164452';
+import { indexed } from './club.js?v=20261224164452';
+import { strength } from './career.js?v=20261224164452';
+import { ladder } from './season.js?v=20261224164452';
 
 const C = CONFIG.rankings, M = CONFIG.targets.model, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mean = L => L.reduce((a, b) => a + b, 0) / (L.length || 1);

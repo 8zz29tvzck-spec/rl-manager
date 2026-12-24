@@ -1,8 +1,8 @@
 // Screens for position training: the card on a player, the choice of positions, and the squad overview.
-import { CONFIG } from './config.js?v=20261224164136';
-import { rateAt } from './gen.js?v=20261224164136';
-import { rating } from './club.js?v=20261224164136';
-import * as PT from './positions.js?v=20261224164136';
+import { CONFIG } from './config.js?v=20261224164452';
+import { rateAt } from './gen.js?v=20261224164452';
+import { rating } from './club.js?v=20261224164452';
+import * as PT from './positions.js?v=20261224164452';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const N = CONFIG.positions, r1 = v => v.toFixed(1), wk = n => `${n} week${n === 1 ? '' : 's'}`;

@@ -166,6 +166,10 @@ Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime
 
 A field goal from 40 metres or more is worth two (`CONFIG.match.fgTwo`), in the NRL since 2021 and across the English professional game from 2027. Rival coaches try one on the half-time siren and when they are one or two behind late on. Player lines keep `fg` as the number kicked and `fg2` as how many of those were worth two.
 
+## Presentation night
+
+`clubnight.js` (rules) and `clubnightui.js`: after the last game the coach votes for the club's player of the year, gives the coach's award to someone for a reason, and makes a speech. It moves moods while contracts are being settled. Winners are kept in `w.pl.nights`, on the honours page and on the player's page. If nobody holds it, `loop.js` writes the awards down when the next season starts, with no effect on moods.
+
 ## More than one career
 
 `shelf.js` and `shelfui.js`: careers put away on the same device, up to six in each mode. The one being played stays in its usual place (`save.js`); the others are only in the browser's database, with a short list in localStorage (`rlm.shelf`). A career is never removed from one place before it is stored in the other. When a retired pro takes up coaching, the coaching career that was there is put away.
