@@ -154,6 +154,10 @@ A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro
 
 `whatsnew.js` shows a short list once on Home to anyone who already has a career, and keeps it under Help (coach) or More (Be a pro). To announce something, add to the top of `NEWS` with a higher number.
 
+## Loans and game time
+
+Players up to 23 (`CONFIG.dev.gameAge`) improve faster when they play: `gameTime()` in `dev.js` scales each in-season step by the share of games they had since the last one (`CONFIG.dev.games`). A player who cannot get a game can go out on loan (`loans.js`, `loanui.js`, `CONFIG.loan`). In England that is a month with a recall after it, as in the RFL's rules for 2026. In the NRL and NRLW it runs to the end of the regular season. The club that takes them pays as much of the wage as its cap allows and you pay the rest. `p.loan` remembers the club and list to go back to, and everyone is home before the finals. Trades, new deals and rival offers leave a player on loan alone.
+
 ## Trophy room and challenge careers
 
 `trophies.js` lists everything you can win across careers in both modes. Each one is a plain test of the world, run after every save, and what you have won is kept on the device (`rlm.trophies`), not in a career. `challenge.js` holds six careers with a rule or a deadline (`CONFIG.challenge`), chosen on the sheet where you take your first job. `barred()` is the one place that stops a signing: free agents, bids, swaps and trialists all ask it. A challenge ends when it is met, when it can no longer be met, or when you change clubs; the career carries on either way.

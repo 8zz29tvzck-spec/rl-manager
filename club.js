@@ -1,11 +1,11 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224130640';
-import { CONFIG } from './config.js?v=20261224130640';
-import * as STAFF from './staff.js?v=20261224130640';
-import { rng } from './rng.js?v=20261224130640';
-import { rateAt } from './gen.js?v=20261224130640';
-import { pers, noteMood } from './pers.js?v=20261224130640';
-import * as CO from './coach.js?v=20261224130640';
+import { past } from './universe.js?v=20261224131415';
+import { CONFIG } from './config.js?v=20261224131415';
+import * as STAFF from './staff.js?v=20261224131415';
+import { rng } from './rng.js?v=20261224131415';
+import { rateAt } from './gen.js?v=20261224131415';
+import { pers, noteMood } from './pers.js?v=20261224131415';
+import * as CO from './coach.js?v=20261224131415';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -60,10 +60,13 @@ export function assignWages(w, only) {
 export const deadCap = (w, id, season) => (w.mk?.dead || []).reduce((s, d) => s + (d.c === id && d.ends >= season && (d.from || 0) <= season ? d.amt : 0), 0);
 // Owners who cleared your debt keep the wage bill down for a season (works.js).
 const squeeze = (w, id, y) => (id === w.userClub && w.fin?.club === id && w.fin.squeeze?.s === y ? w.fin.squeeze.v : 0);
+// Wages you still pay for a player who is out on loan (loans.js).
+const lent = (w, id) => (id !== w.userClub ? 0 : Object.values(w.players).reduce((s, p) => s + (p.loan?.from === id ? p.loan.short : 0), 0));
+const homeOf = p => p.loan?.from || p.contract.clubId, listOf = p => p.loan?.grade || p.contract.grade; // next year they are yours again
 export function capInfo(w, clubId) {
   const club = w.clubs[clubId], f = F[fkOfClub(club)], sq = squadOf(w, clubId);
   const top = sq.filter(counts);
-  const spend = top.reduce((s, p) => s + p.contract.wage, 0) + deadCap(w, clubId, w.season);
+  const spend = top.reduce((s, p) => s + p.contract.wage, 0) + deadCap(w, clubId, w.season) + lent(w, clubId);
   const lim = f.cap - squeeze(w, clubId, w.season);
   return { cap: lim, spend, room: lim - spend, topCount: top.length, topMax: CONFIG.squad[fkOfClub(club)].top, squad: sq };
 }
@@ -73,10 +76,10 @@ export function capNext(w, clubId) {
   const club = w.clubs[clubId], f = F[fkOfClub(club)];
   let spend = deadCap(w, clubId, w.season + 1), n = 0;
   for (const p of Object.values(w.players)) {
-    const stays = p.contract.clubId === clubId && p.contract.ends > w.season && !p.next;
+    const stays = homeOf(p) === clubId && p.contract.ends > w.season && !p.next;
     const joins = p.next?.clubId === clubId;
     if (!stays && !joins) continue;
-    const grade = joins ? p.next.grade : p.contract.grade, wage = joins ? p.next.wage : p.contract.wage;
+    const grade = joins ? p.next.grade : listOf(p), wage = joins ? p.next.wage : p.contract.wage;
     if (grade === 'top30') { spend += wage; n++; }
   }
   const lim = f.cap - squeeze(w, clubId, w.season + 1);
@@ -90,7 +93,7 @@ export function capNextAll(w) {
   for (const d of w.mk?.dead || []) if (d.ends > w.season && out[d.c]) { out[d.c].spend += d.amt; out[d.c].room -= d.amt; }
   const add = (id, wage) => { const o = out[id]; if (o) { o.spend += wage; o.room -= wage; o.topCount++; } };
   for (const p of Object.values(w.players)) {
-    if (p.next) { if (p.next.grade === 'top30') add(p.next.clubId, p.next.wage); } else if (p.contract.ends > w.season && p.contract.grade === 'top30') add(p.contract.clubId, p.contract.wage);
+    if (p.next) { if (p.next.grade === 'top30') add(p.next.clubId, p.next.wage); } else if (p.contract.ends > w.season && listOf(p) === 'top30') add(homeOf(p), p.contract.wage);
   }
   return out;
 }

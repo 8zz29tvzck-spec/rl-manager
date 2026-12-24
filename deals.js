@@ -1,17 +1,18 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import * as CH from './challenge.js?v=20261224130640';
-import { CONFIG } from './config.js?v=20261224130640';
-import { rng } from './rng.js?v=20261224130640';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224130640';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224130640';
-import { pers, px, mood } from './pers.js?v=20261224130640';
-import { nameFor } from './gen.js?v=20261224130640';
-import { coming, signedFor } from './expansion.js?v=20261224130640';
-import * as CR from './career.js?v=20261224130640';
-import * as UNI from './universe.js?v=20261224130640';
-import * as LE from './leaders.js?v=20261224130640';
+import * as CH from './challenge.js?v=20261224131415';
+import { allBack } from './loans.js?v=20261224131415';
+import { CONFIG } from './config.js?v=20261224131415';
+import { rng } from './rng.js?v=20261224131415';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224131415';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224131415';
+import { pers, px, mood } from './pers.js?v=20261224131415';
+import { nameFor } from './gen.js?v=20261224131415';
+import { coming, signedFor } from './expansion.js?v=20261224131415';
+import * as CR from './career.js?v=20261224131415';
+import * as UNI from './universe.js?v=20261224131415';
+import * as LE from './leaders.js?v=20261224131415';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -315,7 +316,7 @@ const cashX = c => (isUK(c) ? 1 : 0.55); // fees are normal in the UK; under the
 // d: { from: rival club, get: [their players], give: [your players], cash: you pay (negative: they pay), keep: share of incoming wages they keep paying, eat: share of outgoing wages you keep paying, when: 'now' | 'end' }
 export const blankDeal = (from, get = [], give = []) => ({ from, get, give, cash: 0, keep: 0, eat: 0, when: 'now' });
 export const canNow = w => windowOpen(w) && w.phase !== 'post';
-export function tradeable(w, p) { return !!w.clubs[p.contract.clubId] && !w.clubs[p.contract.clubId].parent && p.contract.grade !== 'junior' && real(p); }
+export function tradeable(w, p) { return !!w.clubs[p.contract.clubId] && !w.clubs[p.contract.clubId].parent && p.contract.grade !== 'junior' && !p.loan && real(p); }
 const newWage = (p, share) => Math.max(0, r5(p.contract.wage * (1 - share)));
 // Does the player agree to go? Some need a rise, some will not move at any price.
 export function consent(w, p, to, d) {
@@ -521,5 +522,5 @@ export function closeRaces(w) {
   return { news, media };
 }
 // You changed clubs: your offers stay behind.
-export function changedClub(w) { const M = ensure(w); for (const x of M.wars) { delete x.me; if (w.players[x.pid]) w.players[x.pid].offer = null; } M.wars = M.wars.filter(x => Object.keys(x.b).filter(id => id !== w.userClub).length); for (const x of M.wars) { delete x.b[w.userClub]; mirror(w, x); } M.tr = []; M.block = []; }
+export function changedClub(w) { allBack(w); const M = ensure(w); for (const x of M.wars) { delete x.me; if (w.players[x.pid]) w.players[x.pid].offer = null; } M.wars = M.wars.filter(x => Object.keys(x.b).filter(id => id !== w.userClub).length); for (const x of M.wars) { delete x.b[w.userClub]; mirror(w, x); } M.tr = []; M.block = []; }
 export { startWar };

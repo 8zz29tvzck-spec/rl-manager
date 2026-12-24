@@ -1,9 +1,10 @@
 // Yearly development: growth to potential, peak, decline, retirement.
-import { CONFIG, ATTRS } from './config.js?v=20261224130640';
-import { posWeights, rateAt } from './gen.js?v=20261224130640';
-import { rng } from './rng.js?v=20261224130640';
-import * as STAFF from './staff.js?v=20261224130640';
-import { pers } from './pers.js?v=20261224130640';
+import { CONFIG, ATTRS } from './config.js?v=20261224131415';
+import { posWeights, rateAt } from './gen.js?v=20261224131415';
+import { rng } from './rng.js?v=20261224131415';
+import * as STAFF from './staff.js?v=20261224131415';
+import { compRound } from './season.js?v=20261224131415';
+import { pers } from './pers.js?v=20261224131415';
 
 const D = CONFIG.dev;
 const PHYS = ['pace', 'acc', 'agi', 'stam', 'jump', 'natFit', 'str'];
@@ -63,6 +64,16 @@ export function retires(r, p) {
   return r.chance(Math.max(0, chance));
 }
 
+// Regular football brings a young player on, and sitting out holds them back. Reserve grade is worth something too.
+// Counts games since the last step. Clubs whose season has not started are left alone, and so is your own pro.
+export function gameTime(w, p) {
+  if (p.age > D.gameAge || p.id === 'pro') return 1;
+  const comp = w.clubs[p.contract.clubId]?.comp; if (!comp || compRound(w, comp) < D.tickEvery) return 1;
+  const ss = p.ss?.y === w.season ? p.ss.g : 0, rg = p.rg?.y === w.season ? p.rg.g : 0, was = p.gt?.[0] === w.season ? p.gt : [0, 0, 0];
+  const a = Math.min(1, Math.max(0, ss - was[1]) / D.tickEvery), b = Math.min(1 - a, Math.max(0, rg - was[2]) / D.tickEvery);
+  const down = p.loan && (w.clubs[p.contract.clubId].level || 0) < (w.clubs[p.loan.from]?.level || 0) - 1; // on loan in a weaker competition
+  return D.games.none + ((down ? D.games.lower : D.games.first) - D.games.none) * a + (D.games.reserve - D.games.none) * b;
+}
 // In-season development: every few rounds, each player under the peak age takes a share of a year's growth.
 // Your young players who gain a whole rating point get a line in the news.
 export function inSeasonDev(w) {
@@ -70,7 +81,8 @@ export function inSeasonDev(w) {
   for (const p of Object.values(w.players)) {
     if (p.contract.clubId === 'RET' || p.age > D.peakEnd) continue;
     const mine = !!w.userClub && p.contract.clubId === w.userClub, before = Math.round(rateAt(p, p.pos[0]));
-    seasonTick(r, p, mine ? STAFF.growth(w, p) : 1);
+    seasonTick(r, p, (mine ? STAFF.growth(w, p) : 1) * gameTime(w, p));
+    if (p.age <= D.gameAge) p.gt = [w.season, p.ss?.y === w.season ? p.ss.g : 0, p.rg?.y === w.season ? p.rg.g : 0];
     const after = Math.round(rateAt(p, p.pos[0]));
     if (mine && p.age <= 23 && after > before) up.push([p.name, after]);
   }

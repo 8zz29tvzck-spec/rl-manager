@@ -1,11 +1,11 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import * as CH from './challenge.js?v=20261224130640';
-import { laterDeal } from './expansion.js?v=20261224130640';
-import { past } from './universe.js?v=20261224130640';
-import { CONFIG } from './config.js?v=20261224130640';
-import { rng } from './rng.js?v=20261224130640';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224130640';
+import * as CH from './challenge.js?v=20261224131415';
+import { laterDeal } from './expansion.js?v=20261224131415';
+import { past } from './universe.js?v=20261224131415';
+import { CONFIG } from './config.js?v=20261224131415';
+import { rng } from './rng.js?v=20261224131415';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224131415';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -27,7 +27,7 @@ const endsFor = (w, years) => w.season + years - (w.phase === 'post' ? 0 : 1);
 // ---------- your side: approaching a rival's off-contract player ----------
 export function canApproach(w, p) {
   const c = w.clubs[w.userClub];
-  return !!p && p.gender === c.gender && p.contract.clubId !== c.id && offContract(w, p) && !p.next;
+  return !!p && p.gender === c.gender && p.contract.clubId !== c.id && offContract(w, p) && !p.next && !p.loan;
 }
 export function rivalAsk(w, p) {
   const a = asking(p, { w, c: w.clubs[w.userClub] });

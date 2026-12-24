@@ -1,12 +1,12 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261224130640';
-import { addExpansion, signDeals } from './expansion.js?v=20261224130640';
-import { buildWorld, addMissingSquads } from './world.js?v=20261224130640';
-import { simRound } from './season.js?v=20261224130640';
-import { resetIds } from './gen.js?v=20261224130640';
-import { ensureSeason, makeFixtures } from './season.js?v=20261224130640';
+import { ATTRS } from './config.js?v=20261224131415';
+import { addExpansion, signDeals } from './expansion.js?v=20261224131415';
+import { buildWorld, addMissingSquads } from './world.js?v=20261224131415';
+import { simRound } from './season.js?v=20261224131415';
+import { resetIds } from './gen.js?v=20261224131415';
+import { ensureSeason, makeFixtures } from './season.js?v=20261224131415';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -25,7 +25,7 @@ export function pack(w) {
     p.offer ? [p.offer.clubId, p.offer.wage, p.offer.years, p.offer.until] : 0,
     p.career || p.academyGrad ? [p.career?.g || 0, p.career?.t || 0, p.career?.pts || 0, p.academyGrad ? 1 : 0] : 0,
     p.rg ? [p.rg.y, p.rg.g] : 0,
-    ...(p.lt || p.pm ? [p.lt || 0, p.pm || 0] : []),
+    ...(p.lt || p.pm || p.gt || p.loan ? [p.lt || 0, p.pm || 0, p.gt || 0, p.loan || 0] : []),
   ]);
   const sheets = {}, tacs = {}; for (const c of Object.values(w.clubs)) { if (c.sheet) sheets[c.id] = c.sheet; if (c.tac) tacs[c.id] = c.tac; }
   return { v: 1, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, cup: w.cup || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, mk: w.mk || null, xp: w.xp || null, aw: w.aw || null, bk: w.bk || null, sheets, tacs, P };
@@ -36,7 +36,7 @@ export function unpack(s) {
   Object.assign(w, { season: s.season, week: s.week, phase: s.phase || 'pre', round: s.round || 0, fx: s.fx || null, live: s.live || null, reports: s.reports || [], trialWeek: s.trialWeek || 0, finals: s.finals || null, fweek: s.fweek || 0, fin: s.fin || null, board: s.board || null, media: s.media || [], honours: s.honours || [], sacked: s.sacked || null, pending: s.pending || null, rep: s.rep || null, cup: s.cup || null, userClub: s.userClub, scouts: s.sc?.scouts || null, scoutPool: s.sc?.pool || null, know: s.sc?.know || {}, watch: s.sc?.watch || [], short: s.sc?.short || [], trials: s.sc?.trials || [], trialled: s.sc?.trialled || [], trialPool: s.sc?.tp || null, academyInit: s.sc?.ai || 0, log: s.log || [], inbox: s.inbox || [], pl: s.pl || null, uni: s.uni || null, mk: s.mk || null, aw: s.aw || null, bk: s.bk || null });
   addExpansion(w, s.xp || null);
   for (const r of s.P) {
-    const [id, name, nat, gender, age, pos, h, wt, at, pa, tags, form, mor, fit, clubId, ends, grade, wage, fl, inj, susp, hist, ss, nx, of, car, rg, lt, pm] = r;
+    const [id, name, nat, gender, age, pos, h, wt, at, pa, tags, form, mor, fit, clubId, ends, grade, wage, fl, inj, susp, hist, ss, nx, of, car, rg, lt, pm, gt, loan] = r;
     const attr = {}; ATTRS.forEach((a, i) => { attr[a] = at[i] / 10; });
     w.players[id] = {
       id, name, nat, gender, age, pos: pos.split('/'), heightCm: h, weightKg: wt, attr, pa, tags: tags ? tags.split(',') : [], form,
@@ -49,7 +49,7 @@ export function unpack(s) {
       offer: of ? { clubId: of[0], wage: of[1], years: of[2], until: of[3] } : null,
       ...(car ? { career: { g: car[0], t: car[1], pts: car[2] }, ...(car[3] ? { academyGrad: true } : {}) } : {}),
       ...(rg ? { rg: { y: rg[0], g: rg[1] } } : {}),
-      ...(lt ? { lt } : {}), ...(pm ? { pm } : {}),
+      ...(lt ? { lt } : {}), ...(pm ? { pm } : {}), ...(gt ? { gt } : {}), ...(loan ? { loan } : {}),
     };
   }
   for (const [id, sh] of Object.entries(s.sheets || {})) if (w.clubs[id]) w.clubs[id].sheet = sh;

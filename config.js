@@ -48,7 +48,7 @@ export const CONFIG = {
 
   // Development
   dev: {
-    inFrac: 0.14, offFrac: 0.6, tickEvery: 6, // growth share per in-season tick (every 6 rounds) and in the off-season (the boost); the total stays near one year's growth
+    inFrac: 0.14, offFrac: 0.6, tickEvery: 6, gameAge: 23, games: { none: 0.9, reserve: 1.02, lower: 1.16, first: 1.3 }, // growth share per in-season tick (every 6 rounds) and in the off-season (the boost); the total stays near one year's growth
     // yearly growth towards PA, as a share of the gap, by age
     growth: [[17, 0.35], [19, 0.32], [21, 0.28], [23, 0.22], [25, 0.15], [27, 0.08], [29, 0.02]],
     peakEnd: 29,
@@ -263,6 +263,8 @@ export const CONFIG = {
     need: { M: { AUS: 74, QLD: 62, NSW: 62, NZL: 62, ENG: 56, SAM: 52, TON: 52 }, F: { AUS: 66, QLD: 54, NSW: 54, NZL: 52 } },
     accept: -4, win: { xp: 14, fans: 1.5 }, lose: { xp: 5, fans: -0.5 }, series: { xp: 50, board: 7, fans: 5 }, lost: { board: -2 }, // board and fan points at the club
   },
+  // Loans (loans.js): weeks before a recall in England, most players away at once, fewest seniors you must keep, clubs shown
+  loan: { weeks: 4, most: 4, keep: 24, offers: 5 },
   market: {
     rivalChance: 0.05, // weekly chance a rival opens the bidding for a good player of yours who is off contract (scaled by rating)
     crossShare: 0.25, // share of other clubs' moves that cross between leagues

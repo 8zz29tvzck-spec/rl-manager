@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261224130640';
-import * as MG from './mentors.js?v=20261224130640';
-import { squadOf, dayIds } from './club.js?v=20261224130640';
+import { CONFIG } from './config.js?v=20261224131415';
+import * as MG from './mentors.js?v=20261224131415';
+import { squadOf, dayIds } from './club.js?v=20261224131415';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -24,6 +24,7 @@ const FEATURES = [
   { k: 'sim', t: 'Sim ahead', d: 'Play several weeks in one go. You choose what it stops for.', sel: '[data-simto]', used: d => d.simgo, go: go({ tab: 'home' }) },
   { k: 'tac', t: 'Tactics', d: 'Set how you attack, kick and defend. Small changes can win a match-up.', sel: '[data-seg="teamView"][data-v="tactics"]', used: d => d.tac || d.idea, go: go({ tab: 'team', teamView: 'sheet' }) },
   { k: 'idea', t: 'Action idea', d: 'One tap applies the change your scouts suggest. You can undo it.', sel: '[data-idea]', used: d => d.idea, where: 'In the report before a match, when a scout has watched your opponent.' },
+  { k: 'loan', t: 'Loans', d: 'Send a young player to a club where they will get a game, and they improve faster.', sel: '[data-loans]', used: d => d.loans || d.loan, go: go({ tab: 'squad', squadView: 'players' }) },
   { k: 'fresh', t: 'Pick freshest', d: 'Your side is tired. This rests players when the backup is close.', about: 'Rests tired players when the backup is close.', sel: '[data-act="autofresh"]', used: d => d.act === 'autofresh', when: w => { const l = dayIds(w).map(id => w.players[id]).filter(Boolean); return l.length && l.reduce((s, p) => s + p.fitness, 0) / l.length < 88; }, go: go({ tab: 'team', teamView: 'sheet' }) },
   { k: 'scout', t: 'Scout your next opponent', d: 'Have a scout follow your next opponent, and you get a full report before every match.', sel: '[data-assign]', used: d => d.assignnext, has: w => (w.scouts || []).some(s => s.as?.next), when: w => w.phase === 'season', go: go({ tab: 'scout', scView: 'scouts' }) },
   { k: 'duty', t: 'Let your staff decide', d: 'Your staff can take the small decisions, like injuries and media. Hand them over under More.', about: 'Hand small decisions, like injuries and media, to your staff.', sel: '#tabs [data-tab="more"]', used: d => d.duty && d.v, has: w => Object.keys(w.pl?.dg?.on || {}).length, when: (w, c) => c.todo >= 5, go: go({ tab: 'more', more: 'staff', staffView: 'who' }), to: '#duties h2' },

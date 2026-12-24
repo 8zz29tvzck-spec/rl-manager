@@ -1,10 +1,10 @@
 // Find: one box for any player, club or page. PAGES also builds the More page, so a new page only needs adding here.
-import { rating } from './club.js?v=20261224130640';
-import * as SC from './scout.js?v=20261224130640';
-import { esc } from './lifeui.js?v=20261224130640';
+import { rating } from './club.js?v=20261224131415';
+import * as SC from './scout.js?v=20261224131415';
+import { esc } from './lifeui.js?v=20261224131415';
 
 const more = m => ({ tab: 'more', more: m });
-// key: [name, group, other words people might type, where it is]
+// key: [name, group, other words people might type, where it is, sheet to open there]
 export const PAGES = {
   board: ['Board and finances', 'club', 'money bank budget building projects stadium academy training centre confidence chair', more('club')],
   staff: ['Backroom staff', 'club', 'assistant physio doctor coaches duties delegate who decides hire', more('staff')],
@@ -26,6 +26,7 @@ export const PAGES = {
   help: ['Help and tour', 'game', 'tutorial hints how to', more('help')],
   contracts: ['Contracts and salary cap', '', 'wages re-sign resign extend expiring', { tab: 'squad', squadView: 'contracts' }],
   academy: ['Academy', '', 'juniors youth prospects', { tab: 'squad', squadView: 'academy' }],
+  loans: ['Loans', '', 'loan lend borrow young players game time recall', { tab: 'squad', squadView: 'players' }, 'loans'],
   mood: ['Player mood', '', 'morale unhappy promises dressing room', { tab: 'squad', squadView: 'mood' }],
   leaders: ['Captain and leaders', '', 'leadership group vice captain meeting', { tab: 'squad', squadView: 'leaders' }],
   sheet: ['Team sheet', '', 'lineup pick side selection jersey bench', { tab: 'team', teamView: 'sheet' }],

@@ -1,15 +1,15 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224130640';
-import { chairX, past } from './universe.js?v=20261224130640';
-import { CONFIG } from './config.js?v=20261224130640';
-import * as STAFF from './staff.js?v=20261224130640';
-import { rng } from './rng.js?v=20261224130640';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224130640';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224130640';
-import { wealth, history } from './clubprofile.js?v=20261224130640';
+import { winner } from './awards.js?v=20261224131415';
+import { chairX, past } from './universe.js?v=20261224131415';
+import { CONFIG } from './config.js?v=20261224131415';
+import * as STAFF from './staff.js?v=20261224131415';
+import { rng } from './rng.js?v=20261224131415';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224131415';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224131415';
+import { wealth, history } from './clubprofile.js?v=20261224131415';
 
-import * as WORKS from './works.js?v=20261224130640';
-import * as CO from './coach.js?v=20261224130640';
+import * as WORKS from './works.js?v=20261224131415';
+import * as CO from './coach.js?v=20261224131415';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -46,7 +46,7 @@ const book = (w, k, v) => { w.fin.y[k] = (w.fin.y[k] || 0) + v; w.fin.bal += (CO
 export function financeWeek(w, { homeGame = false, attendance = 0 } = {}) {
   ensureCareer(w);
   const id = w.userClub, b = budget(w, id), weeks = CONFIG.season.weeks || 37;
-  const wages = squadOf(w, id).reduce((s, p) => s + (p.contract.wage || 0), 0);
+  const wages = squadOf(w, id).reduce((s, p) => s + (p.contract.wage || 0), 0) + (id === w.userClub ? Object.values(w.players).reduce((s, p) => s + (p.loan?.from === id ? p.loan.short : 0), 0) : 0);
   book(w, 'grant', b.grant / weeks); book(w, 'sponsor', b.sponsor / weeks * (1 + CO.has(w, 'sponsor'))); book(w, 'merch', b.merch / weeks);
   book(w, 'wages', wages / weeks); book(w, 'staff', b.staff / weeks); book(w, 'scouts', b.scouts / weeks);
   if (homeGame) book(w, 'gate', attendance * b.ticket * (1 + CO.has(w, 'gate')));
