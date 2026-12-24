@@ -1,10 +1,10 @@
 // Be a pro: your own podcast. An episode every few weeks: pick a guest, then how hard to push. Rules only, no DOM.
 // State: w.pro.show = { n: name, y, eps, lis: listeners, at: week of the last episode, met: guests lately, got: money made }.
-import { rng } from './rng.js?v=20261224165140';
-import { CONFIG } from './config.js?v=20261224165140';
-import { me, clubOf, say, log, bump, coachName } from './pro.js?v=20261224165140';
-import { squadOf, rating } from './club.js?v=20261224165140';
-import { GUESTS, NAMES } from './data/proshowtalk.js?v=20261224165140';
+import { rng } from './rng.js?v=20261224165556';
+import { CONFIG } from './config.js?v=20261224165556';
+import { me, clubOf, say, log, bump, coachName } from './pro.js?v=20261224165556';
+import { squadOf, rating } from './club.js?v=20261224165556';
+import { GUESTS, NAMES } from './data/proshowtalk.js?v=20261224165556';
 
 const C = CONFIG.pro.show;
 export const STYLES = { soft: ['Keep it gentle', 0], fun: ['Go for laughs', 1], hot: ['Ask the hard question', 3] }; // [words, where its lines start in say]

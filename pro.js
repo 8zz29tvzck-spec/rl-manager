@@ -1,31 +1,31 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224165140';
-import { CONFIG, ATTRS } from './config.js?v=20261224165140';
-import { rng } from './rng.js?v=20261224165140';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224165140';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224165140';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224165140';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224165140';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224165140';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224165140';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224165140';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224165140';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224165140';
-import { advanceYear } from './world.js?v=20261224165140';
-import { inSeasonDev } from './dev.js?v=20261224165140';
-import { marketWeek, needs } from './market.js?v=20261224165140';
-import { lastRound, promotion } from './loop.js?v=20261224165140';
-import * as UNI from './universe.js?v=20261224165140';
-import * as AW from './awards.js?v=20261224165140';
-import * as CR from './career.js?v=20261224165140';
-import { isDerby } from './hooks.js?v=20261224165140';
-import * as SP from './prospend.js?v=20261224165140';
-import * as RV from './prorival.js?v=20261224165140';
-import * as CP from './cup.js?v=20261224165140';
-import * as RS from './reserves.js?v=20261224165140';
-import * as REP from './rep.js?v=20261224165140';
+import * as DR from './drills.js?v=20261224165556';
+import { CONFIG, ATTRS } from './config.js?v=20261224165556';
+import { rng } from './rng.js?v=20261224165556';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224165556';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224165556';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224165556';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224165556';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224165556';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224165556';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224165556';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224165556';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224165556';
+import { advanceYear } from './world.js?v=20261224165556';
+import { inSeasonDev } from './dev.js?v=20261224165556';
+import { marketWeek, needs } from './market.js?v=20261224165556';
+import { lastRound, promotion } from './loop.js?v=20261224165556';
+import * as UNI from './universe.js?v=20261224165556';
+import * as AW from './awards.js?v=20261224165556';
+import * as CR from './career.js?v=20261224165556';
+import { isDerby } from './hooks.js?v=20261224165556';
+import * as SP from './prospend.js?v=20261224165556';
+import * as RV from './prorival.js?v=20261224165556';
+import * as CP from './cup.js?v=20261224165556';
+import * as RS from './reserves.js?v=20261224165556';
+import * as REP from './rep.js?v=20261224165556';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...SUMMERS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -191,16 +191,34 @@ export function offers(w) {
   if (!out.length && p.age < 34) { const low = ids.filter(id => id !== own?.id).map(id => w.clubs[id]).filter(c => g === 'F' || c.comp !== 'NRL' || rating(p) >= 9.5).sort((a, b) => (a.level || 0) + (a.rep || 12) / 10 - (b.level || 0) - (b.rep || 12) / 10).slice(0, 6); if (low.length) out.push({ ...make(r.pick(low).id, 0.8), years: 1 }); }
   return out.slice(0, 4);
 }
-// Your agent asks for more. It can work, or cost you a little, or cost you the offer.
-export function push(w, i) {
-  const o = w.pro.offers[i], r = dice(w, 'push'); if (!o || o.pushed || o.first) return { ok: false, t: 'That is as far as they will go.' };
-  o.pushed = 1; const x = r.next(), good = 0.5 + (w.pro.st.fans - 50) * 0.003 + (rating(me(w)) - 13) * 0.03 + sum(w, 'push');
-  if (x < good) { o.wage = r5(o.wage * (1.08 + r.next() * 0.1)); return { ok: true, t: `They come back with ${money(o.wage)} a season.` }; }
-  if (x < good + 0.35 || w.pro.offers.length === 1) return { ok: false, t: 'They will not move. The offer stands.' };
-  w.pro.offers.splice(i, 1); return { ok: false, t: `${w.clubs[o.club].name} lose patience and pull out.` };
+// Your agent asks for more, up to twice for each offer. A no can cost you the offer, unless it is the only one you have.
+export const ASKS = {
+  wage: ['More money', 'About a tenth more, every season', 0],
+  cash: ['Cash when you sign', 'A tenth of the whole deal, up front', 0.05],
+  long: ['One more year', 'The same wage for longer', 0.12],
+  vow: ['A fair go', 'The coach picks you if it is close, for your first five weeks', 0.02],
+};
+const upFront = o => r5(o.wage * o.years * 0.1);
+export const canAsk = (w, o, k) => !o.first && !o.loan && (o.asks || 0) < 2 && !(k === 'long' && (o.years >= 5 || me(w).age >= 33)) && !(k !== 'wage' && o.got?.includes(k));
+// Chances of [yes, no but the offer stands]. What is left over is the club walking away.
+export function askOdds(w, o, k) {
+  const age = me(w).age, yes = clamp(0.5 + ASKS[k][2] + (w.pro.st.fans - 50) * 0.003 + (rating(me(w)) - 13) * 0.03 + sum(w, 'push') - (o.asks || 0) * 0.25 - (k === 'long' && age >= 30 ? 0.3 : 0), 0.05, 0.92);
+  return [yes, w.pro.offers.length === 1 ? 1 - yes : Math.min(1 - yes, (1 - yes) * (o.asks ? 0.5 : 0.75))];
+}
+export function push(w, i, k) {
+  const o = w.pro.offers[i]; if (!o || !ASKS[k] || !canAsk(w, o, k)) return { ok: false, t: 'That is as far as they will go.' };
+  const r = dice(w, `push|${o.club}|${k}|${o.asks || 0}`), [yes, stay] = askOdds(w, o, k), x = r.next(), nm = w.clubs[o.club].name; o.asks = (o.asks || 0) + 1;
+  if (x < yes) {
+    (o.got ||= []).push(k); if (k === 'wage') { o.wage = r5(o.wage * (1.07 + r.next() * 0.07)); return { ok: true, t: `${nm} come back with ${money(o.wage)} a season.` }; }
+    if (k === 'cash') { o.cash = upFront(o); return { ok: true, t: `${nm} will pay you ${money(o.cash)} on the day you sign.` }; }
+    if (k === 'long') { o.years++; return { ok: true, t: `${nm} make it ${o.years} years.` }; }
+    o.vow = 1; return { ok: true, t: `The coach at ${nm} gives you a handshake on it.` };
+  }
+  if (x < yes + stay) return { ok: false, t: `${nm} will not move. The offer stands.` };
+  w.pro.offers.splice(i, 1); return { ok: false, t: `${nm} lose patience and pull out.` };
 }
 export function sign(w, i) {
-  const P = w.pro, p = me(w), o = P.offers[i], c = w.clubs[o.club], from = P.loan?.from || p.contract.clubId; P.offers = null;
+  const P = w.pro, p = me(w), o = P.offers[i], c = w.clubs[o.club], from = P.loan?.from || p.contract.clubId; P.offers = null; if (o.cash) P.cash += o.cash; if (o.vow) P.f.vow = 5;
   if (o.loan) { P.loan = { from }; p.contract.clubId = c.id; arrive(w, true); log(w, `Went to ${c.name} on loan from ${w.clubs[from].name}.`); say(w, `You join ${c.name} on loan until the end of the season.`); reindex(w); return; }
   if (o.first || !w.clubs[from]) {
     Object.assign(p.contract, { clubId: c.id, wage: o.wage, grade: o.grade, ends: w.season + o.years - (w.phase === 'post' ? 0 : 1) }); if (P.stage === 'offers') P.stage = 'play'; arrive(w, true);
@@ -710,6 +728,7 @@ function endWeekNow(w) {
   if (P.kn !== coachName(w) && clubOf(w)) { const old = P.kn; P.kn = coachName(w); P.st.coach = 45; delete P.f.captain; if (UNI.coachOf(w, p.contract.clubId)) { say(w, `${P.kn} replaces ${old} as coach.`); P.q.push({ k: 'event', id: 'newcoach', v: { ...cast(w, dice(w, 'nc')), k: P.kn } }); } }
   if (!pre && w.phase === 'season') { const t = RV.check(w); if (t) say(w, t); }
   P.lastRole = P.role; P.played = 0; P.role = null; P.wk++; delete P.f.chance;
+  if (P.f.vow && w.phase === 'season' && !p.next && !p.injury && compRound(w, compId(w)) >= 1) { P.f.chance = w.season; if (!--P.f.vow) delete P.f.vow; } // the coach keeps a promise made when you signed
   if (w.phase === 'pre' || (w.phase === 'season' && compRound(w, compId(w)) >= 1) || (w.phase === 'finals' && inFinals(w, p.contract.clubId))) dealEvent(w);
   if (w.phase === 'season') {
     const o = REP.nextOrigin(w, P.g); if (o && o.round === w.round && available(p) && REP.likelySide(w, P.g, REP.stateOf(w, p)).includes('pro') && P.campY !== w.season) { P.campY = w.season; if (w.season - (P.seen.camp || 0) >= 3) { P.seen.camp = w.season; add(w, 'camp', dice(w, 'camp')); } }

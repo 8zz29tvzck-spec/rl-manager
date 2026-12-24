@@ -1,28 +1,28 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224165140';
-import * as PWU from './powerui.js?v=20261224165140';
-import * as NEW from './whatsnew.js?v=20261224165140';
-import * as KK from './kick.js?v=20261224165140';
-import * as CARD from './card.js?v=20261224165140';
-import * as TR from './trophies.js?v=20261224165140';
-import * as TRU from './trophyui.js?v=20261224165140';
-import { buildWorld } from './world.js?v=20261224165140';
-import { rng } from './rng.js?v=20261224165140';
-import { resetIds, nameFor } from './gen.js?v=20261224165140';
-import { setCurrency, bindWorld } from './club.js?v=20261224165140';
-import * as UNI from './universe.js?v=20261224165140';
-import * as SV from './save.js?v=20261224165140';
-import * as AW from './awards.js?v=20261224165140';
-import * as SW from './proshow.js?v=20261224165140';
-import * as SWU from './proshowui.js?v=20261224165140';
-import * as SH from './shelf.js?v=20261224165140';
-import * as SP from './prospend.js?v=20261224165140';
-import * as P from './pro.js?v=20261224165140';
-import * as U from './proui.js?v=20261224165140';
-import * as SEC from './second.js?v=20261224165140';
-import * as PV from './povui.js?v=20261224165140';
-import { initBack, syncBack } from './nav.js?v=20261224165140';
-import { clubTheme, applyTheme } from './theme.js?v=20261224165140';
+import * as DR from './drills.js?v=20261224165556';
+import * as PWU from './powerui.js?v=20261224165556';
+import * as NEW from './whatsnew.js?v=20261224165556';
+import * as KK from './kick.js?v=20261224165556';
+import * as CARD from './card.js?v=20261224165556';
+import * as TR from './trophies.js?v=20261224165556';
+import * as TRU from './trophyui.js?v=20261224165556';
+import { buildWorld } from './world.js?v=20261224165556';
+import { rng } from './rng.js?v=20261224165556';
+import { resetIds, nameFor } from './gen.js?v=20261224165556';
+import { setCurrency, bindWorld } from './club.js?v=20261224165556';
+import * as UNI from './universe.js?v=20261224165556';
+import * as SV from './save.js?v=20261224165556';
+import * as AW from './awards.js?v=20261224165556';
+import * as SW from './proshow.js?v=20261224165556';
+import * as SWU from './proshowui.js?v=20261224165556';
+import * as SH from './shelf.js?v=20261224165556';
+import * as SP from './prospend.js?v=20261224165556';
+import * as P from './pro.js?v=20261224165556';
+import * as U from './proui.js?v=20261224165556';
+import * as SEC from './second.js?v=20261224165556';
+import * as PV from './povui.js?v=20261224165556';
+import { initBack, syncBack } from './nav.js?v=20261224165556';
+import { clubTheme, applyTheme } from './theme.js?v=20261224165556';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -137,7 +137,7 @@ const DO = {
   dad(i) { D.dad = D.dads[+i]; }, mum(i) { D.mum = D.mums[+i]; }, reroll(side) { D.n++; D[side + 's'] = P.rollParents(`${D.seed}|${D.n}`, side, D.n % 3 ? [] : hall()); D[side] = null; }, youth(i) { D.youth[D.step - 5] = +i; if (D.step < 8) D.step++; }, // the last one waits for Turn 18
   anyname() { [D.first, D.last] = nameFor(rng(seedOf()), 'AUS', D.g).split(/ (.*)/); }, allfx() { allFx = true; },
   sign(i) { const first = W.pro.stage === 'offers'; P.sign(W, +i); if (!first) W.pro.q.shift(); persist(); toast(first ? `Welcome to ${P.clubOf(W).name}.` : 'Signed.'); next(); },
-  push(i) { const r = P.push(W, +i); O = { ...(O || {}), msg: r.t }; persist(); }, wait() { W.pro.q.shift(); W.pro.offers = null; persist(); next(); }, stay() { W.pro.q.shift(); W.pro.offers = null; delete W.pro.f.market; persist(); next(); },
+  askfor(c) { O = { ...(O || {}), ask: O?.ask === c ? null : c, msg: '' }; }, push(v) { const [i, k] = v.split('.'), r = P.push(W, +i, k); O = { ...(O || {}), msg: r.t, no: !r.ok }; persist(); }, wait() { W.pro.q.shift(); W.pro.offers = null; persist(); next(); }, stay() { W.pro.q.shift(); W.pro.offers = null; delete W.pro.f.market; persist(); next(); },
   span(v) { span = v; },
   tab(v) { tab = v; allFx = false; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
   play() { const g = P.game(W); if (!g?.fix) return; PV.warm(); W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },

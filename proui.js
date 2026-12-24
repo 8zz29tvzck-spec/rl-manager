@@ -1,28 +1,28 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224165140';
-import * as DR from './drills.js?v=20261224165140';
-import * as NEW from './whatsnew.js?v=20261224165140';
-import * as KK from './kick.js?v=20261224165140';
-import * as AW from './awards.js?v=20261224165140';
-import * as AU from './awardsui.js?v=20261224165140';
-import { CONFIG } from './config.js?v=20261224165140';
-import * as SH from './shelf.js?v=20261224165140';
-import * as SWU from './proshowui.js?v=20261224165140';
-import * as SHU from './shelfui.js?v=20261224165140';
-import * as SP from './prospend.js?v=20261224165140';
-import * as P from './pro.js?v=20261224165140';
-import * as UNI from './universe.js?v=20261224165140';
-import * as CP from './cup.js?v=20261224165140';
-import { badgeInk, badgeText } from './theme.js?v=20261224165140';
-import * as SEC from './second.js?v=20261224165140';
-import * as REP from './rep.js?v=20261224165140';
-import { TOWNS } from './data/prolife.js?v=20261224165140';
-import { rating, money, exact, squadOf } from './club.js?v=20261224165140';
-import { overall } from './gen.js?v=20261224165140';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224165140';
-import { esc } from './lifeui.js?v=20261224165140';
-import * as RV from './prorival.js?v=20261224165140';
-import { champsSheet } from './yearui.js?v=20261224165140';
+import { posWeights } from './gen.js?v=20261224165556';
+import * as DR from './drills.js?v=20261224165556';
+import * as NEW from './whatsnew.js?v=20261224165556';
+import * as KK from './kick.js?v=20261224165556';
+import * as AW from './awards.js?v=20261224165556';
+import * as AU from './awardsui.js?v=20261224165556';
+import { CONFIG } from './config.js?v=20261224165556';
+import * as SH from './shelf.js?v=20261224165556';
+import * as SWU from './proshowui.js?v=20261224165556';
+import * as SHU from './shelfui.js?v=20261224165556';
+import * as SP from './prospend.js?v=20261224165556';
+import * as P from './pro.js?v=20261224165556';
+import * as UNI from './universe.js?v=20261224165556';
+import * as CP from './cup.js?v=20261224165556';
+import { badgeInk, badgeText } from './theme.js?v=20261224165556';
+import * as SEC from './second.js?v=20261224165556';
+import * as REP from './rep.js?v=20261224165556';
+import { TOWNS } from './data/prolife.js?v=20261224165556';
+import { rating, money, exact, squadOf } from './club.js?v=20261224165556';
+import { overall } from './gen.js?v=20261224165556';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224165556';
+import { esc } from './lifeui.js?v=20261224165556';
+import * as RV from './prorival.js?v=20261224165556';
+import { champsSheet } from './yearui.js?v=20261224165556';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -83,13 +83,14 @@ export function youth(d, i, y) {
 export function offersPage(W, O) {
   const now = !!W.pro.offers?.some(o => o.now || o.loan), loan = !!W.pro.offers?.[0]?.loan, X = W.pro, p = P.me(W), first = X.stage === 'offers', pot = P.potential(W);
   return `<div class="pc">${first ? `<p class="eyebrow">Eighteen years old</p><h1>${esc(p.name)}</h1><p>${esc(X.town)}, ${p.heightCm} cm, ${p.weightKg} kg. Rated ${r1(rating(p))} today. The scouts' view of how far you could go: <b>${grade(pot)}</b>.</p>${best(W)}<h2 class="h2pad">Three clubs want you</h2>` : `<p class="eyebrow">Contract</p><h1>${X.offers?.length ? 'Your agent has offers' : 'No offers yet'}</h1><p>${loan ? 'These clubs would take you on loan until the end of the season. Your wage stays the same.' : now ? 'You have been released. These start today.' : W.phase === 'post' ? `Your deal is up. These start in ${W.season + 1}.` : `Your deal ends this season. These start in ${W.season + 1}. You can wait, but the offers will change.`}</p>`}
-  ${O.msg ? `<div class="alert ok" role="status">${esc(O.msg)}</div>` : ''}
+  ${O.msg ? `<div class="alert ${O.no ? '' : 'ok'}" role="status">${esc(O.msg)}</div>` : ''}
   ${(X.offers || []).map((o, i) => { const c = W.clubs[o.club], rv = P.rivalFor(W, c.id, p.pos[0]), k = UNI.coachOf(W, c.id), gap = rv ? rating(p) - rating(rv) : 1, comp = W.comps.find(x => x.id === c.comp); return `<section class="card offer"><div class="phead">${badge(c)}<span class="grow"><b>${esc(c.name)}</b><span class="sub">${esc(comp.short || comp.name)}${o.own ? ' · your club' : ''}${k ? ` · coach ${esc(k.n)}, ${esc(UNI.STYLES[k.st][0].toLowerCase())}` : ''}</span></span></div>
    <dl class="kv3"><div><dt>Wage</dt><dd>${money(o.wage)}</dd></div><div><dt>${o.loan ? 'Until' : 'Years'}</dt><dd>${o.loan ? 'Season end' : o.years}</dd></div><div><dt>Squad</dt><dd>${strengthWord(W, c)}</dd></div></dl>
    <p>${rv ? `In your way: <b>${esc(rv.name)}</b>, ${rv.age}, rated ${r1(rating(rv))}. ${gap > 0.3 ? 'You should start.' : gap > -1 ? 'You would be close.' : gap > -2.5 ? 'You would have to earn it.' : 'You would start in the reserves.'}` : 'Nobody is in your way.'}</p>
-   <div class="actions">${o.first || o.loan ? '' : `<button class="btn alt" data-p="push:${i}" ${o.pushed ? 'disabled' : ''}>${o.pushed ? 'Already asked' : 'Ask for more'}</button>`}${btn(`sign:${i}`, o.loan ? 'Go on loan' : 'Sign')}</div></section>`; }).join('')}
+   ${o.cash || o.vow ? `<p class="fxs">${chipRow([...(o.cash ? [[`${money(o.cash)} when you sign`, 1]] : []), ...(o.vow ? [['A fair go for five weeks', 1]] : [])])}</p>` : ''}${O.ask === o.club && !(o.asks >= 2) ? askList(W, o, i) : ''}<div class="actions">${o.first || o.loan ? '' : `<button class="btn alt" data-p="askfor:${o.club}" ${o.asks >= 2 ? 'disabled' : ''} aria-expanded="${O.ask === o.club}">${o.asks >= 2 ? 'Asked twice' : O.ask === o.club ? 'Leave it' : 'Ask for more'}</button>`}${btn(`sign:${i}`, o.loan ? 'Go on loan' : 'Sign')}</div></section>`; }).join('')}
   ${first ? '' : now ? btn('wait', `Stay at ${esc(P.clubOf(W).short)}`, 'alt') : W.phase === 'post' ? (X.f.market && p.contract.ends > W.season ? btn('stay', `Stay at ${esc(P.clubOf(W).short)}`, 'alt') : '') : btn('wait', 'Wait until the end of the season', 'alt')}</div>`;
 }
+const askList = (W, o, i) => `<div class="choices">${Object.entries(P.ASKS).filter(([k]) => P.canAsk(W, o, k)).map(([k, [t, d]]) => { const [yes, stay] = P.askOdds(W, o, k), pull = Math.round((1 - yes - stay) * 100); return `<button class="choice odds" data-p="push:${i}.${k}"><span class="pct">${Math.round(yes * 100)}%</span><span class="grow"><b>${t}</b><span class="sub">${d}</span>${pull > 0 ? `<span class="fxs">${chipRow([[`${pull}% they pull out`, -1]])}</span>` : ''}</span></button>`; }).join('')}</div>`;
 const strengthWord = (W, c) => { const comp = W.comps.find(x => x.id === c.comp), s = id => { const t = squadOf(W, id).map(rating).sort((a, b) => b - a).slice(0, 17); return t.reduce((a, b) => a + b, 0) / (t.length || 1); }; const L = comp.clubs.map(id => [id, s(id)]).sort((a, b) => b[1] - a[1]); return `${ord(L.findIndex(x => x[0] === c.id) + 1)} of ${L.length}`; };
 function best(W) { const X = W.pro, L = Object.entries(X.cap).filter(([a]) => a !== 'injProne').sort((a, b) => b[1] - a[1]); return `<p class="genes"><span class="sub">Could be great at</span>${L.slice(0, 5).map(([a]) => `<span class="gene up">${esc(P.attrName(a))}</span>`).join('')}</p>`; }
 
