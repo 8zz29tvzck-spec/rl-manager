@@ -1,7 +1,7 @@
 // Careers put away: several careers on one device, in either mode. The one you are playing stays where it always was (save.js).
 // A career on the shelf is only in the browser's database. A short list of them is in localStorage (rlm.shelf), so that screens can show it at once.
 // Nothing is removed from one place before it is safely in the other.
-import * as SV from './save.js?v=20261224171718';
+import * as SV from './save.js?v=20261224171911';
 
 const LIST = 'rlm.shelf', MOST = 6, key = id => `rlm.shelf.${id}`;
 const all = () => { try { return JSON.parse(localStorage.getItem(LIST) || '[]'); } catch { return []; } };
