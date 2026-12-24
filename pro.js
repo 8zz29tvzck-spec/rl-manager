@@ -1,30 +1,30 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224134804';
-import { CONFIG, ATTRS } from './config.js?v=20261224134804';
-import { rng } from './rng.js?v=20261224134804';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224134804';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224134804';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224134804';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224134804';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224134804';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224134804';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224134804';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224134804';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224134804';
-import { advanceYear } from './world.js?v=20261224134804';
-import { inSeasonDev } from './dev.js?v=20261224134804';
-import { marketWeek, needs } from './market.js?v=20261224134804';
-import { lastRound, promotion } from './loop.js?v=20261224134804';
-import * as UNI from './universe.js?v=20261224134804';
-import * as AW from './awards.js?v=20261224134804';
-import * as CR from './career.js?v=20261224134804';
-import { isDerby } from './hooks.js?v=20261224134804';
-import * as RV from './prorival.js?v=20261224134804';
-import * as CP from './cup.js?v=20261224134804';
-import * as RS from './reserves.js?v=20261224134804';
-import * as REP from './rep.js?v=20261224134804';
+import * as DR from './drills.js?v=20261224135110';
+import { CONFIG, ATTRS } from './config.js?v=20261224135110';
+import { rng } from './rng.js?v=20261224135110';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224135110';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224135110';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224135110';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224135110';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224135110';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224135110';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224135110';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224135110';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224135110';
+import { advanceYear } from './world.js?v=20261224135110';
+import { inSeasonDev } from './dev.js?v=20261224135110';
+import { marketWeek, needs } from './market.js?v=20261224135110';
+import { lastRound, promotion } from './loop.js?v=20261224135110';
+import * as UNI from './universe.js?v=20261224135110';
+import * as AW from './awards.js?v=20261224135110';
+import * as CR from './career.js?v=20261224135110';
+import { isDerby } from './hooks.js?v=20261224135110';
+import * as RV from './prorival.js?v=20261224135110';
+import * as CP from './cup.js?v=20261224135110';
+import * as RS from './reserves.js?v=20261224135110';
+import * as REP from './rep.js?v=20261224135110';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...SUMMERS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -350,8 +350,8 @@ export function toMoment(w, M) {
     if (m.kick) return tee(w, M);
     if (!M.auto && !M.ht && M.role !== 'bench' && m.clock >= 2400 && m.clock < 3000 && m.half === 2 && (T.on.includes('pro') || T.bench.includes('pro'))) { M.ht = 1; return show(fresh(w, M, HALFTIME.filter(x => !x.when || x.when(scene(w, M))).map(x => ({ ...x, plan: 2 })))); }
     if (M.echo.length && m.phase === 'play' && !m.gp && m.clock < 4740 && T.on.includes('pro')) { // something you did earlier comes back
-      const i = M.echo.findIndex(e => m.clock >= e.at && (STEP[e.id].on === 'x' || (m.poss === M.side) === (STEP[e.id].on === 'a')));
-      if (i >= 0) { const [e] = M.echo.splice(i, 1); M.names = e.names; M.mate = e.mate; return show({ ...STEP[e.id], back: 1 }, true); }
+      const ways = e => (TWISTS[e.id] || [e.id]).map(id => STEP[id]).filter(s => s.on === 'x' || (m.poss === M.side) === (s.on === 'a')), i = M.echo.findIndex(e => m.clock >= e.at && ways(e).length);
+      if (i >= 0) { const [e] = M.echo.splice(i, 1); M.names = e.names; M.mate = e.mate; return show({ ...fresh(w, M, ways(e)), back: 1 }, true); }
     }
     if (M.at.length && m.clock >= M.at[0] && m.phase === 'play' && !m.gp && m.clock < 4740 && T.on.includes('pro')) {
       const margin = Math.abs(m.t[0].score - m.t[1].score), late = m.clock > 4380 && margin <= 6, kind = late ? 'late' : M.kinds[0];

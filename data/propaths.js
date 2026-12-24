@@ -113,6 +113,30 @@ export const STEPS = [
     ['Meet it head on', ['tack', 'str'], 1.0, 'lift', 'flat', 'The sound goes around the ground. {foe} gets up slowly.', '{foe} wins that one, and lets you know.', [{ fans: 3, mates: 2 }, { fans: -1 }]],
     ['Use the feet, and make {foe} miss', ['agi', 'ant'], 1.0, 'lift', 'flat', '{foe} hits nothing but air. The crowd loves it.', '{foe} was ready.', [{ fans: 3 }, {}]],
     ['Let {mate} handle it', ['team', 'dec'], -0.8, 'rest', 'flat', '{mate} puts {foe} on the ground, and winks at you.', '{mate} was looking at you.', [{ mates: 1 }, { mates: -1 }]]] },
+  { id: 'p_foe_ball', on: 'a', t: 'You take the ball to the line, and {foe} has left the others to come and find you.', ch: [
+    ['Run over the top of {foe}', ['str', 'run'], 1.4, 'metres', 'held', '{foe} goes backwards, and you go forwards.', 'Neither of you gives a centimetre.', [{ fans: 3, mates: 1 }, {}]],
+    ['Pass at the last moment', ['pass', 'comp'], 1.0, 'break', 'error', '{foe} hits you, and {mate} is already gone.', '{foe} gets a hand on the ball as well as on you.', [{ mates: 2 }, {}]],
+    ['Step off the other foot', ['agi', 'acc'], 1.6, 'break', 'held', '{foe} is still sliding when you get past.', '{foe} has watched your games too.', [{ fans: 3 }, {}]]] },
+  { id: 'p_foe_high', on: 'a', t: 'High kick. {foe} is looking up at the ball, and has not seen you coming.', ch: [
+    ['Get up above {foe}', ['jump', 'hand'], 1.6, 'steal', 'nothing', 'Knees, elbows and one clean catch. Yours.', '{foe} takes it, and grins at you from the ground.', [{ fans: 4 }, {}]],
+    ['Hit {foe} the second they land', ['tack', 'ant'], 1.2, 'steal', 'penalty', 'The ball goes one way and {foe} goes the other.', 'Half a second early. The whistle goes.', [{ fans: 2, mates: 1 }, { coach: -1 }]],
+    ['Block the way out', ['work', 'dec'], -0.8, 'metres', 'nothing', '{foe} is tackled where they landed.', '{foe} beats the first one anyway.']] },
+  { id: 'p_foe_word', on: 'x', t: '{foe} says something as the scrum packs down. {mate} heard it too, and winces.', ch: [
+    ['Point at the scoreboard', ['comp', 'lead'], 0.6, 'lift', 'flat', 'It does not matter what it says. {foe} looks.', 'It says the wrong thing.', [{ fans: 1, mates: 1 }, { mates: -1 }]],
+    ['Ask {foe} about the weekend', ['comp', 'team'], 0.2, 'lift', 'flat', '{foe} starts to answer, and misses the play.', 'You get a very short answer.', [{ mates: 2 }, {}]],
+    ['Say nothing. Tackle harder', ['work', 'agg'], -0.4, 'rest', 'flat', 'You save the breath for later.', 'It gets under your skin a bit.']] },
+  { id: 'p_foe_edge', on: 'd', t: 'They have sent {foe} to your side of the field on purpose. Here comes the pass.', ch: [
+    ['Rush up and hit {foe}', ['tack', 'acc'], 1.4, 'steal', 'pressure', 'Ball and {foe} arrive together, and so do you. It spills.', '{foe} slips a pass around you.', [{ fans: 3, mates: 1 }, {}]],
+    ['Steer {foe} to the touchline', ['ant', 'dec'], 0.4, 'save', 'pressure', 'One more step, and {foe} is in touch.', '{foe} cuts back inside you.'],
+    ['Call {mate} in to help', ['team', 'tack'], -0.6, 'save', 'pressure', 'Two on one. {foe} goes nowhere.', 'You both go low, and {foe} gets the arm free.', [{ mates: 1 }, {}]]] },
+  { id: 'p_left_again', on: 'a', t: 'You talked about this one before the game. {mate} catches your eye and taps their wrist: now.', ch: [
+    ['Hit {mate} on the run', ['pass', 'vis'], 1.6, 'break', 'error', '{mate} takes it at full speed and is through.', '{mate} is one step ahead of the pass.', [{ mates: 2 }, { mates: -1 }]],
+    ['Fake it, and kick behind them', ['kickGen', 'dec'], 1.8, 'assist', 'turnover', 'Their edge has rushed up. {mate} wins the race to the ball.', 'Their fullback reads it.', [{ mates: 2 }, {}]],
+    ['Not yet. One more hit-up', ['comp', 'work'], -1.0, 'metres', 'nothing', 'Ten good metres, and the play is still in your pocket.', 'The chance goes by.']] },
+  { id: 'p_left_help', on: 'a', t: 'Your play is on, but {foe} is standing right where {mate} wants to run.', ch: [
+    ['Drag {foe} in, then pass', ['pass', 'str'], 1.0, 'break', 'held', '{foe} has to take you, and {mate} walks through the hole.', '{foe} stays put, and {mate} has nowhere to go.', [{ mates: 3 }, {}]],
+    ['Swap roles with {mate}', ['vis', 'agi'], 2.4, 'try', 'held', '{foe} follows {mate}, and you go through untouched.', 'You both end up in the same place.'],
+    ['Call it off', ['dec', 'comp'], -1.0, 'metres', 'nothing', 'Good decision. You take the tackle and keep the ball.', 'Half the side did not hear you.']] },
   { id: 'p_bin', on: 'x', t: 'The referee calls you over. "One more from you, and you are off for ten."', ch: [
     ['Apologise and mean it', ['comp', 'team'], -0.8, 'rest', 'flat', 'The referee nods. Clean slate.', 'The referee has heard it before.', [{ coach: 1 }, {}]],
     ['Ask what the line is', ['lead', 'dec'], 0.4, 'lift', 'flat', 'You get a straight answer, and pass it on to the others.', '"The line is that you stop talking."', [{ mates: 1 }, {}]],
@@ -292,6 +316,8 @@ export const PRE = [
     ['Race them', { a: 0.05, body: -2, mates: 2 }, 'You win. You will pay for it on Monday.'],
     ['Talk them through the first set', { mates: 3, d: 0.03, a: -0.02 }, 'They all listen, even the one with the headphones.']] },
 ];
+// Something you started comes back in one of several ways, whichever suits who has the ball.
+export const TWISTS = { p_foe: ['p_foe', 'p_foe_ball', 'p_foe_high', 'p_foe_word', 'p_foe_edge'], p_left: ['p_left', 'p_left_again', 'p_left_help'] };
 export const HALFTIME = [
   { id: 'h_down', when: c => c.m < -5, t: 'Behind at half-time. {k} asks, "Who has got something to say?"', ch: [
     ['"Give me the ball."', { a: 0.08, d: -0.06, mates: -1 }, 'A few eyebrows go up. The halves nod.'],
