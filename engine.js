@@ -1,13 +1,13 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224123315';
-import { CONFIG } from './config.js?v=20261224123315';
-import { rng } from './rng.js?v=20261224123315';
-import { compileAll, flip } from './design.js?v=20261224123315';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224123315';
-import { strange } from './club.js?v=20261224123315';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224123315';
-import { rateAt, knowHow } from './gen.js?v=20261224123315';
+import { themeOf, wetChance } from './universe.js?v=20261224123646';
+import { CONFIG } from './config.js?v=20261224123646';
+import { rng } from './rng.js?v=20261224123646';
+import { compileAll, flip } from './design.js?v=20261224123646';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224123646';
+import { strange } from './club.js?v=20261224123646';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224123646';
+import { rateAt, knowHow } from './gen.js?v=20261224123646';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -575,23 +575,32 @@ function penaltyGo(m, A, D, won) {
   if (A.i === m.coach && 100 - m.x <= 40) { const k = kickerOf(m, A, 'goalKicker', 'kickGoal'); if (stop(m, { k: 'pen', id: k, p: penP(m, k), dist: Math.round(100 - m.x) }, m.gp || m.clock > M.full - 600)) return; }
   penaltyPick(m, A, D, wantTwo(m, A) ? 'two' : 'set');
 }
+function penaltyGoal(m, A, D, k, ok) {
+  const dist = 100 - m.x;
+  rec(m, { t: 'goal', kind: 'pen', k, ok, x: m.x, where: 'mid' });
+  tick(m, M.secs.goal);
+  if (ok) {
+    A.score += 2; A.st.pg++; m.ps[k].goals++;
+    say(m, 2, A.i, `${sur(m.P[k])} slots the penalty goal from ${Math.round(dist)} metres. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 });
+    endSet(m, true);
+    if (m.gp) return finish(m);
+    m.phase = 'kickoff'; m.kickTo = A.i; return;
+  }
+  say(m, 2, A.i, `${sur(m.P[k])} misses the penalty goal.`);
+  endSet(m, true);
+  newSet(m, D.i, 20); m.tackle = 0; return;
+}
+// In Be a pro you can take your side's kicks for goal yourself. m.tee is the kicker the match waits for; m.kick is the kick it is waiting on.
+export function takeKick(m, ok) {
+  const k = m.kick, A = m.t[m.ps[m.tee].side], D = m.t[1 - A.i]; m.kick = null;
+  if (k.kind === 'pen') penaltyGoal(m, A, D, m.tee, ok); else conversion(m, A, D, m.tee, k.where, ok);
+}
 function penaltyPick(m, A, D, v) {
   const r = m.r, dist = 100 - m.x;
   if (v === 'two') {
     const k = kickerOf(m, A, 'goalKicker', 'kickGoal'), p = penP(m, k);
-    const ok = r.chance(p);
-    rec(m, { t: 'goal', kind: 'pen', k, ok, x: m.x, where: 'mid' });
-    tick(m, M.secs.goal);
-    if (ok) {
-      A.score += 2; A.st.pg++; m.ps[k].goals++;
-      say(m, 2, A.i, `${sur(m.P[k])} slots the penalty goal from ${Math.round(dist)} metres. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 });
-      endSet(m, true);
-      if (m.gp) return finish(m);
-      m.phase = 'kickoff'; m.kickTo = A.i; return;
-    }
-    say(m, 2, A.i, `${sur(m.P[k])} misses the penalty goal.`);
-    endSet(m, true);
-    newSet(m, D.i, 20); m.tackle = 0; return;
+    if (k === m.tee && !m.gp) { m.kick = { kind: 'pen', p, dist: Math.round(dist) }; return; }
+    penaltyGoal(m, A, D, k, r.chance(p)); return;
   }
   if (v === 'tap') { m.tackle = 0; m.lastBall = 1; A.tap = BX.tap.n; say(m, 1, A.i, `Quick tap! ${A.name} are away while ${D.name} are still walking back.`); return; }
   // kick for touch and a fresh set
@@ -651,10 +660,15 @@ function tryScored(m, A, D, scorer, assist, where, how) {
   if (m.gp) return finish(m);
   // conversion
   const k = A.tac.goalKicker && A.on.includes(A.tac.goalKicker) ? A.tac.goalKicker : bestKicker(m, A, 'kickGoal');
-  const p = clamp(M.conv[where] + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.06 : 0), 0.15, 0.99);
+  const p = convP(m, k, where);
   A.st.convAtt++;
   tick(m, M.secs.try);
-  const good = r.chance(p); rec(m, { t: 'goal', kind: 'conv', k, ok: good, where });
+  if (k === m.tee) { m.kick = { kind: 'conv', p, where }; return; } // you are taking it: see takeKick
+  conversion(m, A, D, k, where, r.chance(p));
+}
+export const convP = (m, k, where) => clamp(M.conv[where] + (pv(m, k, 'kickGoal') - 12) * M.goalAdj - (m.wet ? 0.06 : 0), 0.15, 0.99);
+function conversion(m, A, D, k, where, good) {
+  rec(m, { t: 'goal', kind: 'conv', k, ok: good, where });
   if (good) { A.score += 2; A.st.conv++; m.ps[k].goals++; say(m, 1, A.i, `${sur(m.P[k])} converts${where === 'wide' ? ' from out wide' : ''}. ${A.name} ${A.score}, ${D.name} ${D.score}.`, { score: 1 }); }
   else say(m, 1, A.i, `${sur(m.P[k])} misses the conversion${where === 'wide' ? ' from the sideline' : ''}. ${A.name} ${A.score}, ${D.name} ${D.score}.`);
   tick(m, M.secs.conv);

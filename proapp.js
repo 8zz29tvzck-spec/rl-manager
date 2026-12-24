@@ -1,19 +1,20 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as TR from './trophies.js?v=20261224123315';
-import * as TRU from './trophyui.js?v=20261224123315';
-import { buildWorld } from './world.js?v=20261224123315';
-import { rng } from './rng.js?v=20261224123315';
-import { resetIds, nameFor } from './gen.js?v=20261224123315';
-import { setCurrency, bindWorld } from './club.js?v=20261224123315';
-import * as UNI from './universe.js?v=20261224123315';
-import * as SV from './save.js?v=20261224123315';
-import * as AW from './awards.js?v=20261224123315';
-import * as P from './pro.js?v=20261224123315';
-import * as U from './proui.js?v=20261224123315';
-import * as SEC from './second.js?v=20261224123315';
-import * as PV from './povui.js?v=20261224123315';
-import { initBack, syncBack } from './nav.js?v=20261224123315';
-import { clubTheme, applyTheme } from './theme.js?v=20261224123315';
+import * as KK from './kick.js?v=20261224123646';
+import * as TR from './trophies.js?v=20261224123646';
+import * as TRU from './trophyui.js?v=20261224123646';
+import { buildWorld } from './world.js?v=20261224123646';
+import { rng } from './rng.js?v=20261224123646';
+import { resetIds, nameFor } from './gen.js?v=20261224123646';
+import { setCurrency, bindWorld } from './club.js?v=20261224123646';
+import * as UNI from './universe.js?v=20261224123646';
+import * as SV from './save.js?v=20261224123646';
+import * as AW from './awards.js?v=20261224123646';
+import * as P from './pro.js?v=20261224123646';
+import * as U from './proui.js?v=20261224123646';
+import * as SEC from './second.js?v=20261224123646';
+import * as PV from './povui.js?v=20261224123646';
+import { initBack, syncBack } from './nav.js?v=20261224123646';
+import { clubTheme, applyTheme } from './theme.js?v=20261224123646';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -52,8 +53,9 @@ function render() {
   $('#overlay').innerHTML = sheet ? `<div class="sheet"${key === shown ? ' style="animation:none"' : ''} role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="bar">${O.shut ? '<button data-p="close">‹ Back</button>' : `<span class="barnote">${c ? `<b>${c.short}</b> ` : ''}${W.season} · ${P.when(W)}</span>`}</div>${sheet.replace('<h1', '<h1 id="sheet-title" tabindex="-1"')}</div>` : '';
   if (top) { const s = $('#overlay .sheet'); if (s) s.scrollTop = top; }
   $('#view').inert = !!sheet; $('#tabs').inert = !!sheet;
-  const eyes = O?.kind === 'match' && live && PV.wanted() && (O.last ? O.seen : O.M.now && !O.M.now.plan); // the view from the field sits on top of the match sheet
+  const eyes = O?.kind === 'match' && live && PV.wanted() && (O.last ? O.seen : O.M.now && !O.M.now.plan && !O.M.now.kick); // the view from the field sits on top of the match sheet
   if (eyes) { O.seen = 1; PV.show(W, O, render); } else if (O?.kind === 'match') PV.hide(); else PV.close(); if ($('#overlay').firstElementChild) $('#overlay').firstElementChild.inert = !!eyes && PV.able();
+  if (O?.kind === 'match' && O.M.now?.kick && !O.last) { const el = $('[data-tee]'); O.tee = KK.run(el, O.M.now.k, ok => { DO.kicked(ok); render(); }); el.onclick = () => DO.kick(); }
   syncBack();
   if (key !== shown) { shown = key; if (sheet && !eyes) $('#sheet-title')?.focus({ preventScroll: true }); else scrollTo(0, 0); }
 }
@@ -126,6 +128,7 @@ const DO = {
     $('#overlay .sheet')?.scrollTo(0, 0); O.at = Date.now(); // a play that is still alive goes straight to its next choice
     if (!o.more) { O.last = o; return; } O.last = null; O.prev = o; if (!P.toMoment(W, O.M)) { O = { kind: 'result', s: P.endMatch(W, O.M) }; persist(); }
   }, sig() { O.M.armed = O.M.armed ? 0 : 1; }, playon() { O.last = null; O.prev = null; O.at = Date.now(); $('#overlay .sheet')?.scrollTo(0, 0); if (!P.toMoment(W, O.M)) { O = { kind: 'result', s: P.endMatch(W, O.M) }; persist(); } },
+  kick() { if (Date.now() - O.at < 350) return 'async'; O.tee?.shoot(); $('[data-p=kick]')?.setAttribute('disabled', ''); $('[data-p=kickauto]')?.setAttribute('disabled', ''); return 'async'; }, kickauto() { DO.kicked(); }, kicked(ok) { DO.played(P.kicked(W, O.M, ok)); },
   simrest() { const M = O.M; P.play(W, M, P.auto(W, M)); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); },
   week() { finishWeek(); }, choose(i) { const o = P.choose(W, +i); if (o) O = { kind: 'outcome', o }; else next(); persist(); },
   moves() { O = { kind: 'moves', shut: 1 }; }, move(v) { if (P.startMove(W, v)) next(); }, archs() { O = { kind: 'archs', shut: 1 }; }, setarch(v) { P.setArch(W, v); persist(true); O = null; toast(`${P.archOf(W).n}. It suits you.`); },
