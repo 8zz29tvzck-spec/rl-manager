@@ -1,7 +1,7 @@
 // Knockout football outside the league: the Challenge Cup, and the World Club Challenge between the two champions.
 // Ties are midweek games in a league week. Yours comes up before the league game, and the week moves on after both.
-import { CONFIG } from './config.js?v=20261224230720';
-import { rng } from './rng.js?v=20261224230720';
+import { CONFIG } from './config.js?v=20261224230932';
+import { rng } from './rng.js?v=20261224230932';
 
 const C = CONFIG.cup, OUT = ['CAT', 'TOU']; // the French clubs are not in it
 const pair = L => { const out = []; for (let i = 0; i + 1 < L.length; i += 2) out.push([L[i], L[i + 1]]); return out; };

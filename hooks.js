@@ -1,16 +1,17 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261224230720';
-import { coachOf } from './universe.js?v=20261224230720';
-import { compRound } from './season.js?v=20261224230720';
-import { squadOf, rating } from './club.js?v=20261224230720';
-import * as BK from './records.js?v=20261224230720';
-import * as OC from './occasions.js?v=20261224230720';
-import * as CP from './cup.js?v=20261224230720';
-import * as REP from './rep.js?v=20261224230720';
-import * as MK from './market.js?v=20261224230720';
-import { ensurePl } from './pers.js?v=20261224230720';
-import * as CR from './career.js?v=20261224230720';
-import { px } from './pers.js?v=20261224230720';
+import { CONFIG } from './config.js?v=20261224230932';
+import { coachOf } from './universe.js?v=20261224230932';
+import { compRound } from './season.js?v=20261224230932';
+import { squadOf, rating } from './club.js?v=20261224230932';
+import * as BK from './records.js?v=20261224230932';
+import * as OC from './occasions.js?v=20261224230932';
+import * as CP from './cup.js?v=20261224230932';
+import * as REP from './rep.js?v=20261224230932';
+import * as MK from './market.js?v=20261224230932';
+import { ensurePl } from './pers.js?v=20261224230932';
+import * as CR from './career.js?v=20261224230932';
+import * as KS from './keepsake.js?v=20261224230932';
+import { px } from './pers.js?v=20261224230932';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
@@ -29,7 +30,7 @@ export function isDerby(w, a, b) {
 export function fixtureTag(w, f) {
   if (!f || f.bye || f.final || f.cup || !w.userClub) return null;
   const opp = f.home === w.userClub ? f.away : f.home;
-  if (isDerby(w, w.userClub, opp)) return { tag: 'Derby', note: `${w.clubs[opp].name} are the old enemy.` };
+  if (isDerby(w, w.userClub, opp)) return { tag: 'Derby', note: KS.stake(w, w.userClub, opp) || `${w.clubs[opp].name} are the old enemy.` };
   const rc = coachOf(w, opp); if ((w.uni?.riv?.[opp] || 0) >= 2 || (rc && rc.rel <= -3)) return { tag: 'Grudge match', note: rc && rc.rel <= -3 ? `There is no love lost with ${rc.n}.` : `They have ended a season of yours.` };
   const r = (w.reports || []).find(x => (x.home === opp && x.away === w.userClub) || (x.home === w.userClub && x.away === opp));
   if (!r) return null;

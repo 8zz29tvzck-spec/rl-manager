@@ -1,17 +1,18 @@
 // The next generation: a retired pro's child grows up while the same world plays on without them, and starts a career in it at 18.
 // Rules only, no DOM. proapp.js runs the years one at a time, so the screen can show them going by.
-import { CONFIG } from './config.js?v=20261224230720';
-import { rng } from './rng.js?v=20261224230720';
-import { indexed, reindex, weekTick } from './club.js?v=20261224230720';
-import { simRound, simFinalsWeek, startFinals, buildFinals, premiers, cupHeads, ladder } from './season.js?v=20261224230720';
-import { advanceYear } from './world.js?v=20261224230720';
-import { inSeasonDev } from './dev.js?v=20261224230720';
-import { marketWeek } from './market.js?v=20261224230720';
-import { promotion, lastRound } from './loop.js?v=20261224230720';
-import * as REP from './rep.js?v=20261224230720';
-import * as UNI from './universe.js?v=20261224230720';
-import * as CR from './career.js?v=20261224230720';
-import * as AW from './awards.js?v=20261224230720';
+import * as KS from './keepsake.js?v=20261224230932';
+import { CONFIG } from './config.js?v=20261224230932';
+import { rng } from './rng.js?v=20261224230932';
+import { indexed, reindex, weekTick } from './club.js?v=20261224230932';
+import { simRound, simFinalsWeek, startFinals, buildFinals, premiers, cupHeads, ladder } from './season.js?v=20261224230932';
+import { advanceYear } from './world.js?v=20261224230932';
+import { inSeasonDev } from './dev.js?v=20261224230932';
+import { marketWeek } from './market.js?v=20261224230932';
+import { promotion, lastRound } from './loop.js?v=20261224230932';
+import * as REP from './rep.js?v=20261224230932';
+import * as UNI from './universe.js?v=20261224230932';
+import * as CR from './career.js?v=20261224230932';
+import * as AW from './awards.js?v=20261224230932';
 
 const MOST = 12, HAD_AT = 22; // the longest wait, in seasons; and how old you were if the child never came up during your career
 // When the child is ready: { y: their first season, wait: seasons that go by without you, born }.
@@ -40,7 +41,7 @@ export const summer = w => indexed(w, () => { REP.intlWindow(w); promotion(w); a
 export const play = (w, rounds) => indexed(w, () => {
   if (w.phase === 'pre') { w.phase = 'season'; w.round = 1; }
   while (rounds-- > 0 && w.phase === 'season') {
-    const res = simRound(w, false); cupHeads(w); AW.week(w); UNI.worldWeek(w, res, { ladder, strength: CR.strength }); REP.repWeek(w); weekTick(w);
+    const res = simRound(w, false); cupHeads(w); AW.week(w); UNI.worldWeek(w, res, { ladder, strength: CR.strength }); KS.week(w, res); REP.repWeek(w); weekTick(w);
     if (w.round % CONFIG.dev.tickEvery === 0) inSeasonDev(w); marketWeek(w); w.round++; if (w.round > lastRound(w)) startFinals(w);
   }
   while (rounds-- > 0 && w.phase === 'finals') { simFinalsWeek(w, false); weekTick(w); w.fweek++; if (w.fweek > 4) close(w); else for (const c of w.comps) buildFinals(w, c.id); }

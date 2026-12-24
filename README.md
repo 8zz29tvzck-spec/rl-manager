@@ -254,6 +254,9 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## Derby trophies
+Every pair of old rivals plays for an invented trophy, dealt out differently in each world. The winner of a league derby holds it until they lose one. Rules in `keepsake.js`, names in `data/keeps.js`; add one there whenever you add a pair to `DERBIES`.
+
 ## The Nines
 In the last two weeks of pre-season there is a nine-a-side weekend: eight clubs from your league, three pool games, a semi-final and a final. A coach picks who goes (the fastest, the kids or the big names) and makes one call in each game, two in the last two. A pro plays in it. The chances shown come from the skill of the player who has to do it. Rules in `nines.js`, words in `data/nines.js`.
 
