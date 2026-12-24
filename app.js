@@ -1,59 +1,60 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261223220559';
-import { buildWorld } from './world.js?v=20261223220559';
-import { resetIds } from './gen.js?v=20261223220559';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261223220559';
-import * as UNI from './universe.js?v=20261223220559';
-import * as VO from './voices.js?v=20261223220559';
-import * as STORY from './stories.js?v=20261223220559';
-import * as SU from './storyui.js?v=20261223220559';
-import * as DL from './deals.js?v=20261223220559';
-import * as DU from './dealui.js?v=20261223220559';
-import * as LE from './leaders.js?v=20261223220559';
-import * as LDU from './leadui.js?v=20261223220559';
-import * as SV from './save.js?v=20261223220559';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261223220559';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261223220559';
-import * as LOOP from './loop.js?v=20261223220559';
-import * as MK from './market.js?v=20261223220559';
-import * as CR from './career.js?v=20261223220559';
-import * as MU from './matchui.js?v=20261223220559';
-import * as HL from './replay.js?v=20261223220559';
-import * as SND from './sound.js?v=20261223220559';
-import * as HK from './hooks.js?v=20261223220559';
-import * as SC from './scout.js?v=20261223220559';
-import * as REP from './rep.js?v=20261223220559';
-import * as PLAN from './plan.js?v=20261223220559';
-import * as LU from './lifeui.js?v=20261223220559';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261223220559';
-import * as PLE from './people.js?v=20261223220559';
-import * as MED from './medical.js?v=20261223220559';
-import * as XP from './expansion.js?v=20261223220559';
-import * as JOBS from './jobs.js?v=20261223220559';
-import * as WORKS from './works.js?v=20261223220559';
-import * as STAFF from './staff.js?v=20261223220559';
-import * as DG from './delegate.js?v=20261223220559';
-import * as PR from './press.js?v=20261223220559';
-import * as SS from './simstop.js?v=20261223220559';
-import * as IMP from './impact.js?v=20261223220559';
-import * as CF from './capfix.js?v=20261223220559';
-import * as CFU from './capui.js?v=20261223220559';
-import { clubTheme, applyTheme } from './theme.js?v=20261223220559';
-import * as GUIDE from './guide.js?v=20261223220559';
-import * as MG from './mentors.js?v=20261223220559';
-import * as MGU from './mentorui.js?v=20261223220559';
-import * as PT from './positions.js?v=20261223220559';
-import * as PTU from './posui.js?v=20261223220559';
-import * as IMU from './impactui.js?v=20261223220559';
-import * as DOF from './director.js?v=20261223220559';
-import * as DOFU from './directorui.js?v=20261223220559';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261223220559';
-import * as MEDIA from './media.js?v=20261223220559';
-import * as AW from './awards.js?v=20261223220559';
-import * as AU from './awardsui.js?v=20261223220559';
-import * as FIND from './find.js?v=20261223220559';
-import { initBack, syncBack } from './nav.js?v=20261223220559';
-import { px as PX, noteMood, pers } from './pers.js?v=20261223220559';
+import { CONFIG, LABEL } from './config.js?v=20261224001957';
+import { buildWorld } from './world.js?v=20261224001957';
+import { resetIds } from './gen.js?v=20261224001957';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261224001957';
+import * as UNI from './universe.js?v=20261224001957';
+import * as VO from './voices.js?v=20261224001957';
+import * as STORY from './stories.js?v=20261224001957';
+import * as SU from './storyui.js?v=20261224001957';
+import * as DL from './deals.js?v=20261224001957';
+import * as DU from './dealui.js?v=20261224001957';
+import * as LE from './leaders.js?v=20261224001957';
+import * as LDU from './leadui.js?v=20261224001957';
+import * as SV from './save.js?v=20261224001957';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224001957';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261224001957';
+import * as LOOP from './loop.js?v=20261224001957';
+import * as MK from './market.js?v=20261224001957';
+import * as CR from './career.js?v=20261224001957';
+import * as MU from './matchui.js?v=20261224001957';
+import * as BX from './boxui.js?v=20261224001957';
+import * as HL from './replay.js?v=20261224001957';
+import * as SND from './sound.js?v=20261224001957';
+import * as HK from './hooks.js?v=20261224001957';
+import * as SC from './scout.js?v=20261224001957';
+import * as REP from './rep.js?v=20261224001957';
+import * as PLAN from './plan.js?v=20261224001957';
+import * as LU from './lifeui.js?v=20261224001957';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224001957';
+import * as PLE from './people.js?v=20261224001957';
+import * as MED from './medical.js?v=20261224001957';
+import * as XP from './expansion.js?v=20261224001957';
+import * as JOBS from './jobs.js?v=20261224001957';
+import * as WORKS from './works.js?v=20261224001957';
+import * as STAFF from './staff.js?v=20261224001957';
+import * as DG from './delegate.js?v=20261224001957';
+import * as PR from './press.js?v=20261224001957';
+import * as SS from './simstop.js?v=20261224001957';
+import * as IMP from './impact.js?v=20261224001957';
+import * as CF from './capfix.js?v=20261224001957';
+import * as CFU from './capui.js?v=20261224001957';
+import { clubTheme, applyTheme } from './theme.js?v=20261224001957';
+import * as GUIDE from './guide.js?v=20261224001957';
+import * as MG from './mentors.js?v=20261224001957';
+import * as MGU from './mentorui.js?v=20261224001957';
+import * as PT from './positions.js?v=20261224001957';
+import * as PTU from './posui.js?v=20261224001957';
+import * as IMU from './impactui.js?v=20261224001957';
+import * as DOF from './director.js?v=20261224001957';
+import * as DOFU from './directorui.js?v=20261224001957';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261224001957';
+import * as MEDIA from './media.js?v=20261224001957';
+import * as AW from './awards.js?v=20261224001957';
+import * as AU from './awardsui.js?v=20261224001957';
+import * as FIND from './find.js?v=20261224001957';
+import { initBack, syncBack } from './nav.js?v=20261224001957';
+import { px as PX, noteMood, pers } from './pers.js?v=20261224001957';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1013,7 +1014,7 @@ function prematchSheet() {
   return `<div class="pc"><p class="eyebrow">${esc(f.label)}</p><h1>${esc(H.short)} v ${esc(A.short)}</h1><p class="sub">${esc(H.ground)}</p>
   ${issues.length ? `<div class="alert" role="alert">${issues.map(esc).join('<br>')}${swapOffer(club())}<button class="link" data-act="autopick">Or pick the strongest side again</button></div>` : ''}
   <div class="actions kickoff"><button class="btn" data-act="playlive" ${issues.length ? 'disabled' : ''}>Play live</button><button class="btn alt" data-act="quick" ${issues.length ? 'disabled' : ''}>Quick play</button></div>
-  <p class="sub">${issues.length ? 'Fix the team sheet before kick-off.' : 'Live: watch, change tactics, make interchanges. Quick: straight to full-time.'}</p>
+  <p class="sub">${issues.length ? 'Fix the team sheet before kick-off.' : 'Live: shout from the sideline, call plays and make the big decisions. Quick: straight to full-time.'}</p>
   <section class="card"><div class="vs">${badge(opp)}<span class="grow"><b>${esc(opp.name)}</b><span class="sub">${f.kind === 'trial' ? 'Trial match · ' : ladderTxt(opp.id)}squad rank ${ord(rankOf(opp.id))}</span></span>${formHtml(opp.id)}</div>${SU.rivalCard(W, opp.id)}
   </section>
   ${LU.reportCard(W, opp.id, f.kind === 'trial' ? null : f, f.kind === 'trial', O.ideas)}
@@ -1144,7 +1145,7 @@ const usSide = () => (LM && LM.t[0].clubId === W.userClub ? 0 : 1);
 function matchShell() {
   return `<div class="sheet match" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="bar"><button data-act="leavematch">‹ ${LM.done ? 'Close' : 'Pause and leave'}</button><h1 id="sheet-title" tabindex="-1" class="mtitle">${esc(W.live?.label || '')}</h1><button class="snd" data-act="sound" aria-pressed="${SND.soundOn()}" aria-label="Crowd sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5m0-5l-5 5"/></svg></button></div>
-  <div class="mhead"><div id="m-sb">${MU.scoreboard(LM, W, badge)}</div><div id="m-strip">${MU.strip(LM, W)}</div></div>
+  <div class="mhead"><div id="m-sb">${MU.scoreboard(LM, W, badge, BX.rivalShout(LM, usSide()))}</div><div id="m-strip">${MU.strip(LM, W)}</div><div id="m-flow">${BX.flow(LM, W, usSide())}</div></div>
   <div class="pc mbody"><div id="m-tabs">${matchTabs()}</div><div id="m-main">${matchMain()}</div></div>
   <div class="mctl" id="m-ctl">${matchCtl()}</div><p id="m-live" class="sr" aria-live="polite"></p></div>`;
 }
@@ -1154,7 +1155,7 @@ function matchMain() {
   const chg = O.subOff ? 'subs' : S.chgView || 'subs';
   const banner = LM.done ? ftBanner() : LM.phase === 'ht' ? `<section class="card ht"><h2>Half-time</h2><p>${esc(LM.t[0].name)} ${LM.t[0].score}, ${esc(LM.t[1].name)} ${LM.t[1].score}. Check the stats, make changes, then start the second half.</p></section>` : '';
   const talk = !LM.done && LM.phase === 'ht' ? LU.talkCard(LM, us, S.mview !== 'feed') : '';
-  const body = S.mview === 'stats' ? MU.stats(LM) + (LM.done ? LU.reviewCard(W, LM) : '') : S.mview === 'ratings' ? `${seg('rside', [['0', LM.t[0].name], ['1', LM.t[1].name]], String(S.rside ?? us))}${MU.ratings(LM, +(S.rside ?? us))}`
+  const body = S.mview === 'stats' ? MU.stats(LM) + (LM.done ? BX.report(LM, us) + LU.reviewCard(W, LM) : '') : S.mview === 'ratings' ? `${seg('rside', [['0', LM.t[0].name], ['1', LM.t[1].name]], String(S.rside ?? us))}${MU.ratings(LM, +(S.rside ?? us))}`
     : S.mview === 'changes' ? (LM.done ? '<p class="empty">The match is over.</p>' : (O.subOff ? '' : seg('chgView', [['subs', 'Interchange'], ['tac', 'Tactics'], ['late', 'Match-ups']], chg)) + (chg === 'tac' ? `<section class="card">${MU.tacControls(LM.t[us].tac, 'ltac')}</section>` : chg === 'late' ? LU.lateCard(W, null, LM.t[us].tac, 'ltac') : MU.changes(LM, us, O.subOff))) : MU.feed(LM, MU.SPEED_LEVEL[O.speed], W);
   return talk + (S.mview === 'feed' && !talk || LM.done ? banner : '') + body;
 }
@@ -1166,24 +1167,28 @@ function ftBanner() {
 function matchCtl() {
   if (HL.active()) return MU.clipCtl(HL.active(), HL.prefs(), seg);
   if (LM.done) return `<div class="actions"><button class="btn" data-act="ftcontinue">Continue</button>${HL.reel(LM, false).length ? '<button class="btn alt" data-act="hlreel">Watch highlights</button>' : ''}</div>`;
+  if (LM.ask) return BX.ask(LM);
+  if (O.box) return BX.tray(LM, usSide(), O.box);
   const paused = O.paused || LM.phase === 'ht';
-  return `${O.hlOpen ? MU.hlRow(HL.prefs(), seg) : ''}<div class="ctlrow">${seg('speed', MU.SPEEDS, O.speed)}${MU.hlBtn(HL.prefs(), O.hlOpen)}</div><div class="actions">${LM.phase === 'ht' ? '<button class="btn" data-act="secondhalf">Start second half</button>' : `<button class="btn" data-act="${paused ? 'play' : 'pause'}">${paused ? 'Play' : 'Pause'}</button>`}<button class="btn alt" data-act="simend">Skip to full-time</button></div>`;
+  return `${LM.coach >= 0 ? BX.row(LM, usSide()) : ''}${O.hlOpen ? MU.hlRow(HL.prefs(), seg) : ''}<div class="ctlrow">${seg('speed', MU.SPEEDS, O.speed)}${MU.hlBtn(HL.prefs(), O.hlOpen)}</div><div class="actions">${LM.phase === 'ht' ? '<button class="btn" data-act="secondhalf">Start second half</button>' : `<button class="btn" data-act="${paused ? 'play' : 'pause'}">${paused ? 'Play' : 'Pause'}</button>`}<button class="btn alt" data-act="simend">Skip to full-time</button></div>`;
 }
+// Only redraw the buttons when they change, so a tap is never lost to a redraw in the middle of it.
+function drawCtl() { const c = document.getElementById('m-ctl'), h = matchCtl(); if (!c || c._h === h) return; c.innerHTML = h; c._h = h; c.classList.toggle('stop', !!LM?.ask && !HL.active()); }
 function updateMatch(full) {
   const q = id => document.getElementById(id); if (!q('m-sb')) return render();
-  if (HL.active()) { q('m-ctl').innerHTML = matchCtl(); return; } // the score and commentary wait for the clip, so nothing is given away
-  q('m-sb').innerHTML = MU.scoreboard(LM, W, badge); q('m-strip').innerHTML = MU.strip(LM, W);
+  if (HL.active()) { drawCtl(); return; } // the score and commentary wait for the clip, so nothing is given away
+  q('m-sb').innerHTML = MU.scoreboard(LM, W, badge, BX.rivalShout(LM, usSide())); q('m-strip').innerHTML = MU.strip(LM, W); q('m-flow').innerHTML = BX.flow(LM, W, usSide());
   if (O.subOff && !LM.t[usSide()].on.includes(O.subOff)) O.subOff = null; // your assistant got there first
   q('m-main').innerHTML = matchMain();
   if (full) { q('m-tabs').innerHTML = matchTabs(); }
-  q('m-ctl').innerHTML = matchCtl();
-  const key = [...LM.log].reverse().find(l => l.k >= 2); if (key && q('m-live').textContent !== key.txt) q('m-live').textContent = key.txt; // read out key moments
+  drawCtl();
+  const key = LM.ask ? { txt: BX.askText(LM) } : [...LM.log].reverse().find(l => l.k >= 2); if (key && q('m-live').textContent !== key.txt) q('m-live').textContent = key.txt; // read out key moments
   q('m-sb').closest('.match').querySelector('.bar button').textContent = `‹ ${LM.done ? 'Close' : 'Pause and leave'}`;
 }
 function schedule() {
   clearTimeout(liveT); crowd();
-  if (HL.active() || !LM || O?.kind !== 'match' || O.paused || LM.done || LM.phase === 'ht') return;
-  liveT = setTimeout(liveTick, MU.SPEED_MS[O.speed]);
+  if (HL.active() || !LM || O?.kind !== 'match' || O.paused || LM.ask || LM.done || LM.phase === 'ht') return;
+  liveT = setTimeout(() => liveTick(), MU.SPEED_MS[O.speed]);
 }
 // The crowd: a murmur while the match runs, louder in a highlight, quiet whenever it's paused or you've left.
 function crowd() {
@@ -1192,23 +1197,29 @@ function crowd() {
   SND.level(!on ? 0 : a ? (a.paused ? 0 : 0.6) : O.paused || rest ? 0 : 0.3, rest ? 4 : 0.8);
 }
 const siren = () => { if (LM?.done) SND.blow([0.3, 0.3, 0.9]); else if (LM?.phase === 'ht') SND.blow([0.3, 0.8]); };
+// The coach's box. Everything you do is an input, so the match still replays exactly.
+function keepLive() { W.live.inputs = LM.inputs; W.live.plays = LM.plays; persist(); }
+function closeBox() { O.box = null; if (O.boxHeld) { O.boxHeld = false; O.paused = false; } updateMatch(true); schedule(); }
+function bench(inp) { input(LM, { ...inp, side: usSide() }); keepLive(); closeBox(); }
+// After a decision, play it out at once, so you see what came of it. A paused match shows the result and stays paused.
+function carryOn() { clearTimeout(liveT); liveTick(true); }
 // Show highlights over the match screen, then bring the score and commentary up to date and carry on.
 function showClips(plays, live) {
   clearTimeout(liveT);
   const m = LM, focus = document.activeElement?.closest?.('#m-ctl,#m-main');
   HL.play({ m, W, plays, live, onSound: SND.clipSound,
     onScore: sc => document.querySelectorAll('#m-sb .sbs b').forEach((b, i) => { b.textContent = sc[i]; }),
-    onChange: () => { crowd(); const c = $('#m-ctl'); if (!c) return; const d = c.contains(document.activeElement) ? document.activeElement.dataset : null, k = d?.act ? `[data-act="${d.act}"]` : d?.seg ? `[data-seg="${d.seg}"][data-v="${d.v}"]` : ''; c.innerHTML = matchCtl(); if (k) c.querySelector(k)?.focus({ preventScroll: true }); },
+    onChange: () => { crowd(); const c = $('#m-ctl'); if (!c) return; const d = c.contains(document.activeElement) ? document.activeElement.dataset : null, k = d?.act ? `[data-act="${d.act}"]` : d?.seg ? `[data-seg="${d.seg}"][data-v="${d.v}"]` : ''; drawCtl(); if (k) c.querySelector(k)?.focus({ preventScroll: true }); },
     onFail: () => toast('3D isn\'t available on this device, so highlights will play in 2D.'),
     onEnd: () => { if (LM !== m || O?.kind !== 'match') return; updateMatch(true); if (focus) $('#m-ctl button, #m-main button')?.focus({ preventScroll: true }); if (live) siren(); schedule(); } });
 }
-function liveTick() {
-  if (!LM || LM.done) return;
+function liveTick(go) {
+  if (!LM || LM.done || (LM.ask && !go)) return;
   const seen = LM.hist.length, said = LM.log.length;
-  if (O.speed === 'key') { const n = LM.log.length; for (let i = 0; i < 30 && !LM.done && LM.phase !== 'ht'; i++) { step(LM); if (LM.log.slice(n).some(l => l.k >= 2)) break; } }
+  if (O.speed === 'key' && !go) { const n = LM.log.length; for (let i = 0; i < 30 && !LM.done && !LM.ask && LM.phase !== 'ht'; i++) { step(LM); if (LM.log.slice(n).some(l => l.k >= 2)) break; } }
   else step(LM);
   W.live.plays = LM.plays; W.live.inputs = LM.inputs;
-  if (LM.phase === 'ht' || LM.done) { persist(true); }
+  if (LM.phase === 'ht' || LM.done || LM.ask) { persist(true); }
   const clips = HL.prefs().mode === 'off' ? [] : LM.hist.slice(seen).filter(k => HL.wanted(k));
   if (clips.length) return showClips(clips, true);
   const pts = LM.log.slice(said).find(l => l.score); if (pts) SND.cheer(pts.s === 0); // highlights off: the ground still lets you know
@@ -1220,8 +1231,8 @@ function openLive({ kind, fix, home, away, seed, label, quick }) {
   PLAN.kickoff(W, home === W.userClub ? away : home, kind === 'trial');
   const sides = [sideOf(W, home), sideOf(W, away)];
   const ctx = kind === 'trial' ? [] : VO.opening(W, fix);
-  W.live = { ctx, kind, fix: fix ? { comp: fix.comp, round: fix.round, i: fix.i, final: !!fix.final, wk: fix.wk, tag: fix.tag, home, away } : null, home, away, seed, label, sides, inputs: [], plays: 0 };
-  LM = createMatch(W, { home: sides[0], away: sides[1], seed, kind, label, ctx });
+  W.live = { ctx, kind, fix: fix ? { comp: fix.comp, round: fix.round, i: fix.i, final: !!fix.final, wk: fix.wk, tag: fix.tag, home, away } : null, home, away, seed, label, sides, inputs: [], plays: 0, box: quick ? null : { side: home === W.userClub ? 0 : 1, asks: BX.asksOn() } };
+  LM = createMatch(W, { home: sides[0], away: sides[1], seed, kind, label, ctx, coach: W.live.box });
   S.mview = 'feed';
   O = { kind: 'match', speed: S.speed || 'normal', paused: !!quick, trial: kind === 'trial' };
   if (quick) { runTo(LM); W.live.plays = LM.plays; S.mview = 'stats'; }
@@ -1229,7 +1240,7 @@ function openLive({ kind, fix, home, away, seed, label, quick }) {
 }
 function restoreLive() {
   const L = W.live;
-  LM = createMatch(W, { home: L.sides[0], away: L.sides[1], seed: L.seed, kind: L.kind, label: L.label, ctx: L.ctx || [] });
+  LM = createMatch(W, { home: L.sides[0], away: L.sides[1], seed: L.seed, kind: L.kind, label: L.label, ctx: L.ctx || [], coach: L.box || null }); // matches begun before the coach's box carry on without it
   LM.inputs = L.inputs || []; runTo(LM, L.plays);
 }
 function finishLive() {
@@ -1432,9 +1443,11 @@ function act(name) {
   else if (name === 'resume') { if (!LM) restoreLive(); O = { kind: 'match', speed: S.speed || 'normal', paused: true, trial: W.live.kind === 'trial' }; render(); return; }
   else if (name === 'sound') { SND.setSound(!SND.soundOn()); document.querySelector('.snd')?.setAttribute('aria-pressed', SND.soundOn()); crowd(); return; }
   else if (name === 'pause') { SND.level(0); O.paused = true; persist(true); updateMatch(); return; }
+  else if (name === 'uncall') { bench({ type: 'uncall' }); return; }
+  else if (name === 'asksoff') { BX.setAsks(false); input(LM, { type: 'asks', side: usSide(), on: false }); toast('Your assistant has it from here. Turn it back on under Shout.'); carryOn(); return; }
   else if (name === 'play') { O.paused = false; updateMatch(); schedule(); return; }
   else if (name === 'secondhalf') { step(LM); W.live.plays = LM.plays; O.paused = false; updateMatch(true); schedule(); return; }
-  else if (name === 'simend') { clearTimeout(liveT); if (HL.active()) HL.stop(); SND.level(0); runTo(LM); W.live.plays = LM.plays; persist(true); S.mview = 'stats'; updateMatch(true); return; }
+  else if (name === 'simend') { clearTimeout(liveT); if (HL.active()) HL.stop(); SND.level(0); O.box = null; if (LM.coach >= 0) input(LM, { type: 'auto', side: usSide() }); runTo(LM); W.live.inputs = LM.inputs; W.live.plays = LM.plays; persist(true); S.mview = 'stats'; updateMatch(true); return; }
   else if (name === 'hlreel') { const all = HL.reel(LM, true); showClips(all.length ? all : HL.reel(LM, false)); return; }
   else if (name === 'hlpause') { HL.pause(); return; }
   else if (name === 'hlskip') { HL.skip(); return; }
@@ -1475,6 +1488,7 @@ function act(name) {
 
 document.addEventListener('change', async e => {
   const pick = e.target.dataset; if (pick.pickscope !== undefined || pick.pickpos !== undefined) { if (pick.pickscope !== undefined) S.scScope = e.target.value; else S.scPos = e.target.value; $('#results').innerHTML = searchResults(); return; }
+  if (pick.asks !== undefined && LM) { BX.setAsks(e.target.checked); input(LM, { type: 'asks', side: usSide(), on: e.target.checked }); keepLive(); return; }
   if (e.target.id !== 'impf' || O?.kind !== 'import') return;
   const f = e.target.files?.[0]; if (!f) return;
   O.file = await f.text(); act('doimport');
@@ -1542,6 +1556,13 @@ document.addEventListener('click', e => {
   else if (d.tac) { const t = club().tac || (club().tac = defaultTactics()); t[d.tac] = d.v; persist(); }
   else if (d.ltac) { input(LM, { type: 'tac', side: usSide(), tac: { [d.ltac]: d.v } }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; persist(); updateMatch(true); return; }
   else if (d.suboff) { O.subOff = O.subOff === d.suboff ? null : d.suboff; updateMatch(true); document.querySelectorAll('.sheet.match,.mbody').forEach(e => { e.scrollTop = 0; }); return; }
+  else if (d.box !== undefined) { // the match waits while you choose
+    if (!O.box && !O.paused && LM.phase !== 'ht') { clearTimeout(liveT); O.paused = O.boxHeld = true; }
+    O.box = d.box || null; if (!O.box) closeBox(); else { updateMatch(); $('#m-ctl .bxh .only')?.focus({ preventScroll: true }); } return;
+  }
+  else if (d.shout) { bench({ type: 'shout', k: d.shout, ...(d.id ? { id: d.id } : {}), ...(d.shout === 'lift' ? { x: BX.liftScale(W) } : {}) }); return; }
+  else if (d.call) { bench({ type: 'call', k: d.call }); return; }
+  else if (d.ans) { input(LM, { type: 'ans', side: usSide(), v: d.ans }); carryOn(); return; }
   else if (d.watch) { const k = LM?.hist.find(x => x.i === +d.watch); if (k) showClips([k]); return; }
   else if (d.subon) { const off = O.subOff; if (!off) return; input(LM, { type: 'sub', side: usSide(), off, on: d.subon }); W.live.inputs = LM.inputs; W.live.plays = LM.plays; O.subOff = null; toast(`${W.players[d.subon].name} is on.`); persist(); updateMatch(true); return; }
   else if (d.event) O = { kind: 'event', id: +d.event };

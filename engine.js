@@ -1,12 +1,12 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261223235422';
-import { CONFIG } from './config.js?v=20261223235422';
-import { rng } from './rng.js?v=20261223235422';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261223235422';
-import { strange } from './club.js?v=20261223235422';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261223235422';
-import { rateAt, knowHow } from './gen.js?v=20261223235422';
+import { themeOf, wetChance } from './universe.js?v=20261224001957';
+import { CONFIG } from './config.js?v=20261224001957';
+import { rng } from './rng.js?v=20261224001957';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224001957';
+import { strange } from './club.js?v=20261224001957';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224001957';
+import { rateAt, knowHow } from './gen.js?v=20261224001957';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -290,7 +290,7 @@ function answer(m) {
   if (q.k === 'pen') return penaltyPick(m, T, m.t[1 - T.i], v || (wantTwo(m, T, m.t[1 - T.i]) ? 'two' : 'set'));
   if (q.k === 'chal') {
     let won = false;
-    if (v === 'yes') { T.challenge--; won = m.br.chance(q.p); if (won) T.challenge++; say(m, 2, T.i, `${T.name} use their captain's challenge... ${won ? 'and it\'s overturned!' : 'but the call stands.'}`); }
+    if (v === 'yes' || (!v && q.sure > 0)) { T.challenge--; won = m.br.chance(q.p); if (won) T.challenge++; say(m, 2, T.i, `${T.name} use their captain's challenge... ${won ? 'and it\'s overturned!' : 'but the call stands.'}`); }
     if (q.w === 'err') return errorGo(m, T, m.t[1 - T.i], won);
     if (q.w === 'penA') return penaltyAgainstGo(m, T, m.t[1 - T.i], won);
     return penaltyGo(m, m.t[1 - T.i], T, won);
@@ -412,7 +412,7 @@ function runPlay(m) {
   if (bp) av = av * 0.8 + (pv(m, bp, 'pass') + pv(m, bp, 'vis')) / 2 * 0.2;
   const dv = Q('tack') * 0.45 + Q('str') * 0.2 + Q('ant') * 0.2 + Q('work') * 0.15;
   const line = lineQ(m, D), short = 13 - men(D), mk = D.mk && D.on.filter(Boolean).length > 10 ? (D.mk === c ? D.mkOn : (D.mk === bp ? D.mkOn * M.mark.feed : 0) - M.mark.off) : 0, cl = clashOf(A.tac, D.tac, A.cm, D.cm), aShort = 13 - men(A);
-  const diff = (F >= 0 ? (A.sh.n <= BX.feed.wise ? BX.feed.edge : BX.feed.after) * A.sh.s : 0) + av - dv - mk + (av - line) * 0.3 + short * 1.2 - aShort * 0.8;
+  const diff = (F >= 0 ? (A.sh.n <= BX.feed.wise - 2 * A.sh.log.again ? BX.feed.edge * A.sh.s : BX.feed.after) : 0) + av - dv - mk + (av - line) * 0.3 + short * 1.2 - aShort * 0.8;
   m.ps[c].runs++; A.st.runs++; involve(m, c); A.ed[lane][0]++;
   if (call) { A.used2[call] = A.used2[call] || [0, 0, 0, 0, 0]; A.used2[call][0]++; }
   if (d) { m.ps[d].tk++; D.st.tackles += 1; involve(m, d, 0.25); const d2 = D.on[pickSlot(m, D, FWD_SLOTS)]; if (d2 && d2 !== d && r.chance(0.8)) { m.ps[d2].tk++; D.st.tackles++; } }
@@ -483,7 +483,7 @@ function runPlay(m) {
 
 // Does this side call a set play now? No plays set means no random draw, so older matches replay the same.
 function callPlay(m, A) {
-  if (A.nx && PLAYS[A.nx.k] && m.tackle >= 1 && m.x >= 30) { const k = A.nx.k; took(m, A); return k; }
+  if (A.nx && (A.book || PLAYS)[A.nx.k] && m.tackle >= 1 && m.x >= 30) { const k = A.nx.k; took(m, A); return k; }
   const ps = (A.tac.plays || []).filter(k => PLAYS[k]);
   if (!ps.length || !USED.includes(m.tackle) || m.x < 35 || !m.r.chance(M.play.use)) return null;
   return m.r.pick(ps);

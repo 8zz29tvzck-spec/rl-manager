@@ -1,9 +1,9 @@
 // The universe: everything that makes one career different from the next. No DOM here.
 // Rolled from the career's seed: hidden potential, club form each season, the season's theme, rival coaches,
 // club situations, the job you walk into, and the people around your club. State lives in w.uni.
-import { CONFIG, ATTRS } from './config.js?v=20261223220559';
-import { rng } from './rng.js?v=20261223220559';
-import { rateAt, nameFor } from './gen.js?v=20261223220559';
+import { CONFIG, ATTRS } from './config.js?v=20261224001957';
+import { rng } from './rng.js?v=20261224001957';
+import { rateAt, nameFor } from './gen.js?v=20261224001957';
 
 const U = CONFIG.universe;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

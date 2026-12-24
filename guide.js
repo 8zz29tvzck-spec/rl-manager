@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261223220559';
-import * as MG from './mentors.js?v=20261223220559';
-import { squadOf, dayIds } from './club.js?v=20261223220559';
+import { CONFIG } from './config.js?v=20261224001957';
+import * as MG from './mentors.js?v=20261224001957';
+import { squadOf, dayIds } from './club.js?v=20261224001957';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -31,6 +31,7 @@ const FEATURES = [
   { k: 'mentor', t: 'Mentoring groups', d: 'Pair a senior player with your youngsters. Their habits and skills rub off.', sel: '[data-mentors]', used: d => d.mentorset || d.act === 'mentorfill', has: w => w.pl?.mg?.g?.length, when: w => MG.youngsters(w).length, go: go({ tab: 'squad', squadView: 'players' }) },
   { k: 'pos', t: 'Position training', d: 'Teach a player a second position. They hold a separate rating in each.', sel: '[data-poslist]', used: d => d.postrain, has: w => squadOf(w, w.userClub).some(p => p.lt?.to || p.lt?.k), go: go({ tab: 'squad', squadView: 'players' }) },
   { k: 'talk', t: 'Talk to a player', d: 'This player is not happy. A word from you can help, if you pick the right one.', about: 'A word from you can lift an unhappy player, if you pick the right one.', sel: '#overlay [data-talkto]', used: d => d.talk, when: (w, c) => (w.players[c.O?.id]?.morale ?? 20) < 9, where: 'On the card of any of your players.' },
+  { k: 'shout', t: 'Shouts and called plays', d: 'Shout from the sideline, or call the next play, while you watch a match.', sel: '[data-box="shout"]', used: d => d.shout || d.call, where: 'In a live match, above the speed buttons.' },
   { k: 'lead', t: 'Leadership group', d: 'Your senior players run the dressing room. Call a meeting when something needs fixing.', sel: '[data-seg="squadView"][data-v="leaders"]', used: d => d.leadagenda, when: w => w.phase === 'season', go: go({ tab: 'squad', squadView: 'leaders' }), to: '[data-act="leadmeet"]' },
   { k: 'plays', t: 'Set plays', d: 'Pick two plays to practise. They get better with every game.', sel: '[data-seg="tacView"][data-v="plays"]', used: d => d.play, has: w => at(w, 'plays')?.length, go: go({ tab: 'team', teamView: 'tactics', tacView: 'style' }) },
   { k: 'plan', t: 'Saved game plans', d: 'Save your tactics as a plan, then switch back to them in one tap.', sel: '[data-saveplan]', used: d => d.saveplan, has: w => w.pl?.plans?.some(Boolean), when: w => (w.pl?.gp || 0) >= 4, go: go({ tab: 'team', teamView: 'tactics' }) },

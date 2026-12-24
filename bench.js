@@ -1,7 +1,7 @@
 // The coach's box: shouts, called plays, and the decisions that stop the match for you.
 // Pure rules and wording, no DOM. The engine asks this file what a shout is worth. Numbers live in CONFIG.bench.
-import { CONFIG } from './config.js?v=20261223235422';
-import { PLAYS } from './playbook.js?v=20261223235422';
+import { CONFIG } from './config.js?v=20261224001957';
+import { PLAYS } from './playbook.js?v=20261224001957';
 
 const B = CONFIG.bench;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -26,7 +26,7 @@ export const LAST = {
   run: { n: 'Run it on the last', d: 'No kick. Score, or hand it over on the spot.' },
   fg: { n: 'Field goal', d: 'Your kicker takes the shot from the next good spot.' },
 };
-export const callName = k => (PLAYS[k] || LAST[k])?.n || '';
+export const callName = (T, k) => ((T.book || PLAYS)[k] || LAST[k])?.n || '';
 
 const pack = (m, T) => { const l = [7, 8, 9, 10, 11, 12].map(i => T.on[i]).filter(Boolean); return l.reduce((s, id) => s + m.ps[id].cond, 0) / Math.max(1, l.length); };
 const side = (m, T) => { const l = T.on.filter(Boolean); return l.reduce((s, id) => s + m.ps[id].cond, 0) / Math.max(1, l.length); };
@@ -94,7 +94,7 @@ export function end(m, T) {
   T.sh = null;
   const runs = now.runs - was.runs, av = (a, n) => (a / n).toFixed(1), pts = now.pts - was.pts, err = now.err - was.err, lb = now.lb - was.lb;
   let t;
-  if (s.k === 'feed') t = `${sur(m.P[s.id])} had it ${plural(s.n, 'time')}`;
+  if (s.k === 'feed') t = `${sur(m.P[s.id])} had it ${plural(s.n, 'time')}. As a side: ${av(now.m - was.m, Math.max(1, runs))} m a carry`;
   else if (!runs) t = `${O.name} hardly had the ball`;
   else t = `${O.name} made ${av(now.m - was.m, runs)} m a carry${was.runs >= 10 ? ` (${av(was.m, was.runs)} before)` : ''}`;
   t += `, ${plural(err, 'error')}, ${plural(lb, 'break')}, ${plural(pts, 'point')}.`;

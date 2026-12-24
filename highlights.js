@@ -3,7 +3,8 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import { rng } from './rng.js?v=20261223220559';
+import { callName } from './bench.js?v=20261224001957';
+import { rng } from './rng.js?v=20261224001957';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -12,7 +13,7 @@ const DT = 1 / HZ, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.
 // ---------- which plays are shown ----------
 // 2 = points (or a try turned down), 1 = another big moment, 0 = not shown
 export function weight(k) {
-  let v = 0;
+  let v = k.called && k.ev.some(e => e.t === 'run' || e.t === 'kick') ? 1 : 0; // a play you called is always worth seeing
   for (const e of k.ev) {
     if (e.t === 'try' || e.t === 'goal') return 2;
     if (e.t === 'ko' || e.t === 'bin' || (e.t === 'kick' && ['error', 'touch', 'down'].includes(e.end)) || (e.t === 'run' && e.broke && e.x1 - e.x0 >= 25)) v = 1;
@@ -25,7 +26,8 @@ export function title(k, m) {
   if (tr) return tr.ok ? `Try, ${A}` : `No try, ${A}`;
   if (g) return `${g.kind === 'fg' ? 'Field goal' : 'Penalty goal'}${g.ok ? '' : ' missed'}, ${A}`;
   if (has('bin')) return has('bin').off ? 'Sent off' : 'Sin bin';
-  if (kick) return kick.end === 'touch' ? `40/20, ${A}` : kick.end === 'down' ? 'Kick charged down' : 'Dropped kick';
+  if (kick) return k.called && !['touch', 'down', 'error'].includes(kick.end) ? `Your call, ${A}` : kick.end === 'touch' ? `40/20, ${A}` : kick.end === 'down' ? 'Kick charged down' : 'Dropped kick';
+  if (k.called && !has('run')?.broke) return `Your call, ${A}`;
   return `Line break, ${A}`;
 }
 
@@ -510,7 +512,7 @@ export function buildClip(m, k) {
   const pe = prev && prev.i === k.i - 1 && prev.poss === k.poss && prev.ev.length === 1 && prev.ev[0].t === 'run' && prev.ev[0].end === 'tackle' && Math.abs(prev.ev[0].x1 - k.x) < 1.5 ? prev.ev[0] : null;
   const same = pe && prev.on.every((l, s) => l.every((id, i) => id === k.on[s][i]));
   const inPlay = [c, run?.bp, tr?.sc, kick?.k, kick?.to, goal?.kind === 'fg' ? goal.k : null];
-  out.marks.push({ t: 0, kind: 'say', txt: `${m.t[k.poss].name} ball, tackle ${Math.max(0, k.tk) + 1}, ${Math.round(100 - k.x)} metres out.`, sc: k.sc });
+  out.marks.push({ t: 0, kind: 'say', txt: k.called ? `Your call: ${callName(m.t[k.poss], k.called)}. ${Math.round(100 - k.x)} metres out.` : `${m.t[k.poss].name} ball, tackle ${Math.max(0, k.tk) + 1}, ${Math.round(100 - k.x)} metres out.`, sc: k.sc });
   let st = { fresh: true, y: clamp(34 + r.normal(0, 7), 20, 48) };
   if (run?.side && !pe) st.y = run.side === 'left' ? 34 + r.next() * 12 : 34 - r.next() * 12;
   if (same && !inPlay.includes(pe.c)) { // show the tackle before it as well, so the play has a run-up
