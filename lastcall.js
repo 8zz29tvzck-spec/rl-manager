@@ -1,10 +1,10 @@
 // Deadline day: the phone rings five times before the window shuts, and you deal with one call at a time. Rules only, no DOM.
-// State: w.mk.dd = { y, h: call number, call: the deal on the line, log: [[hour, text]], hag: 1 once you have pushed }.
-import { rng } from './rng.js?v=20261224184138';
-import { squadOf, rating, money } from './club.js?v=20261224184138';
-import { signers, needs } from './market.js?v=20261224184138';
-import * as DL from './deals.js?v=20261224184138';
-import * as UNI from './universe.js?v=20261224184138';
+// State: w.mk.dd = { y, h: call number, call: the deal on the line, log: [[hour, text]], hag: 1 once you have pushed, said, seen: words and players already used }.
+import { rng } from './rng.js?v=20261224184222';
+import { squadOf, rating, money } from './club.js?v=20261224184222';
+import { signers, needs } from './market.js?v=20261224184222';
+import * as DL from './deals.js?v=20261224184222';
+import * as UNI from './universe.js?v=20261224184222';
 
 export const HOURS = ['9 am', '11 am', '1 pm', '3 pm', '4.45 pm'];
 const ODD = ['The phone rings. It is your mum. She has seen a rumour, and would like to know if you are eating properly.', 'The phone rings. Somebody wants to sell you a printer.', 'The phone rings. It is the journalist who sits outside. They ask if you would like a sandwich.', 'A player rings to ask if they are being traded. You were ringing about their parking.', 'A helicopter flies over. Three people report that it is a prop from New Zealand. It is a helicopter.', 'The fax machine wakes up. Nobody knew that you still had one.'];
@@ -19,7 +19,7 @@ export function starter(w, pos) { const L = squadOf(w, w.userClub).filter(p => p
 // Somebody else's player who would make you better, at a price they would shake on.
 function coming(w, r) {
   for (const c of rivals(w).sort(() => r.next() - 0.5).slice(0, 8)) {
-    const L = squadOf(w, c.id).filter(p => DL.tradeable(w, p) && !p.next && !p.injury && rating(p) >= (starter(w, p.pos[0]) ? rating(starter(w, p.pos[0])) : 8) - 0.3).sort((a, b) => rating(a) - rating(b)).slice(0, 6);
+    const L = squadOf(w, c.id).filter(p => DL.tradeable(w, p) && !state(w).seen.includes(p.id) && !p.next && !p.injury && rating(p) >= (starter(w, p.pos[0]) ? rating(starter(w, p.pos[0])) : 8) - 0.3).sort((a, b) => rating(a) - rating(b)).slice(0, 6);
     for (const p of L.sort(() => r.next() - 0.5)) {
       for (const keep of [0, 0.5]) { // the second time round, they pay half the wage as well
         const d = { ...DL.blankDeal(c.id, [p.id]), keep }, g = DL.assess(w, d); d.cash = Math.max(0, Math.ceil(g.gap / DL.cashX(c) * (0.8 + r.next() * 0.3) / 10000) * 10000);
@@ -30,15 +30,15 @@ function coming(w, r) {
   return null;
 }
 function going(w, r) {
-  const L = squadOf(w, w.userClub).filter(p => DL.tradeable(w, p) && !p.next && !p.injury && rating(p) >= 9.5).sort(() => r.next() - 0.5).slice(0, 6);
+  const L = squadOf(w, w.userClub).filter(p => DL.tradeable(w, p) && !state(w).seen.includes(p.id) && !p.next && !p.injury && rating(p) >= 9.5).sort(() => r.next() - 0.5).slice(0, 6);
   for (const p of L) { const d = DL.offerFor(w, r, p, rivals(w).filter(c => needs(w, c.id, p)), r.pick(['need', 'now', 'youth'])); if (d && (d.cash < 0 || rating(w.players[d.get[0]]) >= rating(p) - 1.5)) return d; }
   return null;
 }
 function ring(w) {
   const S = state(w), r = dice(w, `call${S.h}`), first = r.chance(0.55); delete S.hag;
-  const d = (first ? coming(w, r) : going(w, r)) || (first ? going(w, r) : coming(w, r)); S.call = d ? { ...d, coach: UNI.coachOf(w, d.from)?.n || w.clubs[d.from].name } : null; S.odd = !d || r.chance(0.5) ? r.pick(ODD.filter(x => !S.said.includes(x))) : null; if (S.odd) S.said.push(S.odd);
+  const d = (first ? coming(w, r) : going(w, r)) || (first ? going(w, r) : coming(w, r)); S.call = d ? { ...d, coach: UNI.coachOf(w, d.from)?.n || w.clubs[d.from].name } : null; S.odd = !d || r.chance(0.5) ? r.pick(ODD.filter(x => !S.said.includes(x))) : null; if (S.odd) S.said.push(S.odd); if (d) S.seen.push(...d.get, ...d.give);
 }
-export function begin(w) { const M = DL.ensure(w); if (!state(w)) { M.dd = { y: w.season, c: w.userClub, h: 0, log: [], said: [] }; ring(w); } return M.dd; }
+export function begin(w) { const M = DL.ensure(w); if (!state(w)) { M.dd = { y: w.season, c: w.userClub, h: 0, log: [], said: [], seen: [] }; ring(w); } return M.dd; }
 const names = (w, ids) => ids.map(id => w.players[id].name).join(' and ');
 function next(w, text) { const S = state(w); S.log.push([HOURS[S.h], text]); if (++S.h >= HOURS.length) { S.over = 1; S.call = null; S.odd = null; } else ring(w); }
 export const blocked = w => { const S = state(w); return S?.call ? DL.problems(w, S.call).out[0] || '' : ''; };

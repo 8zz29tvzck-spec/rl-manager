@@ -1,10 +1,10 @@
 // Presentation night: the club's own awards at the end of a season. You choose them, and the room reacts. Rules only, no DOM.
 // It comes while contracts are being sorted out, so a player you lift or let down tonight is easier or harder to keep.
-import { rng } from './rng.js?v=20261224184138';
-import { squadOf, rating } from './club.js?v=20261224184138';
-import { pers, mood } from './pers.js?v=20261224184138';
-import { posIn } from './season.js?v=20261224184138';
-import * as LD from './leaders.js?v=20261224184138';
+import { rng } from './rng.js?v=20261224184222';
+import { squadOf, rating } from './club.js?v=20261224184222';
+import { pers, mood } from './pers.js?v=20261224184222';
+import { posIn } from './season.js?v=20261224184222';
+import * as LD from './leaders.js?v=20261224184222';
 
 const nights = w => { const pl = w.pl; pl.nights = pl.nights || []; return pl.nights; };
 const seen = w => squadOf(w, w.userClub).filter(p => p.contract.grade !== 'junior' && p.ss?.y === w.season && p.ss.g > 0);
