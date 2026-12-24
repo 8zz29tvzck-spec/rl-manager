@@ -2,14 +2,14 @@
 // Questions come from what actually happened: the score, the run you are on, who played well, who is off contract.
 // Effects are plain data, so the text under each answer and the result always match. No DOM here.
 // Memory of recent lines lives in w.pl.tone: { k, n: how often you repeated a line, u: recently used texts }.
-import { MORE, TOPICS } from './data/pressmore.js?v=20261224174902';
-import { CONFIG } from './config.js?v=20261224174902';
-import { rng } from './rng.js?v=20261224174902';
-import { ensurePl, noteMood } from './pers.js?v=20261224174902';
-import { squadOf, rating } from './club.js?v=20261224174902';
-import { ladderOf, posIn } from './season.js?v=20261224174902';
-import * as UNI from './universe.js?v=20261224174902';
-import { isDerby } from './hooks.js?v=20261224174902';
+import { MORE, TOPICS } from './data/pressmore.js?v=20261224175034';
+import { CONFIG } from './config.js?v=20261224175034';
+import { rng } from './rng.js?v=20261224175034';
+import { ensurePl, noteMood } from './pers.js?v=20261224175034';
+import { squadOf, rating } from './club.js?v=20261224175034';
+import { ladderOf, posIn } from './season.js?v=20261224175034';
+import * as UNI from './universe.js?v=20261224175034';
+import { isDerby } from './hooks.js?v=20261224175034';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r1 = v => Math.round(v * 10) / 10;
@@ -150,15 +150,15 @@ function runOf(w, m) {
   const id = w.userClub, L = (w.fx?.[w.clubs[id].comp] || []).flatMap(rd => rd.filter(g => g[2] && g[1] !== 'BYE' && (g[0] === id || g[1] === id))).map(g => (g[0] === id ? g[2][0] - g[2][1] : g[2][1] - g[2][0]));
   if (w.phase === 'finals') L.push(m);
   const s = Math.sign(m); let n = 0; for (let i = L.length - 1; i >= 0 && s && Math.sign(L[i]) === s; i--) n++;
-  const b = L.at(-2); return { run: s * n, gp: L.length, narrow: b < 0 && b > -13 };
+  const b = L.at(-2); return { run: s * n, gp: L.length, way: L.length / (CONFIG.season.rounds[w.clubs[id].comp] || 24), narrow: b < 0 && b > -13 };
 }
 function facts(w, res) {
   const R = Object.entries(res.ratings || {}).filter(([id]) => w.players[id]?.contract.clubId === w.userClub).sort((a, b) => b[1] - a[1]), played = R.map(x => x[0]), mt = ensurePl(w).mt || {}, m = res.for - res.against;
   const P = id => w.players[id], top = R[0], bot = R.at(-1), deal = seniors(w).filter(p => p.contract.ends <= w.season && !p.next && rating(p) >= 13 && p.contract.grade === 'top30' && !(p.tags || []).includes('OVS') && ensurePl(w).px[p.id]?.nore !== w.season).sort((a, b) => rating(b) - rating(a))[0];
   return {
-    m, f: res.for, a: res.against, o: w.clubs[res.opp].short, c: w.clubs[w.userClub].short, final: !!res.final, ...runOf(w, m), htU: mt.htU ?? 0, htT: mt.htT ?? 0, miss: mt.miss || 0, kicker: P(mt.kick)?.contract.clubId === w.userClub ? P(mt.kick) : null, binned: (mt.ch || []).length > 0,
+    m, f: res.for, a: res.against, o: w.clubs[res.opp].short, c: w.clubs[w.userClub].short, final: !!res.final, cup: !!res.cup, ...runOf(w, m), htU: mt.htU ?? 0, htT: mt.htT ?? 0, miss: mt.miss || 0, kicker: P(mt.kick)?.contract.clubId === w.userClub ? P(mt.kick) : null, binned: (mt.ch || []).length > 0,
     played, low: R.filter(x => x[1] < 6.5).map(x => x[0]), star: top && P(top[0]), starR: top?.[1] || 0, worst: bot && bot[1] < 6.2 && R.length > 1 ? P(bot[0]) : null, avg: R.length ? r1(R.reduce((s, x) => s + x[1], 0) / R.length) : 6,
-    kids: played.filter(id => P(id).age <= 22), deal, inj: seniors(w).filter(p => p.injury).length, conf: w.board?.conf ?? 60, pos: posIn(w, w.userClub), opos: w.clubs[res.opp].comp === w.clubs[w.userClub].comp && ladderOf(w, w.userClub).some(r => r.id === res.opp) ? posIn(w, res.opp) : 0,
+    kids: played.filter(id => P(id).age <= 22), deal, inj: seniors(w).filter(p => p.injury).length, conf: w.board?.conf ?? 60, pos: posIn(w, w.userClub), seat: posIn(w, w.userClub) / Math.max(1, ladderOf(w, w.userClub).length), opos: w.clubs[res.opp].comp === w.clubs[w.userClub].comp && ladderOf(w, w.userClub).some(r => r.id === res.opp) ? posIn(w, res.opp) : 0,
     derby: isDerby(w, w.userClub, res.opp), rc: UNI.coachOf(w, res.opp)?.n, jk: w.uni?.cast?.press?.k,
   };
 }
