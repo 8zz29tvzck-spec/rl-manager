@@ -1,51 +1,52 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import * as DR from './drills.js?v=20261224235522';
-import { CONFIG, ATTRS } from './config.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224235522';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224235522';
-import * as IV from './interview.js?v=20261224235522';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224235522';
-import { LAST_EVENTS, SAID } from './data/prolast.js?v=20261224235522';
-import * as SB from './sibling.js?v=20261224235522';
-import { SIB_EVENTS } from './data/prosib.js?v=20261224235522';
-import { CAP_MOMENTS, CAP_EVENTS } from './data/procaptain.js?v=20261224235522';
-import { HEIR_EVENTS } from './data/proheir.js?v=20261224235522';
-import { PLACE_EVENTS } from './data/proplace.js?v=20261224235522';
-import * as KS from './keepsake.js?v=20261224235522';
-import * as TP from './tips.js?v=20261224235522';
-import { PRE_MORE, HALF_MORE } from './data/protalks.js?v=20261224235522';
-import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224235522';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER, LANDS } from './data/prolife.js?v=20261224235522';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224235522';
-import { injText, rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224235522';
-import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224235522';
-import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224235522';
-import { advanceYear } from './world.js?v=20261224235522';
-import { inSeasonDev } from './dev.js?v=20261224235522';
-import { marketWeek, needs } from './market.js?v=20261224235522';
-import { lastRound, promotion } from './loop.js?v=20261224235522';
-import * as UNI from './universe.js?v=20261224235522';
-import * as AW from './awards.js?v=20261224235522';
-import * as CR from './career.js?v=20261224235522';
-import { isDerby } from './hooks.js?v=20261224235522';
-import { OTHER, OTHER_EVENTS } from './data/proother.js?v=20261224235522';
-import * as NK from './nick.js?v=20261224235522';
-import { BYE_EVENTS } from './data/probye.js?v=20261224235522';
-import * as RITE from './rite.js?v=20261224235522';
-import { RITES, RITE_EVENTS } from './data/prorite.js?v=20261224235522';
-import { MILES, MILE_EVENTS } from './data/promile.js?v=20261224235522';
-import { NICK_EVENTS } from './data/pronick.js?v=20261224235522';
-import * as RH from './rehab.js?v=20261224235522';
-import { BACK } from './data/prorehab.js?v=20261224235522';
-import { PRESEASON } from './data/propre.js?v=20261224235522';
-import * as SP from './prospend.js?v=20261224235522';
-import * as RV from './prorival.js?v=20261224235522';
-import * as CP from './cup.js?v=20261224235522';
-import * as RS from './reserves.js?v=20261224235522';
-import * as REP from './rep.js?v=20261224235522';
+import * as DR from './drills.js?v=20261224235925';
+import { CONFIG, ATTRS } from './config.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224235925';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, TWISTS, STORIES } from './data/propaths.js?v=20261224235925';
+import * as IV from './interview.js?v=20261224235925';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224235925';
+import { LAST_EVENTS, SAID } from './data/prolast.js?v=20261224235925';
+import * as SB from './sibling.js?v=20261224235925';
+import { SIB_EVENTS } from './data/prosib.js?v=20261224235925';
+import { CAP_MOMENTS, CAP_EVENTS } from './data/procaptain.js?v=20261224235925';
+import { HEIR_EVENTS } from './data/proheir.js?v=20261224235925';
+import { PLACE_EVENTS } from './data/proplace.js?v=20261224235925';
+import * as KS from './keepsake.js?v=20261224235925';
+import * as TP from './tips.js?v=20261224235925';
+import { PRE_MORE, HALF_MORE } from './data/protalks.js?v=20261224235925';
+import { CAREER_EVENTS, SUMMERS } from './data/procareer.js?v=20261224235925';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER, LANDS } from './data/prolife.js?v=20261224235925';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224235925';
+import { injText, rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, exact, near } from './club.js?v=20261224235925';
+import { createMatch, step, input, summary, takeKick, convP } from './engine.js?v=20261224235925';
+import { cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224235925';
+import { advanceYear } from './world.js?v=20261224235925';
+import { inSeasonDev } from './dev.js?v=20261224235925';
+import { marketWeek, needs } from './market.js?v=20261224235925';
+import { lastRound, promotion } from './loop.js?v=20261224235925';
+import * as UNI from './universe.js?v=20261224235925';
+import * as AW from './awards.js?v=20261224235925';
+import * as CR from './career.js?v=20261224235925';
+import { isDerby } from './hooks.js?v=20261224235925';
+import { OTHER, OTHER_EVENTS } from './data/proother.js?v=20261224235925';
+import * as NK from './nick.js?v=20261224235925';
+import { BYE_EVENTS } from './data/probye.js?v=20261224235925';
+import * as PAPER from './paper.js?v=20261224235925';
+import * as RITE from './rite.js?v=20261224235925';
+import { RITES, RITE_EVENTS } from './data/prorite.js?v=20261224235925';
+import { MILES, MILE_EVENTS } from './data/promile.js?v=20261224235925';
+import { NICK_EVENTS } from './data/pronick.js?v=20261224235925';
+import * as RH from './rehab.js?v=20261224235925';
+import { BACK } from './data/prorehab.js?v=20261224235925';
+import { PRESEASON } from './data/propre.js?v=20261224235925';
+import * as SP from './prospend.js?v=20261224235925';
+import * as RV from './prorival.js?v=20261224235925';
+import * as CP from './cup.js?v=20261224235925';
+import * as RS from './reserves.js?v=20261224235925';
+import * as REP from './rep.js?v=20261224235925';
 const MOMENTS = [...BASE, ...MORE, ...CAP_MOMENTS, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [BACK, ...OTHER_EVENTS, ...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES, ...CAREER_EVENTS, ...PLACE_EVENTS, ...HEIR_EVENTS, ...NICK_EVENTS, ...MILE_EVENTS, ...RITE_EVENTS, ...BYE_EVENTS, ...CAP_EVENTS, ...SIB_EVENTS, ...LAST_EVENTS, ...SUMMERS, ...PRESEASON];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -565,7 +566,7 @@ export function endMatch(w, M) {
   if (!reserve) { const t = SB.met(w, m, won ? true : lost ? false : null); if (t) log(w, t); }
   const opp = w.clubs[fix.home === M.id ? fix.away : fix.home], duel = reserve ? null : RV.met(w, m); if (duel?.ok) { addXp(w, duel.xp); bump(w, { fans: 2 }); }
   if (won && played && (fix.k === 4 || fix.k < 0)) { const t = fix.k < 0 ? `World club champions with ${w.clubs[M.id].name}` : `Won the Challenge Cup with ${w.clubs[M.id].name}`; addXp(w, 30); P.aw.push({ s: w.season, t }); log(w, `${t}.`); bump(w, { fans: 6, mates: 6, fam: 3 }); M.honour = t; }
-  M.sum = { cup: fix.cup ? { k: fix.k, tag: fix.tag } : null, honour: M.honour || '', calls: M.done.filter(d => !d.free).map(({ pick, ok, kind, min, step }) => ({ pick, ok, kind, min, step })), xp, duel, votes: M.votes || 0, tee: M.tee || null, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.tag || '' };
+  M.sum = { page: played && !reserve ? PAPER.page(w, m, M.side, fix.tag || (fix.round ? `Round ${fix.round}` : 'Finals'), PAPER.title(fix)) : null, cup: fix.cup ? { k: fix.k, tag: fix.tag } : null, honour: M.honour || '', calls: M.done.filter(d => !d.free).map(({ pick, ok, kind, min, step }) => ({ pick, ok, kind, min, step })), xp, duel, votes: M.votes || 0, tee: M.tee || null, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.tag || '' };
   say(w, `${fix.lead ? 'State premiership: ' : reserve ? 'Reserves: ' : fix.cup ? `${fix.tag}: ` : ''}${won ? 'Beat' : lost ? 'Lost to' : 'Drew with'} ${opp.short} ${us}–${them}. ${played ? `You rated ${rt.toFixed(1)}${s.tries ? ` and scored ${s.tries === 1 ? 'a try' : `${s.tries} tries`}` : ''}.` : 'You did not get on.'}`);
   if (M.sum.inj) { say(w, `You are out for ${p.injury.weeks} week${p.injury.weeks === 1 ? '' : 's'} with ${injText(p.injury.type)}.`); if (p.injury.weeks >= 8) log(w, `Out with ${injText(p.injury.type)}, ${p.injury.weeks} weeks.`); }
   if (played && !reserve) { const x = NK.after(w, dice(w, 'nick'), s, M.sum); if (x.fans) bump(w, { fans: x.fans }); if (x.head) heads(w, [x.head]); if (x.mark) log(w, x.mark); if (x.offer) add(w, 'nk_offer', dice(w, 'nick2'), { ...cast(w, dice(w, 'nick2')), nk: x.offer.n, why: x.offer.y }); }

@@ -1,5 +1,5 @@
 // The big days: what a fixture is part of, and where it is played. The draw itself is made in season.js.
-import { DAYS, GRAND, FEATURE, SETS } from './data/occasions.js?v=20261224235522';
+import { DAYS, GRAND, FEATURE, SETS } from './data/occasions.js?v=20261224235925';
 
 const same = (p, a, b) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a);
 // The occasion for a league game: comp, round (from 1), its place in the round, home and away. Null for an ordinary week.

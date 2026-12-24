@@ -1,8 +1,8 @@
 // What the day is like: wet, windy, hot, or none of them. Rules only, no DOM. A wet ball is drawn by the match itself (m.wet); the rest is worked out here, from the same
 // seed, so the forecast is always right. w.uni.wx turns it on: weekTick() in club.js sets it, so a match already under way in an older save carries on as it was.
-import { CONFIG } from './config.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { themeX, wetChance } from './universe.js?v=20261224235522';
+import { CONFIG } from './config.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { themeX, wetChance } from './universe.js?v=20261224235925';
 
 const C = CONFIG.weather;
 // Weeks count from the start of February. An Australian summer is at the start of the season, and a British one is near the end.

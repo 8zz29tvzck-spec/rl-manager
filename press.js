@@ -2,14 +2,14 @@
 // Questions come from what actually happened: the score, the run you are on, who played well, who is off contract.
 // Effects are plain data, so the text under each answer and the result always match. No DOM here.
 // Memory of recent lines lives in w.pl.tone: { k, n: how often you repeated a line, u: recently used texts }.
-import { MORE, TOPICS } from './data/pressmore.js?v=20261224235522';
-import { CONFIG } from './config.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { ensurePl, noteMood } from './pers.js?v=20261224235522';
-import { squadOf, rating } from './club.js?v=20261224235522';
-import { ladderOf, posIn } from './season.js?v=20261224235522';
-import * as UNI from './universe.js?v=20261224235522';
-import { isDerby } from './hooks.js?v=20261224235522';
+import { MORE, TOPICS } from './data/pressmore.js?v=20261224235925';
+import { CONFIG } from './config.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { ensurePl, noteMood } from './pers.js?v=20261224235925';
+import { squadOf, rating } from './club.js?v=20261224235925';
+import { ladderOf, posIn } from './season.js?v=20261224235925';
+import * as UNI from './universe.js?v=20261224235925';
+import { isDerby } from './hooks.js?v=20261224235925';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r1 = v => Math.round(v * 10) / 10;

@@ -1,9 +1,9 @@
 // A picture of a career or a premiership, to keep or to send to someone. Drawn on this device and never uploaded.
-import { CONFIG } from './config.js?v=20261224235522';
-import { esc } from './lifeui.js?v=20261224235522';
-import { hexRgb, contrast } from './theme.js?v=20261224235522';
-import * as CO from './coach.js?v=20261224235522';
-import * as YB from './yearbook.js?v=20261224235522';
+import { CONFIG } from './config.js?v=20261224235925';
+import { esc } from './lifeui.js?v=20261224235925';
+import { hexRgb, contrast } from './theme.js?v=20261224235925';
+import * as CO from './coach.js?v=20261224235925';
+import * as YB from './yearbook.js?v=20261224235925';
 
 const W0 = 1080, H0 = 1350, PAD = 84, INK = '#171614', PAPER = '#f0efea', FONT = 'Archivo, system-ui, sans-serif';
 const plural = (n, a, b = a + 's') => (n === 1 ? a : b);
@@ -31,11 +31,27 @@ export function flag(w, id) {
 
 // ---------- drawing ----------
 const wrap = (g, text, max) => { const out = []; let l = ''; for (const word of text.split(' ')) { const t = l ? `${l} ${word}` : word; if (l && g.measureText(t).width > max) { out.push(l); l = word; } else l = t; } return l ? [...out, l] : out; };
+// The back page of a paper (paper.js): masthead, headline, the score in club colours, who scored, and two small stories.
+function drawPage(g, o, font) {
+  const max = W0 - PAD * 2, rule = (y, h = 3) => g.fillRect(PAD, y, max, h), para = (t, x, y, w, lh, n) => { wrap(g, t, w).slice(0, n).forEach((l, i) => g.fillText(l, x, y + i * lh, w)); };
+  g.fillStyle = PAPER; g.fillRect(0, 0, W0, H0); g.fillStyle = INK; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  let px = 92; do { font(800, px); px -= 4; } while (px > 40 && g.measureText(o.over).width > max); g.fillText(o.over, W0 / 2, 132); rule(162); font(500, 28); g.textAlign = 'left'; g.fillText(o.when, PAD, 204, max / 2); g.textAlign = 'right'; g.fillText('Back page. Free with any pie', W0 - PAD, 204, max / 2); rule(224); g.textAlign = 'left';
+  let L; px = 176; do { font(800, px, true); L = wrap(g, o.title.toUpperCase(), max); px -= 6; } while (px > 60 && (L.length > 2 || L.some(l => g.measureText(l).width > max)));
+  const lh = (px + 6) * 0.95; let y = 250 + (330 - L.length * lh) / 2 + lh * 0.84; for (const l of L) { g.fillText(l, PAD, y, max); y += lh; }
+  font(500, 34); para(o.line, PAD, 624, max, 44, 2);
+  o.sides.forEach((s, i) => {
+    const w = max / 2 - 10, x = PAD + i * (max / 2 + 10), [c1, c2] = s.colours, ink = contrast(hexRgb(c1), [255, 255, 255]) >= 3 ? '#ffffff' : INK; g.fillStyle = c1; g.fillRect(x, 710, w, 250); g.fillStyle = c2; g.fillRect(x, 960, w, 16);
+    g.fillStyle = ink; font(700, 40, true); g.fillText(s.name.toUpperCase(), x + 26, 766, w - 52); font(800, 170, true); g.fillText(String(s.score), x + 24, 922); g.fillStyle = INK; font(500, 27); para(`Tries: ${s.tries}.`.replace('Tries: No tries.', 'No tries.'), x, 1016, w, 35, 3);
+  });
+  rule(1122); o.small.forEach(([h, t], i) => { const w = max / 2 - 24, x = PAD + i * (max / 2 + 24); font(800, 36, true); g.fillText(h, x, 1168); font(500, 24); para(t, x, 1202, w, 31, 4); });
+  font(600, 24); g.textAlign = 'right'; g.fillText('RL Manager', W0 - PAD, H0 - 24); g.textAlign = 'left';
+}
 export async function draw(o) {
   try { await Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('500 40px Archivo')]); } catch {}
   const cv = document.createElement('canvas'); cv.width = W0; cv.height = H0;
   const g = cv.getContext('2d'), [c1, c2] = o.colours || ['#1d5c3a', '#ffffff'], ink = contrast(hexRgb(c1), [255, 255, 255]) >= 3 ? '#ffffff' : INK, max = W0 - PAD * 2;
   const font = (w, px, narrow) => { g.font = `${w} ${px}px ${FONT}`; if ('fontStretch' in g) g.fontStretch = narrow ? 'extra-condensed' : 'normal'; };
+  if (o.page) { drawPage(g, o, font); return cv; }
   const top = 640;
   g.fillStyle = PAPER; g.fillRect(0, 0, W0, H0);
   g.fillStyle = c1; g.fillRect(0, 0, W0, top); g.fillStyle = c2; g.fillRect(0, top, W0, 26);
@@ -57,8 +73,8 @@ export async function draw(o) {
 }
 
 // ---------- the sheet ----------
-const words = o => `${o.over}. ${o.title}. ${o.line} ${o.names ? o.names.join(', ') : o.facts.map(([v, t]) => `${v} ${t.toLowerCase()}`).join(', ')}.`;
-export const sheet = o => `<div class="pc"><h1>Your picture</h1><div class="cardpic" role="img" aria-label="${esc(words(o))}"></div><div class="dock"><div class="actions"><button class="btn" data-sharepic disabled>Save picture</button></div></div></div>`;
+const words = o => `${o.over}. ${o.title}. ${o.line} ${o.page ? o.sides.map(s => `${s.name} tries: ${s.tries}`).concat(o.small.map(x => x.join(': '))).join('. ') : o.names ? o.names.join(', ') : o.facts.map(([v, t]) => `${v} ${t.toLowerCase()}`).join(', ')}.`;
+export const sheet = o => `<div class="pc"><h1>${o.page ? 'The back page' : 'Your picture'}</h1><div class="cardpic" role="img" aria-label="${esc(words(o))}"></div><div class="dock"><div class="actions"><button class="btn" data-sharepic disabled>Save picture</button></div></div></div>`;
 // Draws the picture and wires up its one button. root: the open sheet. The file is ready before the tap, because phones only allow sharing straight after one.
 export async function mount(root, o, toast) {
   const box = root?.querySelector('.cardpic'), b = root?.querySelector('[data-sharepic]'); if (!box) return;

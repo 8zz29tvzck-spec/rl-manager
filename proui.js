@@ -1,42 +1,42 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { SAY } from './weather.js?v=20261224235522';
-import * as PLAN from './plan.js?v=20261224235522';
-import { posWeights } from './gen.js?v=20261224235522';
-import * as DR from './drills.js?v=20261224235522';
-import * as NG from './nextgen.js?v=20261224235522';
-import * as RITE from './rite.js?v=20261224235522';
-import { RITES } from './data/prorite.js?v=20261224235522';
-import * as TPU from './tipsui.js?v=20261224235522';
-import * as NEW from './whatsnew.js?v=20261224235522';
-import * as KK from './kick.js?v=20261224235522';
-import * as AW from './awards.js?v=20261224235522';
-import * as AU from './awardsui.js?v=20261224235522';
-import { CONFIG } from './config.js?v=20261224235522';
-import * as SH from './shelf.js?v=20261224235522';
-import { OTHER } from './data/proother.js?v=20261224235522';
-import * as NNU from './ninesui.js?v=20261224235522';
-import * as KS from './keepsake.js?v=20261224235522';
-import * as NK from './nick.js?v=20261224235522';
-import * as RH from './rehab.js?v=20261224235522';
-import * as IV from './interview.js?v=20261224235522';
-import * as CH from './chat.js?v=20261224235522';
-import * as SWU from './proshowui.js?v=20261224235522';
-import * as SHU from './shelfui.js?v=20261224235522';
-import * as SP from './prospend.js?v=20261224235522';
-import * as SB from './sibling.js?v=20261224235522';
-import * as P from './pro.js?v=20261224235522';
-import * as UNI from './universe.js?v=20261224235522';
-import * as CP from './cup.js?v=20261224235522';
-import { badgeInk, badgeText } from './theme.js?v=20261224235522';
-import * as SEC from './second.js?v=20261224235522';
-import * as REP from './rep.js?v=20261224235522';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224235522';
-import { rating, money, exact, squadOf } from './club.js?v=20261224235522';
-import { overall } from './gen.js?v=20261224235522';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224235522';
-import { esc } from './lifeui.js?v=20261224235522';
-import * as RV from './prorival.js?v=20261224235522';
-import { champsSheet } from './yearui.js?v=20261224235522';
+import { SAY } from './weather.js?v=20261224235925';
+import * as PLAN from './plan.js?v=20261224235925';
+import { posWeights } from './gen.js?v=20261224235925';
+import * as DR from './drills.js?v=20261224235925';
+import * as NG from './nextgen.js?v=20261224235925';
+import * as RITE from './rite.js?v=20261224235925';
+import { RITES } from './data/prorite.js?v=20261224235925';
+import * as TPU from './tipsui.js?v=20261224235925';
+import * as NEW from './whatsnew.js?v=20261224235925';
+import * as KK from './kick.js?v=20261224235925';
+import * as AW from './awards.js?v=20261224235925';
+import * as AU from './awardsui.js?v=20261224235925';
+import { CONFIG } from './config.js?v=20261224235925';
+import * as SH from './shelf.js?v=20261224235925';
+import { OTHER } from './data/proother.js?v=20261224235925';
+import * as NNU from './ninesui.js?v=20261224235925';
+import * as KS from './keepsake.js?v=20261224235925';
+import * as NK from './nick.js?v=20261224235925';
+import * as RH from './rehab.js?v=20261224235925';
+import * as IV from './interview.js?v=20261224235925';
+import * as CH from './chat.js?v=20261224235925';
+import * as SWU from './proshowui.js?v=20261224235925';
+import * as SHU from './shelfui.js?v=20261224235925';
+import * as SP from './prospend.js?v=20261224235925';
+import * as SB from './sibling.js?v=20261224235925';
+import * as P from './pro.js?v=20261224235925';
+import * as UNI from './universe.js?v=20261224235925';
+import * as CP from './cup.js?v=20261224235925';
+import { badgeInk, badgeText } from './theme.js?v=20261224235925';
+import * as SEC from './second.js?v=20261224235925';
+import * as REP from './rep.js?v=20261224235925';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224235925';
+import { rating, money, exact, squadOf } from './club.js?v=20261224235925';
+import { overall } from './gen.js?v=20261224235925';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224235925';
+import { esc } from './lifeui.js?v=20261224235925';
+import * as RV from './prorival.js?v=20261224235925';
+import { champsSheet } from './yearui.js?v=20261224235925';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -314,7 +314,7 @@ export function result(W, s) {
   ${s.tee ? `<p>You kicked ${s.tee[0]} from ${s.tee[1]} at goal.</p>` : ''}${s.calls?.length ? `<section class="card"><h2>Your big moments</h2><ul class="calls">${s.calls.map(c => `<li class="${c.ok ? 'up' : 'dn'}${c.step ? ' then' : ''}"><span class="sub">${c.min}'</span><span>${esc(c.pick)}</span><b>${c.ok ? ({ try: 'Try', assist: 'Try assist', fieldgoal: 'Field goal', twopoint: 'Two points', pengoal: 'Two points', steal: 'Won the ball', save: 'Saved it', break: 'Break' })[c.kind] || 'Came off' : ({ concede: 'They scored', error: 'Lost the ball', penalty: 'Penalty' })[c.kind] || 'Missed'}</b></li>`).join('')}</ul></section>` : ''}
   ${s.duel ? `<section class="gain ${s.duel.ok ? 'ok' : s.duel.ok === 0 ? 'miss' : ''}"><p><b>${s.duel.ok ? `You outplayed ${esc(s.duel.name)}` : s.duel.ok === 0 ? `${esc(s.duel.name)} had the better of you` : `Nothing between you and ${esc(s.duel.name)}`}</b>, ${r1(s.duel.me)} to ${r1(s.duel.them)}.${s.duel.xp ? ` +${s.duel.xp} experience.` : ''}</p></section>` : ''}
   ${s.inj ? `<div class="alert" role="status">You are injured: ${esc(s.inj.type.toLowerCase())}. Out for ${s.inj.weeks} week${s.inj.weeks === 1 ? '' : 's'}.</div>` : ''}
-  <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section><div class="actions dock">${btn(s.rep ? `repdone:${s.rep}` : s.cup ? 'cupdone' : 'week', 'Continue')}</div></div>`;
+  <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section>${s.page ? '<button class="link" data-p="pic:page">See the back page</button>' : ''}<div class="actions dock">${btn(s.rep ? `repdone:${s.rep}` : s.cup ? 'cupdone' : 'week', 'Continue')}</div></div>`;
 }
 export function review(W) {
   const r = W.pro.review, c = W.clubs[r.club];

@@ -289,6 +289,10 @@ In the week of an away game something may go wrong on the way (`data/trips.js`, 
 
 `weather.js` decides from the match's own seed whether a dry game is windy or hot, so the forecast (`forecast()` in `plan.js`) is always what you get. `CONFIG.weather` holds the chances by place and what each one does. In a wind the toss matters: `tac.toss` is which half you want it in. It starts at the end of a week (`w.uni.wx`), so a match under way in an older save replays as it was. `light()` picks daylight, sunset or night for the 3D view (`LIGHT` in `pitch3d.js`), which changes nothing in the match.
 
+## The back page
+
+`paper.js` turns a finished match into a newspaper page (words in `data/papers.js`), and `drawPage()` in `card.js` draws it. It opens from full-time in both games.
+
 ## A match-day habit
 
 In Be a pro (`rite.js`, `data/prorite.js`): something you do for luck. Each first-grade win in a row with it adds `CONFIG.pro.rite.up` to every choice in a match, shown by name among the reasons, and one loss clears it. Offered after two wins in a row; three losses in a row bring a question.

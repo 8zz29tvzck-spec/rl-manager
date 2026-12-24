@@ -1,41 +1,41 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import * as DR from './drills.js?v=20261224235522';
-import * as NG from './nextgen.js?v=20261224235522';
-import * as NN from './nines.js?v=20261224235522';
-import * as NNU from './ninesui.js?v=20261224235522';
-import * as KSU from './keepui.js?v=20261224235522';
-import * as RBU from './ruleui.js?v=20261224235522';
-import * as RITE from './rite.js?v=20261224235522';
-import * as LKU from './lookui.js?v=20261224235522';
-import * as LOOK from './looks.js?v=20261224235522';
-import * as KIT from './kit.js?v=20261224235522';
-import * as TP from './tips.js?v=20261224235522';
-import * as TPU from './tipsui.js?v=20261224235522';
-import * as PWU from './powerui.js?v=20261224235522';
-import * as NEW from './whatsnew.js?v=20261224235522';
-import * as KK from './kick.js?v=20261224235522';
-import * as CARD from './card.js?v=20261224235522';
-import * as TR from './trophies.js?v=20261224235522';
-import * as TRU from './trophyui.js?v=20261224235522';
-import { buildWorld } from './world.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { resetIds, nameFor } from './gen.js?v=20261224235522';
-import { setCurrency, bindWorld } from './club.js?v=20261224235522';
-import * as UNI from './universe.js?v=20261224235522';
-import * as SV from './save.js?v=20261224235522';
-import * as AW from './awards.js?v=20261224235522';
-import * as SW from './proshow.js?v=20261224235522';
-import * as RH from './rehab.js?v=20261224235522';
-import * as CH from './chat.js?v=20261224235522';
-import * as SWU from './proshowui.js?v=20261224235522';
-import * as SH from './shelf.js?v=20261224235522';
-import * as SP from './prospend.js?v=20261224235522';
-import * as P from './pro.js?v=20261224235522';
-import * as U from './proui.js?v=20261224235522';
-import * as SEC from './second.js?v=20261224235522';
-import * as PV from './povui.js?v=20261224235522';
-import { initBack, syncBack } from './nav.js?v=20261224235522';
-import { clubTheme, applyTheme } from './theme.js?v=20261224235522';
+import * as DR from './drills.js?v=20261224235925';
+import * as NG from './nextgen.js?v=20261224235925';
+import * as NN from './nines.js?v=20261224235925';
+import * as NNU from './ninesui.js?v=20261224235925';
+import * as KSU from './keepui.js?v=20261224235925';
+import * as RBU from './ruleui.js?v=20261224235925';
+import * as RITE from './rite.js?v=20261224235925';
+import * as LKU from './lookui.js?v=20261224235925';
+import * as LOOK from './looks.js?v=20261224235925';
+import * as KIT from './kit.js?v=20261224235925';
+import * as TP from './tips.js?v=20261224235925';
+import * as TPU from './tipsui.js?v=20261224235925';
+import * as PWU from './powerui.js?v=20261224235925';
+import * as NEW from './whatsnew.js?v=20261224235925';
+import * as KK from './kick.js?v=20261224235925';
+import * as CARD from './card.js?v=20261224235925';
+import * as TR from './trophies.js?v=20261224235925';
+import * as TRU from './trophyui.js?v=20261224235925';
+import { buildWorld } from './world.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { resetIds, nameFor } from './gen.js?v=20261224235925';
+import { setCurrency, bindWorld } from './club.js?v=20261224235925';
+import * as UNI from './universe.js?v=20261224235925';
+import * as SV from './save.js?v=20261224235925';
+import * as AW from './awards.js?v=20261224235925';
+import * as SW from './proshow.js?v=20261224235925';
+import * as RH from './rehab.js?v=20261224235925';
+import * as CH from './chat.js?v=20261224235925';
+import * as SWU from './proshowui.js?v=20261224235925';
+import * as SH from './shelf.js?v=20261224235925';
+import * as SP from './prospend.js?v=20261224235925';
+import * as P from './pro.js?v=20261224235925';
+import * as U from './proui.js?v=20261224235925';
+import * as SEC from './second.js?v=20261224235925';
+import * as PV from './povui.js?v=20261224235925';
+import { initBack, syncBack } from './nav.js?v=20261224235925';
+import { clubTheme, applyTheme } from './theme.js?v=20261224235925';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -197,7 +197,7 @@ const DO = {
   week() { finishWeek(); }, choose(i) { const o = P.choose(W, +i); if (o) O = { kind: 'outcome', o }; else next(); persist(); },
   moves() { O = { kind: 'moves', shut: 1 }; }, move(v) { if (P.startMove(W, v)) next(); }, archs() { O = { kind: 'archs', shut: 1 }; }, setarch(v) { P.setArch(W, v); persist(true); O = null; toast(`${P.archOf(W).n}. It suits you.`); },
   allnew() { NEW.done('pro'); DO.tab('more'); setTimeout(() => document.getElementById('newlist')?.scrollIntoView(), 60); },
-  seennew() { NEW.done('pro'); }, pic(k) { const o = k === 'flag' ? CARD.flag(W, W.pro.review.club) : CARD.pro(W); if (o) O = { kind: 'pic', o, shut: 1, back: k === 'flag' ? O : null }; }, drills() { O = { kind: 'drills', shut: 1 }; }, drill(id) { O = { kind: 'drills', id, shut: 1, run: 1 }; }, tips() { O = { kind: 'tips', shut: 1 }; }, tip(v) { TP.tip(W, P.compId(W), v); persist(); }, power() { O = { kind: 'power', shut: 1 }; }, trophies() { TR.award(W); O = { kind: 'trophies', shut: 1 }; }, abilities() { O = { kind: 'abilities', shut: 1, view: W.pro.ab.own.length ? 'mine' : 'learn' }; }, moneyview(v) { O.view = v; }, own(id) { if (SP.buy(W, id)) persist(); }, sell(id) { if (SP.sell(W, id)) persist(); }, save(v) { if (SP.save(W, +v)) persist(); }, abview(v) { O.view = v; }, mix(v) { if (P.mix(W, v)) { persist(); O.view = 'mine'; toast(`${P.combos().find(c => c.id === v).n}. Two abilities, one slot.`); } }, unmix(v) { if (P.unmix(W, v)) persist(); }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
+  seennew() { NEW.done('pro'); }, pic(k) { const o = k === 'page' ? O.s.page : k === 'flag' ? CARD.flag(W, W.pro.review.club) : CARD.pro(W); if (o) O = { kind: 'pic', o, shut: 1, back: k ? O : null }; }, drills() { O = { kind: 'drills', shut: 1 }; }, drill(id) { O = { kind: 'drills', id, shut: 1, run: 1 }; }, tips() { O = { kind: 'tips', shut: 1 }; }, tip(v) { TP.tip(W, P.compId(W), v); persist(); }, power() { O = { kind: 'power', shut: 1 }; }, trophies() { TR.award(W); O = { kind: 'trophies', shut: 1 }; }, abilities() { O = { kind: 'abilities', shut: 1, view: W.pro.ab.own.length ? 'mine' : 'learn' }; }, moneyview(v) { O.view = v; }, own(id) { if (SP.buy(W, id)) persist(); }, sell(id) { if (SP.sell(W, id)) persist(); }, save(v) { if (SP.save(W, +v)) persist(); }, abview(v) { O.view = v; }, mix(v) { if (P.mix(W, v)) { persist(); O.view = 'mine'; toast(`${P.combos().find(c => c.id === v).n}. Two abilities, one slot.`); } }, unmix(v) { if (P.unmix(W, v)) persist(); }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
   msim(v) { const M = O.M; O.prev = null; O.last = null; const at = { skip: M.m.clock + 1, half: 2400, late: 3900 }[v]; if (!P.simTo(W, M, at)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } }, after(i) { const o = P.answerAfter(W, +i); if (o.txt) O = { kind: 'outcome', o: { ...o, t: 'In front of the cameras' } }; else { toast(o.ch.map(([k, v]) => `${k} ${v > 0 ? 'up' : 'down'}`).join(', ') || 'Said.'); next(); } persist(); },
   race() { O = { kind: AW.nightReady(W) ? 'night' : 'race', shut: 1 }; }, night() { O = { kind: 'night', shut: 1 }; }, stat(v) { O.stat = v; }, envelope() { O.step = (O.step || 0) + 1; if (O.step >= AW.nightSteps(W.aw.c).length - 1) { W.aw.open = 1; persist(); } $('#overlay .sheet')?.scrollTo(0, 0); }, nightdone() { if (W.pro.q[0]?.k === 'night') W.pro.q.shift(); persist(); next(); },
   nextq() { W.pro.q.shift(); persist(); next(); }, close() { if (O?.shut) O = O.back || null; else next(); },

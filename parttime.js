@@ -1,12 +1,12 @@
 // Part-time football: day jobs that get in the way, and paying to train full-time. Championship clubs only. Rules only, no DOM.
 // State: w.pl.time = { lvl: 0 to 2, was: what it was last season }.
-import { CONFIG } from './config.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { squadOf, rating, money } from './club.js?v=20261224235522';
-import { pers, mood, ensurePl } from './pers.js?v=20261224235522';
-import * as CR from './career.js?v=20261224235522';
-import * as LD from './leaders.js?v=20261224235522';
-import { JOBS, CLASHES, LEVELS } from './data/dayjobs.js?v=20261224235522';
+import { CONFIG } from './config.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { squadOf, rating, money } from './club.js?v=20261224235925';
+import { pers, mood, ensurePl } from './pers.js?v=20261224235925';
+import * as CR from './career.js?v=20261224235925';
+import * as LD from './leaders.js?v=20261224235925';
+import { JOBS, CLASHES, LEVELS } from './data/dayjobs.js?v=20261224235925';
 
 const C = CONFIG.partTime;
 export const applies = w => !!w.userClub && w.clubs[w.userClub].comp === 'CH';

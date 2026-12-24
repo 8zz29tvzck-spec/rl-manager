@@ -1,8 +1,8 @@
 // "Your look" in Be a pro: the page, and the turning player on it. One canvas is kept between redraws of the page, so a tap never makes it blink.
-import * as LOOK from './looks.js?v=20261224235522';
-import { esc } from './lifeui.js?v=20261224235522';
+import * as LOOK from './looks.js?v=20261224235925';
+import { esc } from './lifeui.js?v=20261224235925';
 
-const get = () => import('./look3d.js?v=20261224235522');
+const get = () => import('./look3d.js?v=20261224235925');
 let S = null; // { canvas, stage, raf, last, close, kit }
 export function page(v, at) {
   const L = LOOK.clean(v);

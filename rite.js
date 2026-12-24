@@ -1,7 +1,7 @@
 // Be a pro: a match-day habit, for luck. Rules only, no DOM.
 // State: w.pro.rite = { id, n: wins in a row with it, l: losses in a row, g: games, w: wins, y: since }, w.pro.riteBest = [longest run, id].
-import { CONFIG } from './config.js?v=20261224235522';
-import { RITES } from './data/prorite.js?v=20261224235522';
+import { CONFIG } from './config.js?v=20261224235925';
+import { RITES } from './data/prorite.js?v=20261224235925';
 
 const C = CONFIG.pro.rite;
 export const KEYS = Object.keys(RITES);

@@ -1,16 +1,16 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import * as RB from './rulebook.js?v=20261224235522';
-import { call, carry } from './data/calls.js?v=20261224235522';
-import * as WX from './weather.js?v=20261224235522';
-import { themeOf, wetChance } from './universe.js?v=20261224235522';
-import { CONFIG } from './config.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { compileAll, flip } from './design.js?v=20261224235522';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224235522';
-import { strange } from './club.js?v=20261224235522';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224235522';
-import { rateAt, knowHow } from './gen.js?v=20261224235522';
+import * as RB from './rulebook.js?v=20261224235925';
+import { call, carry } from './data/calls.js?v=20261224235925';
+import * as WX from './weather.js?v=20261224235925';
+import { themeOf, wetChance } from './universe.js?v=20261224235925';
+import { CONFIG } from './config.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { compileAll, flip } from './design.js?v=20261224235925';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224235925';
+import { strange } from './club.js?v=20261224235925';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224235925';
+import { rateAt, knowHow } from './gen.js?v=20261224235925';
 
 const M = CONFIG.match, BX = CONFIG.bench, W = CONFIG.weather;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];

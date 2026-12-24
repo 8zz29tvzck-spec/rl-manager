@@ -1,0 +1,40 @@
+// The back page of the paper after a match (paper.js). Headlines: {us} and {them} are club names, {s} is a surname, {n} your score. Keep them under about 28 letters.
+export const NAMES = { NSW: 'The Harbour Siren', QLD: 'The Banana Bender\'s Daily', NZ: 'The Long White Paper', VIC: 'The Southern Bounce', ACT: 'The Capital Frost', WA: 'The Far Side Post', PNG: 'The Moresby Drum', FRA: 'Le Dernier Plaquage', UK: 'The Northern Whistle' };
+export const HEADS = {
+  golden: ['And breathe', 'One point, no fingernails', 'They think it is over. It is now'],
+  goldenL: ['Golden pain', 'So near, so late'],
+  threeWin: ['{s} times three', 'Three cheers for {s}', '{s}, {s} and {s}'],
+  threeLoss: ['{s} gets three, {us} get nothing', 'Not {s}\'s fault'],
+  back: ['Dead, buried, won', 'Sorry, who was losing?', '{us} turn up at half-time', 'Come back! They did'],
+  threw: ['How to lose a won game', 'Whoops', '{us} leave the door open'],
+  thrash: ['Somebody stop {us}', '{n} points. We counted twice', 'Poor old {them}', 'Best training run all year'],
+  thrashed: ['Has anybody seen {us}?', 'Well, the pies were good', '{us} missing, presumed lost', 'Let us never speak of this'],
+  nil: ['Nothing for {them}', '{them} find no way in', 'The door was shut'],
+  close: ['By a whisker', 'Too close for grandma', '{us} hang on, just', 'Phew'],
+  closeL: ['So close, so what', 'One more minute, please', '{us} fall one play short'],
+  wetWin: ['Mud, sweat and {us}', '{us} float to victory'],
+  wetLoss: ['Washed out', '{us} sunk'],
+  hotWin: ['{us} bring the heat', 'Hot stuff'],
+  hotLoss: ['{us} melt', 'Well done. Very well done'],
+  win: ['Job done', '{us} get the lot', 'Two points and home for tea', '{s} runs the show', 'Smiles all round'],
+  loss: ['Not today', 'Back to the drawing board', '{them} spoil the party', 'Long drive home'],
+  draw: ['Nobody wins, everybody tired', 'All that, for that', 'Shall we call it even?'],
+  final: ['Champions', 'It is ours', 'Hold the front page as well'],
+};
+// Small stories that fill the bottom corner. No real people in them.
+export const FILLERS = [
+  ['Lost property', 'One mouthguard, blue. One boot, left. One set of grandstand keys, which would explain Friday.'],
+  ['Pie news', 'The pie stall ran out after nine minutes. An inquiry has begun. It is being held at a different pie stall.'],
+  ['Mascot latest', 'The mascot has been spoken to about the trampoline.'],
+  ['Letters', '"I have sat in the same seat since 1971, and I would like it to stop being wet." Name and address supplied, twice.'],
+  ['Correction', 'Last week we said that the referee was a disgrace. This was a printing error. It should have said "a total disgrace".'],
+  ['For sale', 'Foam hand, large. Only used in anger once. Will swap for a small foam hand.'],
+  ['Dog on field', 'A dog made 40 metres on Saturday before it was tackled by a ball boy. Three clubs have asked for its number.'],
+  ['Crossword', 'Seven across: "That was never offside" (3). Last week\'s answer was "umbrella".'],
+  ['Wedding', 'Congratulations to the couple who got married at half-time. The groom\'s side is asking for a review.'],
+  ['Horoscope', 'You will come into contact with a prop. Your lucky number is fifteen, as in metres, as in how far you will go backwards.'],
+  ['Weather', 'There will be some. Take a coat, and then leave it in the car, and then wish you had it.'],
+  ['Seagull', 'The seagull that stole a sausage at the northern end has now done it six weeks in a row. Its form is described as "frightening".'],
+  ['Birthday', 'Happy 100th to Edna, who puts her long life down to never leaving before the siren.'],
+  ['Recipe', 'Half-time oranges. Take one orange. Cut it into four. Do not let the forwards see it first.'],
+];

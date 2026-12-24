@@ -1,9 +1,9 @@
 // Be a pro: your younger brother or sister, a real player in the same world. Rules only, no DOM.
 // State: w.pro.sib = { id, name, y: joined, due: season they sign if they are waiting, vs: [won, lost], deb, over, meet: season }.
-import { CONFIG } from './config.js?v=20261224235522';
-import { rng } from './rng.js?v=20261224235522';
-import { genPlayer } from './gen.js?v=20261224235522';
-import { rating, enlist } from './club.js?v=20261224235522';
+import { CONFIG } from './config.js?v=20261224235925';
+import { rng } from './rng.js?v=20261224235925';
+import { genPlayer } from './gen.js?v=20261224235925';
+import { rating, enlist } from './club.js?v=20261224235925';
 
 const C = CONFIG.pro.sib, me = w => w.players.pro, dice = (w, k) => rng(`${w.seed}|sib|${k}`);
 const surname = w => me(w).name.split(' ').slice(1).join(' ') || me(w).name;
