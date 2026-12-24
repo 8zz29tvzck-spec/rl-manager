@@ -1,11 +1,12 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224172438';
-import { CONFIG } from './config.js?v=20261224172438';
-import * as STAFF from './staff.js?v=20261224172438';
-import { rng } from './rng.js?v=20261224172438';
-import { rateAt } from './gen.js?v=20261224172438';
-import { pers, noteMood } from './pers.js?v=20261224172438';
-import * as CO from './coach.js?v=20261224172438';
+import { past } from './universe.js?v=20261224173409';
+import { CONFIG } from './config.js?v=20261224173409';
+import * as STAFF from './staff.js?v=20261224173409';
+import * as PTM from './parttime.js?v=20261224173409';
+import { rng } from './rng.js?v=20261224173409';
+import { rateAt } from './gen.js?v=20261224173409';
+import { pers, noteMood } from './pers.js?v=20261224173409';
+import * as CO from './coach.js?v=20261224173409';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -192,7 +193,7 @@ export function weekTick(w) {
       if (club.id === w.userClub) news.push(`${p.name} picked up ${injText(p.injury.type)} at training. Out for ${p.injury.weeks} week${p.injury.weeks > 1 ? 's' : ''}.`);
     }
     if (p.susp && --p.susp.weeks <= 0) p.susp = null;
-    if (!p.injury) p.fitness = Math.min(100, Math.round(p.fitness + CONFIG.fitnessRecover * p.attr.natFit / 12 + (club.id === me ? fb : 0)));
+    if (!p.injury) p.fitness = Math.min(100, Math.round(p.fitness + CONFIG.fitnessRecover * p.attr.natFit / 12 + (club.id === me ? fb + PTM.fitness(w, p) : 0)));
     p.morale = Math.max(1, Math.min(20, p.morale + (CONFIG.morale.base - p.morale) * CONFIG.morale.drift * r.next()));
     if (club.id === me && ml) p.morale = Math.max(1, Math.min(20, p.morale + (p.morale < CONFIG.morale.base ? ml : ml > 0 ? 0 : ml)));
     p.morale = Math.round(p.morale * 10) / 10;

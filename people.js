@@ -1,21 +1,22 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261224172438';
-import { CONFIG, LABEL } from './config.js?v=20261224172438';
-import { rng } from './rng.js?v=20261224172438';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224172438';
-import * as UNI from './universe.js?v=20261224172438';
-import * as CR from './career.js?v=20261224172438';
-import * as HK from './hooks.js?v=20261224172438';
-import * as REP from './rep.js?v=20261224172438';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224172438';
-import { honour } from './records.js?v=20261224172438';
-import * as STAFF from './staff.js?v=20261224172438';
-import { genPlayer, posWeights } from './gen.js?v=20261224172438';
-import * as DL from './deals.js?v=20261224172438';
-import * as WORKS from './works.js?v=20261224172438';
-import * as LE from './leaders.js?v=20261224172438';
-import { madAnswer, madAfter } from './scandals.js?v=20261224172438';
+import * as STORY from './stories.js?v=20261224173409';
+import * as PTM from './parttime.js?v=20261224173409';
+import { CONFIG, LABEL } from './config.js?v=20261224173409';
+import { rng } from './rng.js?v=20261224173409';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224173409';
+import * as UNI from './universe.js?v=20261224173409';
+import * as CR from './career.js?v=20261224173409';
+import * as HK from './hooks.js?v=20261224173409';
+import * as REP from './rep.js?v=20261224173409';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224173409';
+import { honour } from './records.js?v=20261224173409';
+import * as STAFF from './staff.js?v=20261224173409';
+import { genPlayer, posWeights } from './gen.js?v=20261224173409';
+import * as DL from './deals.js?v=20261224173409';
+import * as WORKS from './works.js?v=20261224173409';
+import * as LE from './leaders.js?v=20261224173409';
+import { madAnswer, madAfter } from './scandals.js?v=20261224173409';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -163,6 +164,7 @@ const T = {
     return { pid: p.id, title: `${p.name} in the headlines`, text: `${p.name} was out well past curfew on the weekend, and there are photos. It will be in the papers by Monday and the board is asking what you will do.`,
       choices: [['Stand ' + him(p) + ' down for a week', 'Misses next game. The board approves.'], ['Fine ' + him(p) + ' and move on', 'A quiet word and a fine. ' + cap1(his(p)) + ' mood drops a little.'], ['Back ' + him(p) + ' publicly', cap1(his(p)) + ' mood rises. The board is not impressed.']], def: 1 };
   },
+  work: (w, r) => PTM.clash(w, r), // a day job gets in the way (Championship clubs)
   approach(w, r) {
     if (w.phase !== 'season' || w.round >= LAST - 1) return null;
     const ps = senior(w).filter(p => p.contract.ends <= w.season && !p.next && !p.offer && p.contract.grade === 'top30' && rating(p) >= 13).sort((a, b) => rating(b) - rating(a)).slice(0, 8);
@@ -236,7 +238,7 @@ export function findReport(w) {
   return Object.entries(pl.px).filter(([id, x]) => x.find && w.players[id]?.contract.clubId === w.userClub && w.players[id].age <= 22 && !x.deb).map(([id, x]) => { const p = w.players[id], up = rating(p) - (x.f1 ?? x.f0); x.f1 = rating(p); return [p, up]; }).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([p, up]) => `Academy report: ${p.name}, ${p.age}, ${up >= 1.5 ? 'has jumped ahead. Your youth staff think ' + he(p) + ' is close' : up >= 0.6 ? 'is coming along steadily' : 'has stalled. It happens at that age'}.`);
 }
-const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4 };
+const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
@@ -283,6 +285,7 @@ export function resolve(w, id, idx, auto) {
   if (ev.kind === 'story') return out(STORY.choose(w, ev, idx));
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
+    case 'work': return out(PTM.settle(w, ev, idx, r));
     case 'great': { // a retired player: they are off the books, so nothing here needs them on a contract
       if (idx === 0) { pays(w, CONFIG.finds.cost); honour(w, ev.rec); if (w.uni) w.uni.fans = clamp((w.uni.fans ?? 55) + 6, 0, 100); squadOf(w, w.userClub).forEach(q => { if (q.contract.grade !== 'junior') mood(w, q, 0.4, 'Club looks after its own'); }); return out(`${ev.rec.n} walks out to a full house with the family. The name goes up on the wall, and into the record book.`); }
       if (idx === 1) { const y = STAFF.head(w, 'youth'); if (!y) return out(`${ev.rec.n} would love to, but you have no youth coach to work with.`); y.a = Math.min(18, y.a + 1); return out(`${ev.rec.n} starts with the juniors on Tuesday. ${y.n} has never had so many of them turn up early.`); }

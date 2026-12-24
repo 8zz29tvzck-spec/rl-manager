@@ -1,14 +1,14 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { reserve } from './works.js?v=20261224172438';
-import { CONFIG } from './config.js?v=20261224172438';
-import { rng } from './rng.js?v=20261224172438';
-import { squadOf, rating, money, dayIds } from './club.js?v=20261224172438';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261224172438';
-import * as CR from './career.js?v=20261224172438';
-import * as UNI from './universe.js?v=20261224172438';
-import { isDerby } from './hooks.js?v=20261224172438';
-import * as CO from './coach.js?v=20261224172438';
+import { reserve } from './works.js?v=20261224173409';
+import { CONFIG } from './config.js?v=20261224173409';
+import { rng } from './rng.js?v=20261224173409';
+import { squadOf, rating, money, dayIds } from './club.js?v=20261224173409';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261224173409';
+import * as CR from './career.js?v=20261224173409';
+import * as UNI from './universe.js?v=20261224173409';
+import { isDerby } from './hooks.js?v=20261224173409';
+import * as CO from './coach.js?v=20261224173409';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');

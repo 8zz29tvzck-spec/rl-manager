@@ -300,6 +300,9 @@ export const CONFIG = {
     F: { start: [150000, 500000], grant: 2100000, sponsor: [200000, 700000], merch: [40000, 180000], crowd: [1500, 6500], ticket: 15, staff: 750000, unit: 60000, reserve: 900000, debt: 150000, fees: 100000, prize: { premiers: 200000, runnerUp: 100000, minor: 50000, finals: 20000 } },
   },
 
+  // Championship clubs train part-time unless they pay not to: [part-time, half and half, full-time]. day: covering somebody's day at work.
+  partTime: { few: 8, cost: [0, 70000, 190000], fit: [0, 2, 3], grow: [0, 0.12, 0.2], day: 4100, rest: 5 },
+
   // What the money is for. Costs are in units, set by competition above; the stadium is priced as a share of a year's gate.
   // In the money blocks: run = share of sponsor, merchandise and gate income that goes back into running the club,
   // reserve = what the owners leave in the bank, debt = when they step in, fees = most you can pay in transfer fees a year.

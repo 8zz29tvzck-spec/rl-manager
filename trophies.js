@@ -1,13 +1,13 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224172438';
-import * as CO from './coach.js?v=20261224172438';
-import * as CP from './cup.js?v=20261224172438';
-import * as SP from './prospend.js?v=20261224172438';
-import * as SN from './scenario.js?v=20261224172438';
-import * as CH from './challenge.js?v=20261224172438';
-import { careerGames } from './hooks.js?v=20261224172438';
-import { games } from './yearbook.js?v=20261224172438';
+import { rating, squadOf } from './club.js?v=20261224173409';
+import * as CO from './coach.js?v=20261224173409';
+import * as CP from './cup.js?v=20261224173409';
+import * as SP from './prospend.js?v=20261224173409';
+import * as SN from './scenario.js?v=20261224173409';
+import * as CH from './challenge.js?v=20261224173409';
+import { careerGames } from './hooks.js?v=20261224173409';
+import { games } from './yearbook.js?v=20261224173409';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
