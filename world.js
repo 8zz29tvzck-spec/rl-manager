@@ -1,21 +1,21 @@
 // World: builds all competitions from DATA, and advances seasons.
-import * as UNI from './universe.js?v=20261224162217';
-import { CONFIG } from './config.js?v=20261224162217';
-import * as STAFF from './staff.js?v=20261224162217';
-import { rng } from './rng.js?v=20261224162217';
-import { OVERSEAS } from './data/overseas.js?v=20261224162217';
-import { MOVES } from './data/moves.js?v=20261224162217';
-import { parseLine, fillSquad, genPlayer, rollPA, rateAt, resetIds } from './gen.js?v=20261224162217';
-import { developPlayer, retires } from './dev.js?v=20261224162217';
-import { assignWages, initCondition, autoPick, capInfo, bindWorld, marketWage } from './club.js?v=20261224162217';
-import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261224162217';
-import { offSeason } from './market.js?v=20261224162217';
-import * as XP from './expansion.js?v=20261224162217';
-import { NRL } from './data/nrl.js?v=20261224162217';
-import { NRLW } from './data/nrlw.js?v=20261224162217';
-import { SL } from './data/sl.js?v=20261224162217';
-import { CH } from './data/ch.js?v=20261224162217';
-import { NSWC, QCUP } from './data/cups.js?v=20261224162217';
+import * as UNI from './universe.js?v=20261224163413';
+import { CONFIG } from './config.js?v=20261224163413';
+import * as STAFF from './staff.js?v=20261224163413';
+import { rng } from './rng.js?v=20261224163413';
+import { OVERSEAS } from './data/overseas.js?v=20261224163413';
+import { MOVES } from './data/moves.js?v=20261224163413';
+import { parseLine, fillSquad, genPlayer, rollPA, rateAt, resetIds } from './gen.js?v=20261224163413';
+import { developPlayer, retires } from './dev.js?v=20261224163413';
+import { squadOf, indexed, reindex, shift, enlist, assignWages, initCondition, autoPick, capInfo, bindWorld, marketWage } from './club.js?v=20261224163413';
+import { makeFixtures, ensureSeason, aiTactics } from './season.js?v=20261224163413';
+import { offSeason } from './market.js?v=20261224163413';
+import * as XP from './expansion.js?v=20261224163413';
+import { NRL } from './data/nrl.js?v=20261224163413';
+import { NRLW } from './data/nrlw.js?v=20261224163413';
+import { SL } from './data/sl.js?v=20261224163413';
+import { CH } from './data/ch.js?v=20261224163413';
+import { NSWC, QCUP } from './data/cups.js?v=20261224163413';
 
 export const DATA = { comps: [NRL, NRLW, SL, CH, NSWC, QCUP] };
 const POS = Object.keys(CONFIG.positions);
@@ -125,11 +125,12 @@ export function addMissingSquads(w) {
   return added;
 }
 
-export const squadOf = (w, clubId) => Object.values(w.players).filter(p => p.contract.clubId === clubId);
 export const rating = p => rateAt(p, p.pos[0]);
 
 // One off-season: develop, retire, junior intake, squad trims, contract roll-over.
-export function advanceYear(w) {
+export const advanceYear = w => indexed(w, () => advanceYearNow(w));
+function advanceYearNow(w) {
+  reindex(w);
   const r = rng(w.seed + '|season|' + w.season);
   const yr = { season: w.season, retired: [], regens: [], released: 0, signed: 0 };
   for (const p of Object.values(w.players)) {
@@ -140,14 +141,14 @@ export function advanceYear(w) {
     developPlayer(r, p, w.userClub && p.contract.clubId === w.userClub ? STAFF.growth(w, p) : 1, !!w.pl?.px?.[p.id]?.find);
     if (retires(r, p)) {
       yr.retired.push({ id: p.id, name: p.name, age: p.age, ca: rating(p), real: p.real });
-      p.contract.clubId = 'RET';
+      shift(w, p, { clubId: 'RET' });
     }
   }
   w.season += 1; w.week = 1; w.phase = 'pre'; w.round = 0; w.live = null; w.finals = null; w.fweek = 0;
-  const came = XP.joinClubs(w); yr.joined = came.map(c => c.id); yr.intro = [];
+  const came = XP.joinClubs(w); reindex(w); yr.joined = came.map(c => c.id); yr.intro = [];
   const mk = offSeason(w); yr.news = mk.news; yr.media = mk.media; yr.moves = mk.moves.length;
   for (const c of came) {
-    XP.takeFeeder(w, c);
+    XP.takeFeeder(w, c); reindex(w);
     const comp = w.comps.find(x => x.id === c.comp);
     yr.intro.push(`${c.name} are in. The ${comp.short} now has ${comp.clubs.length} clubs, so somebody has a bye every round.`);
     yr.media.unshift(`${c.name} open the doors: ${squadOf(w, c.id).filter(p => p.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a)).slice(0, 3).map(p => p.name).join(', ')} lead the first squad`);
@@ -161,7 +162,7 @@ export function advanceYear(w) {
       const pa = Math.max(6, rollPA(r) + Math.round((club.level || 0) / 2)), [lo, hi] = CONFIG.regens.ca;
       const p = genPlayer(r, { pos: r.pick(POS), gender: g, region: club.region, clubId: club.id, ca: Math.min(pa, r.int(lo, hi)), pa, age: r.int(...CONFIG.regens.age), kind: 'regen', season: w.season });
       Object.assign(p, { morale: 12, fitness: 95, injury: null, susp: null }); p.contract.wage = CONFIG.finance[fk].devWage;
-      w.players[p.id] = p;
+      enlist(w, p);
       yr.regens.push(p.id);
     }
     // trim or top up the senior list (your club is only topped up to a working minimum)
@@ -170,13 +171,13 @@ export function advanceYear(w) {
     const seniors = squad.filter(p => p.contract.grade !== 'junior').sort((a, b) => rating(b) - rating(a));
     const max = sz.top + sz.dev;
     const juniors = squad.filter(p => p.contract.grade === 'junior').sort((a, b) => (rating(b) + b.pa) - (rating(a) + a.pa));
-    while (juniors.length > CONFIG.regens.maxJuniors[fk]) { juniors.pop().contract.clubId = 'FA'; yr.released++; }
-    while (seniors.length > max) { const p = seniors.pop(); p.contract.clubId = 'FA'; yr.released++; }
+    while (juniors.length > CONFIG.regens.maxJuniors[fk]) { shift(w, juniors.pop(), { clubId: 'FA' }); yr.released++; }
+    while (seniors.length > max) { shift(w, seniors.pop(), { clubId: 'FA' }); yr.released++; }
     const want = club.id === w.userClub ? CONFIG.market.minSeniors[fk] : max;
     if (seniors.length < want) {
       const add = fillSquad(r, club, seniors, want, g, w.season);
       if (club.id === w.userClub) yr.news.push(`${add.length} fringe player${add.length > 1 ? 's' : ''} signed on minimum deals to fill out your list.`);
-      for (const p of add) { Object.assign(p, { morale: 12, fitness: 95, injury: null, susp: null }); p.contract.wage = CONFIG.finance[fk].minWage; w.players[p.id] = p; yr.signed++; }
+      for (const p of add) { Object.assign(p, { morale: 12, fitness: 95, injury: null, susp: null }); p.contract.wage = CONFIG.finance[fk].minWage; enlist(w, p); yr.signed++; }
     }
   }
   // keep every top list within its size and the cap: the weakest extras play reserve grade instead
@@ -186,10 +187,13 @@ export function advanceYear(w) {
     let cap = capInfo(w, club.id);
     for (const p of top) { if (cap.room >= 0 && cap.topCount <= cap.topMax) break; p.contract.grade = 'cup'; p.contract.wage = Math.min(p.contract.wage, CONFIG.finance[club.fk || club.gender].minWage); cap = capInfo(w, club.id); }
   }
+  // Players nobody signed for a whole season move on, apart from the best of them, so that saves stay small and quick.
+  for (const g of ['M', 'F']) squadOf(w, 'FA').filter(p => p.gender === g).sort((a, b) => rating(b) - rating(a)).slice(CONFIG.market.pool).forEach(p => { if (p.history.at(-1)?.clubId === 'FA' && !w.watch?.includes(p.id) && !w.short?.includes(p.id)) delete w.players[p.id]; });
   // drop free agents and retirees older than one season to keep saves small
   for (const p of Object.values(w.players)) if ((p.contract.clubId === 'FA' || p.contract.clubId === 'RET') && p.history.at(-1)?.season < w.season - 1) delete w.players[p.id];
+  reindex(w);
   for (const id in w.clubs) if (id !== w.userClub) { autoPick(w, id); w.clubs[id].tac = aiTactics(w, id); }
-  XP.signDeals(w);
+  XP.signDeals(w); reindex(w);
   w.fx = makeFixtures(w);
   w.log.unshift(yr); w.log.length = Math.min(w.log.length, 8);
   return yr;

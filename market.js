@@ -1,11 +1,11 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import * as CH from './challenge.js?v=20261224162217';
-import { laterDeal } from './expansion.js?v=20261224162217';
-import { past } from './universe.js?v=20261224162217';
-import { CONFIG } from './config.js?v=20261224162217';
-import { rng } from './rng.js?v=20261224162217';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224162217';
+import * as CH from './challenge.js?v=20261224163413';
+import { laterDeal } from './expansion.js?v=20261224163413';
+import { past } from './universe.js?v=20261224163413';
+import { CONFIG } from './config.js?v=20261224163413';
+import { rng } from './rng.js?v=20261224163413';
+import { shift, rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224163413';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -119,7 +119,7 @@ export function aiDecide(w, r, p, inSeason, caps) {
   if (!opts.length) return null;
   const [nid, , ask] = r.pick(opts);
   if (inSeason) { p.next = { clubId: nid, wage: ask.wage, years: ask.years, grade: 'top30' }; return { moved: true }; }
-  Object.assign(p.contract, { clubId: nid, wage: ask.wage, ends: w.season - 1 + ask.years, grade: 'top30' });
+  shift(w, p, { clubId: nid, wage: ask.wage, ends: w.season - 1 + ask.years, grade: 'top30' });
   return { moved: true };
 }
 // Would this player get into their best 24?
@@ -138,7 +138,7 @@ export function offSeason(w) {
     if (!p.next) continue;
     const from = p.contract.clubId, n = p.next;
     if (w.clubs[n.clubId]) {
-      Object.assign(p.contract, { clubId: n.clubId, wage: n.wage, ends: w.season - 1 + n.years, grade: n.grade || 'top30' });
+      shift(w, p, { clubId: n.clubId, wage: n.wage, ends: w.season - 1 + n.years, grade: n.grade || 'top30' });
       if (from !== n.clubId) moves.push([p.id, from, n.clubId]);
       if (from === n.clubId) { /* re-signed */ }
       else if (n.clubId === user) news.push(`${p.name} arrives from ${w.clubs[from]?.name || 'the open market'}.`);
@@ -156,11 +156,11 @@ export function offSeason(w) {
       const later = laterDeal(w, p);
       if (later && later.from > w.season) { p.contract.ends = w.season; if (p.contract.clubId === user) news.push(`${p.name} stays for ${w.season} before joining ${later.club} in ${later.from}.`); continue; }
       if (p.contract.clubId === user) news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} has left for overseas.`);
-      p.contract = { ...p.contract, clubId: 'OVS' }; continue;
+      shift(w, p, { clubId: 'OVS' }); continue;
     }
-    if (p.contract.clubId === user) { news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} is now a free agent.`); p.contract = { ...p.contract, clubId: 'FA', grade: 'top30', wage: 0 }; continue; }
+    if (p.contract.clubId === user) { news.push(`${p.name}'s contract has ended. ${pron(p)[0].toUpperCase() + pron(p).slice(1)} is now a free agent.`); shift(w, p, { clubId: 'FA', grade: 'top30', wage: 0 }); continue; }
     const res = aiDecide(w, r, p, false);
-    if (!res) p.contract = { ...p.contract, clubId: 'FA', grade: 'top30', wage: 0 };
+    if (!res) shift(w, p, { clubId: 'FA', grade: 'top30', wage: 0 });
     else if (res.moved && rating(p) >= 13) media.push(`${p.name} lands at ${w.clubs[p.contract.clubId].short}`);
   }
   // clubs with gaps sign the best free agents they can afford
@@ -174,7 +174,7 @@ export function offSeason(w) {
         const to = { w, c: w.clubs[id] };
         const i = fas.findIndex(p => needs(w, id, p) && asking(p, to).wage <= cap.room); if (i < 0) break;
         const p = fas.splice(i, 1)[0], a = asking(p, to);
-        Object.assign(p.contract, { clubId: id, wage: a.wage, ends: w.season - 1 + Math.min(a.years, 2), grade: 'top30' });
+        shift(w, p, { clubId: id, wage: a.wage, ends: w.season - 1 + Math.min(a.years, 2), grade: 'top30' });
         if (rating(p) >= 13) media.push(`${w.clubs[id].short} pick up free agent ${p.name}`);
       }
     }
@@ -185,7 +185,7 @@ export function offSeason(w) {
     let cap = capInfo(w, id);
     if (cap.room >= 0) continue;
     const top = squadOf(w, id).filter(p => p.contract.grade === 'top30').sort((a, b) => rating(a) - rating(b));
-    for (const p of top) { if (cap.room >= 0) break; p.contract = { ...p.contract, clubId: 'FA', grade: 'top30', wage: 0 }; cap = capInfo(w, id); }
+    for (const p of top) { if (cap.room >= 0) break; shift(w, p, { clubId: 'FA', grade: 'top30', wage: 0 }); cap = capInfo(w, id); }
   }
   return { news, media, moves };
 }

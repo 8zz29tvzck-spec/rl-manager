@@ -281,7 +281,7 @@ export const CONFIG = {
     aiResign: 0.72, // chance a club keeps a player it wants
     moveAsk: 0.08, // extra a player asks to switch clubs
     repPull: 0.012, // asking price drops this much per point of club reputation above theirs
-    minSeniors: { M: 26, F: 22, SL: 24, CH: 22 }, // your list is topped up with fillers below this in the off-season
+    pool: 60, minSeniors: { M: 26, F: 22, SL: 24, CH: 22 }, // your list is topped up with fillers below this in the off-season
   },
 
   // Club money, A$ a season. All estimates for 2027.

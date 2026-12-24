@@ -1,9 +1,9 @@
 // What makes Sim ahead stop, and what happens without you. No DOM here.
 // You choose how much is worth a stop (w.pl.hk.m). Anything else stays in the inbox and takes its default after two games, as always.
-import { ensurePl } from './pers.js?v=20261224162217';
-import { squadOf } from './club.js?v=20261224162217';
-import * as PE from './people.js?v=20261224162217';
-import * as DOF from './director.js?v=20261224162217';
+import { ensurePl } from './pers.js?v=20261224163413';
+import { squadOf } from './club.js?v=20261224163413';
+import * as PE from './people.js?v=20261224163413';
+import * as DOF from './director.js?v=20261224163413';
 
 export const MODES = [
   ['big', 'Big calls', 'Stops when a rival comes for one of your best six players, one of them needs a contract sign-off, the club is in debt trouble, or you get a job offer.'],

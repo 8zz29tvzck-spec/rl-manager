@@ -1,11 +1,11 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224162217';
-import { CONFIG } from './config.js?v=20261224162217';
-import * as STAFF from './staff.js?v=20261224162217';
-import { rng } from './rng.js?v=20261224162217';
-import { rateAt } from './gen.js?v=20261224162217';
-import { pers, noteMood } from './pers.js?v=20261224162217';
-import * as CO from './coach.js?v=20261224162217';
+import { past } from './universe.js?v=20261224163413';
+import { CONFIG } from './config.js?v=20261224163413';
+import * as STAFF from './staff.js?v=20261224163413';
+import { rng } from './rng.js?v=20261224163413';
+import { rateAt } from './gen.js?v=20261224163413';
+import { pers, noteMood } from './pers.js?v=20261224163413';
+import * as CO from './coach.js?v=20261224163413';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -16,6 +16,12 @@ let IDX = null;
 const build = w => { const by = {}; for (const p of Object.values(w.players)) (by[p.contract.clubId] || (by[p.contract.clubId] = [])).push(p); return { w, by }; };
 export function indexed(w, fn) { if (IDX) return fn(); IDX = build(w); try { return fn(); } finally { IDX = null; } }
 export const reindex = w => { if (IDX) IDX = build(w); };
+// Change a player's contract, or add a new player, and keep a running index right. Much quicker than reindex() when many move at once.
+export function shift(w, p, change) {
+  const from = p.contract.clubId; Object.assign(p.contract, change); const to = p.contract.clubId; if (IDX?.w !== w || from === to) return;
+  const L = IDX.by[from], i = L ? L.indexOf(p) : -1; if (i >= 0) L.splice(i, 1); (IDX.by[to] || (IDX.by[to] = [])).push(p); IDX.m = null;
+}
+export function enlist(w, p) { w.players[p.id] = p; if (IDX?.w === w) { const c = p.contract.clubId; (IDX.by[c] || (IDX.by[c] = [])).push(p); IDX.m = null; } }
 // Remember a slow answer while an index is running. Cleared by reindex(), so call that after ratings change too.
 export function memo(w, key, fn) { if (IDX?.w !== w) return fn(); const m = IDX.m || (IDX.m = {}); return key in m ? m[key] : (m[key] = fn()); }
 export const squadOf = (w, id) => (IDX?.w === w ? (IDX.by[id] || []).slice() : Object.values(w.players).filter(p => p.contract.clubId === id));
