@@ -27,8 +27,10 @@ export const nickname = (code, g = 'M') => (g === 'F' && R.teams[code]?.[3]) || 
 export const knownState = p => !!KNOWN[p.name];
 export function stateOf(w, p) {
   if (KNOWN[p.name]) return KNOWN[p.name];
-  if (p.nat !== 'AUS') return null;
   ensureRep(w);
+  // Since February 2026, playing Tests for another country no longer rules anyone out. Where you grew up is what counts.
+  if (p.id === 'pro' && w.pro) return w.rep.st.pro || (w.rep.st.pro = w.pro.state);
+  if (p.nat !== 'AUS') return null; // nothing says where they grew up, so the game leaves them out
   if (w.rep.st[p.id]) return w.rep.st[p.id];
   const club = (p.contract.clubId || '').replace(/W$/, '');
   const lean = R.qldLean[club] ?? R.qldLean.default;

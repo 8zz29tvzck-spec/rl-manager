@@ -123,8 +123,13 @@ export function boosts(w, M, mo, ch) {
   const by = {}, add = (n, v) => { if (v) by[n] = (by[n] || 0) + v; }, s = M.now === mo && M.facts ? M.facts : (M.facts = facts(w, M));
   for (const x of working(w)) add(x.n, (x.e.on?.[mo.on] || 0) + (x.e.kind?.[ch[3]] || 0) + (x.e.odds && ch[1].some(a => x.e.odds[0].includes(a)) ? x.e.odds[1] : 0) + (mo.step ? x.e.chain || 0 : 0) + (M.hot < 0 ? x.e.bounce || 0 : 0) + Object.entries(x.e.time || {}).reduce((t, [k, v]) => t + (s[k] ? v : 0), 0));
   const L = Object.entries(by), tot = L.reduce((t, x) => t + x[1], 0); if (tot > C.lift) for (const x of L) x[1] *= C.lift / tot;
-  const hot = clamp(M.hot, -C.hot.max, C.hot.max), extra = [[M.mods.n, M.mods[mo.on] || 0], hot > 0 ? ['Hot streak', hot * C.hot.up * (1 + Math.min(1, sum(w, 'roll')))] : hot < 0 && !sum(w, 'bounce') ? ['Rattled', hot * C.hot.down] : ['', 0], ['Signature play', M.armed ? C.sig.add : 0]];
+  const hot = clamp(M.hot, -C.hot.max, C.hot.max), extra = [[M.mods.n, M.mods[mo.on] || 0], hot > 0 ? ['Hot streak', hot * C.hot.up * (1 + Math.min(1, sum(w, 'roll')))] : hot < 0 && !sum(w, 'bounce') ? ['Rattled', hot * C.hot.down] : ['', 0], ['Signature play', M.armed ? C.sig.add : 0], ['Marked man', ch[3] === 'try' ? -watched(w, M) : 0]];
   return [...L, ...extra.filter(x => x[1])];
+}
+// Score more than your position usually does and defences come looking for you: a try gets harder, a pass gets better.
+export function watched(w, M) {
+  const X = C.watch, p = me(w), ss = p.ss?.y === w.season ? p.ss : null, par = X.par[p.pos[0]] ?? 0.4, now = M?.m.ps.pro?.tries || 0; if (M?.reserve) return 0;
+  const v = clamp((((ss?.t || 0) + now + par * X.early) / ((ss?.g || 0) + 1 + X.early) / par - 1) * X.k * times(w, 'marked'), 0, X.max); return v < 0.01 ? 0 : v;
 }
 const facts = (w, M) => { const avg = i => { const L = M.m.t[i].on.filter(Boolean).map(id => rating(M.m.P[id])); return L.reduce((a, b) => a + b, 0) / (L.length || 1); }, t = M.m.clock / 60; return { first: t < 30, last: t >= 60, final: !!M.fix.final, away: M.side === 1, wet: !!M.m.wet, bench: M.role === 'bench', under: avg(1 - M.side) > avg(M.side) + 0.1 }; };
 function addXp(w, n) { n *= times(w, 'xp'); const P = w.pro, was = Math.floor(P.xp / 100); P.xp += Math.round(n); if (Math.floor(P.xp / 100) > was) say(w, 'You have earned an ability point.'); return Math.round(n); }
@@ -263,7 +268,7 @@ export function chance(w, M, mo, ch) {
   const m = M.m, p = me(w), opp = m.t[1 - M.side].on.filter(Boolean).map(id => rating(m.P[id])), lvl = opp.reduce((a, b) => a + b, 0) / (opp.length || 1), s = m.ps.pro;
   const v = C.base[mo.on] + (attrAvg(w, ch[1]) - lvl - ch[2]) * C.slope + ((p.form ?? 10) - 10) * 0.012 + (p.morale - 12) * 0.005 - Math.max(0, 80 - (s?.cond ?? 80)) * 0.002 * times(w, 'tired') - (mo.on === 'd' ? 0 : (s?.tries || 0) * C.marked * times(w, 'marked')), up = boosts(w, M, mo, ch).reduce((t, x) => t + x[1], 0);
   if (mo.on === 'x' && mo.free) return clamp(v + up, 0.08, 0.95);
-  return clamp(ch[3] === 'try' && v > C.tryKnee ? C.tryKnee + (v - C.tryKnee) * 0.5 + up : v + up, 0.08, 0.93); // stars score often, not every time
+  return clamp(ch[3] === 'try' && v > C.tryKnee ? C.tryKnee + (v - C.tryKnee) * 0.35 + up : v + up, 0.08, 0.93); // stars score often, not every time
 }
 // What kind of game it is right now, for moments that only suit some games.
 function scene(w, M) {
@@ -589,7 +594,7 @@ function effect(w, e, v) {
   if (e.miss) { P.miss += e.miss; out.push(['Games missed', e.miss, 'n']); }
   if (e.inj) { p.injury = { type: e.inj[0], weeks: e.inj[1] }; out.push([`Out injured, weeks`, e.inj[1], 'n']); }
   if (e.sus) { p.susp = { weeks: e.sus + 1 }; out.push(['Suspended, weeks', e.sus, 'n']); }
-  if (e.nat && P.her) { p.nat = P.her; delete w.rep.st.pro; }
+  if (e.nat && P.her) p.nat = P.her;
   if (e.log) log(w, fill(w, e.log, v)); sync(w); if (e.do) { P.note = DOES[e.do[0]](w, e.do.slice(1)); sync(w); } return out;
 }
 export function answerAfter(w, i) { const x = w.pro.q.shift(), a = AFTER[x.id][1][i]; return { pick: a[0], ch: effect(w, a[1], {}) }; }
@@ -622,7 +627,7 @@ function endWeekNow(w) {
   P.lastRole = P.role; P.played = 0; P.role = null; P.wk++; delete P.f.chance;
   if (w.phase === 'pre' || (w.phase === 'season' && compRound(w, compId(w)) >= 1) || (w.phase === 'finals' && inFinals(w, p.contract.clubId))) dealEvent(w);
   if (w.phase === 'season') {
-    const o = REP.nextOrigin(w, P.g); if (o && o.round === w.round && p.nat === 'AUS' && available(p) && REP.likelySide(w, P.g, REP.stateOf(w, p)).includes('pro') && P.campY !== w.season) { P.campY = w.season; add(w, 'camp', dice(w, 'camp')); }
+    const o = REP.nextOrigin(w, P.g); if (o && o.round === w.round && available(p) && REP.likelySide(w, P.g, REP.stateOf(w, p)).includes('pro') && P.campY !== w.season) { P.campY = w.season; add(w, 'camp', dice(w, 'camp')); }
     if (compRound(w, compId(w)) === Math.max(3, Math.round((CONFIG.season.rounds[compId(w)] || 20) * 0.4)) && p.contract.ends <= w.season && !p.next) { P.offers = offers(w); if (P.offers.length) P.q.push({ k: 'contract' }); }
   }
 }

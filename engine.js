@@ -110,11 +110,18 @@ export function clashOf(at, dt, cmA = 1, cmD = 1) {
   }
   return o;
 }
-function lineQ(m, T) { const ids = onField(T); let s = 0; for (const id of ids) s += pv(m, id, 'tack') * 0.5 + pv(m, id, 'ant') * 0.25 + pv(m, id, 'work') * 0.25; return s / Math.max(1, ids.length); }
+// These three run for every tackle of every match, so they avoid building lists.
+function lineQ(m, T) {
+  let s = 0, n = 0;
+  for (const id of T.on) if (id) { const a = m.P[id].attr, x = m.ps[id], k = 0.76 + 0.24 * x.cond / 100, b = x.boost + x.job; s += a.tack * k * b * 0.5 + a.ant * k * b * 0.25 + a.work * k * b * 0.25; n++; }
+  return s / Math.max(1, n);
+}
 function pickSlot(m, T, slots, wts) {
-  const opts = []; for (let i = 0; i < slots.length; i++) if (T.on[slots[i]]) opts.push([slots[i], wts ? wts[i] : 1]);
-  if (!opts.length) { const any = T.on.map((id, s) => [s, 1]).filter(([s]) => T.on[s]); return m.r.weighted(any); }
-  return m.r.weighted(opts);
+  let tot = 0, last = -1; for (let i = 0; i < slots.length; i++) if (T.on[slots[i]]) { tot += wts ? wts[i] : 1; last = slots[i]; }
+  if (last < 0) return m.r.weighted(T.on.map((id, s) => [s, 1]).filter(([s]) => T.on[s]));
+  let x = m.r.next() * tot;
+  for (let i = 0; i < slots.length; i++) if (T.on[slots[i]] && (x -= wts ? wts[i] : 1) < 0) return slots[i];
+  return last;
 }
 function tick(m, secs) {
   const dt = Array.isArray(secs) ? m.r.int(secs[0], secs[1]) : secs;
@@ -122,16 +129,16 @@ function tick(m, secs) {
   const A = m.t[m.poss]; A.st.possSecs += dt;
   for (const T of m.t) {
     const fat = sx(T, 'fat') * sx(m.t[1 - T.i], 'fatO') * e(T, 'tempo', 'fat', 1) * (m.poss !== T.i ? e(T, 'defence', 'fat', 1) : 1);
-    T.on.forEach((id, s) => {
-      if (!id) return;
-      const st = m.ps[id], p = m.P[id];
+    for (let s = 0; s < T.on.length; s++) {
+      const id = T.on[s]; if (!id) continue;
+      const st = m.ps[id], at = m.P[id].attr;
       st.secs += dt;
-      const rate = (s >= 7 ? M.drain.fwd : M.drain.back) * (1.3 - p.attr.stam / 20 * 0.6) * (1.12 - p.attr.natFit / 20 * 0.24) * fat;
+      const rate = (s >= 7 ? M.drain.fwd : M.drain.back) * (1.3 - at.stam / 20 * 0.6) * (1.12 - at.natFit / 20 * 0.24) * fat;
       st.cond = Math.max(15, st.cond - rate * dt / 60);
-    });
+    }
     for (const id of T.bench) { const st = m.ps[id]; st.cond = Math.min(100, st.cond + M.recover * dt / 60); }
     // sin-binned players return
-    T.bin = T.bin.filter(b => { if (m.clock >= b.back) { T.on[b.slot] = b.id; say(m, 1, T.i, `${sur(m.P[b.id])} is back on after ten minutes in the bin.`); return false; } return true; });
+    if (T.bin.length) T.bin = T.bin.filter(b => { if (m.clock >= b.back) { T.on[b.slot] = b.id; say(m, 1, T.i, `${sur(m.P[b.id])} is back on after ten minutes in the bin.`); return false; } return true; });
   }
 }
 function involve(m, id, extra = M.drain.involve) { const st = m.ps[id]; if (st) st.cond = Math.max(15, st.cond - extra); }
@@ -479,7 +486,7 @@ function runPlay(m) {
   if (broke) say(m, 2, A.i, r.pick([`Line break! ${sur(m.P[c])} is through and away to the ${Math.round(100 - m.x)}.`, `Gone! ${sur(m.P[c])} finds a gap you could park a bus in.`, `${sur(m.P[c])} steps, steps again, and there is nobody home. ${A.name} pour through.`, `Oh, that is lovely from ${sur(m.P[c])}. Clean through the line.`, `${sur(m.P[c])} busts the line${d ? ` past ${sur(m.P[d])}` : ''}. ${A.name} are on the attack.`]));
   else if (offload) say(m, 1, A.i, `${sur(m.P[c])} gets the offload away. ${Math.round(gain)} metres.`);
   else if (gain >= 14) say(m, 1, A.i, `Strong run from ${sur(m.P[c])}, ${Math.round(gain)} metres.`);
-  else say(m, 0, A.i, type === 'hitup' ? `${m.c.pick([`${sur(m.P[c])} takes the hit-up`, `${sur(m.P[c])} carts it up`, `Up the middle, ${sur(m.P[c])}`, `${sur(m.P[c])} into heavy traffic`, `Three in the tackle on ${sur(m.P[c])}`])}. ${Math.max(0, Math.round(gain))} m.` : type === 'dummy' ? `${sur(m.P[c])} darts out of dummy-half. ${Math.max(0, Math.round(gain))} m.` : `${A.name} shift to the ${side}. ${sur(m.P[c])} carries, ${Math.max(0, Math.round(gain))} m.`);
+  else if (!m.quiet) say(m, 0, A.i, type === 'hitup' ? `${m.c.pick([`${sur(m.P[c])} takes the hit-up`, `${sur(m.P[c])} carts it up`, `Up the middle, ${sur(m.P[c])}`, `${sur(m.P[c])} into heavy traffic`, `Three in the tackle on ${sur(m.P[c])}`])}. ${Math.max(0, Math.round(gain))} m.` : type === 'dummy' ? `${sur(m.P[c])} darts out of dummy-half. ${Math.max(0, Math.round(gain))} m.` : `${A.name} shift to the ${side}. ${sur(m.P[c])} carries, ${Math.max(0, Math.round(gain))} m.`);
   m.tackle++;
   tick(m, M.secs.run);
 }

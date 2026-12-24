@@ -184,7 +184,7 @@ export const MOVES = [
     ['Go home and switch off', { fam: 9, mor: 1, fit: 2, coach: -1 }, 'You sleep until ten.'],
     ['Bring them all to a game', { fam: 8, cash: -4000, mor: 1 }, '{mum} has made a sign. It is very large.'],
     ['Take {dad} fishing', { fam: 7, att: { comp: 0.15 } }, 'No fish. A good talk.'], none] },
-  { id: 'mv_switch', g: 'Yourself', cool: 40, n: 'Choose who you play for', d: 'Play Test football for your family\'s country', off: c => (!c.heritage ? null : c.nat !== 'AUS' ? 'You have already chosen' : c.g < 3 ? 'Play three first-grade games first' : ''), t: 'Two flags', x: 'Through your family, you could play for {heritage}. It would mean giving up State of Origin.', ch: [
+  { id: 'mv_switch', g: 'Yourself', cool: 40, n: 'Choose who you play for', d: 'Play Test football for your family\'s country', off: c => (!c.heritage ? null : c.nat !== 'AUS' ? 'You have already chosen' : c.g < 3 ? 'Play three first-grade games first' : ''), t: 'Two flags', x: 'Through your family, you could play for {heritage}. You could still play State of Origin, but not Tests for Australia.', ch: [
     ['Ring the {heritage} coach', { nat: 1, fam: 10, fans: 4, mor: 2, log: 'Chose to play for {heritage}.' }, 'The answer is yes before you finish the question.'], none] },
   // your name
   { id: 'mv_media', g: 'Your name', cool: 3, n: 'Give an interview', d: 'You choose the headline', off: () => '', t: 'On the record', x: 'The microphone is on. What do you want to say?', ch: [

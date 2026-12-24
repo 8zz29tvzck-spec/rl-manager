@@ -82,7 +82,8 @@ export const CONFIG = {
     hot: { up: 0.02, down: 0.015, max: 3 }, lift: 0.24, sig: { add: 0.2, max: 2 }, combo: 2, // odds for each good or bad choice in a row; the most your abilities can add to one choice; signature plays; points to combine two abilities
     rival: { game: 20, season: 60, least: 8, drop: 1.5 }, // experience for beating your rival on the day and over a season; games both need for the season to count (half in the NRLW); how far behind you a rival can fall before you get a new one
     goal: { per: { FB: ['t', 0.45], WG: ['t', 0.7], CE: ['t', 0.45], FE: ['t', 0.3], HB: ['t', 0.25], PR: ['m', 100], HK: ['tk', 23], SR: ['tk', 24], LK: ['tk', 24] }, votes: { HB: 0.4, FE: 0.3, FB: 0.33, WG: 0.4, CE: 0.33, PR: 0.16, HK: 0.19, SR: 0.28, LK: 0.24 }, xp: [40, 80, 150], miss: [6, 3, 1] }, // season goals: what is counted for each position and its usual rate per game
-    marked: 0.1, tryKnee: 0.36, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
+    marked: 0.1, tryKnee: 0.36, watch: { par: { FB: 0.6, WG: 0.8, CE: 0.55, FE: 0.42, HB: 0.36, HK: 0.24, PR: 0.16, SR: 0.34, LK: 0.2 }, early: 5, k: 0.4, max: 0.4 }, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
+    // watch: the more tries you score, the closer defences watch you. par = usual tries a game, early = games before it bites, k and max = what it takes off the odds of a try
   },
   // Medal votes (awards.js): the count is sealed after this share of the season and opened in this many envelopes; ban = most games suspended before a player is ruled out.
   awards: { sealed: 0.5, envelopes: 4, ban: 1 },

@@ -14,12 +14,13 @@ for (const p of POS) {
   for (const a of ATTRS) W[p][a] = a === 'injProne' ? 0 : C.profileWeight[pr.S.includes(a) ? 'S' : pr.W.includes(a) ? 'W' : 'N'];
 }
 export const posWeights = W;
+const WL = {}, WT = {}; for (const p of POS) { WL[p] = ATTRS.map(a => W[p][a]); WT[p] = WL[p].reduce((s, x) => s + x, 0); }
 
 // Overall rating (1-20, one decimal) of a player at a position.
 export function overall(attr, pos) {
-  const w = W[pos]; let s = 0, t = 0;
-  for (const a of ATTRS) { s += attr[a] * w[a]; t += w[a]; }
-  return Math.round((s / t) * 10) / 10;
+  const w = WL[pos]; let s = 0;
+  for (let i = 0; i < ATTRS.length; i++) s += attr[ATTRS[i]] * w[i];
+  return Math.round((s / WT[pos]) * 10) / 10;
 }
 
 // The rating a player holds at a position: how their attributes fit the job, plus what they have learned doing it.

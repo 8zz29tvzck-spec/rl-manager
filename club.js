@@ -235,8 +235,9 @@ const fillPool = (pool, all, n = 17) => { const have = new Set(pool.map(p => p.i
 export function pickFrom(pool, bonus = () => 0) {
   const used = new Set(), sheet = Array(19).fill(null);
   const take = (i, fn) => { let best = null, bv = -Infinity; for (const p of pool) { if (used.has(p.id)) continue; const v = fn(p) + bonus(p); if (v > bv) { bv = v; best = p; } } if (best) { sheet[i] = best.id; used.add(best.id); } };
-  for (const i of ORDER) take(i, p => suit(p, SLOTS[i]) - farOff(p, i));
-  for (let i = 13; i < 19; i++) take(i, p => slotFit(p, i));
+  const memo = new Map(), fit = (p, pos) => { let t = memo.get(p.id); if (!t) memo.set(p.id, t = {}); return t[pos] ?? (t[pos] = suit(p, pos)); }; // each job is only worked out once
+  for (const i of ORDER) take(i, p => fit(p, SLOTS[i]) - farOff(p, i));
+  for (let i = 13; i < 19; i++) take(i, p => { let v = -Infinity; for (const q of COVER[i]) v = Math.max(v, fit(p, q)); return v - 0.3; });
   return sheet;
 }
 // Tired players are worth less on the day. Rival coaches weigh that up; "Pick freshest" goes further and rests people.
