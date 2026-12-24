@@ -255,6 +255,7 @@ export const CONFIG = {
   },
   // Coaching a state or a country (repjob.js). need = the standing the job calls for, set against jobs.js reputation();
   // chance = base + (yours - need) / per. week = the pre-season week states choose in, round = the week of the season countries do.
+  rankings: { from: 3, squad: 5, fade: 0.88, cap: 36, doubt: 8, runs: 400 }, // power rankings: rounds before the first one, how many games the squad on paper is worth, how much each older week counts, the biggest margin that counts, how far out a rating can be (points), seasons played out for the finals odds
   challenge: { kidAge: 22, years: { bottom: 5, now: 1, kids: 4, closed: 4, climb: 5, dynasty: 6 } }, // seasons allowed for each challenge career
   repjob: {
     base: 0.35, per: 40, max: 0.75, week: 2, round: 25, patience: 2, list: 16, longShot: 1, // rating points better across the field

@@ -138,6 +138,14 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro one more moment.
 
+## Comparing players
+
+`compareui.js` puts two players side by side from the Compare button on any player card. Your own players are exact and everyone else is shown as your scouts see them, so it never gives away more than the player card does.
+
+## Power rankings
+
+`power.js` rates every side in points against an average one, from its squad on paper and its results, weighted towards recent games and adjusted for the opponent. It then plays out the remaining fixtures 400 times for the chance of making the finals; checked against 1,000 simulated predictions, a side given 85% made it 79% of the time. Nothing is stored. Numbers in `CONFIG.rankings`; the size of a point of squad strength is shared with the board targets.
+
 ## Playing with no connection
 
 `sw.js` keeps a copy of the game on the phone, so it opens and plays with no signal. The page comes from the network whenever there is one, so a new version still shows at once; files are kept by version. `tools/stamp.py` writes the version and the file list into it. The 3D library, player model and font are kept after they are first used. It only registers on the live site.

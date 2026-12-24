@@ -1,7 +1,7 @@
 // Find: one box for any player, club or page. PAGES also builds the More page, so a new page only needs adding here.
-import { rating } from './club.js?v=20261224124516';
-import * as SC from './scout.js?v=20261224124516';
-import { esc } from './lifeui.js?v=20261224124516';
+import { rating } from './club.js?v=20261224124948';
+import * as SC from './scout.js?v=20261224124948';
+import { esc } from './lifeui.js?v=20261224124948';
 
 const more = m => ({ tab: 'more', more: m });
 // key: [name, group, other words people might type, where it is]
@@ -15,6 +15,7 @@ export const PAGES = {
   honours: ['Awards and honours', 'club', 'trophies premiers legacy goals medal', more('honours')],
   trophies: ['Trophy room', 'club', 'achievements awards cabinet challenge career unlock', more('trophies')],
   race: ['Medal race and stat leaders', 'league', 'votes tries tackles points metres dally m', more('race')],
+  power: ['Power rankings', 'league', 'form finals chances odds prediction predicted who will win', more('power')],
   records: ['Record book', 'league', 'club greats all time most games tries', more('records')],
   rep: ['Origin and Tests', 'league', 'state of origin queensland new south wales kangaroos kiwis international representative', more('rep')],
   comps: ['Other competitions', 'league', 'super league nrlw championship cup ladder', more('comps')],
