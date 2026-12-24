@@ -1,15 +1,15 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224001957';
-import * as AU from './awardsui.js?v=20261224001957';
-import { CONFIG } from './config.js?v=20261224001957';
-import * as P from './pro.js?v=20261224001957';
-import * as UNI from './universe.js?v=20261224001957';
-import * as REP from './rep.js?v=20261224001957';
-import { TOWNS } from './data/prolife.js?v=20261224001957';
-import { rating, money, squadOf } from './club.js?v=20261224001957';
-import { overall } from './gen.js?v=20261224001957';
-import { ladderOf, compRound, posIn } from './season.js?v=20261224001957';
-import { esc } from './lifeui.js?v=20261224001957';
+import * as AW from './awards.js?v=20261224002609';
+import * as AU from './awardsui.js?v=20261224002609';
+import { CONFIG } from './config.js?v=20261224002609';
+import * as P from './pro.js?v=20261224002609';
+import * as UNI from './universe.js?v=20261224002609';
+import * as REP from './rep.js?v=20261224002609';
+import { TOWNS } from './data/prolife.js?v=20261224002609';
+import { rating, money, squadOf } from './club.js?v=20261224002609';
+import { overall } from './gen.js?v=20261224002609';
+import { ladderOf, compRound, posIn } from './season.js?v=20261224002609';
+import { esc } from './lifeui.js?v=20261224002609';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -28,11 +28,11 @@ export function start(saved, hall) {
   ${hall.length ? `<section class="card"><h2>Your retired pros</h2><p class="sub">They can turn up as a parent for your next player.</p><ul class="news">${hall.map(h => `<li><b>${esc(h.name)}</b><span class="sub">${esc(h.line)}</span></li>`).join('')}</ul></section>` : ''}
   <p class="foot"><button class="link" data-p="coach">Back to the coach's game</button></p>`;
 }
-const steps = (d, title) => `<p class="eyebrow">Step ${d.step} of 10</p><h1>${title}</h1>`;
+const steps = (d, title) => `<p class="eyebrow">Step ${d.step} of 8</p><h1>${title}</h1>`;
 const nav = (d, ok = true, label = 'Next') => `<div class="sticky-cta">${btn('back', 'Back', 'sim')}<button class="btn" data-p="next" ${ok ? '' : 'disabled'}>${label}</button></div>`;
 export function who(d) {
   return `<section class="intro">${steps(d, 'Who are you?')}</section>
-  <section class="card"><div class="proname"><label>First name<input id="p-first" value="${esc(d.first)}" maxlength="14" autocomplete="off"></label><label>Last name<input id="p-last" value="${esc(d.last)}" maxlength="18" autocomplete="off"></label></div></section>
+  <section class="card"><div class="proname"><label>First name<input id="p-first" value="${esc(d.first)}" maxlength="14" autocomplete="off"></label><label>Last name<input id="p-last" value="${esc(d.last)}" maxlength="18" autocomplete="off"></label></div><button class="link" data-p="anyname">Pick a name for me</button></section>
   <section class="card"><h2>Competition</h2>${seg('g', [['M', 'NRL'], ['F', 'NRLW']], d.g)}<p class="sub">${d.g === 'F' ? 'A shorter season from July. There is no reserve grade, so when you are not picked you train.' : 'If you are not picked for first grade, you play in reserve grade.'}</p></section>
   <section class="card"><h2>Position</h2><div class="chips" role="group">${Object.entries(POS).map(([k, l]) => `<button data-p="pos:${k}" aria-pressed="${d.pos === k}">${l}</button>`).join('')}</div></section>
   <section class="card"><h2>Home state</h2>${seg('state', [['NSW', 'New South Wales'], ['QLD', 'Queensland']], d.state)}<p class="sub">Your Origin side. You grew up in <b>${esc(d.town)}</b>. <button class="link inl" data-p="town">Somewhere else</button></p></section>
@@ -76,6 +76,12 @@ function feel(W) {
   const s = W.pro.st, rows = [['coach', 'Coach', s.coach], ['mates', 'Teammates', s.mates], ['fans', 'Fans', s.fans], ['fam', 'Family', s.fam], ['body', 'Body', s.body]];
   return `<div class="feels">${rows.map(([k, l, v]) => `<div><span>${l}</span><i class="pmeter ${lvl(v)}" role="img" aria-label="${l} ${Math.round(v)} out of 100"><i style="width:${Math.round(v)}%"></i></i><b>${Math.round(v)}</b></div>`).join('')}</div>`;
 }
+// What moves the career on, for the button at the top of every page but Home: [tap, label].
+export function step(W, g) {
+  if (W.phase === 'post') return ['nextseason', 'Next season'];
+  const me = g?.reserve ? P.reserveClub(W).id : W.pro && P.clubOf(W)?.id, o = g?.fix ? W.clubs[g.fix.home === me ? g.fix.away : g.fix.home] : null;
+  return o ? ['play', `Play ${esc(o.short)}`] : ['week', 'Next week'];
+}
 export function home(W, g) {
   const X = W.pro, p = P.me(W), c = P.clubOf(W), post = W.phase === 'post', opp = g?.fix ? W.clubs[g.fix.home === (g.reserve ? P.reserveClub(W).id : c.id) ? g.fix.away : g.fix.home] : null, at = g?.fix && g.fix.home === (g.reserve ? P.reserveClub(W).id : c.id);
   const sel = g?.sel, rv = sel?.rival, why = !sel ? '' : sel.role === 'start' ? (rv ? `You have the jersey ahead of ${esc(rv.name)}.` : 'The jersey is yours.') : sel.role === 'bench' ? `${rv ? `${esc(rv.name)} starts. ` : ''}You will come on during the game.` : sel.role === 'reserve' ? (rv ? `${esc(rv.name)} is ahead of you, rated ${r1(rating(rv))}${sel.gap > -0.8 ? '. It is close' : ''}.` : 'The coach has gone another way.') : esc(sel.why || '');
@@ -84,7 +90,7 @@ export function home(W, g) {
   ${post ? '' : W.phase === 'pre' ? `<section class="card next"><p class="eyebrow">Pre-season week ${W.week} of ${CONFIG.season.preWeeks}</p><h2>Getting ready</h2><p>Training only. The season starts after week ${CONFIG.season.preWeeks}.</p></section>`
     : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.final ? ` · ${esc(g.fix.tag)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.reserve ? 'Reserve grade' : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div><p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
   ${post ? '' : `<section class="card"><div class="actions">${btn('moves', 'Make a move', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
-  ${post ? '' : goalCard(W)}
+  ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}
   <section class="card"><h2>How things are</h2>${feel(W)}<p class="sub">Fitness ${p.fitness}%. ${p.injury ? `Injured, ${p.injury.weeks} weeks.` : ''} Form ${r1((p.form ?? 10) / 2)} out of 10. Coach: ${esc(P.coachName(W))}.</p></section>
   ${post ? '' : `<section class="card"><h2>Your week</h2><p class="sub">These stay the same until you change them.</p><h3>Work on</h3><div class="chips">${Object.entries(P.FOCUS).map(([k, [l]]) => `<button data-p="focus:${k}" aria-pressed="${X.plan.focus === k}">${l}</button>`).join('')}</div><p class="sub">${tk[1].map(P.attrName).join(', ')}</p>
   <h3>Spare time</h3><div class="chips">${Object.entries(P.LIFE).map(([k, [l]]) => `<button data-p="life:${k}" aria-pressed="${X.plan.life === k}">${l}</button>`).join('')}</div><p class="sub">${esc(P.LIFE[X.plan.life][1])}.</p></section>`}
@@ -128,13 +134,13 @@ const goalCard = W => { const g = P.goalNow(W); if (!g) return ''; const v = g.s
 export function raceSheet(W, key) {
   const comp = P.compId(W); return `<div class="pc"><h1>Medal race and leaders</h1>${AW.nightReady(W) ? btn('night', 'Medal night: open the votes') : ''}${AU.race(W, { comp, stat: key, mine: isMe, tap: null, seg: seg('stat', [['medal', 'Medal'], ...Object.entries(AW.STATS).map(([k, [l]]) => [k, l])], key, 'seg3') })}</div>`;
 }
-export function league(W) {
+export function league(W, all) {
   const c = P.clubOf(W); if (!c) return '<h1>League</h1>'; const L = ladderOf(W, c.id), comp = W.comps.find(x => x.id === c.comp), fx = (W.fx[c.comp] || []).map((rd, i) => [i + 1, rd.find(g => g[0] === c.id || g[1] === c.id)]).filter(x => x[1]);
-  const st = REP.stateOf(W, P.me(W)), og = W.rep?.origin?.[W.pro.g] || [];
+  const st = REP.stateOf(W, P.me(W)), og = W.rep?.origin?.[W.pro.g] || [], played = fx.filter(([, g]) => g[2]).length, show = all ? fx : fx.slice(Math.max(0, Math.min(played - 3, fx.length - 5)), Math.max(5, played + 2)); // the last three and the next two
   return `<header class="pagehead"><h1>${esc(comp.name)}</h1></header>${btn('race', AW.nightReady(W) ? 'Medal night: open the votes' : 'Medal race and stat leaders', 'alt')}<section class="card"><table><thead><tr><th>Club</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">+/−</th><th class="num">Pts</th></tr></thead><tbody>${L.map((r, i) => `<tr class="${r.id === c.id ? 'mine' : ''}"><td>${i + 1}. ${r.id === c.id ? `<b>${esc(W.clubs[r.id].short)}</b>` : esc(W.clubs[r.id].short)}</td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.pf - r.pa}</td><td class="num">${r.pts}</td></tr>`).join('')}</tbody></table></section>
   ${og.length ? `<section class="card"><h2>State of Origin</h2><ul class="news">${og.map(g => `<li>${esc(REP.teamName(g.h))} ${g.hs}–${g.as} ${esc(REP.teamName(g.a))}${st && g.sheets[st]?.includes('pro') ? '<span class="sub">You played</span>' : ''}</li>`).join('')}</ul></section>` : ''}
-  <section class="card"><h2>${esc(c.short)} results</h2><ul class="news">${fx.map(([n, g]) => { const h = g[0] === c.id, o = W.clubs[h ? g[1] : g[0]], r = g[2]; return `<li><span class="sub">Round ${n}</span>${g[1] === 'BYE' ? 'Bye' : `${h ? 'v' : 'at'} ${esc(o.short)}${r ? `, ${(h ? r[0] > r[1] : r[1] > r[0]) ? 'won' : r[0] === r[1] ? 'drew' : 'lost'} ${h ? `${r[0]}–${r[1]}` : `${r[1]}–${r[0]}`}` : ''}`}</li>`; }).join('')}</ul></section>
-  <section class="card"><h2>Around the league</h2>${newsList(W.pro.media.slice(0, 20))}</section>`;
+  <section class="card"><h2>${esc(c.short)} games</h2><ul class="news">${show.map(([n, g]) => { const h = g[0] === c.id, o = W.clubs[h ? g[1] : g[0]], r = g[2]; return `<li><span class="sub">Round ${n}</span>${g[1] === 'BYE' ? 'Bye' : `${h ? 'v' : 'at'} ${esc(o.short)}${r ? `, ${(h ? r[0] > r[1] : r[1] > r[0]) ? 'won' : r[0] === r[1] ? 'drew' : 'lost'} ${h ? `${r[0]}–${r[1]}` : `${r[1]}–${r[0]}`}` : ''}`}</li>`; }).join('')}</ul>${fx.length > show.length ? btn('allfx', `All ${fx.length} rounds`, 'alt') : ''}</section>
+  <section class="card"><h2>Around the league</h2>${newsList(W.pro.media.slice(0, 8))}</section>`;
 }
 export function more(theme, saved) {
   return `<header class="pagehead"><h1>More</h1></header>
@@ -159,7 +165,7 @@ export function match(W, O) {
   <h1 class="sr">Match</h1><p class="sub center">${esc(h.name)} v ${esc(a.name)} · You: ${sc}</p>
   ${last ? `<section class="card result ${last.ok ? 'win' : 'miss'}"><p class="eyebrow">${last.ok ? 'It comes off' : 'It does not come off'}</p><p class="lead">${esc(last.txt)}</p>${last.feel?.length ? `<p class="genes">${last.feel.map(([k, v]) => `<span class="gene ${v > 0 ? 'up' : 'dn'}">${k} ${v > 0 ? 'up' : 'down'}</span>`).join('')}</p>` : ''}</section>`
     : mo ? `<section class="card moment"><p class="eyebrow">${mo.on === 'x' ? 'In the middle of it' : mo.on === 'd' ? 'Defending' : mo.on === 'late' ? 'The game is on the line' : 'With the ball'}</p><p class="lead">${esc(mo.t)}</p><div class="choices">${mo.ch.map((ch, i) => { const c = Math.round(P.chance(W, M, mo, ch) * 100); return `<button class="choice odds" data-p="moment:${i}"><span class="grow"><b>${esc(ch[0])}</b><span class="sub">${esc(ch[1].map(P.attrName).join(', '))}</span>${P.boosts(W, mo, ch).length ? `<span class="sub good">${P.boosts(W, mo, ch).map(([n, v]) => `${esc(n)} +${Math.round(v * 100)}%`).join(', ')}</span>` : ''}<span class="sub">${WIN[ch[3]]}. ${LOSE[ch[4]]}${touches(ch[7])}</span></span><span class="pct ${c >= 65 ? 'good' : c < 35 ? 'bad' : ''}">${c}%</span></button>`; }).join('')}</div></section>` : ''}
-  <h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>${last ? `<div class="actions dock">${btn('playon', 'Play on')}</div>` : ''}${mo && !last ? `<h2 class="h2pad">Sim to</h2><div class="chips"><button data-p="msim:skip">The next moment</button>${m.clock < 2400 ? '<button data-p="msim:half">The second half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">The last 15 minutes</button>' : ''}<button data-p="simrest">Full-time</button></div><p class="sub">Sensible choices are made for you. It stops at your next moment after that point.</p>` : ''}</div>`;
+  <h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>${last ? `<div class="actions dock">${btn('playon', 'Play on')}</div>` : ''}${mo && !last ? `<div class="dock skipto"><p class="sub">Skip ahead, with sensible choices made for you</p><div class="chips fit"><button data-p="msim:skip">This one</button>${m.clock < 2400 ? '<button data-p="msim:half">2nd half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">Last 15</button>' : ''}<button data-p="simrest">Full-time</button></div></div>` : ''}</div>`;
 }
 const FEEL = { coach: 'coach', mates: 'teammates', fans: 'fans', fam: 'family', body: 'body' };
 const touches = f => { const k = [...new Set((f || []).flatMap(Object.keys))]; return k.length ? `. Also: ${k.map(x => FEEL[x]).join(', ')}` : ''; };

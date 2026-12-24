@@ -712,6 +712,8 @@ body.pro #toast{top:auto;bottom:calc(132px + env(safe-area-inset-bottom))}body.p
 .dock{position:sticky;bottom:0;z-index:1;margin:var(--s3) calc(-1 * var(--s4)) 0;padding:var(--s2) var(--s4) max(var(--s2),env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .dock>.actions{margin:0}.dock>.alert{margin:0 0 var(--s2)}.dock .alert .actions{margin-top:var(--s2)}
 #m-main>.seg:not(.vtabs){margin:var(--s2) 0}#m-main .card.ht+*,#m-main .card+.feed{margin-top:var(--s2)}
+@media (max-width:399px){.seg.vtabs.five button{font-size:13px}}
+.skipto .sub{margin:0 0 var(--s1)}.skipto .chips button{flex:1}
 .ctlrow{display:flex;gap:var(--s2);align-items:center}.mctl .ctlrow .seg{flex:1}.ctlrow .only{min-height:40px;font-size:13px;padding:0 var(--s2)}
 .pick.tight button{min-height:44px;padding-block:2px}.pick.tight .sub{display:inline;margin-left:var(--s1)}
 .jobs.one li,.jobs.one .grow{flex-wrap:nowrap}.jobs.one li .grow{flex:1 1 0;min-width:0}
@@ -779,6 +781,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261224001957"></script>
+<script type="module" src="boot.js?v=20261224002609"></script>
 </body>
 </html>

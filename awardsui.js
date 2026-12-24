@@ -1,9 +1,9 @@
 // Screens for the medal race, stat leaders, medal night and the record book. Both games use them, so nothing here knows how taps are handled:
 // each caller passes its own attribute for buttons.
-import { CONFIG } from './config.js?v=20261224001957';
-import { compRound } from './season.js?v=20261224001957';
-import * as AW from './awards.js?v=20261224001957';
-import * as BK from './records.js?v=20261224001957';
+import { CONFIG } from './config.js?v=20261224002609';
+import { compRound } from './season.js?v=20261224002609';
+import * as AW from './awards.js?v=20261224002609';
+import * as BK from './records.js?v=20261224002609';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const POSN = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1);

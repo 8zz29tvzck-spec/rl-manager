@@ -1,3 +1,3 @@
 // Two games share this page: the coach's career and Be a pro. The one you last used opens.
 let mode = ''; try { mode = localStorage.getItem('rlm.mode') || ''; } catch {}
-if (mode === 'pro') import('./proapp.js?v=20261224001957'); else import('./app.js?v=20261224001957');
+if (mode === 'pro') import('./proapp.js?v=20261224002609'); else import('./app.js?v=20261224002609');

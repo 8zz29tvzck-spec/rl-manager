@@ -37,6 +37,8 @@ The magnifying glass at the top (or the `/` key) finds any player, club or page.
 A link that jumps to another page calls `goTo()` or `leave()`, which remembers the page, sheet and scroll position, so Back returns to it. `nav.js` makes the phone's own back gesture do the same. A sheet keeps the one underneath in `O.back`. A player card opened from a list can step through that list. Put the main buttons of a long sheet in `.actions.dock` to keep them on screen.
 - Replies and reasons sit in the docked bar beside the buttons (`.dock > .alert`), so an answer is never below the fold.
 - Opening Changes in a live match pauses it; leaving Changes plays on (`O.held`).
+- `seasonDone()` in app.js: no team-sheet warnings once your club has no games left. `juniorSpot()` in scout.js says where a junior would go.
+- Be a pro shows the next step on every page too (`step()` in proui.js).
 - Long lists go through `older()` (newest first, the rest folded).
 
 ## Handing decisions to staff
