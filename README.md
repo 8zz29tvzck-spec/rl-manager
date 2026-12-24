@@ -45,6 +45,12 @@ A link that jumps to another page calls `goTo()` or `leave()`, which remembers t
 - Be a pro shows the next step on every page too (`step()` in proui.js).
 - Long lists go through `older()` (newest first, the rest folded).
 
+### How the 3D players move
+
+`body3d.js` holds the player model and every pose. A pose says where the hips, feet and hands go, and the knees and elbows follow. A foot on the ground travels back exactly as fast as the man travels forward, so nobody skates. When a man changes state (`ST` in `highlights.js`), the difference from his old pose fades out, so nothing snaps. `pitch3d.js` keeps the scene, cameras and ball (tucked, spiralling, end over end, or rolling).
+
+In the first-person plays, `act()` in `pov.js` only lets the ball change hands when someone reaches it (`get`) or it is thrown to them (`throwTo`). Long runs may dip to black (`skip`), but only after the runner is seen with the ball.
+
 ### Through your eyes
 
 A match decision in Be a pro opens as a full-screen view from the player's own eyes. `pov.js` stages it: `SCENE` says which scene each moment uses (a new moment without an entry falls back on who has the ball), `pinFor()` says where each choice sits on the field, and `act()` moves everyone once the choice is made. `povui.js` runs the screen (tags, looking around, the panel at the bottom) and `pitch3d.js` draws it with the highlights' 3D code. pro.js decides every result before anything moves, so the view never changes one. "List" goes back to the plain buttons (`rlm.pov`). Phones without WebGL get the plain buttons, reduced motion gets still pictures, and a phone that struggles loses shadows first. Plans before kick-off and at half-time stay as buttons.

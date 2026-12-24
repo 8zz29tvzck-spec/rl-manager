@@ -1,15 +1,15 @@
 // Be a pro: runs the view from the field during a match decision. It owns one full-screen element, so the canvas survives
 // redraws of the page. pov.js moves the players, pitch3d.js draws them, proapp.js still handles every tap that means something.
-import * as V from './pov.js?v=20261224042809';
-import * as U from './proui.js?v=20261224042809';
-import { kits } from './highlights.js?v=20261224042809';
+import * as V from './pov.js?v=20261224050437';
+import * as U from './proui.js?v=20261224050437';
+import { kits } from './highlights.js?v=20261224050437';
 
 const KEY = 'rlm.pov', still = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = null, broken = false, mod = null, A = null;
 export const able = () => !broken;
 export function wanted() { if (mode === null) { try { mode = localStorage.getItem(KEY) || 'on'; } catch { mode = 'on'; } } return !broken && mode !== 'off'; }
 export function want(on) { mode = on ? 'on' : 'off'; try { localStorage.setItem(KEY, mode); } catch {} }
-const get = () => (mod ||= import('./pitch3d.js?v=20261224042809').catch(e => { mod = null; throw e; }));
+const get = () => (mod ||= import('./pitch3d.js?v=20261224050437').catch(e => { mod = null; throw e; }));
 export const warm = () => { if (wanted()) get().catch(() => {}); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const $ = s => A.el.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -34,7 +34,7 @@ export const live = () => !!A && !A.el.hidden && !!A.view && !!A.S;
 
 function mount(fail) {
   const el = document.createElement('div'); el.id = 'pov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Match decision'); el.dataset.noswipe = '';
-  el.innerHTML = '<div class="pv-pitch"><p>Running out…</p></div><div class="pv-top"><div class="pv-head"></div><p class="pv-say" tabindex="-1"></p></div><div class="pv-big" hidden></div><div class="pv-tags"></div><div class="pv-dock" aria-live="polite"></div>';
+  el.innerHTML = '<div class="pv-pitch"><p>Running out…</p></div><div class="pv-dip"></div><div class="pv-top"><div class="pv-head"></div><p class="pv-say" tabindex="-1"></p></div><div class="pv-big" hidden></div><div class="pv-tags"></div><div class="pv-dock" aria-live="polite"></div>';
   document.body.append(el); A = { el, raf: 0, dy: 0, dp: 0, ty: 0, tp: 0, slow: 0, n: 0, tags: [], at: [] }; const a = A;
   a.ro = new ResizeObserver(() => size()); a.ro.observe(el);
   el.addEventListener('click', tap); drag(el.querySelector('.pv-pitch'));
@@ -91,7 +91,8 @@ function frame(now) {
   if (S.act) { V.tick(S, dt); if (S.big && S.big !== a.big) flash(S); if (S.over()) { a.hold += dt; if (a.hold > 0.35 && a.done) { const f = a.done; a.done = null; f(); } } }
   else if (S.t < S.lead) V.tick(S, Math.min(dt, S.lead - S.t + 1e-6)); else if (!still.matches) V.tick(S, dt * 0.09 * Math.exp(-(a.wall - S.lead) / 5)); // the world slows right down while you think
   const e = Math.min(1, dt * (S.act ? 7 : 6)); a.dy += wrap(a.ty - a.dy) * e; a.dp += (a.tp - a.dp) * e; if (Math.abs(a.ty - a.dy) > 0.002) a.dirty = true; else a.dirty = false;
-  const pv = S.clip.pov, p = V.point(S, a.dy, a.dp + (S.act || still.matches ? 0 : Math.sin(a.wall * 1.7) * 0.004)); pv.look = p; pv.lift = a.h < 560 ? 0 : clamp((a.foot || 0) / a.h - 0.1, 0, 0.3) * 0.32;
+  const pv = S.clip.pov; pv.t = S.t; pv.cut = S.cut; const p = V.point(S, a.dy, a.dp + (S.act || still.matches ? 0 : Math.sin(a.wall * 1.7) * 0.004)); pv.look = p; pv.lift = a.h < 560 ? 0 : clamp((a.foot || 0) / a.h - 0.1, 0, 0.3) * 0.32;
+  const f = S.fade || 0; if (f !== a.fade) { a.fade = f; $('.pv-dip').style.opacity = f; }
   pv.pins = S.act ? [] : S.pins.map(q => V.pinAt(S, q)); place(a.view.draw(0));
 }
 function flash(S) { const f = $('.pv-big'), us = S.act && ['Try', 'Field goal', 'Two points', 'Your ball'].includes(S.big), k = A.kit[us ? A.O.M.side : 1 - A.O.M.side]; A.big = S.big; f.hidden = false; f.textContent = S.big; f.style.background = k.body; f.style.color = k.ink; clearTimeout(A.ft); A.ft = setTimeout(() => { f.hidden = true; }, 1700); }

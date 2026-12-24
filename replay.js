@@ -1,7 +1,7 @@
 // Plays highlight clips over the match screen: the stage, the clock, captions, and the switch between 2D and 3D.
 // app.js decides when a clip plays and supplies the buttons; this file never touches the match itself.
-import { buildClip, kits, weight, title } from './highlights.js?v=20261224042809';
-import { create2D } from './pitch2d.js?v=20261224042809';
+import { buildClip, kits, weight, title } from './highlights.js?v=20261224050437';
+import { create2D } from './pitch2d.js?v=20261224050437';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const KEY = 'rlm.hl';
@@ -15,7 +15,7 @@ export function prefs() {
 export function setPref(k, v) { prefs()[k] = v; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} if (k === 'mode' && v === '3d') warm(); }
 
 let load3 = null; // the 3D code is about 140 KB, so it is fetched only for people who use it
-const get3D = () => (load3 ||= import('./pitch3d.js?v=20261224042809').catch(e => { load3 = null; throw e; }));
+const get3D = () => (load3 ||= import('./pitch3d.js?v=20261224050437').catch(e => { load3 = null; throw e; }));
 export const warm = () => { if (prefs().mode === '3d') get3D().catch(() => {}); };
 
 // The plays worth showing. all = every big moment, otherwise only points and tries turned down.
@@ -75,7 +75,8 @@ async function next(i) {
 }
 function tick(now) {
   const a = A; if (!a || a.paused || !a.ready) return;
-  const dt = a.last ? Math.min(0.05, (now - a.last) / 1000) : 0; a.last = now;
+  const real = a.last ? (now - a.last) / 1000 : 0, dt = Math.min(0.05, real); a.last = now;
+  a.slow = real > 0.034 ? (a.slow || 0) + 1 : Math.max(0, (a.slow || 0) - 0.5); if (a.slow > 40 && a.view.calm && a.eased !== a.view) { a.eased = a.view; a.view.calm(1); } // a slower phone: drop shadows and extra pixels before frames
   const re = a.clip.re;
   if (a.again) { a.again.t += dt * 0.55; if (a.again.t >= re.b) return over(); draw(); a.raf = requestAnimationFrame(tick); return; }
   if (re && !a.seen && a.t + dt >= re.at) { a.t = re.at; a.seen = true; a.again = { t: re.a }; flash(null); tag(); a.onChange?.(); draw(); a.raf = requestAnimationFrame(tick); return; }

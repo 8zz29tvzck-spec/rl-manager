@@ -1,54 +1,10 @@
 // The 3D highlight view. three.js loads only when this file does, the first time 3D is used.
 import * as T from './vendor/three.mjs';
-import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224042809';
-import { paintField, APRON } from './pitch2d.js?v=20261224042809';
+import { WIDE, MEN, REF, F, ST, sampler } from './highlights.js?v=20261224050437';
+import { createPlayers, SKIN } from './body3d.js?v=20261224050437';
+import { paintField, APRON } from './pitch2d.js?v=20261224050437';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
-const SKIN = '#b98260', HAIR = '#2b211c', BOOT = '#17171a';
-
-// ---------- the player model ----------
-// One set of joints is posed for each man in turn and copied into shared meshes, so 27 people cost a dozen draws.
-function rig() {
-  const N = (parent, x = 0, y = 0, z = 0) => { const o = new T.Object3D(); o.position.set(x, y, z); parent?.add(o); return o; };
-  const root = N(null), hip = N(root), torso = N(hip, 0, 0.06, 0), head = N(torso, 0.03, 0.72, 0);
-  const arm = s => { const a = N(torso, 0, 0.5, s * 0.27), f = N(a, 0, -0.3, 0); return [a, f]; };
-  const leg = s => { const l = N(hip, 0, -0.02, s * 0.12), k = N(l, 0, -0.45, 0); return [l, k]; };
-  const [aL, fL] = arm(-1), [aR, fR] = arm(1), [lL, kL] = leg(-1), [lR, kR] = leg(1);
-  return { root, hip, torso, head, aL, fL, aR, fR, lL, kL, lR, kR };
-}
-function pose(J, st, ss, v, dist, carry) {
-  const A = sat(v / 7), ph = dist / (0.75 + A * 0.75) * Math.PI, sw = Math.sin(ph), amp = v < 0.3 ? 0 : 0.22 + A * 0.68;
-  let y = 0.93 - A * 0.05 + Math.abs(Math.cos(ph)) * 0.05 * A, lean = 0.05 + A * 0.24, roll = 0;
-  let lL = sw * amp, lR = -sw * amp, kL = 0.12 + Math.max(0, Math.cos(ph)) * 1.5 * A, kR = 0.12 + Math.max(0, -Math.cos(ph)) * 1.5 * A;
-  let aL = -sw * amp * 0.9, aR = sw * amp * 0.9, fL = 0.35 + A * 1.1, fR = 0.35 + A * 1.1, oL = 0.14, oR = 0.14, nod = 0;
-  if (v < 0.5) { lean = 0.16; lL = lR = 0.14; kL = kR = 0.26; y = 0.9; }
-  if (carry) { aR = 0.5; fR = 1.75; oR = -0.1; }
-  if (st === ST.DOWN || st === ST.UP) {
-    const u = st === ST.DOWN ? ease(sat(ss / 0.4)) : 1 - ease(sat(ss / 0.75));
-    y += (0.24 - y) * u; lean += (1.42 - lean) * u; lL *= 1 - u; lR = lR * (1 - u) + 0.35 * u; kR = kR * (1 - u) + 0.8 * u; aL = aL * (1 - u) + 1.2 * u; aR = aR * (1 - u) + 0.9 * u; fL = 0.6; fR = 1.2; roll = 0.25 * u;
-  } else if (st === ST.TACKLE) {
-    const u = ease(sat(ss / 0.28)); y += (0.42 - y) * u; lean += (1.18 - lean) * u; lL = -0.1 * u; lR = 0.45 * u; kL = 0.3; kR = 0.9 * u; aL = aR = 1.75 * u; fL = fR = 0.5; oL = oR = 0.35 - 0.3 * u;
-  } else if (st === ST.HELD) { // driving on in the tackle: low, short steps, ball tucked away
-    const u = ease(sat(ss / 0.2)), q = Math.sin(ss * 17); y = 0.93 - 0.12 * u; lean = 0.2 + 0.42 * u; lL = q * 0.5; lR = -q * 0.5; kL = 0.4 + Math.max(0, -q) * 0.7; kR = 0.4 + Math.max(0, q) * 0.7; aL = 0.7; fL = 1.5;
-  } else if (st === ST.GRIP) { // shoulder in, arms around him, legs pumping
-    const u = ease(sat(ss / 0.18)), q = Math.sin(ss * 15 + dist); y = 0.93 - 0.17 * u; lean = 0.25 + 0.5 * u; lL = q * 0.45 - 0.2; lR = -q * 0.45 - 0.2; kL = kR = 0.45; aL = aR = 1.65 * u; fL = fR = 0.55; oL = 0.35; oR = 0.35;
-  } else if (st === ST.DIVE) {
-    const u = sat(ss / 0.42); y = 0.93 + Math.sin(u * Math.PI) * 0.12 - 0.72 * u * u; lean = 0.4 + 1.08 * ease(sat(ss / 0.25)); lL = -0.25; lR = 0.1; kL = 0.5; kR = 0.3; aL = 2.5; aR = 2.75; fL = 0.2; fR = 0.15;
-  } else if (st === ST.KICK) {
-    const u = ss < 0.18 ? -0.9 * (ss / 0.18) : -0.9 + 2.5 * ease(sat((ss - 0.18) / 0.16)), back = sat((ss - 0.5) / 0.4);
-    lR = u * (1 - back); kR = ss < 0.2 ? 1.2 : 0.15; lL = 0; kL = 0.15; lean = -0.12; aL = 0.9 * (1 - back); aR = -0.6; oL = 0.7; oR = 0.6; fL = fR = 0.3; y = 0.92;
-  } else if (st === ST.JUMP) {
-    const u = sat(ss / 0.62); y = 0.93 + Math.sin(u * Math.PI) * 0.75; lean = 0.02; aL = aR = 2.75; fL = fR = 0.3; lL = 0.5; kL = 1.1; lR = -0.1; kR = 0.4;
-  } else if (st === ST.JOY) {
-    const b = Math.abs(Math.sin(ss * 5.5)); y += b * 0.22; aL = 2.6 + b * 0.3; aR = 2.8 - b * 0.4; fL = 0.3; fR = 0.4; oL = oR = 0.3; lean = 0;
-  } else if (st === ST.SAD) { lean = 0.24; nod = 0.55; aL = aR = -0.35; fL = fR = 1.35; oL = oR = 0.55; }
-  else if (st === ST.SIGNAL) { aR = 2.9 * ease(sat(ss / 0.3)); fR = 0.05; lean = 0; }
-  J.hip.position.y = y; J.hip.rotation.set(roll, 0, -lean); J.torso.rotation.z = st === ST.RUN ? -0.05 : 0; J.head.rotation.z = lean * 0.6 - nod;
-  J.lL.rotation.z = lL + lean * 0.85; J.lR.rotation.z = lR + lean * 0.85; J.kL.rotation.z = -kL; J.kR.rotation.z = -kR;
-  if (st === ST.DOWN || st === ST.DIVE || st === ST.TACKLE || st === ST.UP) { J.lL.rotation.z = lL; J.lR.rotation.z = lR; }
-  J.aL.rotation.set(oL, 0, aL); J.aR.rotation.set(-oR, 0, aR); J.fL.rotation.z = fL; J.fR.rotation.z = fR;
-}
-
 const numberTex = (n, k) => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
   g.font = '800 52px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = k.ink; g.fillText(n, 32, 35);
@@ -84,37 +40,20 @@ export function create3D(canvas, { onLost } = {}) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.08, 260); scene.add(cam);
   const hemi = new T.HemisphereLight('#e8f0ff', '#47603f', 1.7), sun = new T.DirectionalLight('#fff4e0', 2.3);
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 10, far: 110 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.03;
-  scene.add(hemi, sun, sun.target);
-  const J = rig(), M = new T.Matrix4(), V = new T.Vector3(), col = new T.Color(), HIDE = new T.Matrix4().makeScale(0, 0, 0);
-  const lam = (o = {}) => new T.MeshLambertMaterial(o);
+  const rim = new T.DirectionalLight('#a9c6ff', 0.9); rim.position.set(20, 22, -40); scene.add(hemi, sun, sun.target, rim);
+  const M = new T.Matrix4(), V = new T.Vector3(), V2 = new T.Vector3();
+  const lam = (o = {}) => new T.MeshLambertMaterial(o), squad = createPlayers(scene);
 
-  // body parts: joint, shape, offset from the joint, and what colour it takes from the kit
-  const cap = (r, l) => new T.CapsuleGeometry(r, l, 3, 8), parts = [];
-  const add = (joints, geo, off, colour, size) => { geo.translate(...off); if (size) geo.scale(...size); const im = new T.InstancedMesh(geo, lam(), MEN * joints.length); im.castShadow = true; im.frustumCulled = false; scene.add(im); parts.push({ joints, im, colour }); };
-  const chest = new T.CylinderGeometry(0.235, 0.18, 0.5, 12), hoop = new T.CylinderGeometry(0.226, 0.212, 0.12, 12);
-  add(['torso'], chest, [0, 0.29, 0], k => k.body, [0.68, 1, 1]);
-  add(['torso'], new T.SphereGeometry(0.235, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), [0, 0, 0], k => k.body, [0.68, 0.45, 1]); parts.at(-1).im.geometry.translate(0, 0.54, 0);
-  add(['torso'], hoop, [0, 0.33, 0], k => k.trim, [0.7, 1, 1.02]);
-  add(['hip'], new T.CylinderGeometry(0.185, 0.2, 0.2, 10), [0, 0, 0], k => k.shorts, [0.78, 1, 1.05]);
-  add(['head'], new T.SphereGeometry(0.115, 12, 10), [0, 0.06, 0], () => SKIN, [1, 1.15, 0.9]);
-  add(['head'], new T.SphereGeometry(0.122, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), [-0.022, 0.066, 0], () => HAIR, [1, 1.15, 0.92]);
-  add(['head'], new T.SphereGeometry(0.0125, 8, 6), [0.105, 0.076, 0.04], () => '#1b1513'); add(['head'], new T.SphereGeometry(0.0125, 8, 6), [0.105, 0.076, -0.04], () => '#1b1513');
-  for (const z of [0.041, -0.041]) add(['head'], new T.BoxGeometry(0.014, 0.01, 0.042), [0.103, 0.104, z], () => HAIR); add(['head'], new T.BoxGeometry(0.02, 0.032, 0.022), [0.112, 0.047, 0], () => SKIN); add(['head'], new T.BoxGeometry(0.01, 0.008, 0.044), [0.1, 0.008, 0], () => '#7d4a3c');
-  add(['aL', 'aR'], cap(0.068, 0.2), [0, -0.12, 0], k => k.body);
-  add(['fL', 'fR'], cap(0.05, 0.22), [0, -0.12, 0], () => SKIN);
-  add(['lL', 'lR'], cap(0.088, 0.3), [0, -0.21, 0], () => SKIN);
-  add(['lL', 'lR'], new T.CylinderGeometry(0.108, 0.118, 0.26, 10), [0, -0.12, 0], k => k.shorts);
-  add(['kL', 'kR'], cap(0.062, 0.28), [0, -0.2, 0], k => k.body);
-  add(['kL', 'kR'], new T.BoxGeometry(0.25, 0.08, 0.095), [0.05, -0.42, 0], () => BOOT);
   const backs = [], backGeo = new T.PlaneGeometry(0.3, 0.3); backGeo.rotateY(-Math.PI / 2);
   for (let i = 0; i < 26; i++) { const b = new T.Mesh(backGeo, lam({ transparent: true, side: T.DoubleSide })); b.matrixAutoUpdate = false; b.frustumCulled = false; scene.add(b); backs.push(b); }
-  const ballGeo = new T.SphereGeometry(0.115, 14, 10); ballGeo.scale(1.45, 1, 1); const ball = new T.Mesh(ballGeo, lam({ color: '#f6f3ea' })); ball.castShadow = true; scene.add(ball);
-  const seam = new T.Mesh(new T.CylinderGeometry(0.1165, 0.1165, 0.03, 14, 1, true), lam({ color: '#c8102e' })); seam.rotation.z = Math.PI / 2; ball.add(seam);
+  // the ball: its long axis is x. It turns end over end from a boot, spirals from the hands, and tumbles along the ground
+  const ballGeo = new T.SphereGeometry(1, 20, 14); ballGeo.scale(0.098, 0.146, 0.098); ballGeo.rotateZ(-Math.PI / 2); const ballMap = ballTex(), ball = new T.Mesh(ballGeo, lam({ map: ballMap })); ball.castShadow = true; scene.add(ball);
+  const flight = { t: null, from: -1, x: 0, y: 0, z: 0, roll: 0, two: true, kicked: false, axis: new T.Quaternion(), hold: 1, off: new T.Vector3() }, QA = new T.Quaternion(), QB = new T.Quaternion(), XA = new T.Vector3(1, 0, 0), ZA = new T.Vector3(0, 0, 1), B3 = new T.Matrix4();
 
   // your own arms, seen only when you look through a player's eyes. Each hand is built around the ball it holds:
   // palm on the side, four fingers spread over the front, thumb on the back.
   const arms = new T.Object3D(), sleeve = lam(), skin = lam({ color: SKIN }), nail = lam({ color: '#d9ab8c' }), mine = new T.Object3D(); cam.add(arms); arms.visible = false;
-  const BR = 0.098, BL = 0.148, shell = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshLambertMaterial({ map: ballTex() })); shell.scale.set(BR, BL, BR); mine.add(shell); arms.add(mine);
+  const BR = 0.098, BL = 0.148, shell = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshLambertMaterial({ map: ballMap })); shell.scale.set(BR, BL, BR); mine.add(shell); arms.add(mine);
   const UP = new T.Vector3(0, 1, 0), P0 = new T.Vector3(), P1 = new T.Vector3(), bone = (parent, a, b, r0, r1, mat) => { // a tapered bone with round ends, from a to b
     P0.set(...a); P1.set(...b); const d = P1.clone().sub(P0), n = d.length(), m = new T.Mesh(new T.CylinderGeometry(r1, r0, n, 10), mat); m.position.copy(P0).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); const k = new T.Mesh(new T.SphereGeometry(r1, 10, 8), mat); k.position.copy(P1); parent.add(m, k); return m; };
   const on = (ang, h, off) => { const r = BR * Math.sqrt(Math.max(0, 1 - (h / BL) ** 2)) + off; return [Math.sin(ang) * r, h, Math.cos(ang) * r]; }; // a point on the ball: ang 0 faces you, PI faces away
@@ -133,9 +72,9 @@ export function create3D(canvas, { onLost } = {}) {
 
   // the ground
   const field = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam()); field.rotation.x = -Math.PI / 2; field.receiveShadow = true; scene.add(field);
-  const turf = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam({ map: turfTex(), transparent: true, depthWrite: false })); turf.rotation.x = -Math.PI / 2; turf.position.y = 0.012; turf.visible = false; scene.add(turf); // blades of grass, only worth drawing from head height
-  const sky = new T.Mesh(new T.SphereGeometry(230, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: skyTex(), side: T.BackSide, fog: false })); sky.visible = false; scene.add(sky);
-  const towers = new T.Object3D(); towers.visible = false; scene.add(towers); const lampMat = new T.MeshBasicMaterial({ map: lampTex(), fog: false, transparent: true, side: T.DoubleSide }), mastMat = new T.MeshBasicMaterial({ color: '#0d1220', fog: false });
+  const turf = new T.Mesh(new T.PlaneGeometry(100 + APRON.x * 2, WIDE + APRON.y * 2), lam({ map: turfTex(), transparent: true, depthWrite: false })); turf.rotation.x = -Math.PI / 2; turf.position.y = 0.012; scene.add(turf); // blades of grass, only worth drawing from head height
+  const sky = new T.Mesh(new T.SphereGeometry(230, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: skyTex(), side: T.BackSide, fog: false })); scene.add(sky);
+  const towers = new T.Object3D(); scene.add(towers); const lampMat = new T.MeshBasicMaterial({ map: lampTex(), fog: false, transparent: true, side: T.DoubleSide }), mastMat = new T.MeshBasicMaterial({ color: '#0d1220', fog: false });
   for (const x of [-74, -26, 26, 74]) for (const z of [-66, 66]) { const m = new T.Mesh(new T.CylinderGeometry(0.4, 0.6, 38, 6), mastMat), l = new T.Mesh(new T.PlaneGeometry(13, 8), lampMat); m.position.set(x, 19, z); l.position.set(x, 38, z * 0.98); l.lookAt(0, 6, 0); towers.add(m, l); }
   for (const z of [-22, 22]) for (const x of [-92, 92]) { const m = new T.Mesh(new T.CylinderGeometry(0.4, 0.6, 38, 6), mastMat), l = new T.Mesh(new T.PlaneGeometry(13, 8), lampMat); m.position.set(x, 19, z); l.position.set(x * 0.98, 38, z); l.lookAt(0, 6, 0); towers.add(m, l); }
   const verge = new T.Mesh(new T.PlaneGeometry(400, 400), lam({ color: '#27472c' })); verge.rotation.x = -Math.PI / 2; verge.position.y = -0.05; scene.add(verge);
@@ -149,7 +88,7 @@ export function create3D(canvas, { onLost } = {}) {
   const crowdMat = new T.MeshBasicMaterial(), boardMat = new T.MeshBasicMaterial(), wallMat = new T.MeshBasicMaterial({ color: '#1b1e26' });
   const stand = (len, yaw, dist) => {
     const slope = new T.PlaneGeometry(len, 27); slope.rotateX(-0.95); const uv = slope.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len / 24); const s = new T.Mesh(slope, crowdMat);
-    s.position.set(0, 12.2, -dist - 9.5); const h = new T.Object3D(); h.rotation.y = yaw; h.add(s);
+    s.position.set(0, 9.9, -dist - 9.5); const h = new T.Object3D(); h.rotation.y = yaw; h.add(s);
     const b = new T.Mesh(new T.PlaneGeometry(len - 6, 0.95), boardMat); b.position.set(0, 0.5, -dist + 3); h.add(b);
     const wall = new T.Mesh(new T.PlaneGeometry(len, 2.2), wallMat); wall.position.set(0, 0.9, -dist + 1.4); h.add(wall); scene.add(h);
   };
@@ -157,19 +96,41 @@ export function create3D(canvas, { onLost } = {}) {
   const rainGeo = new T.BufferGeometry(), drops = new Float32Array(500 * 6); for (let i = 0; i < 500; i++) { const x = Math.random() * 50 - 25, y = Math.random() * 16, z = Math.random() * 50 - 25; drops.set([x, y, z, x + 0.05, y + 0.55, z], i * 6); }
   rainGeo.setAttribute('position', new T.BufferAttribute(drops, 3)); const rain = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: '#cfdcea', transparent: true, opacity: 0.32 })); rain.frustumCulled = false; scene.add(rain);
 
-  let clip, at, worn, W = 1, H = 1, view = 'tv', goals = [], tryAt = Infinity, dir = 1; const pos = new T.Vector3(), look = new T.Vector3(), owned = [];
+  let clip, at, worn, clock = 0, feel = { t: null, cut: 0, has: false, hug: 0, low: 0, swing: 0, show: 0, near: 0, catch: 0 }, lens = { z: 0.9, t: null, cut: 0 }, W = 1, H = 1, view = 'tv', goals = [], tryAt = Infinity, dir = 1; const pos = new T.Vector3(), look = new T.Vector3(), owned = [];
+  // in someone's hands: between the palms, or tucked under one arm on the run. A catch slides into place rather than jumping there
+  function inHands(m) {
+    const J = squad.J, two = m.v < 2.6 || m.st !== ST.RUN; if (two) { V.set(0, -0.09, 0).applyMatrix4(J.hL); V2.set(0, -0.09, 0).applyMatrix4(J.hR); V.add(V2).multiplyScalar(0.5); B3.extractRotation(J.torso); QA.setFromRotationMatrix(B3); QB.setFromAxisAngle(ZA, Math.PI / 2 - 0.25); QA.multiply(QB); } else { V.set(0.055, -0.13, -0.045).applyMatrix4(J.fR); B3.extractRotation(J.fR); QA.setFromRotationMatrix(B3); QB.setFromAxisAngle(ZA, Math.PI / 2); QA.multiply(QB); }
+    const dt = flight.t === null ? 1 : Math.max(0, clock - flight.t); if (flight.from !== m.i || flight.two !== two) { flight.off.copy(ball.position).sub(V); if (flight.off.length() > 1.6 || flight.t === null) flight.off.set(0, 0, 0); flight.two = two; }
+    flight.off.multiplyScalar(Math.exp(-dt * 16)); V.add(flight.off); if (V.y < 0.11) V.y = 0.11; ball.position.copy(V); ball.quaternion.slerp(QA, flight.t === null ? 1 : 1 - Math.exp(-dt * 14)); flight.roll = 0;
+  }
+  function loose(o, now) {
+    let dt = flight.t === null ? 0 : now - flight.t; const x = o.ball[0] - 50, y = Math.max(0.1, o.ball[2]), z = o.ball[1] - WIDE / 2, px = ball.position.x, py = ball.position.y, pz = ball.position.z;
+    if (flight.from >= 0 || flight.t === null || o.cut !== flight.cut) { flight.cut = o.cut; flight.kicked = flight.from >= 0 && o.men[flight.from * F + 4] === ST.KICK; flight.roll = 0; flight.off.set(px - x, py - y, pz - z); if (flight.t === null || flight.off.length() > 1.6) flight.off.set(0, 0, 0); }
+    flight.off.multiplyScalar(Math.exp(-Math.max(0, dt) * 12)); ball.position.set(x + flight.off.x, y + flight.off.y, z + flight.off.z); if (!(dt > 0) || dt > 0.3) dt = 0.001;
+    if (y < 0.35 && !flight.kicked && (clip.pov ? clip.pov.tee : goals.some(g => now >= g.t - 1e-3)) && Math.hypot(x - flight.x, z - flight.z) < 0.01) { ball.quaternion.setFromAxisAngle(ZA, Math.PI / 2 - dir * 0.2); ball.position.y = 0.17; return; } // stood up on the tee
+    const vx = (x - flight.x) / dt, vy = (y - flight.y) / dt, vz = (z - flight.z) / dt, flat = Math.hypot(vx, vz), sp = Math.hypot(flat, vy); if (clip.pov?.boot > 0 || (sp > 14 && vy > 5)) flight.kicked = true;
+    if (sp > 1 && sp < 60) { const yaw = Math.atan2(-vz, vx); QA.setFromAxisAngle(V.set(0, 1, 0), yaw);
+      if (y < 0.35 || flight.kicked) flight.roll -= dt * (y < 0.35 ? flat / 0.13 : 13); else flight.roll += dt * 26; // end over end, or a spiral
+      if (y < 0.35 || flight.kicked) QB.setFromAxisAngle(ZA, flight.roll); else { QB.setFromAxisAngle(ZA, Math.atan2(vy, Math.max(0.1, flat)) * 0.7); QA.multiply(QB); QB.setFromAxisAngle(XA, flight.roll); }
+      QA.multiply(QB); ball.quaternion.slerp(QA, 1 - Math.exp(-dt * 30)); }
+    else if (y < 0.16) { const e = V.set(1, 0, 0).applyQuaternion(ball.quaternion), a = Math.atan2(-e.z, e.x); QA.setFromAxisAngle(V.set(0, 1, 0), a); ball.quaternion.slerp(QA, 1 - Math.exp(-dt * 9)); } // comes to rest on its side
+  }
   const free = () => { for (const t of owned.splice(0)) t.dispose(); };
   // Through a player's eyes. clip.pov: { me, look: [x, y, height], hands, eye, roll, pins } (made by pov.js)
   function eyes(t, o) {
     const v = clip.pov, q = v.me * F, x = o.men[q] - 50, z = o.men[q + 1] - WIDE / 2, run = sat(o.men[q + 3] / 6), step = o.men[q + 6] / 1.45 * Math.PI, bob = Math.sin(step * 2) * 0.035 * run;
     look.set(v.look[0] - 50, v.look[2] ?? 1.4, v.look[1] - WIDE / 2);
     pos.set(x, (v.eye ?? 1.68) + bob, z); if (pos.y < 0.2) pos.y = 0.2;
-    const wide = Math.min(74, Math.max(46, 2 * Math.atan(Math.tan((v.wide || 66) * Math.PI / 360) * H / W) * 180 / Math.PI)); if (Math.abs(cam.fov - wide) > 0.01) { cam.fov = wide; cam.updateProjectionMatrix(); }
+    const wide = Math.min(74, Math.max(46, 2 * Math.atan(Math.tan((v.wide || 66) * Math.PI / 360) * H / W) * 180 / Math.PI)) * (1 - 0.42 * ease(v.zoom || 0)); if (Math.abs(cam.fov - wide) > 0.01) { cam.fov = wide; cam.updateProjectionMatrix(); }
     cam.position.copy(pos); cam.lookAt(look); cam.rotateZ(Math.sin(step) * 0.008 * run + (v.roll || 0));
-    arms.visible = !!v.hands; if (arms.visible) {
-      const k = Math.tan(cam.fov * Math.PI / 360), sway = Math.sin(step) * 0.014 * run, has = v.hands === 'ball', up = v.hands === 'up'; mine.visible = held[0].visible = held[1].visible = has; empty[0].visible = empty[1].visible = !has; sleeve.color.set(worn[clip.who[v.me].side].body);
-      arms.position.set(sway, (up ? (W > H ? -0.55 : -0.2) : W > H ? -0.72 : -0.43) * k * (has ? 1 : 0.95) + bob * 0.5 + (v.lift || 0), -0.52); arms.rotation.set(has ? -0.5 : up ? 0.5 : -0.2, 0, has ? Math.sin(step) * 0.05 * run : 0);
-      const w = Math.min(0.2, k * W / H * 0.52 * 0.62); empty.forEach((g, i) => { const s = i ? 1 : -1; g.position.set(s * w, i ? 0 : sway * 0.6, 0); g.rotation.set(0, s * 0.25, -s * (up ? 0.12 : 0.2)); });
+    const has = v.hands === 'ball', up = v.hands === 'up', hug = v.arms === 'hug', low = v.arms === 'ground', dt = feel.t === null || (v.cut || 0) !== feel.cut ? 1 : clamp((v.t || 0) - feel.t, 0, 0.1), go = (k, to, rate) => { feel[k] += (to - feel[k]) * (1 - Math.exp(-dt * rate)); }; feel.t = v.t || 0; feel.cut = v.cut || 0;
+    if (has && !feel.has) feel.catch = 1; feel.has = has; feel.catch *= Math.exp(-dt * 9); go('hug', hug ? 1 : 0, 12); go('low', low ? 1 : 0, 9); go('swing', v.swing || 0, 26); go('show', has || ((v.hands || hug) && !(v.zoom > 0.12)) ? 1 : 0, 9); const c3 = o.ball[3] < 0 ? Math.hypot(o.ball[0] - 50 - x, o.ball[1] - WIDE / 2 - z) : 9; go('near', !has && v.hands === 'open' && c3 < 5 ? 1 - c3 / 5 : 0, 12);
+    arms.visible = feel.show > 0.03; if (arms.visible) {
+      const k = Math.tan(cam.fov * Math.PI / 360), stepX = Math.sin(step) * 0.014 * run, H1 = feel.hug, G = feel.low, sw = feel.swing; mine.visible = held[0].visible = held[1].visible = has; empty[0].visible = empty[1].visible = !has; sleeve.color.set(worn[clip.who[v.me].side].body);
+      const y0 = (up ? (W > H ? -0.55 : -0.2) : W > H ? -0.72 : -0.43) * k * (has ? 1 : 0.95), y = y0 + bob * 0.5 + (v.lift || 0) - (1 - feel.show) * 0.35 + feel.near * 0.05 - feel.catch * 0.045;
+      arms.position.set(stepX + (has ? -sw * 0.15 : sw * 0.16), y + (has ? -H1 * 0.035 + G * 0.05 : H1 * 0.05), -0.52 + (has ? H1 * 0.05 + feel.catch * 0.05 - G * 0.16 : -H1 * 0.1 - Math.abs(sw) * 0.09));
+      arms.rotation.set((has ? -0.5 - G * 0.55 : up ? 0.5 : -0.2 - feel.near * 0.15), (has ? sw * 0.5 : -sw * 0.35), has ? stepX * 3.5 + sw * 0.35 : -sw * 0.2);
+      const w = Math.min(0.2, k * W / H * 0.52 * 0.62) * (1 - feel.near * 0.35 - H1 * 0.15); empty.forEach((g, i) => { const s = i ? 1 : -1; g.position.set(s * w, i ? 0 : stepX * 0.6, 0); g.rotation.set(0, s * (0.25 + H1 * 0.5), -s * (up ? 0.12 : 0.2)); });
     }
     sun.target.position.set(x + 8, 0, z); sun.position.set(x - 14, 46, z + 24); if (rain.visible) rain.position.set(x, -((t * 17) % 5), z);
     if (o.ball[3] < 0) ball.scale.setScalar(Math.min(2.4, Math.max(1, ball.position.distanceTo(pos) / 11))); // a ball a long way off stays big enough to follow
@@ -185,28 +146,20 @@ export function create3D(canvas, { onLost } = {}) {
       const f = own(new T.CanvasTexture(paintField(12, k[0], k[1], c.wet))); f.colorSpace = T.SRGBColorSpace; f.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); field.material.map = f; field.material.needsUpdate = true;
       crowdMat.map = own(crowdTex([k[0].body, k[0].trim, k[0].body, k[1].body])); crowdMat.color.set(c.wet ? '#7d8594' : '#a5a6ad'); crowdMat.needsUpdate = true;
       boardMat.map = own(boardTex(k[0], names[0])); boardMat.needsUpdate = true; pad.color.set(k[0].body);
-      const sky = c.wet ? '#39424f' : '#16233f'; R.setClearColor(sky); scene.fog = new T.Fog(sky, 90, 210); hemi.intensity = c.wet ? 1.5 : 1.8; sun.intensity = c.wet ? 1.2 : 2.4; rain.visible = !!c.wet;
+      const sky = c.wet ? '#39424f' : '#16233f'; R.setClearColor(sky); scene.fog = new T.Fog(sky, 90, 210); hemi.intensity = c.wet ? 1.35 : 1.4; sun.intensity = c.wet ? 1.5 : 2.7; rim.intensity = c.wet ? 0.9 : 1.1; rain.visible = !!c.wet;
       const kitOf = i => (i === REF ? { body: '#ff5fa2', trim: '#1a1a1a', shorts: '#1a1a1a' } : c.who[i] ? { ...k[c.who[i].side], shorts: k[c.who[i].side].trim } : { body: '#888', trim: '#888', shorts: '#888' });
-      for (const p of parts) for (let i = 0; i < MEN; i++) for (let j = 0; j < p.joints.length; j++) p.im.setColorAt(i * p.joints.length + j, col.set(p.colour(kitOf(i))));
-      for (const p of parts) p.im.instanceColor.needsUpdate = true;
+      squad.colours(kitOf); flight.t = null; lens.t = null; feel.t = null;
       backs.forEach((b, i) => { const w = c.who[i]; b.visible = !!w; if (w) { b.material.map = own(numberTex(w.no, k[w.side])); b.material.needsUpdate = true; } });
     },
     resize(w, h, r) { W = w; H = h; R.setPixelRatio(r); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); },
     draw(t, again) {
-      const o = at(t), holder = o.ball[3]; turf.visible = sky.visible = towers.visible = !!clip.pov; if (!clip.pov) arms.visible = false;
-      for (let i = 0; i < MEN; i++) {
-        const q = i * F, st = o.men[q + 4], big = clip.who[i]?.fwd ? 1.07 : 1;
-        if (st < 0 || (clip.pov && i === clip.pov.me)) { for (const p of parts) for (let j = 0; j < p.joints.length; j++) p.im.setMatrixAt(i * p.joints.length + j, HIDE); if (backs[i]) backs[i].visible = false; continue; }
-        J.root.position.set(o.men[q] - 50, 0, o.men[q + 1] - WIDE / 2); J.root.rotation.y = -o.men[q + 2]; J.root.scale.set(big, 1 + (big - 1) * 0.3, big);
-        pose(J, st, o.men[q + 5], o.men[q + 3], o.men[q + 6], holder === i); J.root.updateMatrixWorld(true);
-        for (const p of parts) p.joints.forEach((n, j) => p.im.setMatrixAt(i * p.joints.length + j, J[n].matrixWorld));
-        if (backs[i]) { M.makeTranslation(-0.168, 0.35, 0); backs[i].matrix.multiplyMatrices(J.torso.matrixWorld, M); backs[i].matrixWorldNeedsUpdate = true; }
-        if (holder === i) { // the ball sits in the arm, or goes down with the hands
-          const low = st === ST.DIVE || st === ST.JUMP, n = J.fR.matrixWorld; V.set(low ? 0.02 : 0.1, -0.3, low ? -0.12 : -0.04).applyMatrix4(n); ball.position.copy(V); if (ball.position.y < 0.13) ball.position.y = 0.13; ball.rotation.set(0, -o.men[q + 2] + 0.5, low ? 0 : 0.5);
-        }
-      }
-      for (const p of parts) p.im.instanceMatrix.needsUpdate = true;
-      if (holder < 0) { ball.position.set(o.ball[0] - 50, Math.max(0.13, o.ball[2]), o.ball[1] - WIDE / 2); const spin = o.ball[2] > 0.4 ? t * 11 : 0; ball.rotation.set(0, dir > 0 ? 0 : Math.PI, -spin); }
+      const o = at(t), holder = o.ball[3], pv = clip.pov, now = pv ? pv.t || 0 : t; if (!pv) arms.visible = false;
+      if (pv) { o.cut = pv.cut || 0; if (pv.boot > 0) { const q = pv.me * F; o.men[q + 2] = pv.kickYaw; o.men[q + 4] = ST.KICK; o.men[q + 5] = pv.boot * 0.62; } }
+      clock = now; squad.draw(o, now, clip, { calm: !!pv?.calm, self: pv ? pv.me : -1, legs: !!pv && (pv.eye ?? 1.7) > 1.35, each: (i, m) => {
+        if (backs[i]) { backs[i].visible = !!m && !(pv && i === pv.me); if (m) { M.makeTranslation(-0.139, 0.335, 0); backs[i].matrix.multiplyMatrices(squad.J.torso, M); backs[i].matrixWorldNeedsUpdate = true; } }
+        if (m && holder === i) inHands(m);
+      } });
+      if (holder < 0) loose(o, now); flight.t = now; flight.from = holder; flight.x = o.ball[0] - 50; flight.y = Math.max(0.1, o.ball[2]); flight.z = o.ball[1] - WIDE / 2;
       ball.scale.setScalar(1); if (clip.pov) return eyes(t, o);
       // camera
       const g = goals.find(m => t >= m.t - 1e-3), cx = o.cam[0] - 50, cz = o.cam[1] - WIDE / 2, tall = W < H;
@@ -214,12 +167,13 @@ export function create3D(canvas, { onLost } = {}) {
         const k = tall ? 1 : 0.85, side = cz > 0 ? -1 : 1; pos.set(dir * 60, 3.4, cz + side * 7 * k); look.set(cx * 0.9 + dir * 5, 1.9, cz);
         if (Math.abs(pos.z) < 5) pos.z = (pos.z < 0 ? -1 : 1) * 5;
       } else if (g) {
-        const gx = g.x - 50, gz = g.y - WIDE / 2, px = g.dir * 50, dx = px - gx, dz = -gz, d = Math.hypot(dx, dz), u = ease(sat((t - g.t) / 4)), b = tall ? 11.5 : 9;
-        pos.set(gx - dx / d * (b - u * 2), 3 + u * 0.8, gz - dz / d * (b - u * 2)); look.set(gx + dx * 0.75, 3 + Math.max(0, ball.position.y - 5) * 0.35, gz + dz * 0.75);
+        const gx = g.x - 50, gz = g.y - WIDE / 2, px = g.dir * 50, dx = px - gx, dz = -gz, d = Math.hypot(dx, dz), u = ease(sat((t - g.t) / 4)), b = tall ? 11 : 9.5;
+        pos.set(gx - dx / d * (b - u * 1.6), 2.3 + u * 0.7, gz - dz / d * (b - u * 1.6)); look.set(gx + dx * 0.75, 1.1 + Math.max(0, ball.position.y - 1) * 0.42, gz + dz * 0.75);
       } else {
-        const zoom = 1 - 0.36 * ease(sat((t - tryAt) / 1.6));
-        if (view === 'tv') { const k = (tall ? 0.86 : 0.95) * zoom; pos.set(cx * 0.96, 15.5 * k, cz + 25 * k); look.set(cx, 0.8, cz - 0.5); }
-        else { const k = (tall ? 0.8 : 0.72) * zoom; pos.set(cx - dir * 20 * k, 10 * k, cz * 0.86); look.set(cx + dir * 5, 0.8, cz * 0.95); }
+        // follows like a camera operator: in close for the contact and the try, pulling back when the ball goes up or the play gets moving
+        const zoom = 1 - 0.34 * ease(sat((t - tryAt) / 1.6)), v = holder >= 0 ? o.men[holder * F + 3] : 0, want = clamp(0.74 + Math.max(0, ball.position.y - 2.5) * 0.045 + v * 0.017 + (holder < 0 ? 0.08 : 0), 0.7, 1.3), dt = lens.t === null || o.cut !== lens.cut || Math.abs(t - lens.t) > 0.3 ? 9 : Math.max(0, t - lens.t); lens.z += (want - lens.z) * (1 - Math.exp(-dt * 1.5)); lens.t = t; lens.cut = o.cut; const k = lens.z * zoom;
+        if (view === 'tv') { const q = k * (tall ? 1 : 0.94); pos.set(cx * 0.97, 10.4 * q, cz + 22.5 * q); look.set(cx, 1.1, cz - 0.8); }
+        else { const q = k * (tall ? 1 : 0.9); pos.set(cx - dir * 17.5 * q, 6.6 * q, cz * 0.86); look.set(cx + dir * 4, 1.1, cz * 0.95); }
       }
       cam.position.copy(pos); cam.lookAt(look);
       sun.target.position.set(cx, 0, cz); sun.position.set(cx - 22, 46, cz + 24); if (rain.visible) rain.position.set(cx, -((t * 17) % 5), cz);
