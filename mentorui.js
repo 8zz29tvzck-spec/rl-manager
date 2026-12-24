@@ -1,11 +1,11 @@
 // Screens for mentoring groups: the overview, choosing a mentor, choosing the young players, and a line on the player card.
-import { CONFIG, LABEL } from './config.js?v=20261224183243';
-import { rating } from './club.js?v=20261224183243';
-import { traitWords } from './pers.js?v=20261224183243';
-import * as LE from './leaders.js?v=20261224183243';
-import * as SC from './scout.js?v=20261224183243';
-import * as MG from './mentors.js?v=20261224183243';
-import { esc } from './lifeui.js?v=20261224183243';
+import { CONFIG, LABEL } from './config.js?v=20261224183434';
+import { rating } from './club.js?v=20261224183434';
+import { traitWords } from './pers.js?v=20261224183434';
+import * as LE from './leaders.js?v=20261224183434';
+import * as SC from './scout.js?v=20261224183434';
+import * as MG from './mentors.js?v=20261224183434';
+import { esc } from './lifeui.js?v=20261224183434';
 
 const C = CONFIG.mentor, r1 = v => v.toFixed(1);
 const traits = p => traitWords(p).join(', ') || 'Even-keeled';

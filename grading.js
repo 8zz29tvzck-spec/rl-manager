@@ -1,12 +1,12 @@
 // Club grading decides who plays in Super League. Rules only, no DOM.
 // State: w.gr = { off: { club: points away from the pitch }, prev: { club: last season's rank }, jobs: { y, left }, done: { club: [job ids] }, last: { y, club: score } }.
-import { CONFIG } from './config.js?v=20261224183243';
-import { rng } from './rng.js?v=20261224183243';
-import { ladder } from './season.js?v=20261224183243';
-import { ensurePl } from './pers.js?v=20261224183243';
-import * as WORKS from './works.js?v=20261224183243';
-import * as CR from './career.js?v=20261224183243';
-import { PILLARS, SCORES, EST, JOBS, A, B } from './data/grading.js?v=20261224183243';
+import { CONFIG } from './config.js?v=20261224183434';
+import { rng } from './rng.js?v=20261224183434';
+import { ladder } from './season.js?v=20261224183434';
+import { ensurePl } from './pers.js?v=20261224183434';
+import * as WORKS from './works.js?v=20261224183434';
+import * as CR from './career.js?v=20261224183434';
+import { PILLARS, SCORES, EST, JOBS, A, B } from './data/grading.js?v=20261224183434';
 
 const G = CONFIG.grading, OFF = PILLARS.filter(p => p[0] !== 'perf'), OFFMAX = OFF.reduce((t, p) => t + p[2], 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100;
@@ -67,11 +67,13 @@ export function offers(w) {
   return out.map(j => ({ ...j, cost: cost(w, j), gain: this_.includes(j.id) ? 0 : gain(w, j), done: this_.includes(j.id) }));
 }
 export function why(w, j) { return j.done ? 'done' : left(w) <= 0 ? 'none left' : j.gain <= 0 ? 'full' : j.cost && (w.fin?.bal ?? 0) < j.cost ? 'money' : null; }
+// Points your club keeps, for one pillar.
+export function lift(w, k, v) { const a = ((ensure(w).add ||= {})[w.userClub] ||= {}); a[k] = Math.round(((a[k] || 0) + v) * 1000) / 1000; }
 export function start(w, id) {
   const j = offers(w).find(x => x.id === id), g = ensure(w); if (!j || !inUK(w) || why(w, j)) return null;
   g.jobs = { y: w.season, club: w.userClub, left: left(w) - 1 };
   if (j.cost) CR.spend(w, j.cost, 'projects'); if (j.board && w.board) w.board.conf = clamp(w.board.conf + j.board, 0, 100);
-  const a = ((g.add ||= {})[w.userClub] ||= {}); a[j.p] = r2((a[j.p] || 0) + j.gain);
+  lift(w, j.p, j.gain);
   (g.done[w.userClub] ||= []).push({ id, y: w.season }); ensurePl(w);
   return j;
 }

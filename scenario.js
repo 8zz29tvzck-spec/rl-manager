@@ -2,10 +2,10 @@
 // The start is a real match played by the engine: seeds are tried until one reaches the moment the scenario describes, so the stats,
 // the tired legs and the commentary are all genuine. Every attempt then unfolds differently.
 // What you have finished is kept on this device (localStorage rlm.scenarios).
-import { CONFIG } from './config.js?v=20261224183243';
-import { rng } from './rng.js?v=20261224183243';
-import { createMatch, step } from './engine.js?v=20261224183243';
-import { sideOf } from './season.js?v=20261224183243';
+import { CONFIG } from './config.js?v=20261224183434';
+import { rng } from './rng.js?v=20261224183434';
+import { createMatch, step } from './engine.js?v=20261224183434';
+import { sideOf } from './season.js?v=20261224183434';
 
 const KEY = 'rlm.scenarios', C = CONFIG.scenario, mins = m => m.clock / 60;
 const won = r => r.us > r.them;

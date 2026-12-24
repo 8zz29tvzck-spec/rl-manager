@@ -238,6 +238,10 @@ While a pro is injured, Home offers one thing a week to do (`rehab.js`, `data/pr
 
 Every pre-season, NRLW clubs can sign one of three athletes from another sport (`switch.js`, `data/switchers.js`, `CONFIG.switchers`). They have rare physical skills and little football, and get extra coaching at each development step until they have had nine lessons.
 
+## Life in the Championship
+
+Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
+
 ## Part-time football
 
 Championship clubs train after work. `parttime.js` deals decisions about day jobs (`data/dayjobs.js`) into the inbox, and lets a club pay each season to train half and half or full-time (`CONFIG.partTime`).

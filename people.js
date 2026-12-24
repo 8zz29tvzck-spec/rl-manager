@@ -1,24 +1,25 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261224183243';
-import * as PTM from './parttime.js?v=20261224183243';
-import * as VN from './venue.js?v=20261224183243';
-import * as BET from './bet.js?v=20261224183243';
-import { CONFIG, LABEL } from './config.js?v=20261224183243';
-import { rng } from './rng.js?v=20261224183243';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224183243';
-import * as UNI from './universe.js?v=20261224183243';
-import * as CR from './career.js?v=20261224183243';
-import * as HK from './hooks.js?v=20261224183243';
-import * as REP from './rep.js?v=20261224183243';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224183243';
-import { honour } from './records.js?v=20261224183243';
-import * as STAFF from './staff.js?v=20261224183243';
-import { genPlayer, posWeights } from './gen.js?v=20261224183243';
-import * as DL from './deals.js?v=20261224183243';
-import * as WORKS from './works.js?v=20261224183243';
-import * as LE from './leaders.js?v=20261224183243';
-import { madAnswer, madAfter } from './scandals.js?v=20261224183243';
+import * as STORY from './stories.js?v=20261224183434';
+import * as PTM from './parttime.js?v=20261224183434';
+import * as TOWN from './town.js?v=20261224183434';
+import * as VN from './venue.js?v=20261224183434';
+import * as BET from './bet.js?v=20261224183434';
+import { CONFIG, LABEL } from './config.js?v=20261224183434';
+import { rng } from './rng.js?v=20261224183434';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224183434';
+import * as UNI from './universe.js?v=20261224183434';
+import * as CR from './career.js?v=20261224183434';
+import * as HK from './hooks.js?v=20261224183434';
+import * as REP from './rep.js?v=20261224183434';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224183434';
+import { honour } from './records.js?v=20261224183434';
+import * as STAFF from './staff.js?v=20261224183434';
+import { genPlayer, posWeights } from './gen.js?v=20261224183434';
+import * as DL from './deals.js?v=20261224183434';
+import * as WORKS from './works.js?v=20261224183434';
+import * as LE from './leaders.js?v=20261224183434';
+import { madAnswer, madAfter } from './scandals.js?v=20261224183434';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -167,6 +168,7 @@ const T = {
     return { pid: p.id, title: `${p.name} in the headlines`, text: `${p.name} was out well past curfew on the weekend, and there are photos. It will be in the papers by Monday and the board is asking what you will do.`,
       choices: [['Stand ' + him(p) + ' down for a week', 'Misses next game. The board approves.'], ['Fine ' + him(p) + ' and move on', 'A quiet word and a fine. ' + cap1(his(p)) + ' mood drops a little.'], ['Back ' + him(p) + ' publicly', cap1(his(p)) + ' mood rises. The board is not impressed.']], def: 1 };
   },
+  town: (w, r) => TOWN.offer(w, r), // Championship: life at a small club
   venue: (w, r) => VN.offer(w, r), // NRLW: where the next home game is played
   bet: (w, r) => BET.offer(w, r), // the coach you play next wants something on it
   work: (w, r) => PTM.clash(w, r), // a day job gets in the way (Championship clubs)
@@ -243,7 +245,7 @@ export function findReport(w) {
   return Object.entries(pl.px).filter(([id, x]) => x.find && w.players[id]?.contract.clubId === w.userClub && w.players[id].age <= 22 && !x.deb).map(([id, x]) => { const p = w.players[id], up = rating(p) - (x.f1 ?? x.f0); x.f1 = rating(p); return [p, up]; }).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([p, up]) => `Academy report: ${p.name}, ${p.age}, ${up >= 1.5 ? 'has jumped ahead. Your youth staff think ' + he(p) + ' is close' : up >= 0.6 ? 'is coming along steadily' : 'has stalled. It happens at that age'}.`);
 }
-const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6, bet: 3, venue: 9 };
+const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6, bet: 3, venue: 9, town: 6 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
@@ -290,6 +292,7 @@ export function resolve(w, id, idx, auto) {
   if (ev.kind === 'story') return out(STORY.choose(w, ev, idx));
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
+    case 'town': return out(TOWN.settle(w, ev, idx, r));
     case 'venue': return out(VN.settle(w, ev, idx));
     case 'bet': return out(BET.settle(w, ev, idx));
     case 'work': return out(PTM.settle(w, ev, idx, r));
