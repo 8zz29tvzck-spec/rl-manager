@@ -1,8 +1,8 @@
 // Two players side by side. Markup only. Your own players are exact; anyone else is shown the way your scouts see them, ranges and all.
-import { CONFIG, LABEL } from './config.js?v=20261224224857';
-import { money } from './club.js?v=20261224224857';
-import * as SC from './scout.js?v=20261224224857';
-import { esc } from './lifeui.js?v=20261224224857';
+import { CONFIG, LABEL } from './config.js?v=20261224225409';
+import { money } from './club.js?v=20261224225409';
+import * as SC from './scout.js?v=20261224225409';
+import { esc } from './lifeui.js?v=20261224225409';
 
 const show = (V, r) => (V.own && r && r[0] === r[1] ? r[0].toFixed(1) : SC.fmtR(r)); // your own players to one decimal place, like everywhere else
 const mid = SC.midR, last = p => p.name.split(' ').slice(1).join(' ') || p.name;

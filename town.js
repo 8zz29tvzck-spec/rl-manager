@@ -1,12 +1,12 @@
 // Small decisions: life at a Championship club, and away trips for everybody. Rules only, no DOM. State: w.pl.town and w.pl.trips = [ids met lately].
-import { squadOf, money } from './club.js?v=20261224224857';
-import { CONFIG } from './config.js?v=20261224224857';
-import { mood, ensurePl } from './pers.js?v=20261224224857';
-import * as CR from './career.js?v=20261224224857';
-import * as GR from './grading.js?v=20261224224857';
-import { userFixture } from './season.js?v=20261224224857';
-import { TOWN } from './data/town.js?v=20261224224857';
-import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224224857';
+import { squadOf, money } from './club.js?v=20261224225409';
+import { CONFIG } from './config.js?v=20261224225409';
+import { mood, ensurePl } from './pers.js?v=20261224225409';
+import * as CR from './career.js?v=20261224225409';
+import * as GR from './grading.js?v=20261224225409';
+import { userFixture } from './season.js?v=20261224225409';
+import { TOWN } from './data/town.js?v=20261224225409';
+import { TRIPS, NEAR, SEA } from './data/trips.js?v=20261224225409';
 
 const KEEP = 6, PILLAR = { fan: 'fans', fin: 'money', sta: 'stadium', com: 'community' };
 const unit = w => { const c = w.clubs[w.userClub]; return (CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]).unit; };
