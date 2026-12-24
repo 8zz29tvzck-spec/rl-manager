@@ -1,20 +1,20 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224122930';
-import * as AU from './awardsui.js?v=20261224122930';
-import { CONFIG } from './config.js?v=20261224122930';
-import * as P from './pro.js?v=20261224122930';
-import * as UNI from './universe.js?v=20261224122930';
-import * as CP from './cup.js?v=20261224122930';
-import { badgeInk } from './theme.js?v=20261224122930';
-import * as SEC from './second.js?v=20261224122930';
-import * as REP from './rep.js?v=20261224122930';
-import { TOWNS } from './data/prolife.js?v=20261224122930';
-import { rating, money, squadOf } from './club.js?v=20261224122930';
-import { overall } from './gen.js?v=20261224122930';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224122930';
-import { esc } from './lifeui.js?v=20261224122930';
-import * as RV from './prorival.js?v=20261224122930';
-import { champsSheet } from './yearui.js?v=20261224122930';
+import * as AW from './awards.js?v=20261224123315';
+import * as AU from './awardsui.js?v=20261224123315';
+import { CONFIG } from './config.js?v=20261224123315';
+import * as P from './pro.js?v=20261224123315';
+import * as UNI from './universe.js?v=20261224123315';
+import * as CP from './cup.js?v=20261224123315';
+import { badgeInk } from './theme.js?v=20261224123315';
+import * as SEC from './second.js?v=20261224123315';
+import * as REP from './rep.js?v=20261224123315';
+import { TOWNS } from './data/prolife.js?v=20261224123315';
+import { rating, money, squadOf } from './club.js?v=20261224123315';
+import { overall } from './gen.js?v=20261224123315';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224123315';
+import { esc } from './lifeui.js?v=20261224123315';
+import * as RV from './prorival.js?v=20261224123315';
+import { champsSheet } from './yearui.js?v=20261224123315';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -134,7 +134,7 @@ export function career(W) {
   const X = W.pro, p = P.me(W), L = P.legacy(W), ss = p.ss?.y === W.season ? p.ss : null, now = { s: W.season, club: p.contract.clubId, g: ss?.g || 0, t: ss?.t || 0, avg: ss?.g ? ss.rs / ss.g : null, rg: X.sea.rg, to: rating(p) }, rows = [...(W.phase === 'post' ? [] : [now]), ...(X.review ? [X.review] : []), ...(X.rows || [])];
   return `<header class="pagehead"><h1>Career</h1></header>
   <div class="facts"><div><b>${X.tot.g}</b><span>Games</span></div><div><b>${X.tot.t}</b><span>Tries</span></div><div><b>${X.tot.pts}</b><span>Points</span></div><div><b>${X.titles}</b><span>Premierships</span></div><div><b>${X.caps.o}</b><span>Origins</span></div><div><b>${X.caps.t}</b><span>Tests</span></div></div>
-  <section class="card"><h2>If you stopped today</h2><p><b>${L.tier}</b>, on ${L.v} legacy points.</p><p class="sub">Games, tries, rep football, titles, awards and the captaincy all count. 340 makes the hall of fame. Immortals need 500 and at least eight rep games.</p></section>
+  <section class="card"><h2>If you stopped today</h2><p><b>${L.tier}</b>, on ${L.v} legacy points.</p><p class="sub">Games, tries, rep football, titles, awards and the captaincy all count. 340 makes the hall of fame. Immortals need 500 and at least eight rep games.</p>${btn('trophies', 'Trophy room', 'alt')}</section>
   <section class="card"><h2>Season by season</h2><table><thead><tr><th>Year</th><th>Club</th><th class="num">Gms</th><th class="num">Tries</th><th class="num">Avg</th><th class="num">Rtg</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.s}</td><td>${esc(W.clubs[r.club]?.short || '')}${r.rg ? `<span class="sub">${r.rg} in reserves</span>` : ''}</td><td class="num">${r.g}</td><td class="num">${r.t}</td><td class="num">${r.avg ? r1(r.avg) : '–'}</td><td class="num">${r1(r.to)}</td></tr>`).join('')}</tbody></table></section>
   ${X.aw.length ? `<section class="card"><h2>Honours</h2><ul class="news">${X.aw.slice().reverse().map(a => `<li><span class="sub">${a.s}</span>${esc(a.t)}</li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Your story</h2>${X.log.length ? `<ul class="news">${X.log.map(n => `<li><span class="sub">${n.s} · age ${n.a}</span>${esc(n.t)}</li>`).join('')}</ul>` : '<p class="empty">It starts here.</p>'}</section>
@@ -280,6 +280,6 @@ export function ending(W, O, coaching) { // coaching: the coach's career already
   <section class="card"><h2>What came next</h2><p>${esc(e.next)}</p><p class="sub">${esc(e.name)} can now be a parent of your next player.</p></section>
   ${W.players.pro ? `<section class="card"><h2>Take up coaching</h2><p>The same world, the season after. The players you ran out with are still in it, and one of them may want a pay rise.</p><div class="choices">${SEC.jobs(W).map(j => { const c = W.clubs[j.id]; return `<button class="choice" data-p="job:${j.id}" aria-pressed="${O?.job === j.id}"><span class="phead">${badge(c)}<span class="grow"><b>${esc(c.name)}</b><span class="sub">${esc(j.why)}</span></span></span></button>`; }).join('')}</div>${O?.job ? `${coaching ? `<div class="alert" role="alert">This replaces your coaching career${coaching.club ? ` at ${esc(coaching.club)}` : ''}, now in ${coaching.season}. Back it up first if you want to keep it.</div>` : ''}${btn(`takejob:${O.job}`, `Coach ${esc(W.clubs[O.job].short)}`)}` : ''}</section>` : ''}
   <section class="card"><h2>The story</h2><ul class="news">${X.log.map(n => `<li><span class="sub">${n.s} · age ${n.a}</span>${esc(n.t)}</li>`).join('')}</ul></section>
-  ${btn('new', 'Start the next pro')}<p class="foot"><button class="link" data-p="coach">Back to the coach's game</button></p>`;
+  ${btn('new', 'Start the next pro')}${btn('trophies', 'Trophy room', 'alt')}<p class="foot"><button class="link" data-p="coach">Back to the coach's game</button></p>`;
 }
 export const towns = s => TOWNS[s];

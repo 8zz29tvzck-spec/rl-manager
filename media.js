@@ -1,11 +1,11 @@
 // Media interviews: post-game questions, questions about decisions you made, and questions about contracts.
 // Each interview is one question with three answers; effects are shown before you pick. Unanswered ones lapse after three weeks.
 // State lives in w.pl.iv so saves need no new fields.
-import { rng } from './rng.js?v=20261224122930';
-import { ensurePl } from './pers.js?v=20261224122930';
-import { squadOf, rating } from './club.js?v=20261224122930';
-import * as CR from './career.js?v=20261224122930';
-import * as PR from './press.js?v=20261224122930';
+import { rng } from './rng.js?v=20261224123315';
+import { ensurePl } from './pers.js?v=20261224123315';
+import { squadOf, rating } from './club.js?v=20261224123315';
+import * as CR from './career.js?v=20261224123315';
+import * as PR from './press.js?v=20261224123315';
 
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');
 const S = p => p.name.split(' ').slice(1).join(' ') || p.name;

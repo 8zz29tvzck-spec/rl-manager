@@ -1,16 +1,17 @@
 // The transfer market with people in it: agents, bidding races, the opening day when rivals may talk to
 // off-contract players (1 November in Australia, 1 December in the UK), early releases, swaps and deadline day.
 // No DOM here. State lives in w.mk. Everything is seeded, so the same choices give the same market.
-import { CONFIG } from './config.js?v=20261224122930';
-import { rng } from './rng.js?v=20261224122930';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224122930';
-import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224122930';
-import { pers, px, mood } from './pers.js?v=20261224122930';
-import { nameFor } from './gen.js?v=20261224122930';
-import { coming, signedFor } from './expansion.js?v=20261224122930';
-import * as CR from './career.js?v=20261224122930';
-import * as UNI from './universe.js?v=20261224122930';
-import * as LE from './leaders.js?v=20261224122930';
+import * as CH from './challenge.js?v=20261224123315';
+import { CONFIG } from './config.js?v=20261224123315';
+import { rng } from './rng.js?v=20261224123315';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOfClub, reindex, memo } from './club.js?v=20261224123315';
+import { signers, fitsMove, needs, offContract, windowOpen, deadline, lastRound, canApproach } from './market.js?v=20261224123315';
+import { pers, px, mood } from './pers.js?v=20261224123315';
+import { nameFor } from './gen.js?v=20261224123315';
+import { coming, signedFor } from './expansion.js?v=20261224123315';
+import * as CR from './career.js?v=20261224123315';
+import * as UNI from './universe.js?v=20261224123315';
+import * as LE from './leaders.js?v=20261224123315';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -147,6 +148,7 @@ export function bidRoom(w, pid) { const c = capNext(w, w.userClub); return { roo
 export function bid(w, p, wage, years, pitch) {
   const M = ensure(w), a = agentOf(w, p), k = kindOf(a)[2], mine = p.contract.clubId === w.userClub, c = w.clubs[w.userClub];
   let x = warOf(w, p.id);
+  const bar = CH.barred(w, p); if (bar) return { ok: false, msg: bar };
   if (!canRace(w, p)) return { ok: false, msg: 'They cannot talk to you right now.' };
   if (blackout(w, p)) return { ok: false, msg: 'NRLW players cannot talk to other clubs during the finals. Try again after the grand final.' };
   if (x?.me?.t === M.t) return { ok: false, msg: `Your offer is in. ${UNI.surname(a.n)} will come back to you next week.` };
@@ -348,6 +350,7 @@ export function problems(w, d) {
   const out = [], me = w.userClub, now = d.when === 'now', get = d.get.map(id => w.players[id]), give = d.give.map(id => w.players[id]);
   if (!get.length && !give.length) out.push('Choose at least one player.');
   if (now && !canNow(w)) out.push(w.phase === 'post' ? 'The season is over. Agree it for next season instead.' : `Players cannot change clubs until the season ends. The deadline was ${deadlineDay(w)}.`);
+  const bar = get.map(p => CH.barred(w, p)).find(Boolean); if (bar) out.push(bar);
   const cons = {};
   for (const p of get) {
     if (p.next && p.next.clubId === p.contract.clubId) out.push(`${p.name} has just re-signed with ${w.clubs[d.from].short} and is not for sale.`);

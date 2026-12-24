@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261224122930';
-import * as MG from './mentors.js?v=20261224122930';
-import { squadOf, dayIds } from './club.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224123315';
+import * as MG from './mentors.js?v=20261224123315';
+import { squadOf, dayIds } from './club.js?v=20261224123315';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -42,6 +42,7 @@ const FEATURES = [
   { k: 'race', t: 'Medal race', d: 'The best three in every match earn votes. See who leads, and who tops the league for tries and tackles.', about: 'Votes for the best three in every match, and the league leaders for tries, tackles and more.', sel: '[data-gomore="race"],[data-page="race"]', used: d => d.gomore === 'race' || d.page === 'race' || d.act === 'night', when: w => w.phase === 'season', go: go({ tab: 'more', more: 'race' }) },
   { k: 'skill', t: 'Coaching skills', d: 'Games and targets earn you experience. Each level teaches you a skill you keep at any club.', sel: '[data-act="skill"],[data-page="coach"]', used: d => d.skill || d.page === 'coach', has: w => w.uni?.co?.own.length, go: go({ tab: 'more', more: 'coach' }) },
   { k: 'cup', t: 'Challenge Cup', d: 'The cup is midweek knockout football, on top of the league. Follow the draw and the winners here.', about: 'Knockout football on top of the league, for clubs in the UK, and the World Club Challenge.', sel: '[data-gomore="cup"],[data-page="cup"]', used: d => d.gomore === 'cup' || d.page === 'cup', when: w => w.cup?.cc?.length && w.phase === 'season', go: go({ tab: 'more', more: 'cup' }) },
+  { k: 'trophies', t: 'Trophy room', d: 'What you win in any career, in either mode, is kept here. Challenge careers are on the sheet where you take a new job.', about: 'Everything you have won in any career, and what is left to win.', sel: '[data-page="trophies"]', used: d => d.page === 'trophies', go: go({ tab: 'more', more: 'trophies' }) },
   { k: 'repjob', t: 'Coach a state or a country', d: 'You have been asked to coach a representative side as well as your club.', about: 'Build a name and a state or a country may ask you to pick their side and coach it.', sel: '[data-act="repoffer"],[data-act="repcamp"],[data-page="rep"]', used: d => d.act === 'repoffer' || d.act === 'repcamp', has: w => w.rep?.job, when: w => w.rep?.offer || w.rep?.job, go: go({ tab: 'more', more: 'rep' }) },
   { k: 'find', t: 'Find anything', d: 'Type a surname, a club or a page. It also lists every page in the game.', sel: '[data-act="find"]', used: d => d.act === 'find', go: go({ tab: 'home' }) },
   { k: 'swipe', t: 'Swipe between pages', d: 'Swipe left or right to move between pages.', sel: '#tabs', used: () => false, when: (w, c) => c.swipe && matchMedia('(pointer: coarse)').matches, quiet: true },

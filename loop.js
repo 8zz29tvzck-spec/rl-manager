@@ -1,33 +1,34 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261224122930';
-import * as UNI from './universe.js?v=20261224122930';
-import * as VO from './voices.js?v=20261224122930';
-import * as STORY from './stories.js?v=20261224122930';
-import { CONFIG } from './config.js?v=20261224122930';
-import { rng } from './rng.js?v=20261224122930';
-import { weekTick, autoPick, squadOf, rating, indexed, reindex } from './club.js?v=20261224122930';
-import { simMatch, summary } from './engine.js?v=20261224122930';
-import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224122930';
-import { advanceYear } from './world.js?v=20261224122930';
-import * as SC from './scout.js?v=20261224122930';
-import * as HK from './hooks.js?v=20261224122930';
-import { inSeasonDev } from './dev.js?v=20261224122930';
-import { marketWeek } from './market.js?v=20261224122930';
-import { madMonday } from './scandals.js?v=20261224122930';
-import * as DL from './deals.js?v=20261224122930';
-import { firstCoach } from './jobs.js?v=20261224122930';
-import * as CR from './career.js?v=20261224122930';
-import * as RJ from './repjob.js?v=20261224122930';
-import * as REP from './rep.js?v=20261224122930';
-import * as MG from './mentors.js?v=20261224122930';
-import * as PT from './positions.js?v=20261224122930';
-import * as PLAN from './plan.js?v=20261224122930';
-import * as AW from './awards.js?v=20261224122930';
-import * as BK from './records.js?v=20261224122930';
-import * as PE from './people.js?v=20261224122930';
-import * as CO from './coach.js?v=20261224122930';
-import * as CP from './cup.js?v=20261224122930';
-import * as TG from './targets.js?v=20261224122930';
+import * as CH from './challenge.js?v=20261224123315';
+import * as WORKS from './works.js?v=20261224123315';
+import * as UNI from './universe.js?v=20261224123315';
+import * as VO from './voices.js?v=20261224123315';
+import * as STORY from './stories.js?v=20261224123315';
+import { CONFIG } from './config.js?v=20261224123315';
+import { rng } from './rng.js?v=20261224123315';
+import { weekTick, autoPick, squadOf, rating, indexed, reindex } from './club.js?v=20261224123315';
+import { simMatch, summary } from './engine.js?v=20261224123315';
+import { simCup, cupHeads, simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224123315';
+import { advanceYear } from './world.js?v=20261224123315';
+import * as SC from './scout.js?v=20261224123315';
+import * as HK from './hooks.js?v=20261224123315';
+import { inSeasonDev } from './dev.js?v=20261224123315';
+import { marketWeek } from './market.js?v=20261224123315';
+import { madMonday } from './scandals.js?v=20261224123315';
+import * as DL from './deals.js?v=20261224123315';
+import { firstCoach } from './jobs.js?v=20261224123315';
+import * as CR from './career.js?v=20261224123315';
+import * as RJ from './repjob.js?v=20261224123315';
+import * as REP from './rep.js?v=20261224123315';
+import * as MG from './mentors.js?v=20261224123315';
+import * as PT from './positions.js?v=20261224123315';
+import * as PLAN from './plan.js?v=20261224123315';
+import * as AW from './awards.js?v=20261224123315';
+import * as BK from './records.js?v=20261224123315';
+import * as PE from './people.js?v=20261224123315';
+import * as CO from './coach.js?v=20261224123315';
+import * as CP from './cup.js?v=20261224123315';
+import * as TG from './targets.js?v=20261224123315';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -161,6 +162,7 @@ export function endSeason(w) {
 
 // Off-season into the next pre-season.
 export function newSeason(w) {
+  const chal = CH.check(w); // before the season is put away
   const rest = REP.intlWindow(w); rest.media.forEach(h => CR.headline(w, h, 'rep')); // Tests you coach and have not played yet
   const races = DL.closeRaces(w);
   if (w.pl?.hk?.chain) w.pl.hk.chain = []; // older saves could carry last season's grievances over
@@ -176,7 +178,7 @@ export function newSeason(w) {
   const last = [];
   for (const id of yr.joined) { firstCoach(w, id); last.push(...yr.intro, `${w.clubs[id].name} want you as their first coach. The offer stands until the season starts. See Coaching jobs.`); }
   const op = indexed(w, () => DL.openMarket(w));
-  yr.news = [...op.news, ...races.news, ...yr.news, ...last, ...bye]; // the newest line shows on top
+  yr.news = [...(chal ? [chal] : []), ...op.news, ...races.news, ...yr.news, ...last, ...bye]; // the newest line shows on top
   yr.media = [...yr.media, ...races.media, ...op.media];
   autoPick(w, w.userClub);
   (yr.media || []).forEach(h => CR.headline(w, h, 'transfer'));

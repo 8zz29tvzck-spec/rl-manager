@@ -253,6 +253,7 @@ export const CONFIG = {
   },
   // Coaching a state or a country (repjob.js). need = the standing the job calls for, set against jobs.js reputation();
   // chance = base + (yours - need) / per. week = the pre-season week states choose in, round = the week of the season countries do.
+  challenge: { kidAge: 22, years: { bottom: 5, now: 1, kids: 4, closed: 4, climb: 5, dynasty: 6 } }, // seasons allowed for each challenge career
   repjob: {
     base: 0.35, per: 40, max: 0.75, week: 2, round: 25, patience: 2, list: 16, longShot: 1, // rating points better across the field
     need: { M: { AUS: 74, QLD: 62, NSW: 62, NZL: 62, ENG: 56, SAM: 52, TON: 52 }, F: { AUS: 66, QLD: 54, NSW: 54, NZL: 52 } },

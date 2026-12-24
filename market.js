@@ -1,10 +1,11 @@
 // Transfers: players in the last year of a deal, rival bids, pre-agreements for next season,
 // free agents, and the off-season when deals end and moves happen.
-import { laterDeal } from './expansion.js?v=20261224122930';
-import { past } from './universe.js?v=20261224122930';
-import { CONFIG } from './config.js?v=20261224122930';
-import { rng } from './rng.js?v=20261224122930';
-import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224122930';
+import * as CH from './challenge.js?v=20261224123315';
+import { laterDeal } from './expansion.js?v=20261224123315';
+import { past } from './universe.js?v=20261224123315';
+import { CONFIG } from './config.js?v=20261224123315';
+import { rng } from './rng.js?v=20261224123315';
+import { rating, squadOf, capInfo, capNext, capNextAll, asking, money, marketWage, fkOf, fkOfClub } from './club.js?v=20261224123315';
 
 const MK = CONFIG.market, F = CONFIG.finance;
 // Clubs that sign players: every club with its own list (not reserve sides), same gender.
@@ -35,7 +36,7 @@ export function rivalAsk(w, p) {
 // Offer a pre-agreement: they join you next season.
 export function approach(w, p, wage, years) {
   const c = w.clubs[w.userClub], a = rivalAsk(w, p), cap = capNext(w, c.id);
-  const mf = F[fkOfClub(c)];
+  const mf = F[fkOfClub(c)], bar = CH.barred(w, p); if (bar) return { ok: false, msg: bar };
   if (wage < mf.minWage) return { ok: false, msg: `The minimum wage is ${money(mf.minWage)}.` };
   if (cap.room - wage < 0) return { ok: false, msg: `That puts you ${money(wage - cap.room)} over next season's cap.` };
   if (cap.topCount >= cap.topMax) return { ok: false, msg: `Your top ${cap.topMax} list for next season is full.` };
@@ -53,6 +54,7 @@ export function faAsk(w, p) {
 export function signFree(w, p, wage, years) {
   const c = w.clubs[w.userClub], g = fkOfClub(c), sz = CONFIG.squad[g], a = faAsk(w, p);
   if (p.contract.clubId !== 'FA') return { ok: false, msg: 'They are not a free agent.' };
+  const bar = CH.barred(w, p); if (bar) return { ok: false, msg: bar };
   if (!windowOpen(w)) return { ok: false, msg: 'Signings are closed until the season ends.' };
   const sq = squadOf(w, c.id), dev = sq.filter(x => x.contract.grade === 'dev').length;
   const devDeal = p.age <= 22 && dev < sz.dev && wage <= F[g].devWage * 1.5 && marketWage(p, g) <= F[g].minWage * 1.2;

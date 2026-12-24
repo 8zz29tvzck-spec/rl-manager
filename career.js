@@ -1,22 +1,22 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224122930';
-import { chairX, past } from './universe.js?v=20261224122930';
-import { CONFIG } from './config.js?v=20261224122930';
-import * as STAFF from './staff.js?v=20261224122930';
-import { rng } from './rng.js?v=20261224122930';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224122930';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224122930';
-import { wealth, history } from './clubprofile.js?v=20261224122930';
+import { winner } from './awards.js?v=20261224123315';
+import { chairX, past } from './universe.js?v=20261224123315';
+import { CONFIG } from './config.js?v=20261224123315';
+import * as STAFF from './staff.js?v=20261224123315';
+import { rng } from './rng.js?v=20261224123315';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224123315';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224123315';
+import { wealth, history } from './clubprofile.js?v=20261224123315';
 
-import * as WORKS from './works.js?v=20261224122930';
-import * as CO from './coach.js?v=20261224122930';
+import * as WORKS from './works.js?v=20261224123315';
+import * as CO from './coach.js?v=20261224123315';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
 const repX = c => ((c.rep || 12) - 10) / 10; // 0 for the smallest club, 1 for the biggest
 export const strength = (w, id) => { const t = squadOf(w, id).map(rating).sort((a, b) => b - a).slice(0, 17); return t.reduce((a, b) => a + b, 0) / (t.length || 1); };
 export const squadRank = (w, id) => { const g = w.clubs[id].group, comp = w.comps.find(c => c.id === w.clubs[id].comp); return comp.clubs.filter(x => !g || w.clubs[x].group === g).map(x => [x, strength(w, x)]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === id) + 1; };
-const posOf = posIn;
+const posOf = (...a) => posIn(...a);
 const fkC = c => c.fk || c.gender;
 
 // ---------- money ----------

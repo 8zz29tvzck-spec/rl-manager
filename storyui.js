@@ -1,11 +1,11 @@
 // Screens for the universe: new-career set-up, storylines, the people around your club, rival coaches and your story.
 // Pure functions that return markup. app.js owns state and clicks.
-import { CONFIG } from './config.js?v=20261224122930';
-import * as UNI from './universe.js?v=20261224122930';
-import * as VO from './voices.js?v=20261224122930';
-import * as STORY from './stories.js?v=20261224122930';
-import { esc } from './lifeui.js?v=20261224122930';
-import { swipeTip } from './swipe.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224123315';
+import * as UNI from './universe.js?v=20261224123315';
+import * as VO from './voices.js?v=20261224123315';
+import * as STORY from './stories.js?v=20261224123315';
+import { esc } from './lifeui.js?v=20261224123315';
+import { swipeTip } from './swipe.js?v=20261224123315';
 
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
@@ -18,7 +18,8 @@ export function youSheet(W, O) {
   <label class="fl" for="youname">Your name</label><input id="youname" type="text" maxlength="28" autocomplete="off" value="${esc(O.name || '')}" placeholder="Coach">
   <h2 class="h2pad">Your background</h2>
   <ul class="pick past">${Object.entries(UNI.PASTS).map(([k, [t, up, dn]]) => `<li><button data-past="${k}" ${P === k ? 'aria-current="true"' : ''}><span class="grow"><b>${esc(t)}</b><span class="sub"><i class="good">+</i> ${esc(up)}</span><span class="sub"><i class="bad">−</i> ${esc(dn)}</span></span></button></li>`).join('')}</ul>
-  <div class="actions"><button class="btn" data-act="begincareer">${c ? `Take the ${esc(c.short)} job` : 'Save'}</button></div></div>`;
+  ${c ? O.pick : ''}
+  <div class="dock"><div class="actions"><button class="btn" data-act="begincareer">${c ? `Take the ${esc(c.short)} job` : 'Save'}</button></div></div></div>`;
 }
 export function dealSheet(W, O) {
   const u = W.uni, ch = u.cast.chair, first = O.first, b = UNI.BRIEFS[u.brief], C = UNI.CHAIRS[ch.k];

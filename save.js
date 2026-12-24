@@ -1,12 +1,12 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261224122930';
-import { addExpansion, signDeals } from './expansion.js?v=20261224122930';
-import { buildWorld, addMissingSquads } from './world.js?v=20261224122930';
-import { simRound } from './season.js?v=20261224122930';
-import { resetIds } from './gen.js?v=20261224122930';
-import { ensureSeason, makeFixtures } from './season.js?v=20261224122930';
+import { ATTRS } from './config.js?v=20261224123315';
+import { addExpansion, signDeals } from './expansion.js?v=20261224123315';
+import { buildWorld, addMissingSquads } from './world.js?v=20261224123315';
+import { simRound } from './season.js?v=20261224123315';
+import { resetIds } from './gen.js?v=20261224123315';
+import { ensureSeason, makeFixtures } from './season.js?v=20261224123315';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;

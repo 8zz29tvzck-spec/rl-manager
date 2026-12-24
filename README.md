@@ -138,6 +138,12 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 
 A day with `crowd` of 1.3 or more counts for more with the fans, and gives a pro one more moment.
 
+## Trophy room and challenge careers
+
+`trophies.js` lists everything you can win across careers in both modes. Each one is a plain test of the world, run after every save, and what you have won is kept on the device (`rlm.trophies`), not in a career. `challenge.js` holds six careers with a rule or a deadline (`CONFIG.challenge`), chosen on the sheet where you take your first job. `barred()` is the one place that stops a signing: free agents, bids, swaps and trialists all ask it. A challenge ends when it is met, when it can no longer be met, or when you change clubs; the career carries on either way.
+
+Add a trophy: one line in `LIST`. Add a challenge: one line in `LIST` in `challenge.js` and its number of seasons in the config; its trophy comes with it.
+
 ## Reserve grade for a pro
 
 NRL clubs have a reserve side in the game. NRLW, Super League and Championship clubs do not, so `reserves.js` makes both sides up on the day: whoever the clubs left out, and local players (`contract.clubId` `FIL`) who are removed at full-time and never saved. Women also play three State premiership games before the NRLW starts.

@@ -1,7 +1,7 @@
 // You as a coach: experience from every game, and a skill to choose at each level. It goes with you from club to club.
 // State: w.uni.co = { xp, lv, own, last }. No DOM and no game imports here, so any module can ask has().
-import { CONFIG } from './config.js?v=20261224122930';
-import { rng } from './rng.js?v=20261224122930';
+import { CONFIG } from './config.js?v=20261224123315';
+import { rng } from './rng.js?v=20261224123315';
 
 const C = CONFIG.coach;
 export const GROUPS = { field: 'On the field', people: 'People', club: 'The club' };

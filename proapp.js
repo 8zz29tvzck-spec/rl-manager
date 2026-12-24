@@ -1,17 +1,19 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261224122930';
-import { rng } from './rng.js?v=20261224122930';
-import { resetIds, nameFor } from './gen.js?v=20261224122930';
-import { setCurrency, bindWorld } from './club.js?v=20261224122930';
-import * as UNI from './universe.js?v=20261224122930';
-import * as SV from './save.js?v=20261224122930';
-import * as AW from './awards.js?v=20261224122930';
-import * as P from './pro.js?v=20261224122930';
-import * as U from './proui.js?v=20261224122930';
-import * as SEC from './second.js?v=20261224122930';
-import * as PV from './povui.js?v=20261224122930';
-import { initBack, syncBack } from './nav.js?v=20261224122930';
-import { clubTheme, applyTheme } from './theme.js?v=20261224122930';
+import * as TR from './trophies.js?v=20261224123315';
+import * as TRU from './trophyui.js?v=20261224123315';
+import { buildWorld } from './world.js?v=20261224123315';
+import { rng } from './rng.js?v=20261224123315';
+import { resetIds, nameFor } from './gen.js?v=20261224123315';
+import { setCurrency, bindWorld } from './club.js?v=20261224123315';
+import * as UNI from './universe.js?v=20261224123315';
+import * as SV from './save.js?v=20261224123315';
+import * as AW from './awards.js?v=20261224123315';
+import * as P from './pro.js?v=20261224123315';
+import * as U from './proui.js?v=20261224123315';
+import * as SEC from './second.js?v=20261224123315';
+import * as PV from './povui.js?v=20261224123315';
+import { initBack, syncBack } from './nav.js?v=20261224123315';
+import { clubTheme, applyTheme } from './theme.js?v=20261224123315';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -20,7 +22,7 @@ let coaching = null, allFx = false, W = null, D = null, O = null, tab = 'home', 
 // ---------- saving ----------
 let saveT = 0, asked = false;
 const packed = () => ({ ...SV.pack(W), pro: W.pro });
-function persist(now) { clearTimeout(saveT); saveT = setTimeout(flush, now ? 0 : 900); }
+function persist(now) { const tr = TR.award(W); if (tr.length) setTimeout(() => toast(TR.say(tr))); clearTimeout(saveT); saveT = setTimeout(flush, now ? 0 : 900); }
 async function flush() {
   clearTimeout(saveT); saveT = 0; if (!W?.pro) return;
   const ok = await SV.saveLocal(packed(), SV.PRO_KEY); saved = ok ? 'Saved in this browser.' : 'The last save failed. Back up your career now.'; if (!ok) toast('Your career could not be saved. Back it up from More.');
@@ -57,7 +59,7 @@ function render() {
 }
 function drawSheet() {
   const x = W.pro.q[0];
-  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'rep' ? U.repSheet(W, P.repDue(W)) : O.kind === 'confirm' ? U.confirm(O) : '';
+  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'trophies' ? `<div class="pc"><h1>Trophy room</h1>${TRU.rooms(W)}</div>` : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'rep' ? U.repSheet(W, P.repDue(W)) : O.kind === 'confirm' ? U.confirm(O) : '';
 }
 function createView() {
   if (D.step === 1) return U.who(D); if (D.step === 2) return U.archetype(D); if (D.step === 3) return U.parent(D, 'dad', D.dads); if (D.step === 4) return U.parent(D, 'mum', D.mums);
@@ -70,7 +72,7 @@ function next() {
   if (q.length) { O = { kind: q[0].k, id: q[0].id }; return; }
   const why = P.mustRetire(W); if (why) finish(why);
 }
-function finish(why) { const e = P.retire(W, why), L = hall().filter(h => h.id !== W.seed); L.unshift({ id: W.seed, name: e.name, g: e.g, nat: e.nat, line: e.line, up: e.up, body: e.body }); try { localStorage.setItem(HALL, JSON.stringify(L.slice(0, 12))); } catch {} O = null; persist(true); }
+function finish(why) { const e = P.retire(W, why), T = TR.award(W); if (T.length) setTimeout(() => toast(TR.say(T))); const L = hall().filter(h => h.id !== W.seed); L.unshift({ id: W.seed, name: e.name, g: e.g, nat: e.nat, line: e.line, up: e.up, body: e.body }); try { localStorage.setItem(HALL, JSON.stringify(L.slice(0, 12))); } catch {} O = null; persist(true); }
 
 // ---------- creating ----------
 const seedOf = () => 'pro-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
@@ -127,7 +129,7 @@ const DO = {
   simrest() { const M = O.M; P.play(W, M, P.auto(W, M)); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); },
   week() { finishWeek(); }, choose(i) { const o = P.choose(W, +i); if (o) O = { kind: 'outcome', o }; else next(); persist(); },
   moves() { O = { kind: 'moves', shut: 1 }; }, move(v) { if (P.startMove(W, v)) next(); }, archs() { O = { kind: 'archs', shut: 1 }; }, setarch(v) { P.setArch(W, v); persist(true); O = null; toast(`${P.archOf(W).n}. It suits you.`); },
-  abilities() { O = { kind: 'abilities', shut: 1, view: W.pro.ab.own.length ? 'mine' : 'learn' }; }, abview(v) { O.view = v; }, mix(v) { if (P.mix(W, v)) { persist(); O.view = 'mine'; toast(`${P.combos().find(c => c.id === v).n}. Two abilities, one slot.`); } }, unmix(v) { if (P.unmix(W, v)) persist(); }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
+  trophies() { O = { kind: 'trophies', shut: 1 }; }, abilities() { O = { kind: 'abilities', shut: 1, view: W.pro.ab.own.length ? 'mine' : 'learn' }; }, abview(v) { O.view = v; }, mix(v) { if (P.mix(W, v)) { persist(); O.view = 'mine'; toast(`${P.combos().find(c => c.id === v).n}. Two abilities, one slot.`); } }, unmix(v) { if (P.unmix(W, v)) persist(); }, buy(v) { if (P.buy(W, v)) persist(); }, equip(v) { if (P.equip(W, v)) persist(); }, people() { O = { kind: 'people', shut: 1 }; }, hire(v) { if (P.hire(W, v)) persist(); },
   msim(v) { const M = O.M; O.prev = null; O.last = null; const at = { skip: M.m.clock + 1, half: 2400, late: 3900 }[v]; if (!P.simTo(W, M, at)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } }, after(i) { const r = P.answerAfter(W, +i); toast(r.ch.map(([k, v]) => `${k} ${v > 0 ? 'up' : 'down'}`).join(', ') || 'Said.'); persist(); next(); },
   race() { O = { kind: AW.nightReady(W) ? 'night' : 'race', shut: 1 }; }, night() { O = { kind: 'night', shut: 1 }; }, stat(v) { O.stat = v; }, envelope() { O.step = (O.step || 0) + 1; if (O.step >= AW.nightSteps(W.aw.c).length - 1) { W.aw.open = 1; persist(); } $('#overlay .sheet')?.scrollTo(0, 0); }, nightdone() { if (W.pro.q[0]?.k === 'night') W.pro.q.shift(); persist(); next(); },
   nextq() { W.pro.q.shift(); persist(); next(); }, close() { if (O?.shut) O = null; else next(); },

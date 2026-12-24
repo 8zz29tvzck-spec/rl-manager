@@ -1,11 +1,12 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261224122930';
-import { rng, hash } from './rng.js?v=20261224122930';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261224122930';
-import { rating, squadOf, capInfo } from './club.js?v=20261224122930';
-import { ensurePl } from './pers.js?v=20261224122930';
-import * as CO from './coach.js?v=20261224122930';
+import * as CH from './challenge.js?v=20261224123315';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261224123315';
+import { rng, hash } from './rng.js?v=20261224123315';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261224123315';
+import { rating, squadOf, capInfo } from './club.js?v=20261224123315';
+import { ensurePl } from './pers.js?v=20261224123315';
+import * as CO from './coach.js?v=20261224123315';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -232,6 +233,7 @@ export function inviteTrial(w, id) {
 export function signFA(w, p) {
   const club = w.clubs[w.userClub], g = club.fk || club.gender, f = CONFIG.finance[g], sz = CONFIG.squad[g];
   if (p.contract.clubId !== 'FA') return { ok: false, msg: 'They are not a free agent.' };
+  const bar = CH.barred(w, p); if (bar) return { ok: false, msg: bar };
   if (!w.trialled.includes(p.id)) return { ok: false, msg: 'Trial them first.' };
   const sq = squadOf(w, club.id);
   const dev = sq.filter(x => x.contract.grade === 'dev').length, cap = capInfo(w, club.id);
