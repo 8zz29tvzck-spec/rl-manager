@@ -2,12 +2,12 @@
 // Per player, saved with them: p.lt = { to: position being learned, f: { WG: 0.4 } progress kept per position,
 // k: { WG: 0.6 } rating points of know-how held at each position,
 // g: started there this week, a: season they were last asked, m: [season, old main position] }.
-import { CONFIG } from './config.js?v=20261224041915';
-import { rateAt } from './gen.js?v=20261224041915';
-import { squadOf, rating, near, SLOTS, reindex } from './club.js?v=20261224041915';
-import { rng } from './rng.js?v=20261224041915';
-import { pers, mood } from './pers.js?v=20261224041915';
-import * as STAFF from './staff.js?v=20261224041915';
+import { CONFIG } from './config.js?v=20261224042809';
+import { rateAt } from './gen.js?v=20261224042809';
+import { squadOf, rating, near, SLOTS, reindex } from './club.js?v=20261224042809';
+import { rng } from './rng.js?v=20261224042809';
+import { pers, mood } from './pers.js?v=20261224042809';
+import * as STAFF from './staff.js?v=20261224042809';
 
 const C = CONFIG.retrain, BACKS = ['FB', 'WG', 'CE', 'FE', 'HB'];
 const r1 = v => Math.round(v * 10) / 10;
