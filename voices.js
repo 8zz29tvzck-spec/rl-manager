@@ -1,13 +1,14 @@
 // The noise around your club: supporters, the press and the chair reacting to results, the deal you strike with
 // the board, and the chapter written about each season. No DOM here. State lives in w.uni.
-import { reserve } from './works.js?v=20261224010302';
-import { CONFIG } from './config.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
-import { squadOf, rating, money, dayIds } from './club.js?v=20261224010302';
-import { ladderOf, posIn, inFinals } from './season.js?v=20261224010302';
-import * as CR from './career.js?v=20261224010302';
-import * as UNI from './universe.js?v=20261224010302';
-import { isDerby } from './hooks.js?v=20261224010302';
+import { reserve } from './works.js?v=20261224030244';
+import { CONFIG } from './config.js?v=20261224030244';
+import { rng } from './rng.js?v=20261224030244';
+import { squadOf, rating, money, dayIds } from './club.js?v=20261224030244';
+import { ladderOf, posIn, inFinals } from './season.js?v=20261224030244';
+import * as CR from './career.js?v=20261224030244';
+import * as UNI from './universe.js?v=20261224030244';
+import { isDerby } from './hooks.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -62,7 +63,7 @@ export function afterGame(w, res) {
   // supporters
   const fav = CR.squadRank(w, res.opp) - CR.squadRank(w, w.userClub); // positive: you were expected to win
   let d = won ? 2 + (m >= 24 ? 1.5 : 0) + (fav < -3 ? 1.5 : 0) : lost ? -(1.8 + (m <= -24 ? 2 : 0) + (fav > 3 ? 1.2 : 0)) : 0;
-  if (derby) d *= 2; if (res.final) d *= 2; if (lost && UNI.past(w, 'bush')) d *= 0.7;
+  if (derby) d *= 2; if (res.final) d *= 2; if (lost && UNI.past(w, 'bush')) d *= 0.7; if (d > 0) d *= 1 + CO.has(w, 'fans');
   u.fans = Math.round(clamp((u.fans ?? 55) + d + (55 - (u.fans ?? 55)) * 0.02, 0, 100) * 10) / 10;
   // the rival bench remembers
   if (rc) { if (won) rc.l++; else if (lost) rc.w++; if (won && m >= 20) rc.rel = clamp((rc.rel || 0) - 1, -5, 5); }

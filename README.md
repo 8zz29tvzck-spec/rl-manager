@@ -92,7 +92,7 @@ You can add the game to a phone's Home Screen (`manifest.webmanifest`, `icons/`)
 
 ## The board
 
-Each year's goal comes from your squad ranking, last season's finish and any promise to make the finals. It can ease by at most two places a year, and a second miss in a row costs more. Short-term targets fit the strength of your squad and count both ways. Numbers live in `CONFIG.board`.
+Each year's goal comes from your squad ranking, last season's finish and any promise to make the finals. It can ease by at most two places a year, and a second miss in a row costs more. You also choose short-term targets (see the next section). Numbers live in `CONFIG.board`.
 
 ## Club money
 
@@ -106,6 +106,13 @@ Each year's goal comes from your squad ranking, last season's finish and any pro
 ## Tactical match-ups
 
 `match.clash` in `config.js` is the one table for how set-ups meet: expansive beats rush, rush beats structured, structured beats drift, drift beats expansive; fast beats clean, clean beats patient, patient beats wrestle, wrestle beats fast. The engine and the scouting report both read it, so the advice is always true. Measured over 1,200 matches each: attack against defence is worth 2.5 to 4 points a match, ruck speed against ruck defence 1 to 2, with an error of about 0.8. Rivals prepare for you if you play the same attack or ruck speed four games running.
+
+## Targets, coaching skills and looking back
+
+- **Targets** (`targets.js`): every few weeks you pick one of three, safe, solid or bold. The chance shown comes from your next opponents, and a harder target is worth more with the board. If you don't pick, the safe one runs. Numbers are in `CONFIG.targets`. Checked over 294 matches: the chances shown for single results land within about 7 points of what happens.
+- **Coaching skills** (`coach.js`): games, targets and season results earn experience. Each level teaches one of three skills offered, and you keep them if you change clubs. Each skill is read where it acts with `CO.has(w, id)`.
+- **Season review and premiers party** (`yearbook.js` finds the facts, `yearui.js` draws them): the ladder path, the moments that mattered, the people, and what comes next.
+- **A pro's rival** (`prorival.js`): in Be a pro, a player in your position who is compared with you all career. A new one is named if they leave, join your club or fall well behind.
 
 ## Medal race, records and goals
 

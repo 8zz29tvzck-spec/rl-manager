@@ -78,6 +78,7 @@ export const CONFIG = {
     ceil: { S: 17, N: 13.8, W: 9.5 }, gap: { S: 6.4, N: 5, W: 3 }, gene: 0.75, luck: 0.6, // natural ceilings before parents, how far below them an 18-year-old starts
     grow: [[17, 0.36], [20, 0.32], [23, 0.24], [26, 0.14], [29, 0.07], [31, 0.03]], focus: 2.4, rest: 0.7, // share of the gap closed in a year, for what you focus on and for the rest
     base: { a: 0.5, d: 0.74, late: 0.42, x: 0.6 }, slope: 0.055, // chance of a match moment for a player level with the opposition, and what each point is worth
+    rival: { game: 20, season: 60, least: 8, drop: 1.5 }, // experience for beating your rival on the day and over a season; games both need for the season to count (half in the NRLW); how far behind you a rival can fall before you get a new one
     goal: { per: { FB: ['t', 0.45], WG: ['t', 0.7], CE: ['t', 0.45], FE: ['t', 0.3], HB: ['t', 0.25], PR: ['m', 100], HK: ['tk', 23], SR: ['tk', 24], LK: ['tk', 24] }, votes: { HB: 0.4, FE: 0.3, FB: 0.33, WG: 0.4, CE: 0.33, PR: 0.16, HK: 0.19, SR: 0.28, LK: 0.24 }, xp: [40, 80, 150], miss: [6, 3, 1] }, // season goals: what is counted for each position and its usual rate per game
     marked: 0.1, tryKnee: 0.36, trust: 0.025, wear: 0.9, save: 0.35, event: 0.42, // selection points per point of coach trust; body lost a game; share of the wage kept; chance of a choice each week
   },
@@ -276,7 +277,17 @@ export const CONFIG = {
   // The board. Confidence runs 0-100.
   board: { start: 62, win: 1.6, loss: -1.8, upset: 1.2, ladderPull: 0.35, debt: -0.8, sackMid: 12, sackEnd: 25, afterRound: 8, review: 6,
     squadWeight: 0.6, maxEase: 2, again: 6, // target: squad rank against last finish, most places it can ease in a year; extra cost of a second miss in a row
-    objective: 3, objMiss: 2, wear: [1, 0.6, 0.3, 0] }, // short-term target, met or missed; how much a press line counts each time you repeat it
+    wear: [1, 0.6, 0.3, 0] }, // how much a press line counts each time you repeat it
+
+  // Short-term targets you choose from: safe, solid, bold. up/down is board confidence, xp is yours.
+  // band is the range of chances each tier is drawn from; model is points per rating point of squad strength, fitted to 2,600 simulated games.
+  targets: { up: [2, 3, 5], down: [3, 2, 1], xp: [12, 25, 60], band: [[0.68, 0.9], [0.4, 0.62], [0.12, 0.32]],
+    model: { slope: 13, home: 3, sd: 20, points: 22.5, spread: 12, half: 13 } },
+
+  // Your own growth. level: experience for the first level, and how much more each one takes after it. credit: most a career from before this gets.
+  coach: { level: [60, 30], credit: 240,
+    xp: { win: 10, draw: 6, loss: 3, upset: 8, final: 20, title: 100, minor: 30, made: 25, goal: 40 },
+    skill: { quick: 0.2, film: 0.15, speech: 0.2, fresh: 1.5, utility: 0.25, heal: 0.08, youth: 0.08, late: 0.08, calm: 0.2, loyal: 0.03, trust: 0.25, draw: 0.03, board: 0.15, fans: 0.25, gate: 0.06, sponsor: 0.04, eye: 0.2, goal: 0.25 } },
 
   // Scouting. Knowledge of a player runs 0-100; ranges narrow as it rises.
   scouting: {

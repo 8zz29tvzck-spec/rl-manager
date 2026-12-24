@@ -1,10 +1,11 @@
 // Scouting: what you know about players outside your club, and how scouts learn more.
 // Knowledge (0-100) narrows the attribute, rating and potential ranges you see.
-import { CONFIG, ATTRS, LABEL } from './config.js?v=20261224010302';
-import { rng, hash } from './rng.js?v=20261224010302';
-import { nameFor, genPlayer, rollPA } from './gen.js?v=20261224010302';
-import { rating, squadOf, capInfo } from './club.js?v=20261224010302';
-import { ensurePl } from './pers.js?v=20261224010302';
+import { CONFIG, ATTRS, LABEL } from './config.js?v=20261224030244';
+import { rng, hash } from './rng.js?v=20261224030244';
+import { nameFor, genPlayer, rollPA } from './gen.js?v=20261224030244';
+import { rating, squadOf, capInfo } from './club.js?v=20261224030244';
+import { ensurePl } from './pers.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const SC = CONFIG.scouting;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -79,7 +80,7 @@ export const knowOf = (w, p) => isOwn(w, p) ? 100 : Math.max(baseKnow(w, p), w.k
 const headScout = w => (w.scouts || []).reduce((b, s) => (!b || s.jp > b.jp ? s : b), null);
 function learn(w, p, gain, sc) {
   const cur = w.know[p.id] || [baseKnow(w, p), 6, 6];
-  const k = Math.min(100, Math.max(cur[0], baseKnow(w, p)) + gain);
+  const k = Math.min(100, Math.max(cur[0], baseKnow(w, p)) + gain * (1 + CO.has(w, 'eye')));
   w.know[p.id] = [Math.round(k), Math.max(cur[1], sc.jc), Math.max(cur[2], sc.jp)];
   return k;
 }

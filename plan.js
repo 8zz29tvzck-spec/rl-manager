@@ -1,17 +1,18 @@
 // Club life, part one: the weekly training plan, tactical familiarity, the scouting report on
 // your next opponent, and the half-time team talk. No DOM here.
-import { wetChance, past } from './universe.js?v=20261224010302';
-import { CONFIG } from './config.js?v=20261224010302';
-import * as STAFF from './staff.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
-import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261224010302';
-import { matchSeed } from './season.js?v=20261224010302';
-import * as PE from './pers.js?v=20261224010302';
-import * as DZ from './design.js?v=20261224010302';
-import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261224010302';
-import { marked, markGap } from './engine.js?v=20261224010302';
-import { coachOf } from './universe.js?v=20261224010302';
-import * as LE from './leaders.js?v=20261224010302';
+import { wetChance, past } from './universe.js?v=20261224030244';
+import { CONFIG } from './config.js?v=20261224030244';
+import * as STAFF from './staff.js?v=20261224030244';
+import { rng } from './rng.js?v=20261224030244';
+import { squadOf, rating, autoPick, available, daySize } from './club.js?v=20261224030244';
+import { matchSeed } from './season.js?v=20261224030244';
+import * as PE from './pers.js?v=20261224030244';
+import * as DZ from './design.js?v=20261224030244';
+import { PLAYS, LEARN, MARK, LEAD, CHASE, COACH } from './playbook.js?v=20261224030244';
+import { marked, markGap } from './engine.js?v=20261224030244';
+import { coachOf } from './universe.js?v=20261224030244';
+import * as LE from './leaders.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const L = CONFIG.life;
 export const FOCUS = L.focus, INTENSITY = L.intensity;
@@ -251,7 +252,7 @@ export function halfTime(w, kind, lead) {
   if (kind === 'fire') d = lead < 0 ? L.talk.fire : lead <= 6 ? L.talk.fire * 0.35 : -L.talk.fire * 0.55;
   else if (kind === 'calm') d = lead < -6 ? L.talk.calm * 0.3 : lead <= 0 ? L.talk.calm * 0.65 : L.talk.calm;
   else if (kind === 'praise') d = lead > 0 ? L.talk.praise : lead === 0 ? L.talk.praise * 0.5 : 0;
-  d = d * PE.squadTalkScale(w, kind) * LE.talkBoost(w, kind) * (1 + past(w, 'firebrand') * 0.33 - past(w, 'analyst') * 0.15);
+  d = d * PE.squadTalkScale(w, kind) * LE.talkBoost(w, kind) * (1 + past(w, 'firebrand') * 0.33 - past(w, 'analyst') * 0.15 + CO.has(w, 'speech'));
   const line = { fire: lead < 0 ? 'The coach is fired up at half-time, and the players know it.' : 'The coach gives them both barrels at half-time.', calm: 'The coach keeps it calm at half-time: back to the plan.', praise: 'The coach praises the effort at half-time.' }[kind];
   return { d: Math.round(d * 1000) / 1000, line };
 }

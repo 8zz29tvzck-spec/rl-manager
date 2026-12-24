@@ -1,23 +1,24 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
-import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224010302';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224010302';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224010302';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224010302';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224010302';
-import { createMatch, step, input, summary } from './engine.js?v=20261224010302';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224010302';
-import { advanceYear } from './world.js?v=20261224010302';
-import { inSeasonDev } from './dev.js?v=20261224010302';
-import { marketWeek, needs } from './market.js?v=20261224010302';
-import { lastRound, promotion } from './loop.js?v=20261224010302';
-import * as UNI from './universe.js?v=20261224010302';
-import * as AW from './awards.js?v=20261224010302';
-import * as CR from './career.js?v=20261224010302';
-import * as REP from './rep.js?v=20261224010302';
+import { CONFIG, ATTRS } from './config.js?v=20261224030244';
+import { rng } from './rng.js?v=20261224030244';
+import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224030244';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224030244';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224030244';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224030244';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224030244';
+import { createMatch, step, input, summary } from './engine.js?v=20261224030244';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224030244';
+import { advanceYear } from './world.js?v=20261224030244';
+import { inSeasonDev } from './dev.js?v=20261224030244';
+import { marketWeek, needs } from './market.js?v=20261224030244';
+import { lastRound, promotion } from './loop.js?v=20261224030244';
+import * as UNI from './universe.js?v=20261224030244';
+import * as AW from './awards.js?v=20261224030244';
+import * as CR from './career.js?v=20261224030244';
+import * as RV from './prorival.js?v=20261224030244';
+import * as REP from './rep.js?v=20261224030244';
 const MOMENTS = [...BASE, ...MORE], EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -362,8 +363,8 @@ export function endMatch(w, M) {
   }
   if (won && played) for (const s of working(w)) if (s.e.won) bump(w, s.e.won);
   const xp = played ? addXp(w, reserve ? 5 + Math.max(0, rt - 5) * 2 : 10 + Math.max(0, rt - 5) * 4 + (best ? 10 : 0) + (fix.final ? 8 : 0)) : 0;
-  const opp = w.clubs[fix.home === M.id ? fix.away : fix.home];
-  M.sum = { xp, votes: M.votes || 0, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.final ? fix.tag : '' };
+  const opp = w.clubs[fix.home === M.id ? fix.away : fix.home], duel = reserve ? null : RV.met(w, m); if (duel?.ok) { addXp(w, duel.xp); bump(w, { fans: 2 }); }
+  M.sum = { xp, duel, votes: M.votes || 0, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, susp: p.susp ? { ...p.susp } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), reserve, final: fix.final ? fix.tag : '' };
   say(w, `${reserve ? 'Reserves: ' : ''}${won ? 'Beat' : lost ? 'Lost to' : 'Drew with'} ${opp.short} ${us}–${them}. ${played ? `You rated ${rt.toFixed(1)}${s.tries ? ` and scored ${s.tries === 1 ? 'a try' : `${s.tries} tries`}` : ''}.` : 'You did not get on.'}`);
   if (M.sum.inj) { say(w, `You are out for ${p.injury.weeks} week${p.injury.weeks === 1 ? '' : 's'}: ${p.injury.type.toLowerCase()}.`); if (p.injury.weeks >= 8) log(w, `Injured: ${p.injury.type.toLowerCase()}, ${p.injury.weeks} weeks.`); }
   P.played = 1; if (!reserve) P.lost = lost ? (P.lost || 0) + 1 : 0; return M.sum;
@@ -529,6 +530,7 @@ function endWeekNow(w) {
     else { w.round++; if (w.round > lastRound(w)) { startFinals(w); if (AW.nightReady(w) && AW.countTo(w, 99).slice(0, 10).some(x => x.p.id === 'pro')) P.q.push({ k: 'night' }); say(w, inFinals(w, p.contract.clubId) ? `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and make the finals.` : `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and miss the finals.`); } }
   }
   if (P.kn !== coachName(w) && clubOf(w)) { const old = P.kn; P.kn = coachName(w); P.st.coach = 45; delete P.f.captain; if (UNI.coachOf(w, p.contract.clubId)) { say(w, `${P.kn} replaces ${old} as coach.`); P.q.push({ k: 'event', id: 'newcoach', v: { ...cast(w, dice(w, 'nc')), k: P.kn } }); } }
+  if (!pre && w.phase === 'season') { const t = RV.check(w); if (t) say(w, t); }
   P.lastRole = P.role; P.played = 0; P.role = null; P.wk++; delete P.f.chance;
   if (w.phase === 'pre' || (w.phase === 'season' && compRound(w, compId(w)) >= 1) || (w.phase === 'finals' && inFinals(w, p.contract.clubId))) dealEvent(w);
   if (w.phase === 'season') {
@@ -582,9 +584,9 @@ function seasonOver(w) {
   if (rs && P.sea.rg >= 5 && hon.some(h => h.premiers === rs.id)) give(`${w.comps.find(c => c.id === rs.comp).short} premiers with ${rs.name}`);
   if (ss?.g >= 10) { const best = squadOf(w, id).filter(q => q.ss?.y === w.season && q.ss.g >= 8).sort((a, b) => b.ss.rs / b.ss.g - a.ss.rs / a.ss.g)[0]; if (best?.id === 'pro') give(`${w.clubs[id].name} player of the year`); }
   const c0 = capsOf(w); REP.intlWindow(w); repNews(w, c0);
-  const goal = settleGoal(w);
-  P.review = { goal, s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, per: ss?.g ? { t: ss.t / ss.g, tk: ss.tk / ss.g, m: ss.m / ss.g } : null, votes: ss?.v || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms, up: gains(w, 'season').d };
-  P.q = P.q.filter(x => x.k === 'event'); P.q.push({ k: 'review' }); if (!P.f.last) P.q.push({ k: 'event', id: 'summer', v: cast(w, dice(w, 'summer')) });
+  const goal = settleGoal(w), riv = RV.season(w); if (riv?.ok) { addXp(w, riv.xp); log(w, `Had a better season than ${riv.name}.`); }
+  P.review = { goal, riv, s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, per: ss?.g ? { t: ss.t / ss.g, tk: ss.tk / ss.g, m: ss.m / ss.g } : null, votes: ss?.v || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms, up: gains(w, 'season').d };
+  P.q = P.q.filter(x => x.k === 'event'); if (mine?.premiers === id && ss?.g) P.q.push({ k: 'champs' }); P.q.push({ k: 'review' }); if (!P.f.last) P.q.push({ k: 'event', id: 'summer', v: cast(w, dice(w, 'summer')) });
   if (p.age >= 30 && !P.f.last) P.q.push({ k: 'event', id: 'farewell', v: cast(w, dice(w, 'fw')) });
   if (!P.f.last && ((p.contract.ends <= w.season && !p.next) || P.f.market)) { P.offers = offers(w); P.q.push({ k: 'contract', last: true }); }
 }
@@ -594,7 +596,7 @@ export function mustRetire(w) { const P = w.pro, p = me(w); if (w.phase !== 'pos
 export const newSeason = w => indexed(w, () => newSeasonNow(w));
 function newSeasonNow(w) {
   const P = w.pro, p = me(w), ss = p.ss?.y === w.season ? p.ss : null, r = dice(w, 'summer'), from = p.contract.clubId;
-  p.history.push({ season: w.season, clubId: from, ca: rating(p), g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0 }); (P.rows || (P.rows = [])).unshift({ ...P.review, wage: p.contract.wage }); P.wk += 6;
+  p.history.push({ season: w.season, clubId: from, ca: rating(p), g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0 }); (P.rows || (P.rows = [])).unshift({ ...P.review, riv: undefined, wage: p.contract.wage }); P.wk += 6;
   if (P.loan) { p.contract.clubId = P.loan.from; if (!p.next) say(w, `Your loan is over, and you are back at ${w.clubs[P.loan.from].name}.`); P.loan = null; }
   const heads = [...promotion(w).media, ...without(w, () => { const y = advanceYear(w), u = UNI.newSeason(w); return [...(y.media || []), ...u.media]; })];
   p.ss = null; p.form = 10; p.fitness = 92; p.injury = p.injury?.weeks > 8 ? { ...p.injury, weeks: p.injury.weeks - 8 } : null; if (p.susp) { p.susp.weeks -= 8; if (p.susp.weeks <= 0) p.susp = null; }

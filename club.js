@@ -1,10 +1,11 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { past } from './universe.js?v=20261224010302';
-import { CONFIG } from './config.js?v=20261224010302';
-import * as STAFF from './staff.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
-import { rateAt } from './gen.js?v=20261224010302';
-import { pers, noteMood } from './pers.js?v=20261224010302';
+import { past } from './universe.js?v=20261224030244';
+import { CONFIG } from './config.js?v=20261224030244';
+import * as STAFF from './staff.js?v=20261224030244';
+import { rng } from './rng.js?v=20261224030244';
+import { rateAt } from './gen.js?v=20261224030244';
+import { pers, noteMood } from './pers.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };
@@ -97,7 +98,8 @@ export function capNextAll(w) {
 export function asking(p, toClub) {
   const m = Math.max(0, CONFIG.morale.base - p.morale) * F.moraleAsk;
   let mult = (1 + m) * (1 - (pers(p).loy - 10) * 0.005); // loyal players ask a little less
-  if (!toClub && WREF && p.contract.clubId === WREF.userClub) mult *= 1 - 0.04 * past(WREF, 'dealer');
+  if (!toClub && WREF && p.contract.clubId === WREF.userClub) mult *= 1 - 0.04 * past(WREF, 'dealer') - CO.has(WREF, 'loyal');
+  if (toClub && toClub.c.id === WREF?.userClub) mult *= 1 - CO.has(WREF, 'draw');
   if (!toClub && WREF?.pl?.px?.[p.id]?.bk >= WREF.season - 2 && p.contract.clubId === WREF.userClub) mult *= 0.95; // you fought a charge for them
   if (toClub) {
     const from = toClub.w.clubs[p.contract.clubId];

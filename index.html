@@ -799,6 +799,19 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 @media(prefers-reduced-motion:no-preference){.mctl.stop .bxstop,.bxgrid{animation:bxin 180ms ease-out}@keyframes bxin{from{opacity:0;transform:translateY(12px)}}}
 @media (orientation:landscape) and (max-height:520px) and (min-width:640px){.flow{height:18px}.bxrow{margin-bottom:0}.bx{min-height:38px;padding:2px var(--s2)}.bx b{font-size:14px}.bxgrid{max-height:46dvh}.bxstop h2{font-size:18px}.bxstop p{font-size:14px;margin-bottom:4px}.bxopts{gap:4px}.bxopts button{min-height:40px;padding:4px var(--s2)}.bxopts b{font-size:15px}.bxstop .link{min-height:32px}}
 @media (max-width:639px){.match.hl-on #m-flow{display:none}}
+/* You and your rival */
+.duel td.up{font-weight:800}.duel td{font-variant-numeric:tabular-nums}
+/* Targets, coaching skills, the title party and the season in review */
+.tier{display:flex;justify-content:space-between;gap:var(--s2);font-size:13px;font-weight:700;color:var(--sub)}.choices.tgts{gap:var(--s2);margin-bottom:var(--s2)}.choice.tgt{padding:var(--s2) var(--s3);border-left:4px solid var(--good)}.choice.tgt.t1{border-left-color:var(--gold)}.choice.tgt.t2{border-left-color:var(--bad)}
+.card.aim .pmeter{margin:var(--s2) 0}.lvl{display:flex;align-items:center;gap:var(--s4)}.lvl>b{font:800 52px/1 var(--display);font-stretch:72%;font-variant-numeric:tabular-nums}.lvl .pmeter{margin:var(--s1) 0}
+.gain{padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--card2);margin:0 0 var(--s4);border-left:4px solid var(--line)}.gain.ok{border-left-color:var(--good)}.gain.no{border-left-color:var(--bad)}.gain p{margin:0}.gain p+p{margin-top:var(--s1)}.gain .btn{margin-top:var(--s2)}
+.champs .party{position:relative;overflow:hidden;text-align:center;background:var(--c1);color:var(--club-on);border-radius:var(--r);padding:var(--s5) var(--s4);margin-bottom:var(--s4);border-bottom:6px solid var(--c2)}.party .eyebrow{color:inherit;opacity:.85}.party h1{font-size:64px;line-height:.95}.party .fin{margin:var(--s2) 0 0;font-size:18px}.party .fin b,.party .fin span{display:block}.cup{width:112px;height:122px;margin:var(--s3) auto;display:block;animation:lift 900ms cubic-bezier(.2,.8,.3,1) both}.cup .b{fill:#e8b62c}.cup .h{fill:none;stroke:#e8b62c;stroke-width:7;stroke-linecap:round}.cup .s{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.6}
+.confetti{position:absolute;inset:0;pointer-events:none}.confetti i{position:absolute;top:-14px;width:8px;height:13px;opacity:0;animation:fall 4s linear 3}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(440px) rotate(560deg);opacity:0}}@keyframes lift{from{transform:translateY(46px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.names{list-style:none;margin:0;padding:0;columns:2;column-gap:var(--s4)}.names li{padding:3px 0;break-inside:avoid;font-weight:600}.names li.me{color:var(--accent)}
+.path{display:block;width:100%;height:auto;margin:var(--s4) 0}.path polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.path circle{fill:var(--accent)}.path line{stroke:var(--sub);stroke-dasharray:3 4;opacity:.7}.path text{fill:var(--sub);font:600 11px 'Archivo',system-ui,sans-serif}
+.beats{list-style:none;margin:0;padding:0}.beats li{padding:var(--s2) 0 var(--s2) var(--s4);border-left:4px solid var(--line);margin-bottom:var(--s2)}.beats .good{border-left-color:var(--good)}.beats .bad{border-left-color:var(--bad)}.beats .top{border-left-color:var(--gold);font-weight:700}.beats li,.beats li.good,.beats li.bad{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}.cup{animation:none}}
 </style>
 </head>
 <body>
@@ -807,6 +820,6 @@ tr[data-club]{cursor:pointer}tr[data-club]:hover td{background:var(--card2)}
 <nav id="tabs" aria-label="Main"></nav>
 <div id="overlay"></div>
 <div id="guide"></div><div id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="boot.js?v=20261224010302"></script>
+<script type="module" src="boot.js?v=20261224030244"></script>
 </body>
 </html>

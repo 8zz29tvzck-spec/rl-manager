@@ -1,14 +1,15 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224010302';
-import { chairX, past } from './universe.js?v=20261224010302';
-import { CONFIG } from './config.js?v=20261224010302';
-import * as STAFF from './staff.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224010302';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224010302';
-import { wealth, history } from './clubprofile.js?v=20261224010302';
+import { winner } from './awards.js?v=20261224030244';
+import { chairX, past } from './universe.js?v=20261224030244';
+import { CONFIG } from './config.js?v=20261224030244';
+import * as STAFF from './staff.js?v=20261224030244';
+import { rng } from './rng.js?v=20261224030244';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224030244';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224030244';
+import { wealth, history } from './clubprofile.js?v=20261224030244';
 
-import * as WORKS from './works.js?v=20261224010302';
+import * as WORKS from './works.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
@@ -46,9 +47,9 @@ export function financeWeek(w, { homeGame = false, attendance = 0 } = {}) {
   ensureCareer(w);
   const id = w.userClub, b = budget(w, id), weeks = CONFIG.season.weeks || 37;
   const wages = squadOf(w, id).reduce((s, p) => s + (p.contract.wage || 0), 0);
-  book(w, 'grant', b.grant / weeks); book(w, 'sponsor', b.sponsor / weeks); book(w, 'merch', b.merch / weeks);
+  book(w, 'grant', b.grant / weeks); book(w, 'sponsor', b.sponsor / weeks * (1 + CO.has(w, 'sponsor'))); book(w, 'merch', b.merch / weeks);
   book(w, 'wages', wages / weeks); book(w, 'staff', b.staff / weeks); book(w, 'scouts', b.scouts / weeks);
-  if (homeGame) book(w, 'gate', attendance * b.ticket);
+  if (homeGame) book(w, 'gate', attendance * b.ticket * (1 + CO.has(w, 'gate')));
   w.fin.bal = Math.round(w.fin.bal);
 }
 export const spend = (w, v, key) => { ensureCareer(w); book(w, key, v); };
@@ -100,7 +101,7 @@ export function boardWeek(w, res) {
     const fav = strength(w, id) - strength(w, res.opp); // positive: we were favourites
     if (res.for > res.against) d += BD.win + (fav < -0.3 ? BD.upset : 0);
     else if (res.for < res.against) d += BD.loss - (fav > 0.3 ? BD.upset * 0.6 : 0);
-    d *= d < 0 ? chairX(w, 'loss') * (1 + 0.15 * past(w, 'legend') - 0.2 * past(w, 'bush')) : chairX(w, 'win');
+    d *= d < 0 ? chairX(w, 'loss') * (1 + 0.15 * past(w, 'legend') - 0.2 * past(w, 'bush')) * (1 - CO.has(w, 'board')) : chairX(w, 'win');
     if (res.final) d *= 2;
   }
   const played = ladderOf(w, id).find(r => r.id === id).p;

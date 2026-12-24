@@ -1,27 +1,20 @@
 // One-more-turn hooks. Read-only summaries over existing state, plus a few small counters kept in w.pl.hk.
-import { CONFIG } from './config.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
-import { coachOf } from './universe.js?v=20261224010302';
-import { compRound, ladderOf } from './season.js?v=20261224010302';
-import { squadOf, rating } from './club.js?v=20261224010302';
-import * as BK from './records.js?v=20261224010302';
-import * as REP from './rep.js?v=20261224010302';
-import * as MK from './market.js?v=20261224010302';
-import { ensurePl } from './pers.js?v=20261224010302';
-import * as CR from './career.js?v=20261224010302';
-import { px } from './pers.js?v=20261224010302';
+import { CONFIG } from './config.js?v=20261224030244';
+import { coachOf } from './universe.js?v=20261224030244';
+import { compRound } from './season.js?v=20261224030244';
+import { squadOf, rating } from './club.js?v=20261224030244';
+import * as BK from './records.js?v=20261224030244';
+import * as REP from './rep.js?v=20261224030244';
+import * as MK from './market.js?v=20261224030244';
+import { ensurePl } from './pers.js?v=20261224030244';
+import * as CR from './career.js?v=20261224030244';
+import { px } from './pers.js?v=20261224030244';
 
 // Local and historic rivalries by club id. The women's sides share them.
 export const DERBIES = ['SYD SOU', 'SYD STI', 'SYD CBY', 'SOU CBY', 'SOU STI', 'PAR PEN', 'PAR CBY', 'PAR MAN', 'CRO STI', 'MAN MEL', 'MEL CAN', 'BRI NQL', 'BRI GLD', 'BRI DOL', 'NQL CHF', 'PTH CHF', 'PAR WST',
   'WIG STH', 'WIG WAR', 'WIG LEI', 'WAR STH', 'HFC HKR', 'LDS BRA', 'LDS CAS', 'CAS WAK', 'HUD BRA', 'CAT TOU',
   'BAT DEW', 'OLD ROC', 'WHI WOR', 'BAR WOR', 'HAL KEI', 'SAL SWI', 'WID SWI', 'DON SHE'].map(x => x.split(' '));
 const MILESTONES = [50, 100, 150, 200];
-// Short-term objectives: [kind, target, games, text, who]. won = wins, big = one win by 13+, tight = one game conceding n or fewer, pts = points in total, away = an away win.
-// who = which squads get asked: 0 the weakest third of the competition, 1 the middle, 2 the strongest.
-const OBJECTIVES = [['won', 2, 3, 'Win two of the next three games', '12'], ['won', 3, 4, 'Win three of the next four games', '2'], ['won', 2, 2, 'Win your next two games', '2'], ['big', 1, 3, 'Win one of the next three by 13 or more', '12'],
-  ['tight', 1, 3, 'Hold a side to 12 points or fewer in the next three games', '12'], ['pts', 70, 3, 'Score 70 points across the next three games', '12'], ['away', 1, 4, 'Win away from home in the next four games', '01'], ['won', 1, 1, 'Win this week', '12'],
-  ['won', 1, 3, 'Win one of the next three games', '0'], ['won', 1, 2, 'Win one of the next two games', '01'], ['pts', 50, 3, 'Score 50 points across the next three games', '0'], ['low', 1, 3, 'Hold a side to 18 points or fewer in the next three games', '0']];
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const hkOf = w => { const pl = ensurePl(w); return pl.hk || (pl.hk = {}); };
 const short = (w, id) => w.clubs[id]?.short || '';
 
@@ -100,31 +93,6 @@ export function dripWeek(w) {
     else news.push(`Full report on ${p.name} is in: ${pros ? 'a real prospect' : 'an average prospect'}.`);
   }
   return news;
-}
-
-// Short-term objectives: one at a time, judged on your next games, +3 board confidence when met.
-// res: your result this week, null when you did not play.
-export function objWeek(w, res) {
-  const news = [], hk = hkOf(w);
-  if (!w.userClub || w.phase !== 'season') return news;
-  if (hk.obj && res && typeof res.for === 'number') {
-    const o = hk.obj, m = res.for - res.against; o.n++;
-    o.got += { won: m > 0, big: m >= 13, tight: res.against <= 12, low: res.against <= 18, pts: res.for, away: m > 0 && !res.home }[o.k || 'won'] * 1;
-    const left = o.of - o.n, dead = o.k !== 'pts' && o.got + left < o.need, bd = d => { if (w.board) w.board.conf = clamp(w.board.conf + d, 0, 100); };
-    if (o.got >= o.need) { bd(CONFIG.board.objective); news.push(`Objective met: ${o.text}. The board is pleased.`); hk.obj = null; hk.objMet = (hk.objMet || 0) + 1; }
-    else if (left <= 0 || dead) { bd(-CONFIG.board.objMiss); news.push(`Objective missed: ${o.text}. The board expected better.`); hk.obj = null; }
-  }
-  if (!hk.obj) {
-    const c = w.clubs[w.userClub].comp, left = CONFIG.season.rounds[c] - compRound(w, c), r = rng(`${w.seed}|obj|${hk.objN || 0}`);
-    const n = ladderOf(w, w.userClub).length, tier = 2 - Math.min(2, Math.floor((CR.squadRank(w, w.userClub) - 1) / n * 3));
-    const [k, need, of, text] = r.pick(OBJECTIVES.filter(o => o[3] !== hk.objLast && o[4].includes(tier)));
-    if (left >= of) { hk.objN = (hk.objN || 0) + 1; hk.objLast = text; hk.obj = { k, need, of, text, n: 0, got: 0 }; }
-  }
-  return news;
-}
-export function objectiveText(w) {
-  const o = hkOf(w).obj;
-  return o ? `${o.text}. ${o.got} of ${o.need} so far, with ${o.of - o.n} game${o.of - o.n === 1 ? '' : 's'} to go. Worth ${CONFIG.board.objective} board confidence, or minus ${CONFIG.board.objMiss} if you miss it.` : '';
 }
 
 // Legacy goals, shown on the Honours page. Each one reads from the save's own state.

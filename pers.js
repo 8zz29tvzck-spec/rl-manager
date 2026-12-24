@@ -1,7 +1,8 @@
 // Hidden personality: four traits per player, 1 to 20, seeded from the player so they never change.
 // Professionalism, temperament (high = level-headed), ambition and loyalty.
-import { past } from './universe.js?v=20261224010302';
-import { rng } from './rng.js?v=20261224010302';
+import { past } from './universe.js?v=20261224030244';
+import { rng } from './rng.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const cache = new Map();
 // A mentor can shift it over time (mentors.js): that change is kept on the player as p.pm.
@@ -60,7 +61,7 @@ export function noteMood(w, p, label, v) {
 }
 // Change morale and say why.
 export function mood(w, p, v, label) {
-  if (v < 0 && p.contract.clubId === w.userClub) v *= 1 + 0.25 * past(w, 'firebrand');
+  if (v < 0 && p.contract.clubId === w.userClub) v *= (1 + 0.25 * past(w, 'firebrand')) * (1 - CO.has(w, 'calm'));
   p.morale = Math.max(1, Math.min(20, Math.round((p.morale + v) * 10) / 10));
   noteMood(w, p, label, v);
 }

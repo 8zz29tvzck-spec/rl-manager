@@ -1,28 +1,30 @@
 // The season loop: one call per week. Used by the app and by the test scripts.
-import * as WORKS from './works.js?v=20261224010302';
-import * as UNI from './universe.js?v=20261224010302';
-import * as VO from './voices.js?v=20261224010302';
-import * as STORY from './stories.js?v=20261224010302';
-import { CONFIG } from './config.js?v=20261224010302';
-import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224010302';
-import { simMatch, summary } from './engine.js?v=20261224010302';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224010302';
-import { advanceYear } from './world.js?v=20261224010302';
-import * as SC from './scout.js?v=20261224010302';
-import * as HK from './hooks.js?v=20261224010302';
-import { inSeasonDev } from './dev.js?v=20261224010302';
-import { marketWeek } from './market.js?v=20261224010302';
-import { madMonday } from './scandals.js?v=20261224010302';
-import * as DL from './deals.js?v=20261224010302';
-import { firstCoach } from './jobs.js?v=20261224010302';
-import * as CR from './career.js?v=20261224010302';
-import * as REP from './rep.js?v=20261224010302';
-import * as MG from './mentors.js?v=20261224010302';
-import * as PT from './positions.js?v=20261224010302';
-import * as PLAN from './plan.js?v=20261224010302';
-import * as AW from './awards.js?v=20261224010302';
-import * as BK from './records.js?v=20261224010302';
-import * as PE from './people.js?v=20261224010302';
+import * as WORKS from './works.js?v=20261224030244';
+import * as UNI from './universe.js?v=20261224030244';
+import * as VO from './voices.js?v=20261224030244';
+import * as STORY from './stories.js?v=20261224030244';
+import { CONFIG } from './config.js?v=20261224030244';
+import { weekTick, autoPick, squadOf, indexed, reindex } from './club.js?v=20261224030244';
+import { simMatch, summary } from './engine.js?v=20261224030244';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, ladderOf, posIn } from './season.js?v=20261224030244';
+import { advanceYear } from './world.js?v=20261224030244';
+import * as SC from './scout.js?v=20261224030244';
+import * as HK from './hooks.js?v=20261224030244';
+import { inSeasonDev } from './dev.js?v=20261224030244';
+import { marketWeek } from './market.js?v=20261224030244';
+import { madMonday } from './scandals.js?v=20261224030244';
+import * as DL from './deals.js?v=20261224030244';
+import { firstCoach } from './jobs.js?v=20261224030244';
+import * as CR from './career.js?v=20261224030244';
+import * as REP from './rep.js?v=20261224030244';
+import * as MG from './mentors.js?v=20261224030244';
+import * as PT from './positions.js?v=20261224030244';
+import * as PLAN from './plan.js?v=20261224030244';
+import * as AW from './awards.js?v=20261224030244';
+import * as BK from './records.js?v=20261224030244';
+import * as PE from './people.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
+import * as TG from './targets.js?v=20261224030244';
 
 const SEA = CONFIG.season;
 export const lastRound = w => Math.max(...w.comps.map(c => (SEA.offset[c.id] || 0) + SEA.rounds[c.id]));
@@ -46,6 +48,7 @@ function startSeasonNow(w) {
   // NRLW starts mid-year: the NRL rounds before it are played out first.
   while (compRound(w, userComp(w)) < 1) { const r = week(w, null); out.news.push(...r.news); }
   CR.headline(w, `Round ${compRound(w, userComp(w))} is here: the ${w.season} ${userComp(w)} season starts`);
+  TG.offer(w, compRound(w, userComp(w)));
   return out;
 }
 
@@ -54,7 +57,8 @@ function startSeasonNow(w) {
 export const week = (w, res) => indexed(w, () => weekNow(w, res));
 function weekNow(w, res) {
   const news = [], fin = w.phase === 'finals';
-  news.push(...HK.objWeek(w, res));
+  news.push(...TG.week(w, res));
+  if (res && typeof res.for === 'number') CO.game(w, res, CR.squadRank(w, res.opp) - CR.squadRank(w, w.userClub));
   const results = indexed(w, () => (fin ? simFinalsWeek(w) : simRound(w)));
   if (res?.summary) results.push(res.summary);
   if (res && typeof res.for === 'number') news.push(...VO.afterGame(w, res));
@@ -127,6 +131,7 @@ export function endSeason(w) {
   if (pz) { CR.prize(w, pz); news.push(`Prize money: ${CR.money(pz)}.`); }
   const rev = CR.boardReview(w, { premiers: won, finalsReached: made });
   w.board.review = rev;
+  CO.season(w, { won, made, minor: mine.minor === w.userClub, goal: posIn(w, w.userClub) <= w.board.target });
   news.push(won ? `Premiers! ${w.clubs[w.userClub].name} win the ${w.season} grand final.` : `${w.clubs[mine.premiers].name} are the ${w.season} premiers.`);
   news.push(`Board review: ${rev.text}`);
   news.push(...VO.endSeason(w));

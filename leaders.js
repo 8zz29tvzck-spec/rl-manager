@@ -1,9 +1,10 @@
 // The leadership group: a captain, a vice-captain and three more. They carry the dressing room, tell you
 // what they think of a signing or a sale, and bring you things the players want sorted. No DOM here.
 // State lives in w.pl.lg: { club, cap, vice, g: [3 ids], trust 0-100, met, std, call: {pid: season}, guest, log }.
-import { rng } from './rng.js?v=20261224010302';
-import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261224010302';
-import { pers, px, mood, ensurePl } from './pers.js?v=20261224010302';
+import { rng } from './rng.js?v=20261224030244';
+import { squadOf, rating, marketWage, dayIds } from './club.js?v=20261224030244';
+import { pers, px, mood, ensurePl } from './pers.js?v=20261224030244';
+import * as CO from './coach.js?v=20261224030244';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -56,7 +57,7 @@ export const list = w => ids(w).map(id => w.players[id]);
 export const roleName = (w, id) => { const g = ensure(w); return g.cap === id ? 'Captain' : g.vice === id ? 'Vice-captain' : g.g.includes(id) ? 'Leadership group' : ''; };
 export const gaps = w => { const g = ensure(w); return !g.cap ? 'captain' : !g.vice ? 'vice-captain' : g.g.filter(x => !x).length ? 'leadership group' : ''; };
 const log = (w, t) => { const g = ensure(w); g.log.unshift({ s: w.season, r: w.phase === 'season' ? `Week ${w.round}` : w.phase === 'pre' ? 'Pre-season' : 'Finals', t }); g.log.length = Math.min(g.log.length, 12); };
-export function trust(w, d) { const g = ensure(w); g.trust = Math.round(clamp(g.trust + d, 0, 100) * 10) / 10; return g.trust; }
+export function trust(w, d) { const g = ensure(w); if (d > 0) d *= 1 + CO.has(w, 'trust'); g.trust = Math.round(clamp(g.trust + d, 0, 100) * 10) / 10; return g.trust; }
 export const trustWord = v => (v >= 75 ? 'They would follow you anywhere' : v >= 58 ? 'They are with you' : v >= 42 ? 'They are giving you a chance' : v >= 25 ? 'They have doubts' : 'You are losing them');
 
 // Everyone outside the group listens to one of them most: same country, same part of the field, similar age.
