@@ -1,60 +1,60 @@
 // RL Manager UI: career with one club; squad, match day, scouting, transfers, the board and saves.
-import { CONFIG, LABEL } from './config.js?v=20261224001206';
-import { buildWorld } from './world.js?v=20261224001206';
-import { resetIds } from './gen.js?v=20261224001206';
-import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261224001206';
-import * as UNI from './universe.js?v=20261224001206';
-import * as VO from './voices.js?v=20261224001206';
-import * as STORY from './stories.js?v=20261224001206';
-import * as SU from './storyui.js?v=20261224001206';
-import * as DL from './deals.js?v=20261224001206';
-import * as DU from './dealui.js?v=20261224001206';
-import * as LE from './leaders.js?v=20261224001206';
-import * as LDU from './leadui.js?v=20261224001206';
-import * as SV from './save.js?v=20261224001206';
-import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224001206';
-import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261224001206';
-import * as LOOP from './loop.js?v=20261224001206';
-import * as MK from './market.js?v=20261224001206';
-import * as CR from './career.js?v=20261224001206';
-import * as MU from './matchui.js?v=20261224001206';
-import * as HL from './replay.js?v=20261224001206';
-import * as SND from './sound.js?v=20261224001206';
-import * as HK from './hooks.js?v=20261224001206';
-import * as SC from './scout.js?v=20261224001206';
-import * as REP from './rep.js?v=20261224001206';
-import * as PLAN from './plan.js?v=20261224001206';
-import * as LU from './lifeui.js?v=20261224001206';
-import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224001206';
-import * as PLE from './people.js?v=20261224001206';
-import * as MED from './medical.js?v=20261224001206';
-import * as XP from './expansion.js?v=20261224001206';
-import * as JOBS from './jobs.js?v=20261224001206';
-import * as WORKS from './works.js?v=20261224001206';
-import * as STAFF from './staff.js?v=20261224001206';
-import * as DG from './delegate.js?v=20261224001206';
-import * as PR from './press.js?v=20261224001206';
-import * as SS from './simstop.js?v=20261224001206';
-import * as IMP from './impact.js?v=20261224001206';
-import * as CF from './capfix.js?v=20261224001206';
-import * as CFU from './capui.js?v=20261224001206';
-import { clubTheme, applyTheme } from './theme.js?v=20261224001206';
-import * as GUIDE from './guide.js?v=20261224001206';
-import * as MG from './mentors.js?v=20261224001206';
-import * as MGU from './mentorui.js?v=20261224001206';
-import * as PT from './positions.js?v=20261224001206';
-import * as PTU from './posui.js?v=20261224001206';
-import * as IMU from './impactui.js?v=20261224001206';
-import * as DOF from './director.js?v=20261224001206';
-import * as DOFU from './directorui.js?v=20261224001206';
-import { PROFILE, wealth, history } from './clubprofile.js?v=20261224001206';
-import * as MEDIA from './media.js?v=20261224001206';
-import * as AW from './awards.js?v=20261224001206';
-import * as AU from './awardsui.js?v=20261224001206';
-import * as FIND from './find.js?v=20261224001206';
-import * as DZU from './designui.js?v=20261224001206';
-import { initBack, syncBack } from './nav.js?v=20261224001206';
-import { px as PX, noteMood, pers } from './pers.js?v=20261224001206';
+import { CONFIG, LABEL } from './config.js?v=20261224002657';
+import { buildWorld } from './world.js?v=20261224002657';
+import { resetIds } from './gen.js?v=20261224002657';
+import { rating, squadOf, indexed, money, setCurrency, curStep, capInfo, capNext, asking, offer, release, weekTick, available, moraleLabel, SLOTS, suit, autoPick, patchSheet, sheetIssues, marketWage, dayIds, daySize, benchOf } from './club.js?v=20261224002657';
+import * as UNI from './universe.js?v=20261224002657';
+import * as VO from './voices.js?v=20261224002657';
+import * as STORY from './stories.js?v=20261224002657';
+import * as SU from './storyui.js?v=20261224002657';
+import * as DL from './deals.js?v=20261224002657';
+import * as DU from './dealui.js?v=20261224002657';
+import * as LE from './leaders.js?v=20261224002657';
+import * as LDU from './leadui.js?v=20261224002657';
+import * as SV from './save.js?v=20261224002657';
+import { createMatch, step, input, runTo, summary, defaultTactics, TACTICS } from './engine.js?v=20261224002657';
+import { ladder, ladderOf, posIn, userFixture, applyMatch, sideOf, matchSeed, ensureSeason, compRound, inFinals, eliminated, premiers } from './season.js?v=20261224002657';
+import * as LOOP from './loop.js?v=20261224002657';
+import * as MK from './market.js?v=20261224002657';
+import * as CR from './career.js?v=20261224002657';
+import * as MU from './matchui.js?v=20261224002657';
+import * as HL from './replay.js?v=20261224002657';
+import * as SND from './sound.js?v=20261224002657';
+import * as HK from './hooks.js?v=20261224002657';
+import * as SC from './scout.js?v=20261224002657';
+import * as REP from './rep.js?v=20261224002657';
+import * as PLAN from './plan.js?v=20261224002657';
+import * as LU from './lifeui.js?v=20261224002657';
+import { initSwipe, swipeOn, setSwipe, swipeTip } from './swipe.js?v=20261224002657';
+import * as PLE from './people.js?v=20261224002657';
+import * as MED from './medical.js?v=20261224002657';
+import * as XP from './expansion.js?v=20261224002657';
+import * as JOBS from './jobs.js?v=20261224002657';
+import * as WORKS from './works.js?v=20261224002657';
+import * as STAFF from './staff.js?v=20261224002657';
+import * as DG from './delegate.js?v=20261224002657';
+import * as PR from './press.js?v=20261224002657';
+import * as SS from './simstop.js?v=20261224002657';
+import * as IMP from './impact.js?v=20261224002657';
+import * as CF from './capfix.js?v=20261224002657';
+import * as CFU from './capui.js?v=20261224002657';
+import { clubTheme, applyTheme } from './theme.js?v=20261224002657';
+import * as GUIDE from './guide.js?v=20261224002657';
+import * as MG from './mentors.js?v=20261224002657';
+import * as MGU from './mentorui.js?v=20261224002657';
+import * as PT from './positions.js?v=20261224002657';
+import * as PTU from './posui.js?v=20261224002657';
+import * as IMU from './impactui.js?v=20261224002657';
+import * as DOF from './director.js?v=20261224002657';
+import * as DOFU from './directorui.js?v=20261224002657';
+import { PROFILE, wealth, history } from './clubprofile.js?v=20261224002657';
+import * as MEDIA from './media.js?v=20261224002657';
+import * as AW from './awards.js?v=20261224002657';
+import * as AU from './awardsui.js?v=20261224002657';
+import * as FIND from './find.js?v=20261224002657';
+import * as DZU from './designui.js?v=20261224002657';
+import { initBack, syncBack } from './nav.js?v=20261224002657';
+import { px as PX, noteMood, pers } from './pers.js?v=20261224002657';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/s's\b/g, 's\'').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -131,14 +131,13 @@ const C_RT = ['Rtg', p => rating(p), 1, p => r1(rating(p))];
 function viewStart() {
   const comp = SENIOR().find(c => c.id === S.comp) || SENIOR()[0];
   const rows = comp.clubs.map(id => ({ c: W.clubs[id], s: strength(id) })).sort((a, b) => b.s - a.s);
-  return `<section class="intro"><h1>Choose your club</h1>
-  <p>${W.season} season. Real squads, estimated ratings, and a different world every time you start.</p></section>
-  <button class="row" data-act="bepro"><span class="grow"><b>Be a pro instead</b><span class="sub">Create one player, choose their parents, and live their whole career.</span></span><span aria-hidden="true">›</span></button>
-  <button class="row" data-more="import"><span class="grow"><b>Load a saved career</b><span class="sub">From a backup file or copied save.</span></span><span aria-hidden="true">›</span></button>
-  ${seg3('mode', Object.entries(CONFIG.universe.modes).map(([k, m]) => [k, m.label]), S.mode || 'open')}
-  <p class="sub">${esc(SU.modeText(S.mode || 'open'))} <button class="link inl" data-act="reroll">Roll a new world</button></p>
+  const mode = S.mode || 'open', modes = CONFIG.universe.modes;
+  return `<section class="intro"><h1>Choose your club</h1></section>
+  <div class="actions"><button class="btn alt" data-act="bepro">Be a pro instead</button><button class="btn alt" data-more="import">Load a career</button></div>
   <div class="chips" role="group" aria-label="Competition">${SENIOR().map(c => `<button data-seg="comp" data-v="${c.id}" aria-pressed="${comp.id === c.id}">${esc(c.name)}</button>`).join('')}</div>
-  <p class="sub">${comp.clubs.length} clubs. ${START_NOTE[comp.id] || ''}</p>
+  <details class="fold" data-fold="world" ${folds().world ? 'open' : ''}><summary><span class="grow"><b>World: ${esc(modes[mode].label)}</b><span class="sub">How far results can stray from real life</span></span><i aria-hidden="true"></i></summary>
+   ${seg3('mode', Object.entries(modes).map(([k, m]) => [k, m.label]), mode)}<p class="sub">${esc(SU.modeText(mode))} <button class="link inl" data-act="reroll">Roll a new world</button></p></details>
+  <p class="sub">${W.season} season, ${comp.clubs.length} clubs, real squads. The number is an estimated squad rating. ${START_NOTE[comp.id] || ''}</p>
   <div class="list">${rows.map(({ c, s }, i) => `<button class="row" data-pick="${c.id}">${badge(c)}<span class="grow"><b>${esc(c.name)}</b><span class="sub">${ord(i + 1)}${c.group ? ` · ${esc(comp.groups[c.group])}` : ''} · ${esc(UNI.BRIEFS[UNI.briefKey(W, c.id)][0])}</span></span><span class="big">${r1(s)}</span></button>`).join('')}</div>`;
 }
 
@@ -156,13 +155,15 @@ const attention = () => { const h = hidden(); return allItems().filter(x => x.vi
 const waiting = () => { const h = hidden(); return PLE.pending(W).filter(e => !MINOR.has(e.kind) || !h.includes(`data-event=${e.id}`)); };
 function dismiss(keys) { const live = new Set(allItems().map(x => x.key)); PLE.ensure(W).hid = [...new Set([...hidden(), ...keys])].filter(k => live.has(k)); }
 const todoRow = x => `<li ${x.vital ? '' : 'data-drop'}><button ${x.a}><span class="grow">${x.cat ? `<span class="sub">${esc(x.cat)}</span>` : ''}${esc(x.t)}</span>${x.vital ? '<span aria-hidden="true">›</span>' : ''}</button>${x.vital ? '' : `<button class="drop" data-dismiss="${esc(x.key)}" aria-label="Dismiss: ${esc(x.t)}"><span aria-hidden="true">×</span></button>`}</li>`;
+// No more games for your club this season, so nothing about the team sheet matters.
+const seasonDone = () => W.phase === 'post' || (W.phase === 'finals' && (!inFinals(W, W.userClub) || eliminated(W, W.userClub)));
 function allItems() {
   const c = club(), cap = capInfo(W, c.id), sq = cap.squad;
   CR.ensureCareer(W);
   const inj = sq.filter(p => p.injury), exp = mineToSign();
   const bids = sq.filter(p => p.offer && !toldGo(p) && !DOF.handles(W, p)), nxt = capNext(W, c.id);
   const lastMine = W.phase === 'post' ? DL.lastChance(W).filter(p => !DOF.handles(W, p)) : [];
-  const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
+  const issues = seasonDone() ? [] : sheetIssues(W, c.id);
   const bk = PLE.ensure(W).bk || '', due = !IN_CLAUDE && W.phase === 'post' && bk !== `${W.season}e`;
   return [
     saveState.bad ? { cat: 'Save problem', t: 'Your career is not being saved. Back it up now.', a: 'data-more="export"' } : null,
@@ -196,7 +197,7 @@ function viewHome() {
   CR.ensureCareer(W);
   const inj = sq.filter(p => p.injury), exp = pending().filter(p => p.contract.grade !== 'cup');
   const bids = sq.filter(p => p.offer), nxt = capNext(W, c.id);
-  const issues = W.phase === 'post' ? [] : sheetIssues(W, c.id);
+  const issues = seasonDone() ? [] : sheetIssues(W, c.id);
   const todo = attention().sort((a, b) => b.vital - a.vital);
   const n = W.comps.find(x => x.id === c.comp).clubs.length, inSeason = W.phase !== 'pre' && !!ladderOf(W, c.id).find(r => r.id === c.id)?.p, gn = groupName(c.id);
   const k1 = inSeason ? [ord(ladderPos(c.id)), gn ? `In the ${gn} of ${ladderOf(W, c.id).length}` : `On the ladder of ${n}`] : [ord(rankOf(c.id)), gn ? `${gn} squad rank` : `Squad rank of ${n}`];
@@ -320,9 +321,9 @@ function viewSquad() {
 function viewAcademy() {
   const ps = squadOf(W, W.userClub).filter(p => p.contract.grade === 'junior');
   const sz = CONFIG.squad[club().fk || club().gender], dev = squadOf(W, W.userClub).filter(p => p.contract.grade === 'dev').length;
-  return `<p class="sub">Your juniors. A new intake arrives each off-season. Potential is your head scout's estimate, so a better judge gives a tighter range.${sz.dev ? ` Development list: ${dev} of ${sz.dev}.` : ''}</p>
-  ${ps.length ? table(ps, { name: C_NAME, pa: ['Pot', p => SC.midR(SC.view(W, p).pa), 1, p => SC.fmtR(SC.view(W, p).pa)], rt: C_RT }) : '<p class="empty">No juniors right now. The next intake arrives in the off-season.</p>'}
-  <p class="sub">Open a junior to move them up to the ${sz.dev ? 'development list' : 'top squad'}.</p>`;
+  const spot = SC.juniorSpot(W), cap = capInfo(W, W.userClub);
+  return `<p class="sub">${ps.length ? `<b>Open a junior to move them up.</b> ${spot === 'dev' ? 'They would join the development list, outside the cap.' : spot ? `They would join your top ${cap.topMax} and count on the cap${sz.dev ? ', because the development list is full' : ''}.` : 'There is no room right now: your lists or the cap are full.'} ` : ''}A new intake arrives each off-season. Potential is your head scout's estimate, so a better judge gives a tighter range.${sz.dev ? ` Development list: ${dev} of ${sz.dev}.` : ''}</p>
+  ${ps.length ? table(ps, { name: C_NAME, pa: ['Pot', p => SC.midR(SC.view(W, p).pa), 1, p => SC.fmtR(SC.view(W, p).pa)], rt: C_RT }) : '<p class="empty">No juniors right now. The next intake arrives in the off-season.</p>'}`;
 }
 
 // ---------- scouting ----------
@@ -474,9 +475,16 @@ function viewRecords() {
   return `<button class="link back" data-more="">‹ More</button><header class="pagehead"><h1>Record book</h1></header>${AU.recordBook(W, k, seg3('recKey', [['g', 'Games'], ['t', 'Tries'], ['pts', 'Points']], k))}`;
 }
 const nightBtn = (l, last) => `<button class="btn" data-act="${last ? 'nightdone' : 'envelope'}">${l}</button>`;
+// Where you sit, before any scrolling.
+function ladderLine(comp) {
+  const L = ladderOf(W, W.userClub), i = L.findIndex(r => r.id === W.userClub), gs = compById(comp).groups, cut = Math.floor(CONFIG.season.finals[comp] / (gs ? Object.keys(gs).length : 1));
+  if (i < 0 || !L[i].p || W.phase === 'post') return '';
+  const inside = i < cut, other = L[inside ? cut : cut - 1], gap = other ? Math.abs(L[i].pts - other.pts) : 0, pt = `${gap} point${gap === 1 ? '' : 's'}`;
+  return `<p><b>You are ${ord(i + 1)}</b>${!other ? '' : gap ? inside ? `, ${pt} clear of ${ord(cut + 1)}` : `, ${pt} outside the top ${cut}` : inside ? `, level on points with ${ord(cut + 1)}` : `, level on points with ${ord(cut)}`}.</p>`;
+}
 function viewLadder() {
   const comp = compOf(), cut = CONFIG.season.finals[comp], b = byePts(comp), grp = compById(comp).groups;
-  return `${ladders(comp)}
+  return `${ladderLine(comp)}${ladders(comp)}
   <button class="link" data-gomore="race">Medal race and stat leaders</button>
   <p class="sub">${grp ? `The top ${cut / Object.keys(grp).length} in each conference make the finals.` : `The top ${cut} make the finals.`} The line marks the cut. Tap a club to see its squad.${b ? ` A bye is worth ${b} points.` : ''}${comp === 'CH' ? ' The champions can win promotion to Super League if their club grading is high enough.' : comp === 'SL' ? ' The lowest-graded club can lose its place to the Championship winners.' : ''}</p>`;
 }
@@ -532,7 +540,7 @@ const handable = () => [
   ...PLE.pending(W).filter(e => DG.forEvent(W, e)).map(e => () => DG.decide(W, e)),
   ...(DG.holder(W, 'media') ? MEDIA.pending(W).map(x => () => DG.interview(W, x.id)) : []),
   ...(DG.holder(W, 'med') ? squadOf(W, W.userClub).filter(p => p.injury && !p.injury.tx).map(p => () => DG.treat(W, p)) : []),
-  ...(DG.holder(W, 'team') && W.phase !== 'post' && sheetIssues(W, W.userClub).length ? [() => DG.fixTeam(W)] : []),
+  ...(DG.holder(W, 'team') && !seasonDone() && sheetIssues(W, W.userClub).length ? [() => DG.fixTeam(W)] : []),
 ];
 const dutyCard = () => `<section class="card" id="duties"><h2>Who decides</h2><p class="sub">Hand a duty over and it stops reaching your inbox. The better the person, the better their calls. You keep trades, storylines, the leadership group and your promises to the board.</p>
   <ul class="duties">${Object.entries(DG.DUTIES).map(([k, [n, role, d]]) => { const h = DG.holder(W, k), on = DG.isOn(W, k); return `<li><div><b>${esc(n)}</b><span class="sub">${esc(d)}</span><span class="sub">${h ? `${esc(h.name)}, ${esc(STAFF.ROLES[role][0].toLowerCase())}, ${h.a}/20. ${DG.judgement(h.a)}.` : `You have no ${esc(STAFF.ROLES[role][0].toLowerCase())}, so this stays with you.`}</span>${k === 'con' && h ? '<button class="link" data-act="director">Set the limits</button>' : ''}</div>
@@ -921,7 +929,7 @@ function playerSheet(p) {
   ${mine && v.note ? `<section class="card"><h2>Coaching report</h2><p>${esc(v.note)}</p><p class="sub">Potential is your head scout's estimate.</p></section>` : ''}
   ${mine ? MGU.card(W, p) + PTU.card(W, p) : ''}
   ${scoutBox}
-  ${mine && p.contract.grade === 'junior' ? `<section class="card"><h2>Academy</h2><p>Juniors sit outside the cap. Moving them up gives them a ${(CONFIG.squad[club().fk || club().gender] || {}).dev ? 'development' : 'top squad'} contract.</p><div class="actions"><button class="btn" data-promote="${p.id}">Move up</button></div></section>` : ''}
+  ${mine && p.contract.grade === 'junior' ? `<section class="card"><h2>Academy</h2><p>Juniors sit outside the cap. Moving them up is for good, and gives them a two-year deal.</p><div class="actions"><button class="btn" data-promote="${p.id}" ${SC.juniorSpot(W) ? '' : 'disabled'}>${upTo()}</button></div></section>` : ''}
   ${!mine || p.contract.grade === 'junior' ? '' : `<section class="card" id="contract"><h2>Contract</h2><dl class="kv"><div><dt>Wage</dt><dd>${money(p.contract.wage || 0)} a season</dd></div><div><dt>Ends</dt><dd>${p.contract.ends}</dd></div><div><dt>List</dt><dd>${({ top30: 'Top 30', dev: 'Development', cup: 'Reserve grade', junior: 'Junior' })[p.contract.grade] || ''}</dd></div><div><dt>Market value</dt><dd>${money(marketWage(p))}</dd></div></dl>
   ${p.offer ? `<div class="alert" role="status">${esc(W.clubs[p.offer.clubId].name)} have offered ${money(p.offer.wage)} a season from ${W.season + 1}. See the race for where you stand.</div>` : ''}
   ${p.next ? `<p class="${p.next.clubId === p.contract.clubId ? 'good' : 'bad'}">${p.next.clubId === p.contract.clubId ? `New deal agreed: ${money(p.next.wage)} a season until ${W.season + p.next.years}.` : `Leaving for ${esc(W.clubs[p.next.clubId].name)} when the season ends.`}</p>` : ''}
@@ -932,10 +940,11 @@ function playerSheet(p) {
   ${p.history.length ? `<h3 class="h2pad">History</h3>${p.history.map(h => `<div class="at"><span>${h.season} · ${esc(W.clubs[h.clubId]?.short || h.clubId)}${h.g ? ` · ${h.g} games, ${h.t} tries` : ''}</span>${mine ? `<b>${r1(h.ca)}</b>` : ''}</div>`).join('')}` : ''}</div>`;
 }
 // The things you most often open a card for, before any scrolling.
+const upTo = () => { const s = SC.juniorSpot(W); return s === 'dev' ? 'Move to development' : s ? `Move to top ${capInfo(W, W.userClub).topMax}` : 'No room to move up'; };
 function quickBar(p, mine, fa) {
   const b = (at, l) => `<button class="btn alt" ${at}>${l}</button>`, on = W.short.includes(p.id), L = [];
   if (mine) {
-    if (p.contract.grade === 'junior') L.push(b(`data-promote="${p.id}"`, 'Move up')); else L.push(dealBtn(p, 'btn alt').replace('>Offer<', '>New deal<') || b('data-jump="contract"', 'Contract'));
+    if (p.contract.grade === 'junior') L.push(b(`data-promote="${p.id}" ${SC.juniorSpot(W) ? '' : 'disabled'}`, upTo())); else L.push(dealBtn(p, 'btn alt').replace('>Offer<', '>New deal<') || b('data-jump="contract"', 'Contract'));
     if (p.contract.grade !== 'junior') L.push(b(`data-talkto="${p.id}"`, 'Talk'));
   } else if (p.gender === club().gender && p.contract.clubId !== 'RET') {
     if (fa) { if (MK.windowOpen(W)) L.push(b(`data-signfa="${p.id}"`, 'Offer deal')); }
