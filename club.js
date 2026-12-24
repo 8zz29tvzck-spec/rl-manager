@@ -1,13 +1,13 @@
 // Club logic: wages and salary cap, contract talks, condition (fitness, morale, injuries), team sheets.
-import { line, BACK } from './data/voices.js?v=20261224232341';
-import { past } from './universe.js?v=20261224232341';
-import { CONFIG } from './config.js?v=20261224232341';
-import * as STAFF from './staff.js?v=20261224232341';
-import * as PTM from './parttime.js?v=20261224232341';
-import { rng } from './rng.js?v=20261224232341';
-import { rateAt } from './gen.js?v=20261224232341';
-import { pers, noteMood } from './pers.js?v=20261224232341';
-import * as CO from './coach.js?v=20261224232341';
+import { line, BACK } from './data/voices.js?v=20261224232616';
+import { past } from './universe.js?v=20261224232616';
+import { CONFIG } from './config.js?v=20261224232616';
+import * as STAFF from './staff.js?v=20261224232616';
+import * as PTM from './parttime.js?v=20261224232616';
+import { rng } from './rng.js?v=20261224232616';
+import { rateAt } from './gen.js?v=20261224232616';
+import { pers, noteMood } from './pers.js?v=20261224232616';
+import * as CO from './coach.js?v=20261224232616';
 
 const F = CONFIG.finance;
 const lookup = (t, x) => { let v = t[0][1]; for (const [a, y] of t) if (x >= a) v = y; return v; };

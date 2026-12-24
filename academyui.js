@@ -1,9 +1,9 @@
 // The Academy page: a card for each junior and the under-19s' results. Markup only; app.js owns the taps.
-import { esc } from './lifeui.js?v=20261224232341';
-import * as AC from './academy.js?v=20261224232341';
-import { rating } from './club.js?v=20261224232341';
-import * as SC from './scout.js?v=20261224232341';
-import { CONFIG } from './config.js?v=20261224232341';
+import { esc } from './lifeui.js?v=20261224232616';
+import * as AC from './academy.js?v=20261224232616';
+import { rating } from './club.js?v=20261224232616';
+import * as SC from './scout.js?v=20261224232616';
+import { CONFIG } from './config.js?v=20261224232616';
 
 export function page(W, note) {
   const J = AC.juniors(W), log = (W.pl?.acad?.log || []).filter(x => x.y === W.season);
