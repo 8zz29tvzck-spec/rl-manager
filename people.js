@@ -1,22 +1,23 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261224175403';
-import * as PTM from './parttime.js?v=20261224175403';
-import { CONFIG, LABEL } from './config.js?v=20261224175403';
-import { rng } from './rng.js?v=20261224175403';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224175403';
-import * as UNI from './universe.js?v=20261224175403';
-import * as CR from './career.js?v=20261224175403';
-import * as HK from './hooks.js?v=20261224175403';
-import * as REP from './rep.js?v=20261224175403';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224175403';
-import { honour } from './records.js?v=20261224175403';
-import * as STAFF from './staff.js?v=20261224175403';
-import { genPlayer, posWeights } from './gen.js?v=20261224175403';
-import * as DL from './deals.js?v=20261224175403';
-import * as WORKS from './works.js?v=20261224175403';
-import * as LE from './leaders.js?v=20261224175403';
-import { madAnswer, madAfter } from './scandals.js?v=20261224175403';
+import * as STORY from './stories.js?v=20261224180025';
+import * as PTM from './parttime.js?v=20261224180025';
+import * as BET from './bet.js?v=20261224180025';
+import { CONFIG, LABEL } from './config.js?v=20261224180025';
+import { rng } from './rng.js?v=20261224180025';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224180025';
+import * as UNI from './universe.js?v=20261224180025';
+import * as CR from './career.js?v=20261224180025';
+import * as HK from './hooks.js?v=20261224180025';
+import * as REP from './rep.js?v=20261224180025';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224180025';
+import { honour } from './records.js?v=20261224180025';
+import * as STAFF from './staff.js?v=20261224180025';
+import { genPlayer, posWeights } from './gen.js?v=20261224180025';
+import * as DL from './deals.js?v=20261224180025';
+import * as WORKS from './works.js?v=20261224180025';
+import * as LE from './leaders.js?v=20261224180025';
+import { madAnswer, madAfter } from './scandals.js?v=20261224180025';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -108,6 +109,7 @@ export function afterMatch(w, m) {
   const r = rng(`${m.seed}|people`);
   pl.gp++;
   pl.mt = facts(w, m, side); pl.ls = pl.mt.us < pl.mt.them ? (pl.ls || 0) + 1 : 0; // what stories and charges start from
+  news.push(...BET.played(w, pl.mt));
   const sheet = dayIds(w), roles = roleMap(w);
   for (const p of squadOf(w, w.userClub)) {
     if (p.contract.grade === 'junior') continue;
@@ -140,7 +142,7 @@ export function afterMatch(w, m) {
 }
 export function newSeason(w) {
   const pl = ensurePl(w);
-  pl.promises = []; pl.events = []; delete pl.tryout; delete pl.mt; pl.ls = 0;
+  pl.promises = []; pl.events = []; delete pl.tryout; delete pl.mt; delete pl.bet; pl.ls = 0;
   for (const x of Object.values(pl.px)) { x.mr = []; x.miss = 0; delete x.pain; }
 }
 
@@ -164,6 +166,7 @@ const T = {
     return { pid: p.id, title: `${p.name} in the headlines`, text: `${p.name} was out well past curfew on the weekend, and there are photos. It will be in the papers by Monday and the board is asking what you will do.`,
       choices: [['Stand ' + him(p) + ' down for a week', 'Misses next game. The board approves.'], ['Fine ' + him(p) + ' and move on', 'A quiet word and a fine. ' + cap1(his(p)) + ' mood drops a little.'], ['Back ' + him(p) + ' publicly', cap1(his(p)) + ' mood rises. The board is not impressed.']], def: 1 };
   },
+  bet: (w, r) => BET.offer(w, r), // the coach you play next wants something on it
   work: (w, r) => PTM.clash(w, r), // a day job gets in the way (Championship clubs)
   approach(w, r) {
     if (w.phase !== 'season' || w.round >= LAST - 1) return null;
@@ -238,7 +241,7 @@ export function findReport(w) {
   return Object.entries(pl.px).filter(([id, x]) => x.find && w.players[id]?.contract.clubId === w.userClub && w.players[id].age <= 22 && !x.deb).map(([id, x]) => { const p = w.players[id], up = rating(p) - (x.f1 ?? x.f0); x.f1 = rating(p); return [p, up]; }).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([p, up]) => `Academy report: ${p.name}, ${p.age}, ${up >= 1.5 ? 'has jumped ahead. Your youth staff think ' + he(p) + ' is close' : up >= 0.6 ? 'is coming along steadily' : 'has stalled. It happens at that age'}.`);
 }
-const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6 };
+const WEIGHT = { incident: 2, approach: 3, release: 3, origin: 4, inject: 3, community: 1.5, find: 2.5, leaders: 4, work: 6, bet: 3 };
 export const _makers = T;
 
 export function eventWeek(w, quiet) {
@@ -285,6 +288,7 @@ export function resolve(w, id, idx, auto) {
   if (ev.kind === 'story') return out(STORY.choose(w, ev, idx));
   const bd = v => { if (B) B.conf = clamp(B.conf + v, 0, 100); };
   switch (ev.kind) {
+    case 'bet': return out(BET.settle(w, ev, idx));
     case 'work': return out(PTM.settle(w, ev, idx, r));
     case 'great': { // a retired player: they are off the books, so nothing here needs them on a contract
       if (idx === 0) { pays(w, CONFIG.finds.cost); honour(w, ev.rec); if (w.uni) w.uni.fans = clamp((w.uni.fans ?? 55) + 6, 0, 100); squadOf(w, w.userClub).forEach(q => { if (q.contract.grade !== 'junior') mood(w, q, 0.4, 'Club looks after its own'); }); return out(`${ev.rec.n} walks out to a full house with the family. The name goes up on the wall, and into the record book.`); }

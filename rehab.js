@@ -1,8 +1,8 @@
 // Be a pro: weeks out injured. Choose one thing a week to do with it. Rules only, no DOM.
 // State: w.pro.rh = { wk: week you last chose, r: { n, t, ch, ok } what came of it, out: weeks out so far, done: { id: times } }.
-import { rng } from './rng.js?v=20261224175403';
-import { me, fill, give } from './pro.js?v=20261224175403';
-import { WAYS } from './data/prorehab.js?v=20261224175403';
+import { rng } from './rng.js?v=20261224180025';
+import { me, fill, give } from './pro.js?v=20261224180025';
+import { WAYS } from './data/prorehab.js?v=20261224180025';
 
 export const open = w => !!me(w).injury && me(w).injury.weeks > 0 && w.phase !== 'post';
 export const done = w => (w.pro.rh?.wk === w.pro.wk ? w.pro.rh.r : null);
