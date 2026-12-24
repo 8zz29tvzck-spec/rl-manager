@@ -1,6 +1,6 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224180718';
+import { esc } from './lifeui.js?v=20261224181039';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
@@ -13,6 +13,11 @@ const NEWS = [{ id: 1, both: [
 ] }];
 const seen = mode => { try { return +(localStorage.getItem(`${KEY}.${mode}`) || 0); } catch { return Infinity; } };
 export function done(mode) { try { localStorage.setItem(`${KEY}.${mode}`, NEWS[0].id); } catch {} }
-const list = (n, mode, most = 99) => `<ul class="news">${[...n[mode], ...n.both].slice(0, most).map(([t, x]) => `<li><b>${esc(t)}.</b> ${esc(x)}</li>`).join('')}</ul>`;
-export const card = (mode, tap) => (seen(mode) >= NEWS[0].id ? '' : `<section class="card"><h2>New in this version</h2>${list(NEWS[0], mode, 3)}<p class="sub">The whole list is under ${mode === 'coach' ? 'More, then Help' : 'More'}.</p><div class="actions"><button class="btn alt" ${tap}>Got it</button></div></section>`);
-export const page = mode => `<section class="card"><h2>New in this version</h2>${list(NEWS[0], mode)}</section>`;
+const list = (n, mode) => `<ul class="news">${[...n[mode], ...n.both].map(([t, x]) => `<li><b>${esc(t)}.</b> ${esc(x)}</li>`).join('')}</ul>`;
+// A short card, so it never pushes the next game off the screen. tap: what marks it as read. all: what opens the full list.
+export function card(mode, tap, all) {
+  if (seen(mode) >= NEWS[0].id) return '';
+  const L = [...NEWS[0][mode], ...NEWS[0].both].map(x => x[0]);
+  return `<section class="card"><h2>New in this version</h2><p>${L.slice(0, 3).map(esc).join(', ')} and ${L.length - 3} more.</p><div class="actions"><button class="btn alt" ${all}>See the list</button><button class="btn alt" ${tap}>Got it</button></div></section>`;
+}
+export const page = mode => `<section class="card" id="newlist"><h2>New in this version</h2>${list(NEWS[0], mode)}</section>`;

@@ -1,32 +1,32 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import { posWeights } from './gen.js?v=20261224180718';
-import * as DR from './drills.js?v=20261224180718';
-import * as NEW from './whatsnew.js?v=20261224180718';
-import * as KK from './kick.js?v=20261224180718';
-import * as AW from './awards.js?v=20261224180718';
-import * as AU from './awardsui.js?v=20261224180718';
-import { CONFIG } from './config.js?v=20261224180718';
-import * as SH from './shelf.js?v=20261224180718';
-import { OTHER } from './data/proother.js?v=20261224180718';
-import * as RH from './rehab.js?v=20261224180718';
-import * as IV from './interview.js?v=20261224180718';
-import * as CH from './chat.js?v=20261224180718';
-import * as SWU from './proshowui.js?v=20261224180718';
-import * as SHU from './shelfui.js?v=20261224180718';
-import * as SP from './prospend.js?v=20261224180718';
-import * as P from './pro.js?v=20261224180718';
-import * as UNI from './universe.js?v=20261224180718';
-import * as CP from './cup.js?v=20261224180718';
-import { badgeInk, badgeText } from './theme.js?v=20261224180718';
-import * as SEC from './second.js?v=20261224180718';
-import * as REP from './rep.js?v=20261224180718';
-import { TOWNS, LANDS } from './data/prolife.js?v=20261224180718';
-import { rating, money, exact, squadOf } from './club.js?v=20261224180718';
-import { overall } from './gen.js?v=20261224180718';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224180718';
-import { esc } from './lifeui.js?v=20261224180718';
-import * as RV from './prorival.js?v=20261224180718';
-import { champsSheet } from './yearui.js?v=20261224180718';
+import { posWeights } from './gen.js?v=20261224181039';
+import * as DR from './drills.js?v=20261224181039';
+import * as NEW from './whatsnew.js?v=20261224181039';
+import * as KK from './kick.js?v=20261224181039';
+import * as AW from './awards.js?v=20261224181039';
+import * as AU from './awardsui.js?v=20261224181039';
+import { CONFIG } from './config.js?v=20261224181039';
+import * as SH from './shelf.js?v=20261224181039';
+import { OTHER } from './data/proother.js?v=20261224181039';
+import * as RH from './rehab.js?v=20261224181039';
+import * as IV from './interview.js?v=20261224181039';
+import * as CH from './chat.js?v=20261224181039';
+import * as SWU from './proshowui.js?v=20261224181039';
+import * as SHU from './shelfui.js?v=20261224181039';
+import * as SP from './prospend.js?v=20261224181039';
+import * as P from './pro.js?v=20261224181039';
+import * as UNI from './universe.js?v=20261224181039';
+import * as CP from './cup.js?v=20261224181039';
+import { badgeInk, badgeText } from './theme.js?v=20261224181039';
+import * as SEC from './second.js?v=20261224181039';
+import * as REP from './rep.js?v=20261224181039';
+import { TOWNS, LANDS } from './data/prolife.js?v=20261224181039';
+import { rating, money, exact, squadOf } from './club.js?v=20261224181039';
+import { overall } from './gen.js?v=20261224181039';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224181039';
+import { esc } from './lifeui.js?v=20261224181039';
+import * as RV from './prorival.js?v=20261224181039';
+import { champsSheet } from './yearui.js?v=20261224181039';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -135,7 +135,7 @@ export function home(W, g) {
   return `<section class="hero" style="--c1:${c?.colours[0] || '#333'}"><h1>${esc(p.name)}</h1><p>${esc(D[p.pos[0]])} · ${p.age} · ${esc(c?.name || 'No club')}${X.f.captain ? ' · Captain' : ''}</p><div class="kpis"><div><b>${r1(rating(p))}</b><span>Rating</span></div><div><b>${X.tot.g}</b><span>First-grade games</span></div><div><b>${money(X.cash)}</b><span>In the bank</span></div></div></section>
   ${post ? '' : W.phase === 'pre' ? `<section class="card next"><p class="eyebrow">Pre-season week ${W.week} of ${CONFIG.season.preWeeks}</p><h2>Getting ready</h2><p>Training only. The season starts after week ${CONFIG.season.preWeeks}.</p></section>`
     : `<section class="card next"><p class="eyebrow">${esc(P.when(W))}${g?.fix?.tag ? ` · ${esc(g.fix.tag)}` : g?.fix?.occ ? ` · ${esc(g.fix.occ.name)}` : ''}</p>${opp ? `<div class="phead">${badge(opp)}<span class="grow"><b>${g.fix.neutral ? 'Against' : at ? 'Home to' : 'Away to'} ${esc(opp.name)}</b><span class="sub">${g.fix.lead ? 'A lead-in to the NRLW season' : g.reserve ? 'Reserve grade' : g.fix.cup ? `${esc(g.fix.ground)}. Midweek, with a league game to follow` : g.fix.ground ? esc(g.fix.ground) : 'First grade'}</span></span><span class="tag role ${sel.role}">${ROLE[sel.role]}</span></div><p>${why}</p>` : `<h2>${W.phase === 'finals' && !g?.senior ? !eliminated(W, c.id) ? 'A week off before your next final' : 'Season finished for your club' : g?.senior ? ROLE[sel.role] : compRound(W, P.compId(W)) < 1 ? 'Your season has not started' : 'No game this week'}</h2><p>${g?.senior ? why : 'Training continues.'}</p>`}</section>`}
-  ${rehabCard(W)}${NEW.card('pro', 'data-p="seennew"')}
+  ${rehabCard(W)}${NEW.card('pro', 'data-p="seennew"', 'data-p="allnew"')}
   ${post ? '' : `<section class="card"><div class="actions three">${btn('moves', 'Make a move', 'alt')}${btn('drills', 'Drills', 'alt')}${btn('abilities', `Abilities${P.points(W) > 0 ? ` (${P.points(W)})` : ''}`, 'alt')}</div><p class="sub">${X.moved === X.wk ? 'You have made your move this week.' : 'You can make one move a week.'}${X.rel ? ' You are pushing for a release.' : ''}${X.learn ? ` Learning ${esc(CONFIG.positions[X.learn.pos].toLowerCase())}: ${X.learn.n} weeks to go.` : ''}${X.loan ? ` On loan from ${esc(W.clubs[X.loan.from].short)}.` : ''}</p>${X.arch ? '' : `<p>You have not chosen an archetype yet.</p>${btn('archs', 'Choose your archetype')}`}</section>`}
   ${post && AW.nightReady(W) ? `<section class="card next"><h2>Medal night</h2><p>The sealed votes are ready to open.</p>${btn('night', 'Open the votes', 'alt')}</section>` : ''}${post ? '' : goalCard(W)}
   ${chatCard(W)}${SWU.card(W, true)}${rivalCard(W, g?.reserve ? null : opp?.id)}

@@ -1,12 +1,12 @@
 // What the money is for: building projects, the owners' share of a surplus, and help for a club in debt.
 // State sits in w.fin: lv (level of each project), on (what is being built), squeeze (season with a lower cap).
-import { CONFIG } from './config.js?v=20261224180718';
-import { rng } from './rng.js?v=20261224180718';
-import { squadOf, rating, money, indexed } from './club.js?v=20261224180718';
-import * as CR from './career.js?v=20261224180718';
-import * as DL from './deals.js?v=20261224180718';
-import { ensurePl } from './pers.js?v=20261224180718';
-import { note } from './universe.js?v=20261224180718';
+import { CONFIG } from './config.js?v=20261224181039';
+import { rng } from './rng.js?v=20261224181039';
+import { squadOf, rating, money, indexed } from './club.js?v=20261224181039';
+import * as CR from './career.js?v=20261224181039';
+import * as DL from './deals.js?v=20261224181039';
+import { ensurePl } from './pers.js?v=20261224181039';
+import { note } from './universe.js?v=20261224181039';
 
 const WK = CONFIG.works;
 const block = w => { const c = w.clubs[w.userClub]; return CONFIG.money[c.fk || c.gender] || CONFIG.money[c.gender]; };

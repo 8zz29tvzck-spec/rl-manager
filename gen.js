@@ -1,6 +1,6 @@
 // Player generation: expands roster lines, makes fillers and regens.
-import { CONFIG, ATTRS } from './config.js?v=20261224180718';
-import { NAMES, NATION_MIX } from './data/names.js?v=20261224180718';
+import { CONFIG, ATTRS } from './config.js?v=20261224181039';
+import { NAMES, NATION_MIX } from './data/names.js?v=20261224181039';
 
 const C = CONFIG;
 const clamp = (v, lo = C.attrMin, hi = C.attrMax) => Math.max(lo, Math.min(hi, v));

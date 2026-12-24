@@ -1,7 +1,7 @@
 // Plays highlight clips over the match screen: the stage, the clock, captions, and the switch between 2D and 3D.
 // app.js decides when a clip plays and supplies the buttons; this file never touches the match itself.
-import { buildClip, kits, weight, title } from './highlights.js?v=20261224180718';
-import { create2D } from './pitch2d.js?v=20261224180718';
+import { buildClip, kits, weight, title } from './highlights.js?v=20261224181039';
+import { create2D } from './pitch2d.js?v=20261224181039';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const KEY = 'rlm.hl';
@@ -15,7 +15,7 @@ export function prefs() {
 export function setPref(k, v) { prefs()[k] = v; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} if (k === 'mode' && v === '3d') warm(); }
 
 let load3 = null; // the 3D code is about 140 KB, so it is fetched only for people who use it
-const get3D = () => (load3 ||= import('./pitch3d.js?v=20261224180718').catch(e => { load3 = null; throw e; }));
+const get3D = () => (load3 ||= import('./pitch3d.js?v=20261224181039').catch(e => { load3 = null; throw e; }));
 export const warm = () => { if (prefs().mode === '3d') get3D().catch(() => {}); };
 
 // The plays worth showing. all = every big moment, otherwise only points and tries turned down.
