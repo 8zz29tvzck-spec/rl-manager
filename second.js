@@ -1,12 +1,12 @@
 // A second career: a retired pro takes over a club in the same world, with the people they played with and against still in it.
-import { squadOf, indexed, reindex, autoPick, rating } from './club.js?v=20261224135708';
-import * as UNI from './universe.js?v=20261224135708';
-import * as SC from './scout.js?v=20261224135708';
-import * as CR from './career.js?v=20261224135708';
-import * as STAFF from './staff.js?v=20261224135708';
-import * as VO from './voices.js?v=20261224135708';
-import * as DL from './deals.js?v=20261224135708';
-import { rng } from './rng.js?v=20261224135708';
+import { squadOf, indexed, reindex, autoPick, rating } from './club.js?v=20261224135929';
+import * as UNI from './universe.js?v=20261224135929';
+import * as SC from './scout.js?v=20261224135929';
+import * as CR from './career.js?v=20261224135929';
+import * as STAFF from './staff.js?v=20261224135929';
+import * as VO from './voices.js?v=20261224135929';
+import * as DL from './deals.js?v=20261224135929';
+import { rng } from './rng.js?v=20261224135929';
 
 const big = e => e.v >= 210 || e.t + e.o >= 5;
 // Clubs who would give you a start: the one you finished at if you left it well, one that is struggling, and one to learn the trade at.

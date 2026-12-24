@@ -1,12 +1,12 @@
 // Loans: a player who cannot get a game with you goes to a club where they will play. No DOM here.
 // State: p.loan = { from, grade, n: weeks away, short: wage you still pay, t: tries when last reported }.
 // The contract stays the player's own; only the club and the list on it change, and both go back when the loan ends.
-import { CONFIG } from './config.js?v=20261224135708';
-import { squadOf, rating, capInfo, reindex, dayIds, daySize, pickFrom } from './club.js?v=20261224135708';
-import { windowOpen } from './market.js?v=20261224135708';
-import { compRound } from './season.js?v=20261224135708';
-import { mood } from './pers.js?v=20261224135708';
-import * as LE from './leaders.js?v=20261224135708';
+import { CONFIG } from './config.js?v=20261224135929';
+import { squadOf, rating, capInfo, reindex, dayIds, daySize, pickFrom } from './club.js?v=20261224135929';
+import { windowOpen } from './market.js?v=20261224135929';
+import { compRound } from './season.js?v=20261224135929';
+import { mood } from './pers.js?v=20261224135929';
+import * as LE from './leaders.js?v=20261224135929';
 
 const L = CONFIG.loan;
 const isUK = c => c.comp === 'SL' || c.comp === 'CH';

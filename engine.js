@@ -1,13 +1,14 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import { themeOf, wetChance } from './universe.js?v=20261224135708';
-import { CONFIG } from './config.js?v=20261224135708';
-import { rng } from './rng.js?v=20261224135708';
-import { compileAll, flip } from './design.js?v=20261224135708';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224135708';
-import { strange } from './club.js?v=20261224135708';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261224135708';
-import { rateAt, knowHow } from './gen.js?v=20261224135708';
+import { call, carry } from './data/calls.js?v=20261224135929';
+import { themeOf, wetChance } from './universe.js?v=20261224135929';
+import { CONFIG } from './config.js?v=20261224135929';
+import { rng } from './rng.js?v=20261224135929';
+import { compileAll, flip } from './design.js?v=20261224135929';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261224135929';
+import { strange } from './club.js?v=20261224135929';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261224135929';
+import { rateAt, knowHow } from './gen.js?v=20261224135929';
 
 const M = CONFIG.match, BX = CONFIG.bench;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -91,6 +92,8 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
 // What happened on the field this play, for the 2D and 3D highlights. Only watched matches keep it, it is
 // never saved (a replay rebuilds it), and it draws no random numbers, so it can't change a result.
 const rec = (m, o) => { if (m.cur) m.cur.ev.push(o); };
+// An ordinary play in the commentator's words. The dice are only for words, and a sim that nobody watches skips them.
+const call_ = (m, key, A, D, id, v) => (m.quiet ? '' : call(m.c, key, { n: sur(m.P[id]), t: A.name, o: D.name, ...v }));
 function say(m, k, side, txt, extra) {
   if (m.quiet && k < 2) return;
   m.log.push({ c: m.clock, h: m.half, k, s: side, txt, sc: [m.t[0].score, m.t[1].score], ...extra });
@@ -460,7 +463,7 @@ function runPlay(m) {
     gain += r.int(...M.lbExtra); m.ps[c].lb++; A.st.lb++; if (d) { m.ps[d].mt++; D.st.missed++; }
     // cover defence: fullback chases
     const fb = D.on[0];
-    if (fb && m.x + gain > 70 && r.chance(0.42 + (pv(m, fb, 'pace') - P('pace')) * 0.04 + (pv(m, fb, 'ant') - 12) * 0.02)) { run.cover = true; gain = Math.min(gain, 96 - m.x); say(m, 1, D.i, `${sur(m.P[fb])} hauls the runner down. Brilliant cover tackle.`); }
+    if (fb && m.x + gain > 70 && r.chance(0.42 + (pv(m, fb, 'pace') - P('pace')) * 0.04 + (pv(m, fb, 'ant') - 12) * 0.02)) { run.cover = true; gain = Math.min(gain, 96 - m.x); say(m, 1, D.i, call_(m, 'cover', A, D, fb)); }
   } else if (r.chance(0.09 + Math.max(0, diff) * 0.02)) { if (d) { m.ps[d].mt++; D.st.missed++; } }
   // tackled close to the line: chance to score anyway
   const startX = m.x;
@@ -485,9 +488,9 @@ function runPlay(m) {
   m.x = clamp(m.x, 1, 99);
   if (call && !m.quiet) say(m, broke || m.called ? 1 : 0, A.i, `${pl.n} to the ${side}${broke ? ', and it works a treat' : gain < 5 ? ', and they read it' : ''}.`);
   if (broke) say(m, 2, A.i, r.pick([`Line break! ${sur(m.P[c])} is through and away to the ${Math.round(100 - m.x)}.`, `Gone! ${sur(m.P[c])} finds a gap you could park a bus in.`, `${sur(m.P[c])} steps, steps again, and there is nobody home. ${A.name} pour through.`, `Oh, that is lovely from ${sur(m.P[c])}. Clean through the line.`, `${sur(m.P[c])} busts the line${d ? ` past ${sur(m.P[d])}` : ''}. ${A.name} are on the attack.`]));
-  else if (offload) say(m, 1, A.i, `${sur(m.P[c])} gets the offload away. ${Math.round(gain)} metres.`);
-  else if (gain >= 14) say(m, 1, A.i, `Strong run from ${sur(m.P[c])}, ${Math.round(gain)} metres.`);
-  else if (!m.quiet) say(m, 0, A.i, type === 'hitup' ? `${m.c.pick([`${sur(m.P[c])} takes the hit-up`, `${sur(m.P[c])} carts it up`, `Up the middle, ${sur(m.P[c])}`, `${sur(m.P[c])} into heavy traffic`, `Three in the tackle on ${sur(m.P[c])}`])}. ${Math.max(0, Math.round(gain))} m.` : type === 'dummy' ? `${sur(m.P[c])} darts out of dummy-half. ${Math.max(0, Math.round(gain))} m.` : `${A.name} shift to the ${side}. ${sur(m.P[c])} carries, ${Math.max(0, Math.round(gain))} m.`);
+  else if (offload) say(m, 1, A.i, call_(m, 'offload', A, D, c, { m: Math.round(gain) }));
+  else if (gain >= 14) say(m, 1, A.i, call_(m, 'strong', A, D, c, { m: Math.round(gain) }));
+  else if (!m.quiet) say(m, 0, A.i, call_(m, carry(type, gain, m.x), A, D, c, { m: Math.max(0, Math.round(gain)), s: side, d: Math.max(1, Math.round(100 - m.x)) }));
   m.tackle++;
   tick(m, M.secs.run);
 }
@@ -761,14 +764,14 @@ function kickPlay(m) {
     const o = r.weighted([['try', tw], ['dropout', M.attackKick.dropout * (kind === 'grubber' ? 1.5 : 0.8)], ['error', M.attackKick.error * (m.wet ? 1.5 : 1)], ['ingoal', M.attackKick.inGoal], ['caught', Math.max(0.1, 1 - tw - 0.45)]]);
     rec(m, { t: 'kick', kind, k, x0: m.x, to: chaser, by: defender, end: o });
     tick(m, M.secs.kick);
-    say(m, 0, A.i, `${sur(m.P[k])} puts up a ${kind}.`);
+    say(m, 0, A.i, call_(m, 'kick', A, D, k, { k: kind }));
     if (o === 'try') return tryScored(m, A, D, chaser, k, kind === 'cross-field kick' ? 'wide' : r.pick(['mid', 'wide', 'centre']), 'kick');
-    if (o === 'dropout') { D.st.dropouts++; say(m, 1, A.i, `${sur(m.P[defender])} is forced to ground it in-goal. Goal-line drop-out, ${A.name} get the ball back.`); if (D.i === m.coach && (!m.big || m.half === 2 || D.score < A.score) && stop(m, { k: 'drop' }, false)) return;
+    if (o === 'dropout') { D.st.dropouts++; say(m, 1, A.i, call_(m, 'drop', A, D, defender)); if (D.i === m.coach && (!m.big || m.half === 2 || D.score < A.score) && stop(m, { k: 'drop' }, false)) return;
       const go = m.coach >= 0 && !m.auto && D.i !== m.coach && D.score < A.score && m.clock > 3000 && m.br.chance(0.5); return dropOut(m, A, D, go); }
     if (o === 'error') { m.ps[defender].err++; D.st.errors++; say(m, 2, D.i, `${sur(m.P[defender])} drops the ${kind}! ${A.name} have a scrum ten out.`); newSet(m, A.i, 90); return; }
-    if (o === 'ingoal') { say(m, 0, D.i, `${sur(m.P[defender])} takes it in-goal. Seven-tackle set from the 20.`); newSet(m, D.i, 20, true); return; }
+    if (o === 'ingoal') { say(m, 0, D.i, call_(m, 'goalSafe', A, D, defender)); newSet(m, D.i, 20, true); return; }
     const runBack = m.x < 82 ? r.normal(11, 4) : r.normal(4, 3); // short kicks from further out get run back
-    say(m, 0, D.i, `${sur(m.P[defender])} defuses it${runBack > 9 ? ' and runs it back' : ''}.`); newSet(m, D.i, clamp(100 - m.x - 4 + runBack, 2, 40)); return;
+    say(m, 0, D.i, call_(m, runBack > 9 ? 'safeRun' : 'safe', A, D, defender)); newSet(m, D.i, clamp(100 - m.x - 4 + runBack, 2, 40)); return;
   }
   // territory kick
   const dist = Math.max(18, M.kickDist + (kg - 12) * 1.6 + e(A, 'kicking', 'dist', 0) + r.normal(0, 6) - (m.wet ? 3 : 0));
@@ -784,7 +787,7 @@ function kickPlay(m) {
   const ret = D.on[0] || D.on[1] || onField(D)[0];
   const back = Math.max(0, 6 + (pv(m, ret, 'pace') - 12) * 0.6 + r.normal(2, 4) - (A.tac.kicking === 'territory' ? 1 : 0));
   m.ps[ret].runs++; m.ps[ret].metres += Math.round(back); D.st.runs++; D.st.metres += back;
-  say(m, 0, A.i, `${sur(m.P[k])} kicks long, ${Math.round(dist)} metres. ${sur(m.P[ret])} brings it back ${Math.round(back)}.`);
+  say(m, 0, A.i, call_(m, 'long', A, D, k, { m: Math.round(dist), r: sur(m.P[ret]), b: Math.round(back) }));
   newSet(m, D.i, 100 - land + back);
   m.tackle = 1; // the kick return counts as the first tackle
 }

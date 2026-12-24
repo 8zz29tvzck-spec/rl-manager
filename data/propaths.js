@@ -124,7 +124,7 @@ export const STEPS = [
   { id: 'p_foe_word', on: 'x', t: '{foe} says something as the scrum packs down. {mate} heard it too, and winces.', ch: [
     ['Point at the scoreboard', ['comp', 'lead'], 0.6, 'lift', 'flat', 'It does not matter what it says. {foe} looks.', 'It says the wrong thing.', [{ fans: 1, mates: 1 }, { mates: -1 }]],
     ['Ask {foe} about the weekend', ['comp', 'team'], 0.2, 'lift', 'flat', '{foe} starts to answer, and misses the play.', 'You get a very short answer.', [{ mates: 2 }, {}]],
-    ['Say nothing. Tackle harder', ['work', 'agg'], -0.4, 'rest', 'flat', 'You save the breath for later.', 'It gets under your skin a bit.']] },
+    ['Say nothing. Tackle harder', ['work', 'comp'], -0.4, 'rest', 'flat', 'You save the breath for later.', 'It gets under your skin a bit.']] },
   { id: 'p_foe_edge', on: 'd', t: 'They have sent {foe} to your side of the field on purpose. Here comes the pass.', ch: [
     ['Rush up and hit {foe}', ['tack', 'acc'], 1.4, 'steal', 'pressure', 'Ball and {foe} arrive together, and so do you. It spills.', '{foe} slips a pass around you.', [{ fans: 3, mates: 1 }, {}]],
     ['Steer {foe} to the touchline', ['ant', 'dec'], 0.4, 'save', 'pressure', 'One more step, and {foe} is in touch.', '{foe} cuts back inside you.'],
