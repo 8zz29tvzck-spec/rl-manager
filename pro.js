@@ -1,25 +1,25 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224114833';
-import { rng } from './rng.js?v=20261224114833';
-import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224114833';
-import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224114833';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224114833';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224114833';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224114833';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224114833';
-import { createMatch, step, input, summary } from './engine.js?v=20261224114833';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224114833';
-import { advanceYear } from './world.js?v=20261224114833';
-import { inSeasonDev } from './dev.js?v=20261224114833';
-import { marketWeek, needs } from './market.js?v=20261224114833';
-import { lastRound, promotion } from './loop.js?v=20261224114833';
-import * as UNI from './universe.js?v=20261224114833';
-import * as AW from './awards.js?v=20261224114833';
-import * as CR from './career.js?v=20261224114833';
-import * as RV from './prorival.js?v=20261224114833';
-import * as REP from './rep.js?v=20261224114833';
+import { CONFIG, ATTRS } from './config.js?v=20261224115537';
+import { rng } from './rng.js?v=20261224115537';
+import { ARCH, ABIL, COMBOS, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224115537';
+import { OPENERS, STEPS, NEAR, FOLLOW, PRE, HALFTIME, STORIES } from './data/propaths.js?v=20261224115537';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224115537';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224115537';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224115537';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224115537';
+import { createMatch, step, input, summary } from './engine.js?v=20261224115537';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224115537';
+import { advanceYear } from './world.js?v=20261224115537';
+import { inSeasonDev } from './dev.js?v=20261224115537';
+import { marketWeek, needs } from './market.js?v=20261224115537';
+import { lastRound, promotion } from './loop.js?v=20261224115537';
+import * as UNI from './universe.js?v=20261224115537';
+import * as AW from './awards.js?v=20261224115537';
+import * as CR from './career.js?v=20261224115537';
+import * as RV from './prorival.js?v=20261224115537';
+import * as REP from './rep.js?v=20261224115537';
 const MOMENTS = [...BASE, ...MORE, ...OPENERS], STEP = Object.fromEntries(STEPS.map(x => [x.id, x])), EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS, ...STORIES];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -131,7 +131,7 @@ export function watched(w, M) {
   const X = C.watch, p = me(w), ss = p.ss?.y === w.season ? p.ss : null, par = X.par[p.pos[0]] ?? 0.4, now = M?.m.ps.pro?.tries || 0; if (M?.reserve) return 0;
   const v = clamp((((ss?.t || 0) + now + par * X.early) / ((ss?.g || 0) + 1 + X.early) / par - 1) * X.k * times(w, 'marked'), 0, X.max); return v < 0.01 ? 0 : v;
 }
-const facts = (w, M) => { const avg = i => { const L = M.m.t[i].on.filter(Boolean).map(id => rating(M.m.P[id])); return L.reduce((a, b) => a + b, 0) / (L.length || 1); }, t = M.m.clock / 60; return { first: t < 30, last: t >= 60, final: !!M.fix.final, away: M.side === 1, wet: !!M.m.wet, bench: M.role === 'bench', under: avg(1 - M.side) > avg(M.side) + 0.1 }; };
+const facts = (w, M) => { const avg = i => { const L = M.m.t[i].on.filter(Boolean).map(id => rating(M.m.P[id])); return L.reduce((a, b) => a + b, 0) / (L.length || 1); }, t = M.m.clock / 60; return { first: t < 30, last: t >= 60, final: !!M.fix.final || !!M.rep, away: M.side === 1 && !M.rep?.opt.neutral, wet: !!M.m.wet, bench: M.role === 'bench', under: avg(1 - M.side) > avg(M.side) + 0.1 }; };
 function addXp(w, n) { n *= times(w, 'xp'); const P = w.pro, was = Math.floor(P.xp / 100); P.xp += Math.round(n); if (Math.floor(P.xp / 100) > was) say(w, 'You have earned an ability point.'); return Math.round(n); }
 
 // ---------- how far you have come ----------
@@ -258,11 +258,44 @@ export function startMatch(w) {
   else { mine.sheet = mine.sheet.map(x => (x === 'pro' ? null : x)); const opts = CONFIG_SLOTS.map((s, i) => [i, suit(p, s) - (w.players[mine.sheet[i]] ? suit(w.players[mine.sheet[i]], s) : 0) + (p.pos.includes(s) ? 5 : 0)]).sort((a, b) => b[1] - a[1]); const i = opts[0][0], off = mine.sheet[i]; mine.sheet[i] = 'pro'; const hole = mine.sheet.findIndex((x, k) => !x && k !== i); if (hole >= 0) mine.sheet[hole] = off; }
   if (P.f.captain && !reserve) mine.tac.captain = 'pro';
   w.clubs[id].sheet = mine.sheet;
-  const m = createMatch(w, { home: sides[fix.home], away: sides[fix.away], seed: matchSeed(w, fix), kind: fix.final ? 'final' : 'round' });
-  const r = rng(m.seed + '|moments'), start = reserve || sel.role === 'start', n = start ? 3 + (fix.final || r.chance(0.5) ? 1 : 0) + sum(w, 'more') : 2, at = [];
-  for (let k = 0; k < n; k++) at.push((start ? 6 : 36) * 60 + (start ? 4100 : 2300) / n * (k + 0.25 + r.next() * 0.55));
-  return { m, fix, reserve, side: home ? 0 : 1, id, at, kinds: at.map(() => (r.chance(0.24) ? 'x' : r.chance(0.58) ? 'a' : 'd')), b0: { ...P.st }, done: [], used: [], hot: 0, mods: {}, echo: [], run: 0, sig: signatures(w), r, on: (22 + r.next() * 22) * 60, seenLog: 0, role: reserve ? 'reserve' : sel.role };
+  return kickoff(w, createMatch(w, { home: sides[fix.home], away: sides[fix.away], seed: matchSeed(w, fix), kind: fix.final ? 'final' : 'round' }), { fix, reserve, side: home ? 0 : 1, id, role: reserve ? 'reserve' : sel.role });
 }
+function kickoff(w, m, M) {
+  const P = w.pro, r = rng(m.seed + '|moments'), start = M.role !== 'bench', n = start ? 3 + (M.fix.final || M.rep || r.chance(0.5) ? 1 : 0) + sum(w, 'more') : 2, at = [];
+  for (let k = 0; k < n; k++) at.push((start ? 6 : 36) * 60 + (start ? 4100 : 2300) / n * (k + 0.25 + r.next() * 0.55));
+  return { m, ...M, at, kinds: at.map(() => (r.chance(0.24) ? 'x' : r.chance(0.58) ? 'a' : 'd')), b0: { ...P.st }, done: [], used: [], hot: 0, mods: {}, echo: [], run: 0, sig: signatures(w), r, on: (22 + r.next() * 22) * 60, seenLog: 0 };
+}
+
+// ---------- Origin and Tests ----------
+// Your next representative game: Origin the week it is on, or a Test after the season. null when you are not picked.
+export function repDue(w) {
+  const p = me(w); if (!available(p)) return null; const S = w.phase === 'season' ? REP.originNow(w, w.pro.g) : w.phase === 'post' ? REP.nextTest(w) : null; if (!S) return null;
+  const code = [S.h, S.a].find(c => S.sheets[c].slice(0, S.opt.home.sheet.length).includes('pro')); if (!code) return null;
+  const i = S.sheets[code].indexOf('pro'), n = 13 + (CONFIG.match.bench[w.pro.g] || CONFIG.match.bench.std).named; if (i >= n) return null;
+  return { S, code, foe: S.h === code ? S.a : S.h, slot: i, role: i < 13 ? 'start' : 'bench', test: w.phase === 'post', caps: capsOf(w) };
+}
+// A coach for the rep side, who stays for three years.
+export const repCoach = (w, code) => nameFor(rng(`${w.seed}|repcoach|${code}|${Math.floor(w.season / 3)}`), ['QLD', 'NSW'].includes(code) ? 'AUS' : code, 'M').split(' ').slice(1).join(' ');
+export function startRep(w) {
+  const R = repDue(w); if (!R) return null; const { S, code } = R;
+  return kickoff(w, createMatch(S.wx, S.opt), { fix: { home: S.h, away: S.a }, rep: S, test: R.test, clubs: S.wx.clubs, reserve: false, side: S.h === code ? 0 : 1, id: code, role: R.role, k: repCoach(w, code), was: R.caps });
+}
+function endRep(w, M) {
+  const { m, rep: S } = M, P = w.pro, p = me(w), s = m.ps.pro, was = !!p.injury, b0 = M.b0; swing(M);
+  const r = M.test ? REP.bankTest(w, S, m) : REP.bankOrigin(w, S, m), sm = summary(m); heads(w, r.media);
+  const us = M.side ? sm.as : sm.hs, them = M.side ? sm.hs : sm.as, won = us > them, lost = us < them, played = s.secs > 0, rt = s.rating ?? null, best = sm.motm === 'pro', opp = S.wx.clubs[M.side ? S.h : S.a];
+  if (played) bump(w, { fans: clamp((rt - 6) * 1.5, -3, 6), mates: won ? 0.5 : 0, body: -times(w, 'wear') * C.wear * (s.secs / 4800) });
+  const xp0 = P.xp; if (played) addXp(w, 4 + Math.max(0, rt - 5) * 5 + (best ? 12 : 0)); 
+  say(w, `${S.label}: ${REP.teamName(M.id)} ${won ? 'beat' : lost ? 'lose to' : 'draw with'} ${REP.teamName(M.side ? S.h : S.a)} ${us}–${them}. ${played ? `You rated ${rt.toFixed(1)}${s.tries ? ` and scored ${s.tries === 1 ? 'a try' : `${s.tries} tries`}` : ''}${best ? '. You were the best player on the field' : ''}.` : `You were on the bench and did not get on, so it does not count as ${M.test ? 'a Test' : 'an Origin game'}.`}`); repNews(w, M.was, 1);
+  M.sum = { rep: M.test ? 'test' : 'origin', label: S.label, title: S.g === 'F' && !M.test ? `Women's ${S.label}` : S.label, calls: M.done.filter(d => !d.free).map(({ pick, ok, kind, min, step }) => ({ pick, ok, kind, min, step })), xp: P.xp - xp0, us, them, won, lost, opp: opp.short, played, rating: rt, best, s: { ...s }, mins: Math.round(s.secs / 60), inj: !was && p.injury ? { ...p.injury } : null, st: Object.fromEntries(Object.keys(b0).map(k => [k, r10(P.st[k] - b0[k])])), honour: P.repHon?.at === S.label && P.repHon.y === w.season ? P.repHon.t : '', series: M.test ? null : REP.originSeries(w.rep.origin[P.g]) };
+  if (M.sum.inj) say(w, `You are out for ${p.injury.weeks} week${p.injury.weeks === 1 ? '' : 's'}: ${p.injury.type.toLowerCase()}.`);
+  return M.sum;
+}
+// The Tests after the season, up to the next one you are picked for.
+export function tour(w) {
+  const c0 = capsOf(w), out = REP.intlWindow(w, () => !!repDue(w)); heads(w, out.media); if (capsOf(w).t > c0.t) repNews(w, c0); return !!out.next;
+}
+const heads = (w, L) => { const P = w.pro; for (const t of L || []) P.media.unshift({ s: w.season, r: when(w), t }); P.media.length = Math.min(P.media.length, 40); };
 export const attrAvg = (w, keys) => { const p = me(w); return keys.reduce((s, k) => s + p.attr[k], 0) / keys.length; };
 export function chance(w, M, mo, ch) {
   const m = M.m, p = me(w), opp = m.t[1 - M.side].on.filter(Boolean).map(id => rating(m.P[id])), lvl = opp.reduce((a, b) => a + b, 0) / (opp.length || 1), s = m.ps.pro;
@@ -273,7 +306,7 @@ export function chance(w, M, mo, ch) {
 // What kind of game it is right now, for moments that only suit some games.
 function scene(w, M) {
   const m = M.m, P = w.pro, p = me(w), T = m.t[M.side];
-  return { m: T.score - m.t[1 - M.side].score, min: m.clock / 60, res: !!M.reserve, fin: !!M.fix.final, wet: !!m.wet, kick: p.attr.kickGoal, cap: !!P.f.captain && !M.reserve, age: p.age, g: P.tot.g, tries: m.ps.pro.tries, start: M.role !== 'bench', home: M.side === 0, bench: M.role === 'bench', form: p.form ?? 10, chal: T.challenge > 0 };
+  return { m: T.score - m.t[1 - M.side].score, min: m.clock / 60, res: !!M.reserve, fin: !!M.fix.final, wet: !!m.wet, kick: p.attr.kickGoal, cap: !!P.f.captain && !M.reserve && !M.rep, age: p.age, g: P.tot.g, tries: m.ps.pro.tries, start: M.role !== 'bench', home: M.side === 0, bench: M.role === 'bench', form: p.form ?? 10, chal: T.challenge > 0 };
 }
 // Something you have not seen lately: unseen moments first, then the ones seen longest ago. Moments made for this kind of game come up more.
 function fresh(w, M, L) {
@@ -284,7 +317,7 @@ const last = n => n.split(' ').slice(1).join(' ') || n;
 // Puts names to a moment: a teammate, their best player, the two clubs.
 function staged(w, M, mo, keep) {
   const f = t => (typeof t === 'string' ? named(t, M.names) : t), done = () => ({ ...mo, t: f(mo.t), ch: mo.ch.map(c => c.map(f)) }); if (keep && M.names && (!M.mate || M.m.t[M.side].on.includes(M.mate))) return done(); // the same people for the whole play
-  const m = M.m, O = m.t[1 - M.side], foe = O.on.filter(Boolean).sort((a, b) => rating(m.P[b]) - rating(m.P[a]))[M.r.int(0, 2)] || O.on.find(Boolean), mate = mateOn(M, M.side), names = { mate: last(m.P[mate].name), foe: last(m.P[foe].name), them: O.name, us: m.t[M.side].name, k: coachName(w) };
+  const m = M.m, O = m.t[1 - M.side], foe = O.on.filter(Boolean).sort((a, b) => rating(m.P[b]) - rating(m.P[a]))[M.r.int(0, 2)] || O.on.find(Boolean), mate = mateOn(M, M.side), names = { mate: last(m.P[mate].name), foe: last(m.P[foe].name), them: O.name, us: m.t[M.side].name, k: M.k || coachName(w) };
   M.mate = /\{mate\}/.test(JSON.stringify(mo)) || /^(p|b|h)_/.test(mo.id) ? mate : null; M.names = names; return done();
 }
 const named = (t, n) => t.replace(/\{(\w+)\}/g, (_, k) => n[k] ?? '');
@@ -424,10 +457,13 @@ export const simFrom = w => ({ pt: Math.floor(w.pro.xp / 100), origin: REP.nextO
 export function runOut(w, M) { M.auto = 1; while (toMoment(w, M)) play(w, M, auto(w, M)); return M; }
 
 const press = (w, k) => { const L = Object.keys(AFTER).filter(x => x.startsWith(k) && x !== w.pro.asked), id = dice(w, 'press').pick(L); w.pro.asked = id; return id; };
+// Your big moments move your rating.
+function swing(M) { const s = M.m.ps.pro; if (s.rating != null) s.rating = clamp(r10(s.rating + M.done.filter(d => !d.free).reduce((t, d) => t + (d.ok ? 1 : -1) * (d.step ? 0.1 : 0.2), 0)), 3, 10); }
 // Full-time: store the result, and what it did for you.
 export function endMatch(w, M) {
+  if (M.rep) return endRep(w, M);
   const { m, fix, reserve } = M, P = w.pro, p = me(w), s = m.ps.pro, sm = summary(m), was = !!p.injury;
-  if (s.rating != null) { const n = M.done.filter(d => !d.free).reduce((t, d) => t + (d.ok ? 1 : -1) * (d.step ? 0.1 : 0.2), 0); s.rating = clamp(r10(s.rating + n), 3, 10); }
+  swing(M);
   applyMatch(w, m, { reserve }); const res = [sm.hs, sm.as, sm.gp ? 1 : 0];
   if (fix.final) w.finals[fix.comp][fix.i].res = res; else w.fx[fix.comp][fix.round - 1][fix.i][2] = res;
   const us = M.side ? sm.as : sm.hs, them = M.side ? sm.hs : sm.as, won = us > them, lost = us < them, played = s.secs > 0, rt = s.rating ?? null, best = Object.entries(m.ps).filter(([, x]) => x.rating != null).sort((a, b) => b[1].rating - a[1].rating)[0]?.[0] === 'pro', b0 = M.b0;
@@ -607,18 +643,17 @@ const without = (w, fn) => { const p = w.players.pro; delete w.players.pro; rein
 function offField(w, fn) { const p = me(w), was = p.susp; p.susp = was || { weeks: 1 }; try { return fn(); } finally { p.susp = was; } }
 function endWeekNow(w) {
   const P = w.pro, p = me(w), pre = w.phase === 'pre', role = P.played ? P.role : 'out';
-  const heads = L => { for (const t of L || []) P.media.unshift({ s: w.season, r: when(w), t }); P.media.length = Math.min(P.media.length, 40); };
   if (P.miss > 0 && !pre) P.miss--;
   if (pre) {
     weekTick(w); train(w, 'start'); bump(w, { body: 3 });
     if (w.week > CONFIG.season.preWeeks) { w.phase = 'season'; w.round = 1; }
   } else if (w.phase === 'season' || w.phase === 'finals') {
     const fin = w.phase === 'finals', results = offField(w, () => (fin ? simFinalsWeek(w, false) : simRound(w, false)));
-    if (!fin) { heads(UNI.worldWeek(w, results, { ladder, strength: CR.strength }).media); const o0 = capsOf(w), og = w.rep.origin[w.pro.g].length, rp = REP.repWeek(w); heads(rp.media); repNews(w, o0); benched(w, o0, og); }
+    if (!fin) { heads(w, UNI.worldWeek(w, results, { ladder, strength: CR.strength }).media); const o0 = capsOf(w), og = w.rep.origin[w.pro.g].length, rp = REP.repWeek(w); heads(w, rp.media); repNews(w, o0); benched(w, o0, og); }
     if (!fin) AW.week(w);
     weekTick(w); train(w, role);
     if (!fin && w.round % CONFIG.dev.tickEvery === 0) without(w, () => inSeasonDev(w));
-    if (!fin) heads(without(w, () => marketWeek(w)).media);
+    if (!fin) heads(w, without(w, () => marketWeek(w)).media);
     if (fin) { w.fweek++; if (w.fweek > 4) seasonOver(w); else for (const c of w.comps) buildFinals(w, c.id); }
     else { w.round++; if (w.round > lastRound(w)) { startFinals(w); if (AW.nightReady(w) && AW.countTo(w, 99).slice(0, 10).some(x => x.p.id === 'pro')) P.q.push({ k: 'night' }); say(w, inFinals(w, p.contract.clubId) ? `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and make the finals.` : `${clubOf(w).name} finish ${ord(posIn(w, p.contract.clubId))} and miss the finals.`); } }
   }
@@ -636,14 +671,19 @@ const capsOf = w => ({ ...(w.rep?.caps?.pro || { o: 0, t: 0 }) });
 // Picked for Origin but never sent on: say so, or the missing cap looks like a mistake.
 function benched(w, was, n) {
   const G = w.rep.origin[w.pro.g], g = G.length > n && G.at(-1), st = REP.stateOf(w, me(w)); if (!g || !g.sheets[st]?.includes('pro')) return;
-  g.pro = capsOf(w).o > was.o ? 'on' : 'off'; if (g.pro === 'on') return;
+  if (capsOf(w).o > was.o) return;
   const q = g.h === st; say(w, `Origin: ${REP.teamName(st)} ${(q ? g.hs : g.as) > (q ? g.as : g.hs) ? 'win' : g.hs === g.as ? 'draw' : 'lose'} ${q ? g.hs : g.as}–${q ? g.as : g.hs}. You were on the bench and did not get on, so it does not count as an Origin game.`);
 }
-function repNews(w, was) {
-  const now = capsOf(w), P = w.pro, p = me(w); if (now.o > was.o) { const st = REP.teamName(REP.stateOf(w, p)), g = w.rep.origin[P.g].at(-1), q = g.h === REP.stateOf(w, p); const us = q ? g.hs : g.as, th = q ? g.as : g.hs; say(w, `Origin: ${st} ${us > th ? 'win' : us < th ? 'lose' : 'draw'} ${us}–${th}, with you in the side${g.motm === 'pro' ? '. You were the best player on the field' : ''}.`); if (!was.o) log(w, `Origin debut for ${st}.`); if (g.motm === 'pro') log(w, `Best on ground in Origin for ${st}.`); bump(w, { fans: 4, fam: 3 }); }
-  if (now.t > was.t) { const n = REP.teamName(p.nat); say(w, `You play ${now.t - was.t} Test${now.t - was.t === 1 ? '' : 's'} for ${n}.`); if (!was.t) log(w, `Test debut for ${n}.`); bump(w, { fans: 4, fam: 4 }); }
+function repNews(w, was, told) {
+  const now = capsOf(w), P = w.pro, p = me(w); if (now.o > was.o) { const st = REP.teamName(REP.stateOf(w, p)), g = w.rep.origin[P.g].at(-1), q = g.h === REP.stateOf(w, p); const us = q ? g.hs : g.as, th = q ? g.as : g.hs; if (!told) say(w, `Origin: ${st} ${us > th ? 'win' : us < th ? 'lose' : 'draw'} ${us}–${th}, with you in the side${g.motm === 'pro' ? '. You were the best player on the field' : ''}.`); if (!was.o) log(w, `Origin debut for ${st}.`); if (g.motm === 'pro') log(w, `Best on ground in Origin for ${st}.`); bump(w, { fans: 4, fam: 3 }); }
+  if (now.t > was.t) { const n = REP.teamName(p.nat); if (!told) say(w, `You play ${now.t - was.t} Test${now.t - was.t === 1 ? '' : 's'} for ${n}.`); if (!was.t) log(w, `Test debut for ${n}.`); bump(w, { fans: 4, fam: 4 }); }
   addXp(w, (now.o - was.o + now.t - was.t) * 15); P.caps = now;
+  const og = w.rep.origin[P.g], st = REP.stateOf(w, p), n = REP.originSeries(og);
+  if (og.length === 3 && P.ogHon !== w.season && og.some(g => g.pro === 'on') && n[st] > n[st === 'QLD' ? 'NSW' : 'QLD']) { P.ogHon = w.season; repHonour(w, `Won State of Origin with ${REP.teamName(st)}`, 'Origin 3'); }
+  for (const v of w.rep.intl) if (v.winner === p.nat && !v.seen && v.games.some(g => g.pro === 'on')) { v.seen = 1; repHonour(w, `Won the ${v.name} with ${REP.teamName(p.nat)}`, v.games.at(-1).label); }
 }
+
+function repHonour(w, t, at) { const P = w.pro; addXp(w, 30); P.aw.push({ s: w.season, t }); log(w, `${t}.`); say(w, `${t}!`); bump(w, { fans: 5, fam: 3 }); P.repHon = { y: w.season, at, t }; }
 
 // ---------- a goal for the season ----------
 // Three to choose from each pre-season: safe, solid and bold. You tell the coach, so missing a safe one costs you more than missing a bold one.
@@ -682,10 +722,9 @@ function seasonOver(w) {
   }
   if (rs && P.sea.rg >= 5 && hon.some(h => h.premiers === rs.id)) give(`${w.comps.find(c => c.id === rs.comp).short} premiers with ${rs.name}`);
   if (ss?.g >= 10) { const best = squadOf(w, id).filter(q => q.ss?.y === w.season && q.ss.g >= 8).sort((a, b) => b.ss.rs / b.ss.g - a.ss.rs / a.ss.g)[0]; if (best?.id === 'pro') give(`${w.clubs[id].name} player of the year`); }
-  const c0 = capsOf(w); REP.intlWindow(w); repNews(w, c0);
   const goal = settleGoal(w), riv = RV.season(w); if (riv?.ok) { addXp(w, riv.xp); log(w, `Had a better season than ${riv.name}.`); }
   P.review = { goal, riv, s: w.season, age: p.age, club: id, g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0, per: ss?.g ? { t: ss.t / ss.g, tk: ss.tk / ss.g, m: ss.m / ss.g } : null, votes: ss?.v || 0, avg: ss?.g ? r10(ss.rs / ss.g) : null, rg: P.sea.rg, rt: P.sea.rt, ravg: P.sea.rg ? r10(P.sea.rrs / P.sea.rg) : null, from: P.sea.rt0 ?? null, to: rating(p), pos: posIn(w, id), won, prem: mine ? mine.premiers : null, ms: P.sea.ms, up: gains(w, 'season').d };
-  P.q = P.q.filter(x => x.k === 'event'); if (mine?.premiers === id && ss?.g) P.q.push({ k: 'champs' }); P.q.push({ k: 'review' }); if (!P.f.last) P.q.push({ k: 'event', id: 'summer', v: cast(w, dice(w, 'summer')) });
+  P.q = P.q.filter(x => x.k === 'event'); if (mine?.premiers === id && ss?.g) P.q.push({ k: 'champs' }); if (tour(w)) P.q.push({ k: 'rep' }); P.q.push({ k: 'review' }); if (!P.f.last) P.q.push({ k: 'event', id: 'summer', v: cast(w, dice(w, 'summer')) });
   if (p.age >= 30 && !P.f.last) P.q.push({ k: 'event', id: 'farewell', v: cast(w, dice(w, 'fw')) });
   if (!P.f.last && ((p.contract.ends <= w.season && !p.next) || P.f.market)) { P.offers = offers(w); P.q.push({ k: 'contract', last: true }); }
 }
@@ -694,10 +733,11 @@ export function mustRetire(w) { const P = w.pro, p = me(w); if (w.phase !== 'pos
 
 export const newSeason = w => indexed(w, () => newSeasonNow(w));
 function newSeasonNow(w) {
+  { const c0 = capsOf(w); heads(w, REP.intlWindow(w).media); if (capsOf(w).t > c0.t) repNews(w, c0); } // any Tests still to come play themselves
   const P = w.pro, p = me(w), ss = p.ss?.y === w.season ? p.ss : null, r = dice(w, 'summer'), from = p.contract.clubId;
   p.history.push({ season: w.season, clubId: from, ca: rating(p), g: ss?.g || 0, t: ss?.t || 0, pts: ss?.pts || 0 }); (P.rows || (P.rows = [])).unshift({ ...P.review, riv: undefined, wage: p.contract.wage }); P.wk += 6;
   if (P.loan) { p.contract.clubId = P.loan.from; if (!p.next) say(w, `Your loan is over, and you are back at ${w.clubs[P.loan.from].name}.`); P.loan = null; }
-  const heads = [...promotion(w).media, ...without(w, () => { const y = advanceYear(w), u = UNI.newSeason(w); return [...(y.media || []), ...u.media]; })];
+  const moved = [...promotion(w).media, ...without(w, () => { const y = advanceYear(w), u = UNI.newSeason(w); return [...(y.media || []), ...u.media]; })];
   p.ss = null; p.form = 10; p.fitness = 92; p.injury = p.injury?.weeks > 8 ? { ...p.injury, weeks: p.injury.weeks - 8 } : null; if (p.susp) { p.susp.weeks -= 8; if (p.susp.weeks <= 0) p.susp = null; }
   if (p.next) { Object.assign(p.contract, { clubId: p.next.clubId, wage: p.next.wage, ends: w.season - 1 + p.next.years, grade: 'top30' }); p.next = null; }
   if (p.age < 22) { p.weightKg += r.int(1, 3); }
@@ -708,7 +748,7 @@ function newSeasonNow(w) {
   }
   p.age++; bump(w, { body: 14 - Math.max(0, p.age - 28), fam: 6 }); P.miss = 0; P.review = null; P.offers = null; P.sea = freshSeason(); P.sea.rt0 = rating(p); delete P.f.playOn;
   if (p.contract.clubId !== from) arrive(w); sync(w); P.sea.at = shownNow(w); P.kn = coachName(w); if (P.f.last) P.lastY = w.season;
-  for (const t of heads) P.media.unshift({ s: w.season, r: 'Pre-season', t }); P.media.length = Math.min(P.media.length, 40); reindex(w);
+  for (const t of moved) P.media.unshift({ s: w.season, r: 'Pre-season', t }); P.media.length = Math.min(P.media.length, 40); reindex(w);
   say(w, `Pre-season ${w.season}. You are ${p.age}, rated ${rating(p).toFixed(1)}.`); delete P.goal; if (!P.f.last || P.lastY === w.season) add(w, 'goal', r);
 }
 

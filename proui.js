@@ -1,17 +1,17 @@
 // Screens for Be a pro. Pure functions that return markup; proapp.js owns state and taps (data-p="action:argument").
-import * as AW from './awards.js?v=20261224114833';
-import * as AU from './awardsui.js?v=20261224114833';
-import { CONFIG } from './config.js?v=20261224114833';
-import * as P from './pro.js?v=20261224114833';
-import * as UNI from './universe.js?v=20261224114833';
-import * as REP from './rep.js?v=20261224114833';
-import { TOWNS } from './data/prolife.js?v=20261224114833';
-import { rating, money, squadOf } from './club.js?v=20261224114833';
-import { overall } from './gen.js?v=20261224114833';
-import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224114833';
-import { esc } from './lifeui.js?v=20261224114833';
-import * as RV from './prorival.js?v=20261224114833';
-import { champsSheet } from './yearui.js?v=20261224114833';
+import * as AW from './awards.js?v=20261224115537';
+import * as AU from './awardsui.js?v=20261224115537';
+import { CONFIG } from './config.js?v=20261224115537';
+import * as P from './pro.js?v=20261224115537';
+import * as UNI from './universe.js?v=20261224115537';
+import * as REP from './rep.js?v=20261224115537';
+import { TOWNS } from './data/prolife.js?v=20261224115537';
+import { rating, money, squadOf } from './club.js?v=20261224115537';
+import { overall } from './gen.js?v=20261224115537';
+import { ladderOf, compRound, posIn, eliminated } from './season.js?v=20261224115537';
+import { esc } from './lifeui.js?v=20261224115537';
+import * as RV from './prorival.js?v=20261224115537';
+import { champsSheet } from './yearui.js?v=20261224115537';
 
 const POS = CONFIG.positions, r1 = v => (Math.round(v * 10) / 10).toFixed(1), sg = v => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}`;
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
@@ -177,7 +177,7 @@ export function event(W, x) {
 export const outcome = (W, o) => `<div class="pc"><p class="eyebrow">${esc(P.fill(W, o.pick || '', {}))}</p><h1>${esc(P.fill(W, o.t, {}))}</h1><p class="lead">${esc(o.txt || '')}</p><section class="card">${deltas(o.ch)}</section>${btn('close', 'Continue')}</div>`;
 export function after(W, x) { const [q, L] = P.AFTER[x.id]; return `<div class="pc"><p class="eyebrow">After the game</p><h1>In front of the cameras</h1><p class="lead">${esc(q)}</p><div class="choices">${L.map(([t, e], i) => `<button class="choice" data-p="after:${i}"><b>${esc(t)}</b>${fxOf(W, e)}</button>`).join('')}</div></div>`; }
 // Where the ball is, with your side always running to the right.
-const strip = (W, M) => { const m = M.m, mine = M.now.on === 'x' ? m.poss === M.side : M.now.on !== 'd', x = clampX(M.spot), c = W.clubs[M.id] || P.clubOf(W); return `<div class="pfield" role="img" aria-label="${mine ? 'Your side has the ball' : 'They have the ball'}, ${Math.round(x)} metres from your line" style="--c1:${c.colours[0]}"><i style="left:${x}%" class="${mine ? 'us' : ''}"></i></div>`; };
+const strip = (W, M) => { const m = M.m, mine = M.now.on === 'x' ? m.poss === M.side : M.now.on !== 'd', x = clampX(M.spot), c = (M.clubs || W.clubs)[M.id] || P.clubOf(W); return `<div class="pfield" role="img" aria-label="${mine ? 'Your side has the ball' : 'They have the ball'}, ${Math.round(x)} metres from your line" style="--c1:${c.colours[0]}"><i style="left:${x}%" class="${mine ? 'us' : ''}"></i></div>`; };
 const clampX = x => Math.max(3, Math.min(97, x));
 const MODS = { a: 'With the ball', d: 'Defending', x: 'Off the ball', late: 'Late in a tight game' };
 const planChips = e => { const L = Object.entries(MODS).filter(([k]) => e[k]).map(([k, l]) => [`${l} ${e[k] > 0 ? '+' : '−'}${Math.round(Math.abs(e[k]) * 100)}%`, e[k]]); if (e.more) L.push(['One more big moment', 1]); if (e.legs) L.push([`Energy ${e.legs > 0 ? '+' : '−'}${Math.abs(e.legs)}%`, e.legs]); return [...L, ...P.chipsOf({ ...e, later: 0 }), ...(e.later ? [['Comes back later', 0]] : [])]; };
@@ -190,7 +190,7 @@ function option(W, M, mo, ch, i) {
    ${up.length ? `<span class="why">${up.map(([n, v]) => `<span class="${v > 0 ? 'up' : 'dn'}">${esc(n)} ${v > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(v) * 100))}%</span>`).join('')}</span>` : ''}</span><span class="pct ${c >= 65 ? 'good' : c < 35 ? 'bad' : ''}">${c}%</span></button>`;
 }
 // The same facts for the view from the field: a short tag on the grass, and the detail once it is picked.
-export const povHead = (W, M) => { const [h, a] = M.m.t; return `${badge(W.clubs[h.clubId])}<b>${h.score}</b><span>${Math.min(80, Math.floor(M.m.clock / 60) + 1)}'</span><b>${a.score}</b>${badge(W.clubs[a.clubId])}`; };
+export const povHead = (W, M) => { const [h, a] = M.m.t; return `${badge((M.clubs || W.clubs)[h.clubId])}<b>${h.score}</b><span>${Math.min(80, Math.floor(M.m.clock / 60) + 1)}'</span><b>${a.score}</b>${badge((M.clubs || W.clubs)[a.clubId])}`; };
 export const povPct = (W, M, mo, ch) => Math.round(P.chance(W, M, mo, ch) * 100);
 export function povPick(W, M, mo, ch) {
   const up = P.boosts(W, M, mo, ch), x = ch[8] || {}, [fy, fn] = ch[7] || [], on = (k, l) => (k ? [['Then you choose again', 0]] : l ? [['Comes back later', 0]] : []);
@@ -205,7 +205,7 @@ export function match(W, O, field) { // field: this phone can show the view from
   const M = O.M, m = M.m, [h, a] = m.t, mo = M.now, min = Math.min(80, Math.floor(m.clock / 60) + 1), L = m.log.filter(l => l.k >= 2 && l.txt).slice(-7).reverse(), last = O.last;
   const mine = m.ps.pro, sc = `${mine.tries ? `${mine.tries} tr${mine.tries > 1 ? 'ies' : 'y'}, ` : ''}${mine.metres} m, ${mine.tk} tackle${mine.tk === 1 ? '' : 's'}`, pre = mo?.plan === 1;
   const eye = !mo ? '' : pre ? 'Before kick-off' : mo.plan ? 'Half-time' : mo.back ? 'You started this earlier' : mo.step ? `It is still on · step ${mo.step + 1}` : mo.on === 'x' ? 'In the middle of it' : mo.on === 'd' ? 'Defending' : mo.on === 'late' ? 'The game is on the line' : 'With the ball';
-  return `<div class="pc promatch"><div class="pscore">${badge(W.clubs[h.clubId])}<b>${h.score}</b><span>${m.done ? 'Full-time' : pre ? 'Kick-off' : mo?.plan ? 'Half-time' : `${min}'`}</span><b>${a.score}</b>${badge(W.clubs[a.clubId])}</div>
+  return `<div class="pc promatch"><div class="pscore">${badge((M.clubs || W.clubs)[h.clubId])}<b>${h.score}</b><span>${m.done ? 'Full-time' : pre ? 'Kick-off' : mo?.plan ? 'Half-time' : `${min}'`}</span><b>${a.score}</b>${badge((M.clubs || W.clubs)[a.clubId])}</div>
   <h1 class="sr">Match</h1><p class="sub center">${esc(h.name)} v ${esc(a.name)}${pre ? '' : ` · You: ${sc}`}</p>${!mo || mo.plan || last ? '' : `${strip(W, M)}${field ? '<button class="link pv-open" data-p="pov:on">See it through your eyes</button>' : ''}`}
   ${last ? doneCard(last) : `${O.prev ? doneCard(O.prev, 1) : ''}${mo ? `<section class="card moment${mo.step ? ' chain' : ''}"><p class="eyebrow">${eye}</p><p class="lead">${esc(mo.t)}</p>${mo.plan ? `<p class="sub">This lasts until ${pre && M.role !== 'bench' ? 'half-time' : 'full-time'}.</p>` : ''}${!mo.plan && !mo.free && M.sig > 0 ? `<button class="sigbtn" data-p="sig" aria-pressed="${!!M.armed}"><b>Signature play</b><span>${M.armed ? 'On. Pick your choice' : `+${Math.round(CONFIG.pro.sig.add * 100)}% on one choice. ${M.sig} left`}</span></button>` : ''}<div class="choices">${mo.ch.map((ch, i) => option(W, M, mo, ch, i)).join('')}</div></section>` : ''}`}
   ${pre ? '' : `<h2 class="h2pad">The game so far</h2><ul class="news feedp">${L.map(l => `<li class="${l.me ? 'mine' : ''}"><span class="sub">${Math.min(80, Math.floor(l.c / 60) + 1)}'</span>${esc(l.txt)}</li>`).join('')}</ul>`}${last ? `<div class="actions dock">${btn('playon', 'Play on')}</div>` : ''}${mo && !last ? `<div class="dock skipto"><p class="sub">Skip ahead, with sensible choices made for you</p><div class="chips fit"><button data-p="msim:skip">This one</button>${m.clock < 2400 ? '<button data-p="msim:half">2nd half</button>' : ''}${m.clock < 3900 ? '<button data-p="msim:late">Last 15</button>' : ''}<button data-p="simrest">Full-time</button></div></div>` : ''}</div>`;
@@ -213,14 +213,27 @@ export function match(W, O, field) { // field: this phone can show the view from
 const won = ch => (ch[3] !== 'break' ? WIN[ch[3]] : /40\/20/.test(ch[0]) ? '40/20, your ball' : /for the line/i.test(ch[0]) ? 'Into touch, ten metres out' : WIN.break);
 const WIN = { near: 'Right up to their line', try: 'You score', assist: 'Sets up a try', break: 'Big metres', metres: 'Solid metres', nothing: 'Danger over', save: 'Stops them', steal: 'Wins the ball', fieldgoal: 'One point', pengoal: 'Two points', held: 'Keep the ball', lift: 'Lifts the team', rest: 'Settles you and saves energy', pressure: 'Buys time', on: 'Still on, choose again', loose: 'Slows them, choose again' };
 const LOSE = { held: 'You are tackled', error: 'You lose the ball', turnover: 'They get the ball', nothing: 'The chance goes', concede: 'They score', pressure: 'The pressure builds', penalty: 'A penalty', flat: 'It falls flat' };
+// The darker of a side's two colours, so white words read on it.
+const dark = c => { const l = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11; }; return l(c[0]) <= l(c[1]) ? c[0] : c[1]; };
+// Picked for your state or your country: who you play, who you play with, and what is at stake.
+export function repSheet(W, R) {
+  const { S, code, foe, slot, role, test, caps } = R, me = S.wx.clubs[code], opp = S.wx.clubs[foe], n = 13 + (CONFIG.match.bench[W.pro.g] || CONFIG.match.bench.std).named, name = c => REP.teamName(c), first = !(test ? caps.t : caps.o), L = S.sheets[code].slice(0, n).filter(id => id && id !== 'pro').map(id => W.players[id]), mates = L.filter(p => p.contract.clubId === P.me(W).contract.clubId);
+  const ser = test ? null : REP.originSeries(W.rep.origin[W.pro.g]), foes = S.sheets[foe].slice(0, n).filter(Boolean).map(id => W.players[id]), top = a => a.slice().sort((x, y) => rating(y) - rating(x)).slice(0, 3), av = a => { const v = a.slice(0, 13); return v.reduce((t, p) => t + rating(p), 0) / v.length; }, d = av(L) - av(foes);
+  const G = test ? S.v.games : [], stake = !test ? (ser.QLD + ser.NSW === 0 ? 'First blood in the series.' : ser[code] === ser[foe] ? 'The series is level.' : ser[code] > ser[foe] ? `You lead the series ${ser[code]}–${ser[foe]}.${ser[code] === 1 ? ' Win tonight and it is yours.' : ''}` : `You trail ${ser[foe]}–${ser[code]}.${ser[foe] === 1 && S.i === 1 ? ' Lose and the series is gone.' : ''}`) : S.e.tests ? (G.length ? `The series so far: ${name(S.e.a)} ${G.filter(g => (g.hs > g.as ? g.h : g.as > g.hs ? g.a : '') === S.e.a).length}, ${name(S.e.b)} ${G.filter(g => (g.hs > g.as ? g.h : g.as > g.hs ? g.a : '') === S.e.b).length}.` : 'The first Test of the series.') : S.k === 2 ? 'Win, and you go home with the trophy.' : 'Win, and you are in the final.';
+  const who = L => L.map(p => `${esc(p.name)} (${r1(rating(p))})`).join(', ');
+  return `<div class="pc"><section class="hero repday" style="background:${dark(me.colours)};border-bottom-color:${me.colours.find(x => x !== dark(me.colours))}"><p>${test ? 'Test football' : S.g === 'F' ? "Women's State of Origin" : 'State of Origin'}</p><h1>${esc(test ? S.label : `Origin ${S.i + 1}`)}</h1><div class="phead">${badge(me)}<b>${esc(me.name)}</b><span>v</span><b>${esc(opp.name)}</b>${badge(opp)}</div>${S.ground ? `<p>${esc(S.ground)}</p>` : ''}</section>
+  <section class="card next"><p class="lead">${first ? `Your first ${test ? 'Test' : 'Origin'}. ` : ''}You ${role === 'start' ? `start at ${esc(CONFIG.positions[['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'][slot]].toLowerCase())}` : 'are on the bench'} for ${esc(name(code))}.</p><p>${stake} ${d > 0.35 ? 'You are the stronger side on paper.' : d < -0.35 ? 'They are the stronger side on paper.' : 'There is nothing between the sides on paper.'}</p></section>
+  <section class="card"><h2>In your corner</h2><p>${who(top(L))}. Coached by ${esc(P.repCoach(W, code))}.</p>${mates.length ? `<p class="sub">From your club: ${mates.map(p => esc(p.name)).join(', ')}.</p>` : ''}<h2>In your way</h2><p>${who(top(foes))}.</p></section>
+  <div class="actions dock">${btn('repsim', 'Sim it', 'alt')}${btn('repplay', test ? 'Play the Test' : `Play Origin ${S.i + 1}`)}</div></div>`;
+}
 export function result(W, s) {
   const N = { coach: 'Coach', mates: 'Teammates', fans: 'Fans', fam: 'Family', body: 'Body' };
-  return `<div class="pc"><p class="eyebrow">${s.reserve ? 'Reserve grade' : s.final ? esc(s.final) : 'Full-time'}</p><h1>${s.won ? 'Win' : s.lost ? 'Loss' : 'Draw'}, ${s.us}–${s.them}</h1>
-  ${s.played ? `<div class="facts"><div><b>${r1(s.rating)}</b><span>Your rating</span></div><div><b>${s.s.tries}</b><span>Tries</span></div><div><b>${s.s.ta}</b><span>Try assists</span></div><div><b>${s.s.metres}</b><span>Metres</span></div><div><b>${s.s.tk}</b><span>Tackles</span></div><div><b>${s.mins}</b><span>Minutes</span></div></div>${s.best ? '<p class="good lead">Best player on the field.</p>' : ''}${s.votes ? `<p><b>${s.votes} medal vote${s.votes > 1 ? 's' : ''}.</b></p>` : ''}<p class="sub">+${s.xp} experience. ${100 - W.pro.xp % 100} more for your next ability point.</p>` : '<p>You did not get on the field.</p>'}
+  return `<div class="pc"><p class="eyebrow">${s.rep ? esc(s.title) : s.reserve ? 'Reserve grade' : s.final ? esc(s.final) : 'Full-time'}</p><h1>${s.won ? 'Win' : s.lost ? 'Loss' : 'Draw'}, ${s.us}–${s.them}</h1>
+  ${s.played ? `<div class="facts"><div><b>${r1(s.rating)}</b><span>Your rating</span></div><div><b>${s.s.tries}</b><span>Tries</span></div><div><b>${s.s.ta}</b><span>Try assists</span></div><div><b>${s.s.metres}</b><span>Metres</span></div><div><b>${s.s.tk}</b><span>Tackles</span></div><div><b>${s.mins}</b><span>Minutes</span></div></div>${s.best ? '<p class="good lead">Best player on the field.</p>' : ''}${s.honour ? `<p class="good lead">${esc(s.honour)}.</p>` : s.series ? `<p>The series is ${s.series.QLD === s.series.NSW ? `level at ${s.series.QLD}–${s.series.NSW}` : `${s.series.QLD > s.series.NSW ? 'Queensland' : 'New South Wales'} ${Math.max(s.series.QLD, s.series.NSW)}–${Math.min(s.series.QLD, s.series.NSW)}`}.</p>` : ''}${s.votes ? `<p><b>${s.votes} medal vote${s.votes > 1 ? 's' : ''}.</b></p>` : ''}<p class="sub">+${s.xp} experience. ${100 - W.pro.xp % 100} more for your next ability point.</p>` : '<p>You did not get on the field.</p>'}
   ${s.calls?.length ? `<section class="card"><h2>Your big moments</h2><ul class="calls">${s.calls.map(c => `<li class="${c.ok ? 'up' : 'dn'}${c.step ? ' then' : ''}"><span class="sub">${c.min}'</span><span>${esc(c.pick)}</span><b>${c.ok ? ({ try: 'Try', assist: 'Try assist', fieldgoal: 'Field goal', pengoal: 'Two points', steal: 'Won the ball', save: 'Saved it', break: 'Break' })[c.kind] || 'Came off' : ({ concede: 'They scored', error: 'Lost the ball', penalty: 'Penalty' })[c.kind] || 'Missed'}</b></li>`).join('')}</ul></section>` : ''}
   ${s.duel ? `<section class="gain ${s.duel.ok ? 'ok' : s.duel.ok === 0 ? 'miss' : ''}"><p><b>${s.duel.ok ? `You outplayed ${esc(s.duel.name)}` : s.duel.ok === 0 ? `${esc(s.duel.name)} had the better of you` : `Nothing between you and ${esc(s.duel.name)}`}</b>, ${r1(s.duel.me)} to ${r1(s.duel.them)}.${s.duel.xp ? ` +${s.duel.xp} experience.` : ''}</p></section>` : ''}
   ${s.inj ? `<div class="alert" role="status">You are injured: ${esc(s.inj.type.toLowerCase())}. Out for ${s.inj.weeks} week${s.inj.weeks === 1 ? '' : 's'}.</div>` : ''}
-  <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section><div class="actions dock">${btn('week', 'Continue')}</div></div>`;
+  <section class="card"><h2>What it changed</h2>${deltas(Object.entries(s.st).filter(([k, v]) => N[k] && Math.abs(v) >= 0.1).map(([k, v]) => [N[k], v, '']))}</section><div class="actions dock">${btn(s.rep ? `repdone:${s.rep}` : 'week', 'Continue')}</div></div>`;
 }
 export function review(W) {
   const r = W.pro.review, c = W.clubs[r.club];

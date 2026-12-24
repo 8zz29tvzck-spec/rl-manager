@@ -1,15 +1,15 @@
 // Screens for the transfer market. Pure functions that return markup; app.js owns state and clicks.
-import { coming, signedFor } from './expansion.js?v=20261224114833';
-import { CONFIG } from './config.js?v=20261224114833';
-import { opinions } from './leadui.js?v=20261224114833';
-import * as DL from './deals.js?v=20261224114833';
-import * as SC from './scout.js?v=20261224114833';
-import * as MK from './market.js?v=20261224114833';
-import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261224114833';
-import { esc } from './lifeui.js?v=20261224114833';
-import * as DOF from './director.js?v=20261224114833';
-import { handCard } from './directorui.js?v=20261224114833';
-import { pairButtons, swipeTip } from './swipe.js?v=20261224114833';
+import { coming, signedFor } from './expansion.js?v=20261224115537';
+import { CONFIG } from './config.js?v=20261224115537';
+import { opinions } from './leadui.js?v=20261224115537';
+import * as DL from './deals.js?v=20261224115537';
+import * as SC from './scout.js?v=20261224115537';
+import * as MK from './market.js?v=20261224115537';
+import { rating, squadOf, capInfo, capNext, money, marketWage } from './club.js?v=20261224115537';
+import { esc } from './lifeui.js?v=20261224115537';
+import * as DOF from './director.js?v=20261224115537';
+import { handCard } from './directorui.js?v=20261224115537';
+import { pairButtons, swipeTip } from './swipe.js?v=20261224115537';
 
 const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him');

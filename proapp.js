@@ -1,16 +1,16 @@
 // Be a pro: runs the screens in proui.js on the rules in pro.js. Its own save, separate from the coach's game.
-import { buildWorld } from './world.js?v=20261224114833';
-import { rng } from './rng.js?v=20261224114833';
-import { resetIds, nameFor } from './gen.js?v=20261224114833';
-import { setCurrency, bindWorld } from './club.js?v=20261224114833';
-import * as UNI from './universe.js?v=20261224114833';
-import * as SV from './save.js?v=20261224114833';
-import * as AW from './awards.js?v=20261224114833';
-import * as P from './pro.js?v=20261224114833';
-import * as U from './proui.js?v=20261224114833';
-import * as PV from './povui.js?v=20261224114833';
-import { initBack, syncBack } from './nav.js?v=20261224114833';
-import { clubTheme, applyTheme } from './theme.js?v=20261224114833';
+import { buildWorld } from './world.js?v=20261224115537';
+import { rng } from './rng.js?v=20261224115537';
+import { resetIds, nameFor } from './gen.js?v=20261224115537';
+import { setCurrency, bindWorld } from './club.js?v=20261224115537';
+import * as UNI from './universe.js?v=20261224115537';
+import * as SV from './save.js?v=20261224115537';
+import * as AW from './awards.js?v=20261224115537';
+import * as P from './pro.js?v=20261224115537';
+import * as U from './proui.js?v=20261224115537';
+import * as PV from './povui.js?v=20261224115537';
+import { initBack, syncBack } from './nav.js?v=20261224115537';
+import { clubTheme, applyTheme } from './theme.js?v=20261224115537';
 
 const $ = s => document.querySelector(s), later = ms => new Promise(r => setTimeout(r, ms));
 let allFx = false, W = null, D = null, O = null, tab = 'home', span = 'season', stop = false, saved = 'Not saved yet.', kept = null, busy = false;
@@ -56,7 +56,7 @@ function render() {
 }
 function drawSheet() {
   const x = W.pro.q[0];
-  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'confirm' ? U.confirm(O) : '';
+  return O.kind === 'event' ? U.event(W, x) : O.kind === 'after' ? U.after(W, x) : O.kind === 'outcome' ? U.outcome(W, O.o) : O.kind === 'match' ? U.match(W, O, PV.able()) : O.kind === 'result' ? U.result(W, O.s) : O.kind === 'review' ? U.review(W) : O.kind === 'champs' ? U.champs(W) : O.kind === 'night' ? U.night(W, O.step || 0) : O.kind === 'race' ? U.raceSheet(W, O.stat || 'medal') : O.kind === 'contract' ? U.offersPage(W, O) : O.kind === 'simmenu' ? U.simMenu(W) : O.kind === 'moves' ? U.moveList(W) : O.kind === 'archs' ? U.archList(W) : O.kind === 'abilities' ? U.abilityList(W, O.view) : O.kind === 'people' ? U.people(W) : O.kind === 'simming' ? U.simming(W, O.n) : O.kind === 'rep' ? U.repSheet(W, P.repDue(W)) : O.kind === 'confirm' ? U.confirm(O) : '';
 }
 function createView() {
   if (D.step === 1) return U.who(D); if (D.step === 2) return U.archetype(D); if (D.step === 3) return U.parent(D, 'dad', D.dads); if (D.step === 4) return U.parent(D, 'mum', D.mums);
@@ -65,7 +65,7 @@ function createView() {
 // Opens whatever is waiting for an answer, or shows Home.
 function next() {
   O = null; const q = W.pro.q;
-  while (q.length && ((q[0].k === 'contract' && !W.pro.offers?.length) || (['review', 'champs'].includes(q[0].k) && !W.pro.review) || (q[0].k === 'night' && !AW.nightReady(W)))) q.shift();
+  while (q.length && ((q[0].k === 'contract' && !W.pro.offers?.length) || (['review', 'champs'].includes(q[0].k) && !W.pro.review) || (q[0].k === 'night' && !AW.nightReady(W)) || (q[0].k === 'rep' && !P.repDue(W)))) q.shift();
   if (q.length) { O = { kind: q[0].k, id: q[0].id }; return; }
   const why = P.mustRetire(W); if (why) finish(why);
 }
@@ -83,16 +83,19 @@ async function born() {
 }
 
 // ---------- the week ----------
-function finishWeek() { P.endWeek(W); persist(); next(); }
+// An Origin game you are picked for comes between your club game and the end of the week.
+function finishWeek() { if (P.repDue(W)) { persist(); O = { kind: 'rep' }; return; } P.endWeek(W); persist(); next(); }
+// After a Test: on to the next one you are picked for, if there is one.
+function finishRep(test) { if (!test) return finishWeek(); if (W.pro.q[0]?.k === 'rep') W.pro.q.shift(); if (P.tour(W)) W.pro.q.unshift({ k: 'rep' }); persist(); next(); }
 async function sim(to) {
-  if (busy) return; busy = true; stop = false; O = { kind: 'simming', n: 0 }; render(); const s0 = W.season, from = P.simFrom(W); let n = 0;
+  if (busy) return; busy = true; stop = false; O = { kind: 'simming', n: 0 }; render(); const s0 = W.season, from = P.simFrom(W); let n = 0, rep = false;
   while (!stop && W.phase !== 'post' && W.season === s0 && n < 60) {
     await later(20); const g = P.game(W); if (g?.fix) { W.pro.role = g.sel.role; P.endMatch(W, P.runOut(W, P.startMatch(W))); }
-    W.pro.q = W.pro.q.filter(x => x.k !== 'after'); P.endWeek(W); n++;
+    W.pro.q = W.pro.q.filter(x => x.k !== 'after'); if (['next', 'one', 'origin'].includes(to) && P.repDue(W)) { rep = true; break; } P.endWeek(W); n++;
     if (to !== 'next') W.pro.q = W.pro.q.filter(x => x.k !== 'event' || big(x.id));
     if (W.pro.q.length || P.simStop(W, to, n, from)) break; O = { kind: 'simming', n }; render();
   }
-  busy = false; persist(); next(); render();
+  busy = false; persist(); next(); if (rep && !O) O = { kind: 'rep' }; render();
 }
 const big = id => { const e = P.eventOf(id); return !!e.once || !e.w; };
 
@@ -108,6 +111,8 @@ const DO = {
   span(v) { span = v; },
   tab(v) { tab = v; allFx = false; O = null; scrollTo(0, 0); }, focus(v) { W.pro.plan.focus = v; persist(); }, life(v) { W.pro.plan.life = v; persist(); },
   play() { const g = P.game(W); if (!g?.fix) return; PV.warm(); W.pro.role = g.sel.role; const M = P.startMatch(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) O = { kind: 'result', s: P.endMatch(W, M) }; },
+  repplay() { PV.warm(); const M = P.startRep(W); O = { kind: 'match', M }; if (!P.toMoment(W, M)) { O = { kind: 'result', s: P.endMatch(W, M) }; persist(); } },
+  repsim() { const M = P.startRep(W); P.runOut(W, M); O = { kind: 'result', s: P.endMatch(W, M) }; persist(); }, repdone(v) { finishRep(v === 'test'); },
   pov(v) { PV.want(v === 'on'); O.seen = 0; },
   moment(i) {
     if (Date.now() - O.at < 350) return; const eyes = PV.live() && !O.M.now.plan, o = P.play(W, O.M, +i);

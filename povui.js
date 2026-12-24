@@ -1,15 +1,15 @@
 // Be a pro: runs the view from the field during a match decision. It owns one full-screen element, so the canvas survives
 // redraws of the page. pov.js moves the players, pitch3d.js draws them, proapp.js still handles every tap that means something.
-import * as V from './pov.js?v=20261224114833';
-import * as U from './proui.js?v=20261224114833';
-import { kits } from './highlights.js?v=20261224114833';
+import * as V from './pov.js?v=20261224115537';
+import * as U from './proui.js?v=20261224115537';
+import { kits } from './highlights.js?v=20261224115537';
 
 const KEY = 'rlm.pov', still = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = null, broken = false, mod = null, A = null;
 export const able = () => !broken;
 export function wanted() { if (mode === null) { try { mode = localStorage.getItem(KEY) || 'on'; } catch { mode = 'on'; } } return !broken && mode !== 'off'; }
 export function want(on) { mode = on ? 'on' : 'off'; try { localStorage.setItem(KEY, mode); } catch {} }
-const get = () => (mod ||= import('./pitch3d.js?v=20261224114833').catch(e => { mod = null; throw e; }));
+const get = () => (mod ||= import('./pitch3d.js?v=20261224115537').catch(e => { mod = null; throw e; }));
 export const warm = () => { if (wanted()) get().catch(() => {}); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const $ = s => A.el.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -20,7 +20,7 @@ export function show(W, O, fail) {
   if (O.last) { dock(); return; }
   if (a.mo !== M.now) {
     a.mo = M.now; a.pick = -1; a.skip = false; a.dy = a.dp = a.ty = a.tp = 0; a.S = V.build(M, M.now, { calm: still.matches }); a.wall = 0; a.big = ''; $('.pv-big').hidden = true;
-    const [h, w] = M.m.t.map(t => W.clubs[t.clubId]); a.kit = kits(h, w); a.names = [h.short, w.short]; a.fresh = true;
+    const [h, w] = M.m.t.map(t => (M.clubs || W.clubs)[t.clubId]); a.kit = kits(h, w); a.names = [h.short, w.short]; a.fresh = true;
     $('.pv-head').innerHTML = `<button class="pv-corner" data-v="skip" aria-expanded="false">Skip</button><div class="pv-score">${U.povHead(W, M)}</div><button class="pv-corner" data-p="pov:off">List</button>`;
     $('.pv-say').innerHTML = `${O.prev ? `<span class="${O.prev.ok ? 'ok' : 'miss'}">${esc(O.prev.txt)}</span>` : ''}${esc(M.now.t)}`;
     $('.pv-tags').innerHTML = M.now.ch.map((c, i) => `<button class="pv-tag" data-v="pick:${i}" aria-pressed="false"><b>${esc(c[0])}</b><span></span></button>`).join(''); a.tags = [...a.el.querySelectorAll('.pv-tag')]; a.at = a.tags.map(() => null);

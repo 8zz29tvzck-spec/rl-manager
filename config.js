@@ -174,7 +174,7 @@ export const CONFIG = {
     bench: { M: { named: 6, use: 4, ic: 8 }, SL: { named: 6, use: 4, ic: 8, gp: 2 }, F: { named: 4, use: 4, ic: 10 }, std: { named: 4, use: 4, ic: 8 } }, holdOne: 2700,
     homeBoost: 0.018, // home side plays about 2% above itself
     dayForm: 0.04, // spread of each team's on-the-day form (lower: strength shows more in results)
-    repSwing: 3, // Origin and Tests: multiplies dayForm, since one-off games are less predictable
+    repSwing: 0.7, // Origin and Tests: multiplies dayForm. Real series are close: at 3 the average margin was 26 points, now it is about 14
     wetChance: 0.18,
     // seconds of clock per event
     secs: { run: [6, 9], kick: 9, try: 75, conv: 40, pen: 30, goal: 45, error: 35, bin: 60, injury: 70, kickoff: 12, dropout: 25, video: 50 },
