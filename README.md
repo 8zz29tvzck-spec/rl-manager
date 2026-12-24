@@ -258,6 +258,10 @@ Small decisions about a small club (`town.js`, `data/town.js`). Some of them add
 
 Both games: pick the winner of every game in your league, against six regulars (`tips.js`, `tipsui.js`). It changes no result. The chance shown comes from squad strength and the home side, with the same model as the targets.
 
+## Jerseys
+
+`kit.js` holds the styles, which clubs are known for one, and the yearly design page. The 3D shirt draws the style in the shader (`style()` in `body3d.js`) from a number in the player texture; `draw()` is the same thing as a picture. A new style needs both.
+
 ## Away trips
 
 In the week of an away game something may go wrong on the way (`data/trips.js`, dealt and settled by `town.js`). Some belong to one ground: heat in Townsville, a passport for Auckland. Effects are on morale, fans, money and the squad's fitness for that game.

@@ -4,8 +4,8 @@
 // on a man, on his hips), then his feet, which stay where they were put down. When he changes what he is doing the difference
 // from the old pose fades out, so nothing snaps.
 import * as T from './vendor/three-2.mjs';
-import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224225409';
-import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224225409';
+import { WIDE, MEN, REF, F, HZ, ST } from './highlights.js?v=20261224225800';
+import { MOVES, LEVELS, EYES, B, N, REST, newPose, newSpace, copy, sample, blend, mixq, mulq, axisq, rot, work, spin, reach, place, fingers, pack, PALM } from './motion.js?v=20261224225800';
 
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sat = v => clamp(v, 0, 1), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
 export const SKIN = '#b98260', HAIR = '#2b211c';
@@ -116,6 +116,21 @@ const FRAG = `uniform sampler2D digits; varying vec3 vR; varying vec3 vRN; varyi
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float digit(float d, vec2 p) { return p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 ? 0.0 : texture2D(digits, vec2((d + p.x) / 10.0, p.y)).r; }
+float bar(float d, float half_) { return smoothstep(0.0015, -0.0015, abs(d) - half_); }
+// The jersey's style, by the numbers in STYLES (kit.js): how much of the second colour is here. arm: how far along the sleeve.
+float style(float p, vec3 r, float ax, float arm) {
+  float body = step(ax, 0.24), sleeve = step(0.17, ax) * step(1.24, r.y), along = sleeve > 0.5 ? arm : 1.5 - r.y, s = 0.0;
+  if (p < 0.5) return bar(r.y - 1.3, 0.034) * body;
+  if (p < 1.5) s = bar(fract(along / 0.13) * 0.13 - 0.0975, 0.0325);
+  else if (p < 2.5) return bar(r.y - 1.17 - ax * 1.05, 0.05) * body * step(ax, 0.2);
+  else if (p < 3.5) return bar(r.y - 1.24 - r.x * 1.15, 0.05) * body * step(ax, 0.2);
+  else if (p < 4.5) s = bar(fract(r.x / 0.1 + 0.25) * 0.1 - 0.05, 0.025) * (1.0 - sleeve);
+  else if (p < 5.5) s = smoothstep(-0.0015, 0.0015, r.x);
+  else if (p < 6.5) return 0.0;
+  else if (p < 7.5) return max(smoothstep(1.4, 1.403, r.y), sleeve);
+  else s = bar(fract(along / 0.09) * 0.09 - 0.045, 0.011);
+  return vRN.z < -0.1 && vTrim.w > 0.5 ? s * (1.0 - step(ax, 0.125) * step(1.295, r.y) * step(r.y, 1.535)) : s; // a plain square behind the number, so it can be read
+}
 vec3 looks() {
   float k = vKind; vec3 r = vR; float ax = abs(r.x); bump_ = 0.0; rough_ = 0.8; wide_ = 1.0 - smoothstep(0.004, 0.016, length(fwidth(r))); float fine = 1.0 - smoothstep(0.002, 0.012, length(fwidth(r)));
   if (k < 0.5) { // skin: warmer where blood is near the surface, brows, lips, short stubble
@@ -129,7 +144,7 @@ vec3 looks() {
     if (r.y > 0.45 && r.y < 0.6) c *= 1.0 - 0.1 * smoothstep(0.05, 0.0, abs(r.y - 0.53)); // knees
     return c; }
   if (k < 1.5) { // jersey: chest band, collar, cuffs, number, and folds that gather at the waist and under the arms
-    vec3 c = vBody.rgb; float s = smoothstep(0.0015, -0.0015, abs(r.y - 1.3) - 0.034) * step(ax, 0.24); c = mix(c, vTrim.rgb, s); float arm = dot(vec3(ax, r.y, r.z) - vec3(${REST[B.armL].map(f2).join(',')}), normalize(vec3(${REST[B.foreL].map((v, k) => f2(v - REST[B.armL][k])).join(',')}))); c = mix(c, vTrim.rgb, smoothstep(0.146, 0.148, arm) * step(0.16, ax) * step(1.24, r.y)); c = mix(c, vTrim.rgb, smoothstep(0.0, 0.002, r.y - (${f2(REST[B.neck][1] - 0.012 - 0.016)} + 0.32 * clamp(${f2(REST[B.neck][2])} - r.z, 0.0, 0.12) - 0.55 * clamp(r.z - ${f2(REST[B.neck][2] + 0.01)}, 0.0, 0.12))) * step(ax, 0.13));
+    vec3 c = vBody.rgb; float arm = dot(vec3(ax, r.y, r.z) - vec3(${REST[B.armL].map(f2).join(',')}), normalize(vec3(${REST[B.foreL].map((v, k) => f2(v - REST[B.armL][k])).join(',')}))); c = mix(c, vTrim.rgb, style(floor(vShorts.w + 0.5), r, ax, arm)); c = mix(c, vTrim.rgb, smoothstep(0.146, 0.148, arm) * step(0.16, ax) * step(1.24, r.y)); c = mix(c, vTrim.rgb, smoothstep(0.0, 0.002, r.y - (${f2(REST[B.neck][1] - 0.012 - 0.016)} + 0.32 * clamp(${f2(REST[B.neck][2])} - r.z, 0.0, 0.12) - 0.55 * clamp(r.z - ${f2(REST[B.neck][2] + 0.01)}, 0.0, 0.12))) * step(ax, 0.13));
     if (vRN.z < -0.1 && vTrim.w > 0.5) { float num = floor(vTrim.w + 0.5), tens = floor(num / 10.0), ones = num - tens * 10.0, w = 0.105, x = -r.x * -1.0, y = (r.y - 1.32) / 0.2, a = tens > 0.5 ? max(digit(tens, vec2((-x + w) / w * -1.0 + 1.0 + 1.0, y) - vec2(1.0, 0.0)), 0.0) : 0.0; float px = -r.x; a = tens > 0.5 ? max(digit(tens, vec2((px + w) / w, y)), digit(ones, vec2(px / w, y))) : digit(ones, vec2((px + w * 0.5) / w, y)); c = mix(c, vInk.rgb, smoothstep(0.35, 0.6, a)); }
     float low = smoothstep(1.35, 1.0, r.y), pit = smoothstep(0.16, 0.05, length(vec2(ax - 0.19, r.y - 1.36))); float w1 = n3(vec3(r.x * 9.0 + r.y * 5.0, r.y * 26.0, r.z * 9.0) + vBody.r * 9.0), w2 = n3(vec3(r.x * 22.0, r.y * 9.0 + ax * 14.0, r.z * 22.0)); bump_ = (abs(w1 - 0.5) * 0.017 * (0.35 + low + pit) + abs(w2 - 0.5) * 0.011 * (0.35 + 0.8 * low)) * wide_ + n3(r * vec3(500.0, 500.0, 500.0)) * 0.0004 * fine; rough_ = 0.74; return c * mix(1.0, 0.9 + 0.2 * w1, 0.7); }
   if (k < 2.5) { vec3 c = vShorts.rgb; c = mix(c, vBody.rgb, smoothstep(0.002, -0.002, abs(r.z + 0.012) - 0.02) * step(0.12, ax)); float w1 = n3(vec3(r.x * 12.0, r.y * 10.0 + ax * 22.0, r.z * 16.0)); bump_ = abs(w1 - 0.5) * 0.02 * wide_ + n3(r * 500.0) * 0.0003 * fine; rough_ = 0.7; return c * (0.94 + 0.12 * w1) * (0.72 + 0.28 * smoothstep(0.0, 0.05, ax + max(0.0, r.y - 0.86) * 0.6)); }
@@ -171,7 +186,7 @@ export function createPlayers(scene) {
     // where the ball sits for him, from the chest's joint
     ballAt(m, out) { if (m.st === ST.DIVE) { this.at(m, 'handL', ...PALM.L.at, out); return out.add(this.at(m, 'handR', ...PALM.R.at, V2)).multiplyScalar(0.5); } const b = [0, 1, 2].map(j => seat(m, j) - REST[B.chest][j]); return this.at(m, 'chest', b[0], b[1], b[2], out); },
     camera(cam, h) { eye = cam.position; zoom = h / (2 * Math.tan(cam.fov * PI / 360)); },
-    colours(kitOf) { for (let i = 0; i < MEN; i++) { const c = kitOf(i), o = (i * COLS + N * 3) * 4; data.set([...lin(c.body), 0, ...lin(c.trim), c.no || 0, ...lin(c.shorts), 0, ...lin(c.ink || '#fff'), 0], o); } for (const m of men) { m.fresh = true; m.held = -9; m.rise = 0; } clock = null; },
+    colours(kitOf) { for (let i = 0; i < MEN; i++) { const c = kitOf(i), o = (i * COLS + N * 3) * 4; data.set([...lin(c.body), 0, ...lin(c.trim), c.no || 0, ...lin(c.shorts), c.pat || 0, ...lin(c.ink || '#fff'), 0], o); } for (const m of men) { m.fresh = true; m.held = -9; m.rise = 0; } clock = null; },
     // o: the sampler's frame. at: the time it shows. self: the man whose eyes we are using. each(i, m): called with his pose worked out
     draw(o, at, clip, { calm = false, self = -1, legs = false, each } = {}) {
       let dt = clock === null ? 0 : at - clock; const jump = clock === null || dt < 0 || dt > 0.3 || o.cut !== cut; clock = at; cut = o.cut; if (jump) dt = 0;
@@ -214,7 +229,7 @@ export function createArms(parent) {
   const data = new Float32Array(COLS * 4), tex = new T.DataTexture(data, COLS, 1, T.RGBAFormat, T.FloatType), { m } = makeSkin(tex, null), g = shape({ ...l, index: new Uint16Array(ix) }, 1); g.instanceCount = 1; m.transparent = true;
   const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 10; parent.add(mesh); const Q = newPose(), S = newSpace(), O = [0, 1.36, 0.56]; // where the ball is, from his feet
   return { mesh,
-    colour(k) { data.set([...lin(k.body), 0, ...lin(k.trim), 0, ...lin(k.shorts || k.trim), 0, 1, 1, 1, 0], N * 12); },
+    colour(k) { data.set([...lin(k.body), 0, ...lin(k.trim), 0, ...lin(k.shorts || k.trim), k.pat || 0, 1, 1, 1, 0], N * 12); },
     // each hand: [right, up, towards you, fingers (3), palm (3), how closed], measured from the ball
     set(L, R) { copy(Q, REST_POSE); work(S, Q); for (const [s, h, k] of [['L', L, 1], ['R', R, -1]]) { place(S, Q, s, O[0] - h[0], O[1] + h[1], O[2] - h[2], [-h[3], h[4], -h[5]], [-h[6], h[7], -h[8]], 1, [k * 0.9, -1, -0.1, 1]); fingers(Q, s, h[9], h[10] || 0); } work(S, Q); pack(data, 0, S, O[0], -O[1], O[2], PI, 1); tex.needsUpdate = true; } };
 }

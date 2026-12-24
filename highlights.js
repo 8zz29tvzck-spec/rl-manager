@@ -3,9 +3,10 @@
 // so nothing here can change a result. The same play always makes the same clip. The 2D view (pitch2d.js)
 // and the 3D view (pitch3d.js) both draw from the clip.
 // Metres: x runs 0 to 100 from the attacking side's own try line, y runs 0 to 68 from their left touchline.
-import { callName } from './bench.js?v=20261224225409';
-import { rng } from './rng.js?v=20261224225409';
-import { START, legs } from './design.js?v=20261224225409';
+import * as KIT from './kit.js?v=20261224225800';
+import { callName } from './bench.js?v=20261224225800';
+import { rng } from './rng.js?v=20261224225800';
+import { START, legs } from './design.js?v=20261224225800';
 
 export const HZ = 30, WIDE = 68, MEN = 27, REF = 26, F = 7; // F = numbers kept per man per frame
 export const ST = { RUN: 0, DOWN: 1, TACKLE: 2, DIVE: 3, KICK: 4, JUMP: 5, JOY: 6, UP: 7, SAD: 8, SIGNAL: 9, HELD: 10, GRIP: 11 };
@@ -604,10 +605,8 @@ export function sampler(clip) {
 // ---------- kits ----------
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const apart = (a, b) => { const x = rgb(a), y = rgb(b); return hyp((x[0] - y[0]) * 0.9, (x[1] - y[1]) * 1.2, (x[2] - y[2]) * 0.7); };
-const light = h => { const c = rgb(h); return (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255; };
 // Home wear their main colour. If the visitors' would look alike, they change.
 export function kits(home, away) {
-  const mk = (a, b) => ({ body: a, trim: b, ink: light(a) > 0.55 ? '#111111' : '#ffffff' });
-  const H = home.colours, A = away.colours, [body, trim] = [[A[0], A[1]], [A[1], A[0]], ['#f4f4f0', A[0]], ['#20242c', A[0]]].find(([b]) => apart(b, H[0]) > 120) || ['#f4f4f0', A[0]];
-  return [mk(H[0], H[1]), mk(body, trim)];
+  const [hp, h0, h1] = KIT.now(home), [ap, a0, a1] = KIT.now(away), C = away.colours, [body, trim] = [[a0, a1], [a1, a0], ['#f4f4f0', C[0]], ['#20242c', C[0]]].find(([b]) => apart(b, h0) > 120) || ['#f4f4f0', C[0]];
+  return [KIT.make(h0, h1, hp), KIT.make(body, apart(body, trim) > 40 ? trim : C[1], ap)];
 }

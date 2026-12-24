@@ -1,12 +1,14 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224225409';
+import { esc } from './lifeui.js?v=20261224225800';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
 const NEWS = [{ id: 2, both: [
   ['Tipping competition', 'Pick the winner of every game, against the bus driver, somebody\'s nan and a dog.'],
+  ['Real jerseys', 'Hoops, a big V, thin hoops: clubs now wear their own style in the 3D matches.'],
 ], coach: [
+  ['Design a jersey', 'Once a year, before the season. Pick a style and two colours, and find out what the shop thinks. See More.'],
 ], pro: [
 ] }, { id: 1, both: [
   ['More than one career', 'Put a career away, start another, and swap whenever you like. Up to six in each game.'], ['A picture to share', 'A premiership or a whole career on one picture. Look under Your story, or on your Career page as a pro.'], ['Trophy room', 'Everything you win, in any career and either game, is kept.'], ['Power rankings', 'Who is really playing well, and their chance of making the finals.'], ['Big days and cups', 'Las Vegas, Magic Round, Anzac Day, the Challenge Cup and the World Club Challenge.'], ['No signal needed', 'The game now opens and plays with no connection.'],

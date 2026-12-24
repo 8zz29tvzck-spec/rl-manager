@@ -1,12 +1,12 @@
 // Saves: compact snapshot of the whole world.
 // Stored three ways: this browser (fast), your Claude account (private, syncs between devices),
 // and an export string you can paste anywhere.
-import { ATTRS } from './config.js?v=20261224225409';
-import { addExpansion, signDeals } from './expansion.js?v=20261224225409';
-import { buildWorld, addMissingSquads } from './world.js?v=20261224225409';
-import { simRound } from './season.js?v=20261224225409';
-import { resetIds } from './gen.js?v=20261224225409';
-import { ensureSeason, makeFixtures } from './season.js?v=20261224225409';
+import { ATTRS } from './config.js?v=20261224225800';
+import { addExpansion, signDeals } from './expansion.js?v=20261224225800';
+import { buildWorld, addMissingSquads } from './world.js?v=20261224225800';
+import { simRound } from './season.js?v=20261224225800';
+import { resetIds } from './gen.js?v=20261224225800';
+import { ensureSeason, makeFixtures } from './season.js?v=20261224225800';
 
 const KEY = 'rlm.save.v1';
 const CHUNK = 250;
@@ -28,7 +28,8 @@ export function pack(w) {
     ...(p.lt || p.pm || p.gt || p.loan ? [p.lt || 0, p.pm || 0, p.gt || 0, p.loan || 0] : []),
   ]);
   const sheets = {}, tacs = {}; for (const c of Object.values(w.clubs)) { if (c.sheet) sheets[c.id] = c.sheet; if (c.tac) tacs[c.id] = c.tac; }
-  return { v: 1, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, cup: w.cup || null, gr: w.gr || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, mk: w.mk || null, xp: w.xp || null, aw: w.aw || null, bk: w.bk || null, sheets, tacs, P };
+  const kits = Object.fromEntries(Object.values(w.clubs).filter(c => c.kit).map(c => [c.id, c.kit]));
+  return { v: 1, kits, e: 2, savedAt: Date.now(), seed: w.seed, season: w.season, week: w.week, phase: w.phase, round: w.round, fx: w.fx, live: w.live || null, reports: w.reports || [], trialWeek: w.trialWeek || 0, finals: w.finals || null, fweek: w.fweek || 0, fin: w.fin || null, board: w.board || null, media: w.media || [], honours: w.honours || [], sacked: w.sacked || null, pending: w.pending || null, rep: w.rep || null, cup: w.cup || null, gr: w.gr || null, sc: { scouts: w.scouts || null, pool: w.scoutPool || null, know: w.know || {}, watch: w.watch || [], short: w.short || [], trials: w.trials || [], trialled: w.trialled || [], tp: w.trialPool || null, ai: w.academyInit || 0 }, userClub: w.userClub, cl: Object.values(w.clubs).map(c => [c.id, c.comp, c.group || '', c.rep]), log: w.log, inbox: w.inbox || [], pl: w.pl || null, uni: w.uni || null, mk: w.mk || null, xp: w.xp || null, aw: w.aw || null, bk: w.bk || null, sheets, tacs, P };
 }
 
 export function unpack(s) {
@@ -53,6 +54,7 @@ export function unpack(s) {
     };
   }
   for (const [id, sh] of Object.entries(s.sheets || {})) if (w.clubs[id]) w.clubs[id].sheet = sh;
+  for (const [id, k] of Object.entries(s.kits || {})) if (w.clubs[id]) w.clubs[id].kit = k;
   for (const [id, t] of Object.entries(s.tacs || {})) if (w.clubs[id]) w.clubs[id].tac = t;
   // clubs that moved between competitions (promotion and relegation)
   if (s.cl) {
