@@ -1,9 +1,9 @@
 // The universe: everything that makes one career different from the next. No DOM here.
 // Rolled from the career's seed: hidden potential, club form each season, the season's theme, rival coaches,
 // club situations, the job you walk into, and the people around your club. State lives in w.uni.
-import { CONFIG, ATTRS } from './config.js?v=20261224135929';
-import { rng } from './rng.js?v=20261224135929';
-import { rateAt, nameFor } from './gen.js?v=20261224135929';
+import { CONFIG, ATTRS } from './config.js?v=20261224161313';
+import { rng } from './rng.js?v=20261224161313';
+import { rateAt, nameFor } from './gen.js?v=20261224161313';
 
 const U = CONFIG.universe;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -130,11 +130,13 @@ export const BRIEFS = {
   restless: ['The fans have had enough', 'Membership is falling and the forums are on fire. Win them back.'],
   sweep: ['A clean sweep', 'The old staff left with the last coach. You inherit weaker people in the backroom, but the wages are lower.'],
   late: ['Late bloomers', 'The fitness staff swear two of your fringe players came back transformed this summer.'],
+  drafted: ['Everyone is new', 'Hardly anyone in the room has played together before. Your picks, your team.'],
   calm: ['A steady ship', 'No dramas, no excuses. The club is in decent order.'],
 };
 export function briefKey(w, id) {
+  if (w.uni?.draft?.club === id && w.uni.draft.y === w.season) return 'drafted';
   const r = rng(`${w.seed}|brief|${id}|${w.season}`), g = w.clubs[id]?.gender;
-  const k = r.weighted(Object.keys(BRIEFS).map(x => [x, x === 'calm' ? 0.6 : 1]));
+  const k = r.weighted(Object.keys(BRIEFS).filter(x => x !== 'drafted').map(x => [x, x === 'calm' ? 0.6 : 1]));
   return g === 'F' && k === 'late' ? 'golden' : k;
 }
 

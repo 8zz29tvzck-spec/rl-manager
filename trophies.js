@@ -1,12 +1,12 @@
 // The trophy room: what you have done in any career, in either mode. Kept on this device (localStorage rlm.trophies), not in a save,
 // so it outlives every career. A trophy is a plain test of the world; nothing here changes a result.
-import { rating, squadOf } from './club.js?v=20261224135929';
-import * as CO from './coach.js?v=20261224135929';
-import * as CP from './cup.js?v=20261224135929';
-import * as SN from './scenario.js?v=20261224135929';
-import * as CH from './challenge.js?v=20261224135929';
-import { careerGames } from './hooks.js?v=20261224135929';
-import { games } from './yearbook.js?v=20261224135929';
+import { rating, squadOf } from './club.js?v=20261224161313';
+import * as CO from './coach.js?v=20261224161313';
+import * as CP from './cup.js?v=20261224161313';
+import * as SN from './scenario.js?v=20261224161313';
+import * as CH from './challenge.js?v=20261224161313';
+import { careerGames } from './hooks.js?v=20261224161313';
+import { games } from './yearbook.js?v=20261224161313';
 
 const KEY = 'rlm.trophies';
 const me = w => w.userClub, coached = (w, s, c) => !!w.pl?.jobs?.hist.some(x => x.s === s && x.c === c);
@@ -42,6 +42,7 @@ export const LIST = {
   origin: ['coach', 'Series winner', 'Win an Origin series as coach', w => reps(w).some(x => /Origin/.test(x.n))],
   tests: ['coach', 'National hero', 'Win a Test series or tournament as coach', w => reps(w).some(x => !/Origin/.test(x.n))],
   coy: ['coach', 'Coach of the year', 'Be named coach of the year', w => (w.honours || []).some(h => h.coy?.you)],
+  draft: ['coach', 'First pick', 'Win a premiership within three seasons of a player draft', w => !!w.uni?.draft && (w.honours || []).some(h => h.premiers === w.uni.draft.club && h.season <= w.uni.draft.y + 2) && w.userClub === w.uni.draft.club],
   scn: ['coach', 'Cool head', 'Do what a scenario asks', () => SN.done() + SN.days() > 0],
   scnall: ['coach', 'Seen it all', 'Finish every scenario', () => SN.done() === SN.LIST.length, () => [SN.done(), SN.LIST.length]],
   wise: ['coach', 'Master coach', 'Learn ten coaching skills', ...at(w => CO.state(w).own.length, 10)],

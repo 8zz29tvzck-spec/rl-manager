@@ -264,6 +264,7 @@ export const CONFIG = {
     accept: -4, win: { xp: 14, fans: 1.5 }, lose: { xp: 5, fans: -0.5 }, series: { xp: 50, board: 7, fans: 5 }, lost: { board: -2 }, // board and fan points at the club
   },
   // Scenarios (scenario.js): how many matches to try before taking the nearest start, and how many days of daily ones to remember
+  draft: { rounds: 17, look: 90, noise: 0.35, gap: 1.1, full: 2.5, young: 24, youth: 0.16, old: 29, age: 0.22, need: { FB: 1, WG: 2, CE: 2, FE: 1, HB: 1, PR: 2, HK: 1, SR: 2, LK: 1 } }, // player draft before a career: picks you make, how many players a club looks at, how much rivals misjudge, push for an empty position and away from a full one, what youth and age are worth
   scenario: { tries: 80, days: 60 },
   // Loans (loans.js): weeks before a recall in England, most players away at once, fewest seniors you must keep, clubs shown
   loan: { weeks: 4, most: 4, keep: 24, offers: 5 },

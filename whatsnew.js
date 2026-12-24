@@ -1,13 +1,13 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224135929';
+import { esc } from './lifeui.js?v=20261224161313';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
 const NEWS = [{ id: 1, both: [
   ['A picture to share', 'A premiership or a whole career on one picture. Look under Your story, or on your Career page as a pro.'], ['Trophy room', 'Everything you win, in any career and either game, is kept.'], ['Power rankings', 'Who is really playing well, and their chance of making the finals.'], ['Big days and cups', 'Las Vegas, Magic Round, Anzac Day, the Challenge Cup and the World Club Challenge.'], ['No signal needed', 'The game now opens and plays with no connection.'],
 ], coach: [
-  ['Coach a state or a country', 'Build a name and Origin or a national side may call.'], ['Loans', 'Send a young player to a club where they will play. Players up to 23 now improve faster when they get a game.'], ['Scenarios', 'Take over a match that is already under way. Nine to beat and a new one every day, under More.'], ['Challenge careers', 'Six of them, on the sheet where you take a new job.'], ['Compare', 'Put two players side by side from any player card.'],
+  ['Coach a state or a country', 'Build a name and Origin or a national side may call.'], ['Loans', 'Send a young player to a club where they will play. Players up to 23 now improve faster when they get a game.'], ['Player draft', 'Start a new coaching career by picking your whole squad. Every club does the same.'], ['Scenarios', 'Take over a match that is already under way. Nine to beat and a new one every day, under More.'], ['Challenge careers', 'Six of them, on the sheet where you take a new job.'], ['Compare', 'Put two players side by side from any player card.'],
 ], pro: [
   ['Origin and Tests', 'Get picked, and play them yourself.'], ['Kick for goal', 'If you are the kicker, you take the shot.'], ['Drills', 'Six small games between matches. The first run each week teaches you something.'], ['Take up coaching', 'Retire, and carry on in the same world as a coach.'], ['More games', 'Reserve football at every club, and State games before the NRLW.'],
 ] }];
