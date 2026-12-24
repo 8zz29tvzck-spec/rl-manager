@@ -1,8 +1,8 @@
 // Player draft: before a career starts, every club in the competition gives up its squad and they pick again, one player at a time.
 // Rules only, no DOM. State while it runs: { comp, club, order, seq, at, pool, squads, log, mine }. What is kept afterwards: w.uni.draft.
-import { CONFIG } from './config.js?v=20261224163413';
-import { rng } from './rng.js?v=20261224163413';
-import { rating, squadOf, assignWages, autoPick, indexed, reindex } from './club.js?v=20261224163413';
+import { CONFIG } from './config.js?v=20261224163733';
+import { rng } from './rng.js?v=20261224163733';
+import { rating, squadOf, assignWages, autoPick, indexed, reindex } from './club.js?v=20261224163733';
 
 const C = CONFIG.draft, GRADES = ['top30', 'dev', 'cup'];
 export const NEED = C.need; // starters by position

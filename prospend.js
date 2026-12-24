@@ -1,8 +1,8 @@
 // Be a pro: what your money can buy. Homes, gifts, businesses and savings. Rules only, no DOM.
 // State: w.pro.own = [{ id, y, paid, v }] (what you have, and what it is worth), w.pro.fund (savings), w.pro.once = { id: week } (treats).
-import { rng } from './rng.js?v=20261224163413';
-import { CONFIG } from './config.js?v=20261224163413';
-import { me, clubOf, say, log, bump } from './pro.js?v=20261224163413';
+import { rng } from './rng.js?v=20261224163733';
+import { CONFIG } from './config.js?v=20261224163733';
+import { me, clubOf, say, log, bump } from './pro.js?v=20261224163733';
 
 const C = CONFIG.pro.spend;
 // once: effects the day you buy it. week: every week. sell: it keeps a price. cool: a treat you can repeat after that many weeks.

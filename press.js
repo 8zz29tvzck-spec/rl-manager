@@ -2,13 +2,14 @@
 // Questions come from what actually happened: the score, the run you are on, who played well, who is off contract.
 // Effects are plain data, so the text under each answer and the result always match. No DOM here.
 // Memory of recent lines lives in w.pl.tone: { k, n: how often you repeated a line, u: recently used texts }.
-import { CONFIG } from './config.js?v=20261224163413';
-import { rng } from './rng.js?v=20261224163413';
-import { ensurePl, noteMood } from './pers.js?v=20261224163413';
-import { squadOf, rating } from './club.js?v=20261224163413';
-import { ladderOf, posIn } from './season.js?v=20261224163413';
-import * as UNI from './universe.js?v=20261224163413';
-import { isDerby } from './hooks.js?v=20261224163413';
+import { MORE, TOPICS } from './data/pressmore.js?v=20261224163733';
+import { CONFIG } from './config.js?v=20261224163733';
+import { rng } from './rng.js?v=20261224163733';
+import { ensurePl, noteMood } from './pers.js?v=20261224163733';
+import { squadOf, rating } from './club.js?v=20261224163733';
+import { ladderOf, posIn } from './season.js?v=20261224163733';
+import * as UNI from './universe.js?v=20261224163733';
+import { isDerby } from './hooks.js?v=20261224163733';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r1 = v => Math.round(v * 10) / 10;
@@ -40,7 +41,7 @@ export function said(w, k) { const t = toneOf(w); Object.assign(t, t.k === k ? {
 // A line that has not been heard for a while, if there is one.
 function fresh(w, r, tag, list) {
   const t = toneOf(w), u = t.u || (t.u = []), free = list.map((x, i) => i).filter(i => !u.includes(tag + i)), i = r.pick(free.length ? free : list.map((x, j) => j));
-  t.u = [tag + i, ...u.filter(x => x !== tag + i)].slice(0, 60); return list[i];
+  t.u = [tag + i, ...u.filter(x => x !== tag + i)].slice(0, 160); return list[i];
 }
 
 // What each kind of answer does. x: the facts of the match.
@@ -136,6 +137,8 @@ const Q = {
   jstats: [1.6, x => x.jk === 'stats', ['By my numbers the average rating in your side today was {v}. Fair?', 'The numbers say you are {p} for a reason. What do they miss?'],
     { calm: ['I only count to two. Two points, or none.', 'I will leave the calculator to you.'], praise: ['They miss how hard these players work for each other.', 'You cannot put a number on heart.'], fix: ['I look at the same numbers, and there are two I do not like.', 'Some of them are fair. We are working on it.'] }],
 };
+Object.assign(Q, TOPICS);
+for (const [k, [qs, as]] of Object.entries(MORE)) { Q[k][2].push(...qs); for (const [t, L] of Object.entries(as)) (Q[k][3][t] || (Q[k][3][t] = [])).push(...L); }
 // The odd ones out: they need a particular person.
 TONE.kshield = x => [['mor', 1.2, x.kicker.id], ['conf', -0.5]];
 TONE.call2 = x => [['mor', 0.8, x.star.id], ['conf', 1], ['grp', -0.4, x.low, 'players who struggled']];
@@ -174,7 +177,7 @@ export function question(w, res, { size = 1, tag = 'press' } = {}) {
     a.push([k, fill(x, fresh(w, r, `${id}${k}`, lines)), describe(w, fx) + (good && f < 1 ? (f ? ' You have said it before, so it counts for less.' : ' You keep saying it, so it no longer helps.') : ''), fx]);
   }
   if (a.length < 3 && !a.some(y => y[0] === 'calm')) a.push(['calm', 'We will look at the tape and move on.', 'No effect.', []]);
-  t.u = ['t' + id, ...t.u.filter(y => y !== 't' + id)].slice(0, 60);
+  t.u = ['t' + id, ...t.u.filter(y => y !== 't' + id)].slice(0, 160);
   const c = w.uni?.cast?.press, by = c && (id[0] === 'j' && id !== 'job' || r.chance(0.6)) ? `${c.n}, ${c.at}` : r.pick(['A voice from the back', 'Radio, front row', 'The local paper', 'Television, by the door', 'A podcast you have never heard of', 'Somebody who has clearly just arrived']);
   return { id, q, by, a, won: x.m > 0 };
 }

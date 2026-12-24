@@ -1,10 +1,10 @@
 // The coach's box on the match screen: markup only. Rules are in bench.js, taps in app.js.
-import { SHOUTS, LAST, facts, hands, shoutBlock, callBlock, callName, askCard, left } from './bench.js?v=20261224163413';
-import { PLAYS } from './playbook.js?v=20261224163413';
-import { CONFIG } from './config.js?v=20261224163413';
-import { esc } from './lifeui.js?v=20261224163413';
-import { squadTalkScale } from './pers.js?v=20261224163413';
-import * as LE from './leaders.js?v=20261224163413';
+import { SHOUTS, LAST, facts, hands, shoutBlock, callBlock, callName, askCard, left } from './bench.js?v=20261224163733';
+import { PLAYS } from './playbook.js?v=20261224163733';
+import { CONFIG } from './config.js?v=20261224163733';
+import { esc } from './lifeui.js?v=20261224163733';
+import { squadTalkScale } from './pers.js?v=20261224163733';
+import * as LE from './leaders.js?v=20261224163733';
 
 const KEY = 'rlm.asks', B = CONFIG.bench, sur = p => p.name.split(' ').slice(1).join(' ') || p.name;
 let asks = null;
