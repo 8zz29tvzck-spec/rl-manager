@@ -1,13 +1,13 @@
 // Scandals, in the spirit of things that really happen to rugby league clubs, and Mad Monday.
 // House rule: real players only ever get harmless mischief. Anything that would be a real accusation lands on
 // invented people (generated players, staff, chairs), and assaults, abuse and the like are left out altogether.
-import * as STAFF from './staff.js?v=20261224135110';
-import * as LE from './leaders.js?v=20261224135110';
-import * as UNI from './universe.js?v=20261224135110';
-import { rng } from './rng.js?v=20261224135110';
-import { rating, money, squadOf } from './club.js?v=20261224135110';
-import { pers, mood, ensurePl } from './pers.js?v=20261224135110';
-import * as CR from './career.js?v=20261224135110';
+import * as STAFF from './staff.js?v=20261224135708';
+import * as LE from './leaders.js?v=20261224135708';
+import * as UNI from './universe.js?v=20261224135708';
+import { rng } from './rng.js?v=20261224135708';
+import { rating, money, squadOf } from './club.js?v=20261224135708';
+import { pers, mood, ensurePl } from './pers.js?v=20261224135708';
+import * as CR from './career.js?v=20261224135708';
 
 const phe = p => (p.gender === 'F' ? 'she' : 'he'), phim = p => (p.gender === 'F' ? 'her' : 'him'), phis = p => (p.gender === 'F' ? 'her' : 'his');
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
@@ -74,17 +74,20 @@ const MESS = [
   ['a speedboat, no licence and a birthday cake that was meant for somebody else', 'Footy party boat runs aground on sandbar'],
   ['the sponsor\'s inflatable, which was last seen heading out to sea', 'Giant inflatable causes shipping alert'],
 ];
+// What the captain turns up in: a new one every year.
+const DOOR = ['a lighthouse', 'a giant prawn', 'the club chair', 'a traffic light', 'half of a horse', 'a wheelie bin', 'your assistant coach', 'a pineapple', 'a referee', 'a garden gnome'];
+const doorOf = w => DOOR[(w.season + w.seed.length * 3 + w.userClub.charCodeAt(0)) % DOOR.length];
 export function madMonday(w) {
   const pl = ensurePl(w), uc = w.clubs[w.userClub]; if (!w.userClub || pl.events.some(e => e.kind === 'mad') || pl.madY === w.season) return null;
   pl.madY = w.season; const h = (w.honours || []).find(x => x.season === w.season && x.comp === uc.comp), won = h?.premiers === uc.id, spoon = h?.spoon === uc.id, cap = LE.list(w)[0];
-  const ev = { id: ++pl.eid, kind: 'mad', made: pl.gp, by: pl.gp + 99, won, title: 'Mad Monday', text: `${won ? 'You are premiers, and nobody has slept.' : spoon ? 'The season is over, thankfully.' : 'The season is over.'} ${cap ? `${cap.name} is in your doorway` : 'Half the squad is in your doorway'}, dressed as a lighthouse. "${won ? 'We might be a few days, coach.' : 'It is Mad Monday, coach. Any rules?'}"`,
+  const ev = { id: ++pl.eid, kind: 'mad', made: pl.gp, by: pl.gp + 99, won, title: 'Mad Monday', text: `${won ? 'You are premiers, and nobody has slept.' : spoon ? 'The season is over, thankfully.' : 'The season is over.'} ${cap ? `${cap.name} is in your doorway` : 'Half the squad is in your doorway'}, dressed as ${doorOf(w)}. "${won ? 'We might be a few days, coach.' : 'It is Mad Monday, coach. Any rules?'}"`,
     choices: [['Private venue, phones in a bucket', 'Safe and a bit dull. The club pays.'], ['Leave it to the captain', cap ? `${cap.name} keeps the lid on it, or does not.` : 'Somebody will be in charge. Probably.'], ['Fancy dress down the main street', 'The fans will love it. So will the photographers.'], ['Cancel it', 'The board will sleep well. The players will not forget.']], def: 0 };
   pl.events.push(ev); return ev;
 }
 export function madAnswer(w, ev, idx, r) {
   const pl = ensurePl(w), uc = w.clubs[w.userClub], sq = squadOf(w, w.userClub).filter(p => p.contract.grade !== 'junior'), all = (v, l) => sq.forEach(p => mood(w, p, v, l)), top = sq.slice().sort((a, b) => rating(b) - rating(a)).slice(0, 17), cap = LE.list(w)[0];
   const conf = d => { if (w.board) w.board.conf = Math.max(0, Math.min(100, w.board.conf + d)); }, fans = d => { if (w.uni) w.uni.fans = Math.max(0, Math.min(100, (w.uni.fans ?? 55) + d)); };
-  if (idx === 3) { all(-0.8, 'Mad Monday cancelled'); LE.trust(w, -7); conf(3); const rebel = r.chance(0.5); return rebel ? 'They have it anyway, at somebody\'s uncle\'s farm, and the invitation says "Definitely Not Mad Monday". You were not sent one.' : 'They go home. The clubhouse has never been so quiet, and a lighthouse costume sits in the bin.'; }
+  if (idx === 3) { all(-0.8, 'Mad Monday cancelled'); LE.trust(w, -7); conf(3); const rebel = r.chance(0.5); return rebel ? 'They have it anyway, at somebody\'s uncle\'s farm, and the invitation says "Definitely Not Mad Monday". You were not sent one.' : 'They go home. The clubhouse has never been so quiet, and there is a costume in the bin.'; }
   const lead = LE.list(w), steady = lead.length ? lead.reduce((s, p) => s + pers(p).pro + pers(p).tmp, 0) / lead.length : 20;
   const risk = [0.06, 0.32 - (steady - 23) * 0.025, 0.42][idx] + (ev.won ? 0.08 : 0);
   all([0.5, 0.9, 1.1][idx] + (ev.won ? 0.4 : 0), 'Mad Monday'); LE.trust(w, [1, 4, 3][idx]); fans([0, 1, 5][idx]); if (idx === 0) { const c = { M: 40000, SL: 15000, F: 8000, CH: 4000 }[uc.fk || uc.gender] || 20000; CR.payout(w, c); }
@@ -92,7 +95,7 @@ export function madAnswer(w, ev, idx, r) {
   if (!r.chance(Math.max(0.04, risk))) { UNI.note(w, 'story', `Mad Monday. ${dress}`); return `${dress} ${mild}${idx === 1 && cap ? ` ${cap.name} counted everyone home.` : ''}`; }
   const [what, head] = r.pick(MESS); CR.headline(w, head, 'press');
   pl.events.push({ id: ++pl.eid, kind: 'mad2', made: pl.gp, by: pl.gp + 99, title: 'The photos are out', text: `It started well. ${dress} Then there was ${what}. The league has asked for a report, the board has asked for you, and nobody will say whose idea it was.`,
-    choices: [['Fine the whole squad', 'Everyone pays, nobody talks. The league is satisfied.'], ['Take the blame yourself', 'Your rules, your responsibility.'], ['Blame the lighthouse', 'Point at the leadership group.']], def: 0 });
+    choices: [['Fine the whole squad', 'Everyone pays, nobody talks. The league is satisfied.'], ['Take the blame yourself', 'Your rules, your responsibility.'], [`Blame ${doorOf(w).replace(/^(a|the|half of a) /, 'the ')}`, 'Point at the leadership group.']], def: 0 });
   return 'It was going so well. Then the phone rang. There is a second decision waiting for you.';
 }
 export function madAfter(w, idx, r) {

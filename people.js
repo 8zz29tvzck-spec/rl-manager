@@ -1,21 +1,21 @@
 // Club life, part two: the dressing room. Squad roles and morale reasons, one-to-one talks, promises,
 // personality, and decisions that land on your desk. No DOM here. Text comes from templates.
-import * as STORY from './stories.js?v=20261224135110';
-import { CONFIG, LABEL } from './config.js?v=20261224135110';
-import { rng } from './rng.js?v=20261224135110';
-import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224135110';
-import * as UNI from './universe.js?v=20261224135110';
-import * as CR from './career.js?v=20261224135110';
-import * as HK from './hooks.js?v=20261224135110';
-import * as REP from './rep.js?v=20261224135110';
-import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224135110';
-import { honour } from './records.js?v=20261224135110';
-import * as STAFF from './staff.js?v=20261224135110';
-import { genPlayer, posWeights } from './gen.js?v=20261224135110';
-import * as DL from './deals.js?v=20261224135110';
-import * as WORKS from './works.js?v=20261224135110';
-import * as LE from './leaders.js?v=20261224135110';
-import { madAnswer, madAfter } from './scandals.js?v=20261224135110';
+import * as STORY from './stories.js?v=20261224135708';
+import { CONFIG, LABEL } from './config.js?v=20261224135708';
+import { rng } from './rng.js?v=20261224135708';
+import { squadOf, rating, available, asking, capNext, money, injure, reindex, dayIds } from './club.js?v=20261224135708';
+import * as UNI from './universe.js?v=20261224135708';
+import * as CR from './career.js?v=20261224135708';
+import * as HK from './hooks.js?v=20261224135708';
+import * as REP from './rep.js?v=20261224135708';
+import { pers, px, mood, reasons, ensurePl, traitWords } from './pers.js?v=20261224135708';
+import { honour } from './records.js?v=20261224135708';
+import * as STAFF from './staff.js?v=20261224135708';
+import { genPlayer, posWeights } from './gen.js?v=20261224135708';
+import * as DL from './deals.js?v=20261224135708';
+import * as WORKS from './works.js?v=20261224135708';
+import * as LE from './leaders.js?v=20261224135708';
+import { madAnswer, madAfter } from './scandals.js?v=20261224135708';
 
 export { pers, reasons, traitWords, ensurePl as ensure };
 const he = p => (p.gender === 'F' ? 'she' : 'he'), him = p => (p.gender === 'F' ? 'her' : 'him'), his = p => (p.gender === 'F' ? 'her' : 'his');
@@ -178,7 +178,7 @@ const T = {
     const roles = roleMap(w), ps = senior(w).filter(p => (roles[p.id] === 'rot' || roles[p.id] === 'dev') && p.age >= 22 && p.contract.grade !== 'cup' && (pers(p).amb >= 12 || px(w, p).unhappy || (px(w, p).miss || 0) >= 3));
     if (!ps.length) return null;
     const p = weightedPick(r, ps, q => pers(q).amb + (px(w, q).unhappy ? 10 : 0));
-    return { pid: p.id, title: `${p.name} wants out`, text: `${p.name} is not getting the football ${he(p)} wants and has asked for a release so ${he(p)} can play elsewhere.`,
+    return { pid: p.id, title: `${p.name} wants out`, text: r.pick([`${p.name} is not getting the football ${he(p)} wants and has asked for a release so ${he(p)} can play elsewhere.`, `${p.name} has knocked, sat down and put a list of clubs on your desk. ${cap1(he(p))} wants to go to one of them.`, `${p.name}'s agent has rung three times today. ${cap1(his(p))} client is tired of watching from the stand and wants out.`, `"I have loved it here," says ${p.name}, which is how these talks always start. ${cap1(he(p))} wants to leave and play more.`]),
       choices: [['Grant the release', cap1(he(p)) + ' leaves and comes off your cap.'], ['Promise first-grade football', 'A first-grade game within four matches.'], ['Refuse', cap1(his(p)) + ' mood drops and ' + he(p) + ' stays unsettled.'], ['Only for a player in return', 'Goes on the trade list. Clubs can offer a swap until the deadline.']], def: 2 };
   },
   origin(w, r) {
