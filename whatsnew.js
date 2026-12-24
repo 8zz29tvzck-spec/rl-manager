@@ -1,6 +1,6 @@
 // "New in this version": shown once on Home to someone who already has a career, and always to be found under Help.
 // Kept on this device (localStorage rlm.new.coach and rlm.new.pro). To announce something, add to the top of NEWS and raise its number.
-import { esc } from './lifeui.js?v=20261224231242';
+import { esc } from './lifeui.js?v=20261224231751';
 
 const KEY = 'rlm.new';
 // both: either game. coach, pro: only that one.
@@ -13,6 +13,7 @@ const NEWS = [{ id: 2, both: [
   ['Life at your club', 'Pies in Wigan, a crocodile in Townsville, a quokka in Perth. Every NRL, NRLW and Super League club has a story of its own.'],
   ['Design a jersey', 'Once a year, before the season. Pick a style and two colours, and find out what the shop thinks. See More.'],
 ], pro: [
+  ['A nickname', 'Play in a certain way for long enough, and they will call you something. You do get a say, but not much of one.'],
   ['The next generation', 'Retire, and then play as your own child in the same world, years later, with your records still in the books.'], ['More talks', 'Twice as many moments before kick-off and at half-time.'],
 ] }, { id: 1, both: [
   ['More than one career', 'Put a career away, start another, and swap whenever you like. Up to six in each game.'], ['A picture to share', 'A premiership or a whole career on one picture. Look under Your story, or on your Career page as a pro.'], ['Trophy room', 'Everything you win, in any career and either game, is kept.'], ['Power rankings', 'Who is really playing well, and their chance of making the finals.'], ['Big days and cups', 'Las Vegas, Magic Round, Anzac Day, the Challenge Cup and the World Club Challenge.'], ['No signal needed', 'The game now opens and plays with no connection.'],

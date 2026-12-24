@@ -94,6 +94,9 @@ export const HOME = [
   { id: 'tou', of: ['TOU'], t: 'The other code', x: 'It is a fifteen-a-side city, and your bus is behind their parade. It is moving at walking pace.', ch: [
     ['Get out and join in', { p: 0.6, fans: 3, bad: { fans: 1, all: 0.3 } }, 'You give out two thousand tickets by the river.', 'By the end {p} has been given a flag, and is not sure whose.'],
     ['Take the side streets', { legs: -1, all: 0.2 }, 'The bus is still wedged in one of them.']] },
+  { id: 'lon', of: ['LON'], t: 'Mind the gap', x: 'The bus is not coming. The quickest way to {g} is the Underground, with seventeen players, four physios and a scrum machine.', ch: [
+    ['Take the train', { p: 0.6, fans: 3, bad: { legs: -1, all: 0.4 } }, 'By the third stop you have sold forty tickets.', '{p} gets off one stop early, with the bag of boots.'],
+    ['Walk it', { legs: 1, all: -0.1 }, 'Nobody in London looks up.']] },
   { id: 'bra', of: ['BRA'], t: 'The bowl', x: 'It is snowing at Odsal, sideways, and the pitch is at the bottom of a very large hole. The bus driver will not go down.', ch: [
     ['Walk down', { legs: 1, all: 0.2 }, '{p} goes down on a tea tray and is first to training by six minutes.'],
     ['Train in the car park', { fans: 1, legs: -1 }, 'A traffic warden watches for a while, and then joins the line.']] },

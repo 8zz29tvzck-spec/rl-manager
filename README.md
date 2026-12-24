@@ -254,6 +254,9 @@ Every pre-season, NRLW clubs can sign one of three athletes from another sport (
 
 Small decisions about a small club (`town.js`, `data/town.js`). Some of them add a little to the club's grading.
 
+## Nicknames
+In Be a pro the commentators give you a nickname for how you play (`nick.js`, names in `data/pronick.js`). You can wear it or ask them to stop, and it can change after five seasons.
+
 ## Derby trophies
 Every pair of old rivals plays for an invented trophy, dealt out differently in each world. The winner of a league derby holds it until they lose one. Rules in `keepsake.js`, names in `data/keeps.js`; add one there whenever you add a pair to `DERBIES`.
 
