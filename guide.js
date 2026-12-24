@@ -1,8 +1,8 @@
 // Help that stays out of the way: an optional tour, and one-line hints that point at things you have not used yet.
 // What you have used or seen is remembered on this device (localStorage rlm.guide), not in the career.
-import { CONFIG } from './config.js?v=20261224133729';
-import * as MG from './mentors.js?v=20261224133729';
-import { squadOf, dayIds } from './club.js?v=20261224133729';
+import { CONFIG } from './config.js?v=20261224134438';
+import * as MG from './mentors.js?v=20261224134438';
+import { squadOf, dayIds } from './club.js?v=20261224134438';
 
 const KEY = 'rlm.guide', $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -48,6 +48,7 @@ const FEATURES = [
   { k: 'repjob', t: 'Coach a state or a country', d: 'You have been asked to coach a representative side as well as your club.', about: 'Build a name and a state or a country may ask you to pick their side and coach it.', sel: '[data-act="repoffer"],[data-act="repcamp"],[data-page="rep"]', used: d => d.act === 'repoffer' || d.act === 'repcamp', has: w => w.rep?.job, when: w => w.rep?.offer || w.rep?.job, go: go({ tab: 'more', more: 'rep' }) },
   { k: 'find', t: 'Find anything', d: 'Type a surname, a club or a page. It also lists every page in the game.', sel: '[data-act="find"]', used: d => d.act === 'find', go: go({ tab: 'home' }) },
   { k: 'swipe', t: 'Swipe between pages', d: 'Swipe left or right to move between pages.', sel: '#tabs', used: () => false, when: (w, c) => c.swipe && matchMedia('(pointer: coarse)').matches, quiet: true },
+  { k: 'scn', t: 'Scenarios', d: 'Take over a match that is already under way. A new one every day.', sel: '[data-act="scenarios"]', used: d => d.scn, go: go({ tab: 'more' }) },
 ];
 const BY = Object.fromEntries(FEATURES.map(f => [f.k, f]));
 const isUsed = (f, w) => !!mem().used[f.k] || !!f.has?.(w);

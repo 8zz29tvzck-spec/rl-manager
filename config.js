@@ -263,6 +263,8 @@ export const CONFIG = {
     need: { M: { AUS: 74, QLD: 62, NSW: 62, NZL: 62, ENG: 56, SAM: 52, TON: 52 }, F: { AUS: 66, QLD: 54, NSW: 54, NZL: 52 } },
     accept: -4, win: { xp: 14, fans: 1.5 }, lose: { xp: 5, fans: -0.5 }, series: { xp: 50, board: 7, fans: 5 }, lost: { board: -2 }, // board and fan points at the club
   },
+  // Scenarios (scenario.js): how many matches to try before taking the nearest start, and how many days of daily ones to remember
+  scenario: { tries: 80, days: 60 },
   // Loans (loans.js): weeks before a recall in England, most players away at once, fewest seniors you must keep, clubs shown
   loan: { weeks: 4, most: 4, keep: 24, offers: 5 },
   market: {

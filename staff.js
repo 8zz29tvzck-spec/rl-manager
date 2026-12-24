@@ -1,13 +1,13 @@
 // Backroom staff: one head of each department. Ability 1-20; 10 is an average club, so a 10 changes nothing,
 // better staff help and poor ones hurt. Wages come out of the club's bank balance, not the salary cap.
 // State lives in w.pl.staff so saves need no new fields.
-import { boost as mentored } from './mentors.js?v=20261224133729';
-import * as WORKS from './works.js?v=20261224133729';
-import { past } from './universe.js?v=20261224133729';
-import { rng } from './rng.js?v=20261224133729';
-import { nameFor } from './gen.js?v=20261224133729';
-import { ensurePl } from './pers.js?v=20261224133729';
-import * as CO from './coach.js?v=20261224133729';
+import { boost as mentored } from './mentors.js?v=20261224134438';
+import * as WORKS from './works.js?v=20261224134438';
+import { past } from './universe.js?v=20261224134438';
+import { rng } from './rng.js?v=20261224134438';
+import { nameFor } from './gen.js?v=20261224134438';
+import { ensurePl } from './pers.js?v=20261224134438';
+import * as CO from './coach.js?v=20261224134438';
 
 // role: [title, short, what better staff do]
 export const ROLES = {

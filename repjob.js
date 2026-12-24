@@ -1,13 +1,13 @@
 // Coaching a state or a country as well as a club. One such job at a time.
 // State: w.rep.job = { kind: 'o' Origin or 't' Tests, code, g, since, last: series in a row not won, rec: { w, l, d }, ser: [won, lost], sheet, tac, hist }
 //        w.rep.offer = { kind, code, g, y, until: the week it lapses }
-import { CONFIG } from './config.js?v=20261224133729';
-import { rng } from './rng.js?v=20261224133729';
-import * as REP from './rep.js?v=20261224133729';
-import * as JOBS from './jobs.js?v=20261224133729';
-import * as CO from './coach.js?v=20261224133729';
-import * as UNI from './universe.js?v=20261224133729';
-import { available, slotFit, rating, SLOTS } from './club.js?v=20261224133729';
+import { CONFIG } from './config.js?v=20261224134438';
+import { rng } from './rng.js?v=20261224134438';
+import * as REP from './rep.js?v=20261224134438';
+import * as JOBS from './jobs.js?v=20261224134438';
+import * as CO from './coach.js?v=20261224134438';
+import * as UNI from './universe.js?v=20261224134438';
+import { available, slotFit, rating, SLOTS } from './club.js?v=20261224134438';
 
 const C = CONFIG.repjob, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const job = w => w.rep?.job || null;
