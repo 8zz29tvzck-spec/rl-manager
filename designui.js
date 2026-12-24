@@ -1,9 +1,9 @@
 // The play designer: tap players in the order they get the ball, drag anyone to draw where they run. Rules live in design.js.
-import * as DZ from './design.js?v=20261224002948';
-import * as PLAN from './plan.js?v=20261224002948';
-import { edgeOf } from './playbook.js?v=20261224002948';
-import { kits } from './highlights.js?v=20261224002948';
-import { esc } from './lifeui.js?v=20261224002948';
+import * as DZ from './design.js?v=20261224004041';
+import * as PLAN from './plan.js?v=20261224004041';
+import { edgeOf } from './playbook.js?v=20261224004041';
+import { kits } from './highlights.js?v=20261224004041';
+import { esc } from './lifeui.js?v=20261224004041';
 
 const B = DZ.BOX, U = 10, W0 = (B.x1 - B.x0) * U, H0 = (B.y1 - B.y0) * U;
 const X = x => Math.round((x - B.x0) * U * 10) / 10, Y = y => Math.round((B.y1 - y) * U * 10) / 10;
@@ -57,7 +57,7 @@ export function sheet(W, O, foe, opp) {
   ${field(W, O)}
   <div class="dztools"><button data-dz="idea">Give me an idea</button><button data-dz="undo" ${O.was?.length ? '' : 'disabled'}>Undo</button><button data-dz="clear" ${Object.keys(d.run).length ? '' : 'disabled'}>Start again</button></div>
   ${d.path.length ? '' : '<p class="sub dzs">Tap a second player and the ball goes on to them. Your side runs the play both ways: on the left, the matching players swap in.</p>'}
-  ${s != null && d.run[s] ? `<section class="dzsel" aria-label="${esc(who(W, s))}"><b>${s + 1} ${esc(who(W, s))}</b><div class="seg seg3" role="group" aria-label="Where they run">${Object.entries(DZ.LINES).map(([k, l]) => `<button data-dz="line" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div><div class="dzrow">${inPath ? '<button class="link" data-dz="decoy">Make decoy</button>' : `<button class="link" data-dz="ball" ${d.path.length >= 4 ? 'disabled' : ''}>Give the ball</button>`}<button class="link" data-dz="drop">Take out</button></div></section>` : ''}
+  ${s != null && d.run[s] ? `<section class="dzsel" aria-label="${esc(who(W, s))}"><div class="dzwho"><b>${s + 1} ${esc(who(W, s))}</b><div class="dzrow">${inPath ? '<button class="link" data-dz="decoy">Make decoy</button>' : `<button class="link" data-dz="ball" ${d.path.length >= 4 ? 'disabled' : ''}>Give the ball</button>`}<button class="link" data-dz="drop">Take out</button></div></div><div class="seg seg3" role="group" aria-label="Where they run">${Object.entries(DZ.LINES).map(([k, l]) => `<button data-dz="line" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div></section>` : ''}
   ${verdict(W, d, foe, opp)}
   ${d.path.length ? `<label class="dzn"><span class="sub">Name</span><input type="text" id="dzname" maxlength="24" value="${esc(d.n)}" placeholder="${esc(DZ.freshName(L))}" autocomplete="off" enterkeyhint="done"></label>` : ''}
   ${d.id ? '<button class="link danger-text dzdel" data-dz="delete">Delete this play</button>' : ''}
@@ -164,7 +164,7 @@ export function init(get, paint, toast) {
       g.on = true; mark(O); O.sel = g.s; try { g.svg.setPointerCapture(e.pointerId); } catch {}
       g.svg.querySelectorAll('.man').forEach(m => m.classList.toggle('sel', +m.dataset.man === g.s)); g.svg.querySelector(`[data-man="${g.s}"]`).classList.add('on');
     }
-    const p = at(g.svg, e); DZ.setRun(O.d, g.s, [p[0], p[1] + (e.pointerType === 'touch' ? 1.5 : 0)]); // keep the arrow clear of the finger
+    const p = at(g.svg, e); DZ.setRun(O.d, g.s, [p[0], p[1] + (e.pointerType === 'touch' ? 2.6 : 0)]); // keep the arrow clear of the finger
     g.svg.querySelector('#dz-routes').innerHTML = routes(O.d);
   });
   const end = e => { if (!g || e.pointerId !== g.id) return; const was = g; g = null; if (was.on) { still = performance.now() + 400; paint(); } };

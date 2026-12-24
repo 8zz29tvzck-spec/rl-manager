@@ -1,16 +1,17 @@
 // The coach's box on the match screen: markup only. Rules are in bench.js, taps in app.js.
-import { SHOUTS, LAST, facts, hands, shoutBlock, callBlock, callName, askCard, left } from './bench.js?v=20261224002948';
-import { PLAYS } from './playbook.js?v=20261224002948';
-import { CONFIG } from './config.js?v=20261224002948';
-import { esc } from './lifeui.js?v=20261224002948';
-import { squadTalkScale } from './pers.js?v=20261224002948';
-import * as LE from './leaders.js?v=20261224002948';
+import { SHOUTS, LAST, facts, hands, shoutBlock, callBlock, callName, askCard, left } from './bench.js?v=20261224004041';
+import { PLAYS } from './playbook.js?v=20261224004041';
+import { CONFIG } from './config.js?v=20261224004041';
+import { esc } from './lifeui.js?v=20261224004041';
+import { squadTalkScale } from './pers.js?v=20261224004041';
+import * as LE from './leaders.js?v=20261224004041';
 
 const KEY = 'rlm.asks', B = CONFIG.bench, sur = p => p.name.split(' ').slice(1).join(' ') || p.name;
 let asks = null;
 // Whether a match stops for your decisions. A choice about this device, so it is not in the save.
-export function asksOn() { if (asks === null) try { asks = localStorage.getItem(KEY) !== 'off'; } catch { asks = true; } return asks; }
-export function setAsks(on) { asks = on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {} }
+// 'big' stops for the calls that matter, true for every one, false for none.
+export function asksOn() { if (asks === null) try { const v = localStorage.getItem(KEY); asks = v === 'off' ? false : v === 'all' ? true : 'big'; } catch { asks = 'big'; } return asks; }
+export function setAsks(on) { asks = on; try { localStorage.setItem(KEY, on === true ? 'all' : on || 'off'); } catch {} }
 // How this squad takes a rev-up, from its personalities and your leaders.
 export const liftScale = W => Math.max(0.7, Math.min(1.35, squadTalkScale(W, 'fire') * LE.talkBoost(W, 'fire')));
 
@@ -38,7 +39,7 @@ export function tray(m, us, which) {
     const why = shoutBlock(T), used = new Set(T.shl.map(q => q.k)), n = left(T, 'sh');
     return head('Shout', why || `${n} left this half. Each lasts ${B.mins} minutes, and loses punch if you repeat it.`)
       + `<div class="bxgrid">${Object.entries(SHOUTS).map(([k, s]) => cell(k === 'feed' ? 'data-box="feed"' : `data-shout="${k}"`, s.n, s.d, facts(m, T, k) + (used.has(k) ? ', used before' : ''), why)).join('')}</div>`
-      + `<label class="bxask"><input type="checkbox" data-asks ${m.asks ? 'checked' : ''}> Stop the match for big decisions</label>`;
+      + `<div class="bxask"><span id="bx-asks">Stop the match for</span><div class="seg" role="group" aria-labelledby="bx-asks">${[['big', 'Big calls'], ['all', 'Every call'], ['off', 'Nothing']].map(([k, l]) => `<button data-asks="${k}" aria-pressed="${k === (!m.asks ? 'off' : m.big ? 'big' : 'all')}">${l}</button>`).join('')}</div></div>`;
   }
   const why = callBlock(T), book = T.book || PLAYS, mine = T.tac.plays || [];
   const keys = [...mine.filter(k => book[k]), ...Object.keys(book).filter(k => !mine.includes(k))], n = left(T, 'pl');

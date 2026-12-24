@@ -1,8 +1,8 @@
 // Screens for the leadership group: the Leaders view, picking someone, calling a meeting, and what they think of a deal.
-import * as LE from './leaders.js?v=20261224002948';
-import * as PLAN from './plan.js?v=20261224002948';
-import { rating, moraleLabel, squadOf } from './club.js?v=20261224002948';
-import { esc } from './lifeui.js?v=20261224002948';
+import * as LE from './leaders.js?v=20261224004041';
+import * as PLAN from './plan.js?v=20261224004041';
+import { rating, moraleLabel, squadOf } from './club.js?v=20261224004041';
+import { esc } from './lifeui.js?v=20261224004041';
 
 const dot = v => (v >= 13 ? 'g' : v >= 10 ? '' : v >= 6 ? 'w' : 'b');
 const face = p => `<span class="mood"><i class="dot ${dot(p.morale)}" aria-hidden="true"></i>${moraleLabel(p.morale)}</span>`;

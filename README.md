@@ -24,7 +24,7 @@ In a match you watch, three things are yours from the sideline. Rules and wordin
 
 - **Shouts:** three a half, eight minutes each. How well one lands depends on the moment (`fit()`), and repeats lose punch. The rival coach shouts too, under the same rules.
 - **Called plays:** four a half. A call runs at the next chance, then plays as a highlight.
-- **Decisions:** the match stops for penalties in range, captain's challenges, drop-outs, restarts when chasing, late field goals and the last tackle of a tight finish. The chance shown is the chance the engine uses. Players can hand these to the assistant.
+- **Decisions:** the match stops for penalties in range, captain's challenges, drop-outs, restarts when chasing, late field goals and the last tackle of a tight finish. The chance shown is the chance the engine uses. Players choose under Shout what stops the match: big calls (the default, about 6 a match), every call (about 8.5) or nothing. `asks` is `'big'`, `true` or `false`, and a match saved with `true` replays as before.
 
 Everything you do is an input (`shout`, `call`, `uncall`, `ans`, `asks`, `auto`), so a match still replays exactly. `createMatch({ coach })` turns the box on. Without it (quick play, Sim ahead, other clubs, Be a pro) results are the same as before. The strip under the field shows who has been on top, in two-minute blocks.
 

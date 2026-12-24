@@ -1,14 +1,14 @@
 // Season: fixtures, ladder, AI tactics, playing a round and what a match does to players.
-import { played } from './positions.js?v=20261224002948';
-import * as STAFF from './staff.js?v=20261224002948';
-import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224002948';
-import { COACH } from './playbook.js?v=20261224002948';
-import { CONFIG } from './config.js?v=20261224002948';
-import { rng } from './rng.js?v=20261224002948';
-import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224002948';
-import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224002948';
-import * as AW from './awards.js?v=20261224002948';
-import { noteMood } from './pers.js?v=20261224002948';
+import { played } from './positions.js?v=20261224004041';
+import * as STAFF from './staff.js?v=20261224004041';
+import { coachTactics, clubMod, coachOf } from './universe.js?v=20261224004041';
+import { COACH } from './playbook.js?v=20261224004041';
+import { CONFIG } from './config.js?v=20261224004041';
+import { rng } from './rng.js?v=20261224004041';
+import { simMatch, createMatch, step, defaultTactics, summary } from './engine.js?v=20261224004041';
+import { squadOf, autoPick, available, rating, injText, benchOf } from './club.js?v=20261224004041';
+import * as AW from './awards.js?v=20261224004041';
+import { noteMood } from './pers.js?v=20261224004041';
 
 const M = CONFIG.match;
 
@@ -229,13 +229,17 @@ export function startFinals(w) {
 }
 const T = (wk, tag, h, a) => ({ wk, tag, h, a, res: null });
 const win = t => (t.res[0] > t.res[1] ? t.h : t.a), lose = t => (t.res[0] > t.res[1] ? t.a : t.h);
+// Finals seeding: one ladder, or conference ladders interleaved (East 1st, West 1st, East 2nd, ...)
+function seeds(w, c) {
+  const comp = w.comps.find(x => x.id === c); if (!comp.groups) return ladder(w, c).map(r => r.id);
+  const ls = Object.keys(comp.groups).map(g => ladder(w, c, g).map(r => r.id)), L = [];
+  for (let k = 0; k < Math.max(...ls.map(x => x.length)); k++) ls.forEach(x => x[k] && L.push(x[k]));
+  return L;
+}
 // adds next week's ties once the current week is done
 export function buildFinals(w, c) {
-  const F = w.finals[c], comp = w.comps.find(x => x.id === c); if (!F) return;
-  // seeding: one ladder, or conference ladders interleaved (East 1st, West 1st, East 2nd, ...)
-  let L;
-  if (comp.groups) { const ls = Object.keys(comp.groups).map(g => ladder(w, c, g).map(r => r.id)); L = []; for (let k = 0; k < Math.max(...ls.map(x => x.length)); k++) ls.forEach(x => x[k] && L.push(x[k])); }
-  else L = ladder(w, c).map(r => r.id);
+  const F = w.finals[c]; if (!F) return;
+  const L = seeds(w, c);
   const pos = id => L.indexOf(id), get = tag => F.find(t => t.tag === tag);
   const wk = w.fweek, add = (...ts) => F.push(...ts), has = k => F.some(t => t.wk === k);
   const host = (x, y) => (pos(x) < pos(y) ? [x, y] : [y, x]);
@@ -281,7 +285,10 @@ export function simFinalsWeek(w, skipUser = true) {
   return out;
 }
 export const premiers = (w, c) => { const g = (w.finals?.[c] || []).find(t => t.tag === 'Grand final' && t.res); return g ? win(g) : null; };
-export const inFinals = (w, id) => (w.finals?.[w.clubs[id].comp] || []).some(t => t.h === id || t.a === id);
+// In the finals: already drawn in a tie, or high enough on the ladder. Not every competition starts its finals in week 1, and top sides can wait longer.
+export const inFinals = (w, id) => { const c = w.clubs[id].comp, F = w.finals?.[c]; return !!F && (F.some(t => t.h === id || t.a === id) || seeds(w, c).slice(0, SEA.finals[c] || 6).includes(id)); };
+// The week a club plays its first final, for sides who have qualified.
+export const firstFinal = (w, id) => { const c = w.clubs[id].comp, n = SEA.finals[c] || 6, i = seeds(w, c).indexOf(id); return n === 8 ? 1 : n === 7 ? (i ? 2 : 3) : n === 5 ? (i ? 1 : 2) : i < 2 ? 3 : 2; };
 export const eliminated = (w, id) => { const F = w.finals?.[w.clubs[id].comp] || []; const mine = F.filter(t => (t.h === id || t.a === id) && t.res); if (!mine.length) return !inFinals(w, id); const last = mine[mine.length - 1]; return lose(last) === id && !/^(Qualifying|Major)/.test(last.tag); };
 
 export function matchSeed(w, fix) { return fix.final ? `${w.seed}|${w.season}|${fix.comp}|F${fix.wk}|${fix.i}` : `${w.seed}|${w.season}|${fix.comp}|${fix.round}|${fix.i}`; }

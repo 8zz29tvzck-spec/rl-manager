@@ -1,23 +1,23 @@
 // Be a pro: one player's career. Rules only, no DOM (proui.js draws it, proapp.js runs it).
 // The world is the same one the coach game uses, with nobody in the coach's chair (w.userClub is null).
 // Your state is w.pro. You are an ordinary player in w.players, so every club, ladder and rep side treats you like one.
-import { CONFIG, ATTRS } from './config.js?v=20261224002948';
-import { rng } from './rng.js?v=20261224002948';
-import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224002948';
-import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224002948';
-import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224002948';
-import { nameFor, body, overall, rateAt } from './gen.js?v=20261224002948';
-import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224002948';
-import { createMatch, step, input, summary } from './engine.js?v=20261224002948';
-import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224002948';
-import { advanceYear } from './world.js?v=20261224002948';
-import { inSeasonDev } from './dev.js?v=20261224002948';
-import { marketWeek, needs } from './market.js?v=20261224002948';
-import { lastRound, promotion } from './loop.js?v=20261224002948';
-import * as UNI from './universe.js?v=20261224002948';
-import * as AW from './awards.js?v=20261224002948';
-import * as CR from './career.js?v=20261224002948';
-import * as REP from './rep.js?v=20261224002948';
+import { CONFIG, ATTRS } from './config.js?v=20261224004041';
+import { rng } from './rng.js?v=20261224004041';
+import { ARCH, ABIL, STAFF, MOVES, MOVE_EVENTS } from './data/proskills.js?v=20261224004041';
+import { MORE, TAILS, MORE_EVENTS, MORE_AFTER } from './data/promoments.js?v=20261224004041';
+import { PARENTS, HOMES, HERITAGE, YOUTH, MOMENTS as BASE, EVENTS as LIFE_EVENTS, AFTER as BASE_AFTER } from './data/prolife.js?v=20261224004041';
+import { nameFor, body, overall, rateAt } from './gen.js?v=20261224004041';
+import { rating, squadOf, indexed, reindex, weekTick, available, pickFrom, farOff, suit, slotFit, daySize, marketWage, fkOfClub, money, near } from './club.js?v=20261224004041';
+import { createMatch, step, input, summary } from './engine.js?v=20261224004041';
+import { simRound, simFinalsWeek, startFinals, buildFinals, userFixture, applyMatch, sideOf, matchSeed, compRound, premiers, inFinals, ladder, posIn } from './season.js?v=20261224004041';
+import { advanceYear } from './world.js?v=20261224004041';
+import { inSeasonDev } from './dev.js?v=20261224004041';
+import { marketWeek, needs } from './market.js?v=20261224004041';
+import { lastRound, promotion } from './loop.js?v=20261224004041';
+import * as UNI from './universe.js?v=20261224004041';
+import * as AW from './awards.js?v=20261224004041';
+import * as CR from './career.js?v=20261224004041';
+import * as REP from './rep.js?v=20261224004041';
 const MOMENTS = [...BASE, ...MORE], EVENTS = [...LIFE_EVENTS, ...MORE_EVENTS, ...MOVE_EVENTS];
 export const AFTER = { ...BASE_AFTER, ...MORE_AFTER };
 
@@ -322,7 +322,7 @@ export function simPoints(w) {
   if (w.phase !== 'finals') {
     const sel = w.phase === 'season' ? selection(w).role : ''; if (!['start', 'bench'].includes(sel)) L.push(['picked', 'Until I am picked in first grade', 'Stops before you play']);
     if (me(w).injury || me(w).susp) L.push(['fit', 'Until I can play again', 'Stops the week you are available']);
-    if (o && (w.phase === 'pre' || o.round > r)) L.push(['origin', 'To the next Origin game', `The week of round ${o.round - off > 0 ? o.round - off : o.round}`]);
+    if (o && REP.stateOf(w, me(w)) && (w.phase === 'pre' || o.round > r)) L.push(['origin', 'To the next Origin game', `The week of round ${o.round - off > 0 ? o.round - off : o.round}`]);
     if (w.phase === 'pre' || r < dl) L.push(['deadline', 'To the signing deadline', 'The last week you can change clubs']);
     L.push(['finals', 'To the finals', 'Skips the rest of the rounds']);
   }
@@ -399,7 +399,7 @@ function train(w, role) {
 // ---------- choices ----------
 export function ctx(w) {
   const P = w.pro, p = me(w);
-  return { age: p.age, sg: P.tot.g, lost: P.lost || 0, role: P.role, st: P.st, f: P.f, cash: P.cash, rt: rating(p), form: p.form ?? 10, mor: p.morale, nat: p.nat, heritage: P.her ? REP.teamName(P.her) : '', dadHome: parentInfo(P.dad).home, mumHome: parentInfo(P.mum).home };
+  return { age: p.age, sg: P.tot.g, lost: P.lost || 0, role: P.role, st: P.st, f: P.f, cash: P.cash, rt: rating(p), form: p.form ?? 10, mor: p.morale, nat: p.nat, camp: P.campY === w.season, heritage: P.her ? REP.teamName(P.her) : '', dadHome: parentInfo(P.dad).home, mumHome: parentInfo(P.mum).home };
 }
 const firstN = n => n.split(' ')[0];
 export function fill(w, t, v = {}) {
@@ -520,7 +520,7 @@ function endWeekNow(w) {
     if (w.week > CONFIG.season.preWeeks) { w.phase = 'season'; w.round = 1; }
   } else if (w.phase === 'season' || w.phase === 'finals') {
     const fin = w.phase === 'finals', results = offField(w, () => (fin ? simFinalsWeek(w, false) : simRound(w, false)));
-    if (!fin) { heads(UNI.worldWeek(w, results, { ladder, strength: CR.strength }).media); const o0 = capsOf(w), rp = REP.repWeek(w); heads(rp.media); repNews(w, o0); }
+    if (!fin) { heads(UNI.worldWeek(w, results, { ladder, strength: CR.strength }).media); const o0 = capsOf(w), og = w.rep.origin[w.pro.g].length, rp = REP.repWeek(w); heads(rp.media); repNews(w, o0); benched(w, o0, og); }
     if (!fin) AW.week(w);
     weekTick(w); train(w, role);
     if (!fin && w.round % CONFIG.dev.tickEvery === 0) without(w, () => inSeasonDev(w));
@@ -538,6 +538,12 @@ function endWeekNow(w) {
 }
 const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const capsOf = w => ({ ...(w.rep?.caps?.pro || { o: 0, t: 0 }) });
+// Picked for Origin but never sent on: say so, or the missing cap looks like a mistake.
+function benched(w, was, n) {
+  const G = w.rep.origin[w.pro.g], g = G.length > n && G.at(-1), st = REP.stateOf(w, me(w)); if (!g || !g.sheets[st]?.includes('pro')) return;
+  g.pro = capsOf(w).o > was.o ? 'on' : 'off'; if (g.pro === 'on') return;
+  const q = g.h === st; say(w, `Origin: ${REP.teamName(st)} ${(q ? g.hs : g.as) > (q ? g.as : g.hs) ? 'win' : g.hs === g.as ? 'draw' : 'lose'} ${q ? g.hs : g.as}–${q ? g.as : g.hs}. You were on the bench and did not get on, so it does not count as an Origin game.`);
+}
 function repNews(w, was) {
   const now = capsOf(w), P = w.pro, p = me(w); if (now.o > was.o) { const st = REP.teamName(REP.stateOf(w, p)), g = w.rep.origin[P.g].at(-1), q = g.h === REP.stateOf(w, p); const us = q ? g.hs : g.as, th = q ? g.as : g.hs; say(w, `Origin: ${st} ${us > th ? 'win' : us < th ? 'lose' : 'draw'} ${us}–${th}, with you in the side${g.motm === 'pro' ? '. You were the best player on the field' : ''}.`); if (!was.o) log(w, `Origin debut for ${st}.`); if (g.motm === 'pro') log(w, `Best on ground in Origin for ${st}.`); bump(w, { fans: 4, fam: 3 }); }
   if (now.t > was.t) { const n = REP.teamName(p.nat); say(w, `You play ${now.t - was.t} Test${now.t - was.t === 1 ? '' : 's'} for ${n}.`); if (!was.t) log(w, `Test debut for ${n}.`); bump(w, { fans: 4, fam: 4 }); }

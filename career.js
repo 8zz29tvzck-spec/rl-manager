@@ -1,14 +1,14 @@
 // Your job: club money, the board's confidence in you, the media, and end-of-season honours.
-import { winner } from './awards.js?v=20261224002948';
-import { chairX, past } from './universe.js?v=20261224002948';
-import { CONFIG } from './config.js?v=20261224002948';
-import * as STAFF from './staff.js?v=20261224002948';
-import { rng } from './rng.js?v=20261224002948';
-import { rating, squadOf, capInfo, money } from './club.js?v=20261224002948';
-import { ladder, ladderOf, posIn } from './season.js?v=20261224002948';
-import { wealth, history } from './clubprofile.js?v=20261224002948';
+import { winner } from './awards.js?v=20261224004041';
+import { chairX, past } from './universe.js?v=20261224004041';
+import { CONFIG } from './config.js?v=20261224004041';
+import * as STAFF from './staff.js?v=20261224004041';
+import { rng } from './rng.js?v=20261224004041';
+import { rating, squadOf, capInfo, money } from './club.js?v=20261224004041';
+import { ladder, ladderOf, posIn } from './season.js?v=20261224004041';
+import { wealth, history } from './clubprofile.js?v=20261224004041';
 
-import * as WORKS from './works.js?v=20261224002948';
+import * as WORKS from './works.js?v=20261224004041';
 
 const MO = CONFIG.money, BD = CONFIG.board;
 const lerp = (a, b, x) => a + (b - a) * Math.max(0, Math.min(1, x));
