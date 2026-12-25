@@ -1,6 +1,6 @@
 // The back page after your match: a headline, the score, who scored, and some news that nobody asked for. Drawn by card.js. No DOM here.
-import { rng } from './rng.js?v=20261225000402';
-import { NAMES, HEADS, FILLERS } from './data/papers.js?v=20261225000402';
+import { rng } from './rng.js?v=20261225000756';
+import { NAMES, HEADS, FILLERS } from './data/papers.js?v=20261225000756';
 
 const sur = p => p.name.slice(p.name.indexOf(' ') + 1), fit = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const list = L => (L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} and ${L.at(-1)}`);
@@ -15,10 +15,11 @@ export const title = f => !!f && ((f.final && f.wk === 4) || (!!f.cup && (f.k ==
 // side: 0 or 1, yours. label: "Round 4". trophy: this win is a title. Returns what card.js draws.
 export function page(w, m, side, label, trophy) {
   const T = m.t[side], F = m.t[1 - side], c = w.clubs[T.clubId], o = w.clubs[F.clubId], r = rng(m.seed + '|paper'), d = T.score - F.score;
-  const ours = Object.entries(m.ps).filter(([, x]) => x.side === side && x.rating != null).sort((a, b) => b[1].rating - a[1].rating), three = ours.find(([, x]) => x.tries >= 3), star = three || ours[0];
+  const ours = Object.entries(m.ps).filter(([, x]) => x.side === side && x.rating != null).sort((a, b) => b[1].rating - a[1].rating), three = ours.find(([, x]) => x.tries >= 3), star = three || ours.slice(0, 4).find(([id]) => id === 'pro') || ours[0]; // you, if you are a player and had a good day
   const k = kind({ ...m, trophy }, T, F, three, r), s = star ? sur(m.P[star[0]]) : c.short, v = { us: c.short, them: o.short, n: T.score, s };
   const by = i => Object.entries(m.ps).filter(([, x]) => x.side === i && x.tries).sort((a, b) => b[1].tries - a[1].tries).map(([id, x]) => `${sur(m.P[id])}${x.tries > 1 ? ` ${x.tries}` : ''}`);
-  const x = star?.[1], best = x ? `${m.P[star[0]].name} ${list([x.tries && `scored ${x.tries === 1 ? 'a try' : `${x.tries} tries`}`, `ran ${Math.round(x.metres)} metres`, x.tk >= 15 && `made ${x.tk} tackles`].filter(Boolean))}.` : '';
+  const x = star?.[1], n = (v, one, many) => (v === 1 ? one : `${v} ${many}`), did = x ? [x.tries && `scored ${n(x.tries, 'a try', 'tries')}`, x.ta && `set up ${n(x.ta, 'a try', 'tries')}`, x.metres >= 90 && `ran ${Math.round(x.metres)} metres`, x.tk >= 20 && `made ${x.tk} tackles`].filter(Boolean).slice(0, 3) : [];
+  const best = x ? `${m.P[star[0]].name} ${did.length ? list(did) : 'was the best of them'}.` : '';
   const L = FILLERS.slice(), small = [0, 1].map(() => L.splice(Math.floor(r.next() * L.length), 1)[0]);
   return {
     id: 'back-page', page: 1, colours: c.colours, title: fit(r.pick(HEADS[k]), v), over: NAMES[c.region] || NAMES.NSW, line: `${c.name} ${d > 0 ? 'beat' : d < 0 ? 'lost to' : 'drew with'} ${o.name}, ${T.score}–${F.score}.${best ? ' ' + best : ''}`,

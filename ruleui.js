@@ -1,6 +1,6 @@
 // The rulebook page, for both games. Markup only.
-import * as RB from './rulebook.js?v=20261225000402';
-import { esc } from './lifeui.js?v=20261225000402';
+import * as RB from './rulebook.js?v=20261225000756';
+import { esc } from './lifeui.js?v=20261225000756';
 
 export function page(W) {
   const s = RB.state(W), L = s.on.map(id => RB.RULES[id]);
