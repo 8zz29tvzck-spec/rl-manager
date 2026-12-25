@@ -2,15 +2,17 @@
 // sits on the field, and moves everyone when the choice is made. No DOM here, and nothing here can change a result:
 // pro.js decides what happened, this file only shows it. pitch3d.js draws it, povui.js runs the screen.
 // Metres, as in highlights.js: x runs 0 to 100 from your own try line, y runs 0 to 68 from your left touchline.
-import { light } from './weather.js?v=20261224235925';
-import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261224235925';
-import { rng } from './rng.js?v=20261224235925';
+import { SKY_SCENES } from './data/prosky.js?v=20261225000402';
+import { light } from './weather.js?v=20261225000402';
+import { MEN, REF, F, ST, WIDE } from './highlights.js?v=20261225000402';
+import { rng } from './rng.js?v=20261225000402';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, ease = u => u * u * (3 - 2 * u), sat = v => clamp(v, 0, 1);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Which scene a moment plays in. Anything not listed falls back on who has the ball (see sceneOf).
 const SCENE = {
+  ...SKY_SCENES,
   oneonone: 'clear', fbline: 'clear', footrace: 'clear', centrefend: 'clear', p_line_fb: 'clear', p_yard_free: 'clear', kickback: 'open', p_left2: 'edge',
   overlap: 'edge', p_edge: 'edge', p_edge_two: 'clear', wingtouch: 'edge', crossfield: 'set', p_left: 'edge', p_line_set: 'edge', p_line_chip: 'ground', p_late_off: 'close',
   closerange: 'close', slide: 'close', p_short: 'close', edgeline: 'close', corner: 'corner', hattrick: 'edge', taptap: 'close', lasttackle: 'set', forty: 'set', seventackle: 'set', fieldgoal: 'set', longshot: 'set', goldenkick: 'set', wetball: 'set', freeplay: 'set',

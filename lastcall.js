@@ -1,10 +1,10 @@
 // Deadline day: the phone rings five times before the window shuts, and you deal with one call at a time. Rules only, no DOM.
 // State: w.mk.dd = { y, h: call number, call: the deal on the line, log: [[hour, text]], hag: 1 once you have pushed, said, seen: words and players already used }.
-import { rng } from './rng.js?v=20261224235925';
-import { squadOf, rating, money } from './club.js?v=20261224235925';
-import { signers, needs } from './market.js?v=20261224235925';
-import * as DL from './deals.js?v=20261224235925';
-import * as UNI from './universe.js?v=20261224235925';
+import { rng } from './rng.js?v=20261225000402';
+import { squadOf, rating, money } from './club.js?v=20261225000402';
+import { signers, needs } from './market.js?v=20261225000402';
+import * as DL from './deals.js?v=20261225000402';
+import * as UNI from './universe.js?v=20261225000402';
 
 export const HOURS = ['9 am', '11 am', '1 pm', '3 pm', '4.45 pm'];
 const ODD = ['The phone rings. It is your mum. She has seen a rumour, and would like to know if you are eating properly.', 'The phone rings. Somebody wants to sell you a printer.', 'The phone rings. It is the journalist who sits outside. They ask if you would like a sandwich.', 'A player rings to ask if they are being traded. You were ringing about their parking.', 'A helicopter flies over. Three people report that it is a prop from New Zealand. It is a helicopter.', 'The fax machine wakes up. Nobody knew that you still had one.'];

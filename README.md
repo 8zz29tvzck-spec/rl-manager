@@ -287,7 +287,7 @@ In the week of an away game something may go wrong on the way (`data/trips.js`, 
 
 ## Wind and heat
 
-`weather.js` decides from the match's own seed whether a dry game is windy or hot, so the forecast (`forecast()` in `plan.js`) is always what you get. `CONFIG.weather` holds the chances by place and what each one does. In a wind the toss matters: `tac.toss` is which half you want it in. It starts at the end of a week (`w.uni.wx`), so a match under way in an older save replays as it was. `light()` picks daylight, sunset or night for the 3D view (`LIGHT` in `pitch3d.js`), which changes nothing in the match.
+`weather.js` decides from the match's own seed whether a dry game is windy or hot, so the forecast (`forecast()` in `plan.js`) is always what you get. `CONFIG.weather` holds the chances by place and what each one does. In a wind the toss matters: `tac.toss` is which half you want it in. It starts at the end of a week (`w.uni.wx`), so a match under way in an older save replays as it was. `light()` picks daylight, sunset or night for the 3D view (`LIGHT` in `pitch3d.js`), which changes nothing in the match. `data/prosky.js` has the Be a pro decisions that go with each kind of day.
 
 ## The back page
 

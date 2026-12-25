@@ -1,7 +1,7 @@
 // Be a pro: a nickname you earn by how you play. Rules only, no DOM.
 // State: w.pro.nk = { id, y: since, n: times you lived up to it, old: [ones before it] }, w.pro.nkx = { id: the one they are trying, no: [ones you talked them out of] }.
-import { me, clubOf } from './pro.js?v=20261224235925';
-import { NAMES } from './data/pronick.js?v=20261224235925';
+import { me, clubOf } from './pro.js?v=20261225000402';
+import { NAMES } from './data/pronick.js?v=20261225000402';
 
 const FWD = ['PR', 'SR', 'LK', 'HK'], FIRST = 8, AGAIN = 5, CH = { first: 0.45, again: 0.05, head: 0.12 };
 export const name = w => NAMES[w.pro.nk?.id]?.n || '';

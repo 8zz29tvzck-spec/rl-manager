@@ -1,11 +1,11 @@
 // Second-string football for a pro whose club has no reserve side in the game: the NRLW, Super League and Championship.
 // The sides are made when you play: whoever the club left out, and local players who exist for that one game.
 // Women also get a few State premiership games in the weeks before the NRLW starts, as in life.
-import { CONFIG } from './config.js?v=20261224235925';
-import { rng } from './rng.js?v=20261224235925';
-import { squadOf, available, pickFrom, rating, autoPick, daySize, SLOTS } from './club.js?v=20261224235925';
-import { genPlayer, setAside } from './gen.js?v=20261224235925';
-import { sideOf, compRound } from './season.js?v=20261224235925';
+import { CONFIG } from './config.js?v=20261225000402';
+import { rng } from './rng.js?v=20261225000402';
+import { squadOf, available, pickFrom, rating, autoPick, daySize, SLOTS } from './club.js?v=20261225000402';
+import { genPlayer, setAside } from './gen.js?v=20261225000402';
+import { sideOf, compRound } from './season.js?v=20261225000402';
 
 const C = CONFIG.pro.reserves, FILL = 'FIL';
 // The game for someone the club has not picked, or null. senior = the club's game this week.

@@ -1,6 +1,6 @@
 // How an event's effects are shown: the club first, then player by player. Pure functions that return markup.
-import { money, moraleLabel } from './club.js?v=20261224235925';
-import { esc } from './lifeui.js?v=20261224235925';
+import { money, moraleLabel } from './club.js?v=20261225000402';
+import { esc } from './lifeui.js?v=20261225000402';
 
 const sg = v => `${v > 0 ? '+' : '−'}${Math.abs(v)}`, cls = v => (v > 0 ? 'good' : v < 0 ? 'bad' : '');
 const r1 = v => Math.round(v * 10) / 10;
