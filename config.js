@@ -188,6 +188,8 @@ export const CONFIG = {
     },
     // decisions: most in one match, and the least time between ordinary ones
     ask: { max: 9, gap: 150 },
+    // A knock to one of your three best: how often a match has one, when, and how long before it gives way. p and on: the chance that it does. less: how much worse they play (0.05 = 5%).
+    knock: { on: 0.45, when: [900, 3600], more: [240, 1080], p: 0.16, tired: 0.004, age: 0.012, prone: 0.012, range: [0.08, 0.5], less: 0.05, wary: 0.28 },
     chal: { on: 0.3, big: 0.5, p: [0.15, 0.35, 0.6], w: [0.3, 0.42, 0.28] }, // how often a call against you is worth asking about, and how often your captain is right by how sure they are (average 0.36)
     tap: { n: 3, lb: 2.2, err: 1.4, m: 3 }, // a quick tap: tackles before the defence is set
     // Short drop-outs: the best NRL sides won back about a third in 2023 (nrl.com, 2 Dec 2023). Short kick-offs are an estimate.

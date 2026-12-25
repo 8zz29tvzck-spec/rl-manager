@@ -2,10 +2,10 @@
 // The start is a real match played by the engine: seeds are tried until one reaches the moment the scenario describes, so the stats,
 // the tired legs and the commentary are all genuine. Every attempt then unfolds differently.
 // What you have finished is kept on this device (localStorage rlm.scenarios).
-import { CONFIG } from './config.js?v=20261225000756';
-import { rng } from './rng.js?v=20261225000756';
-import { createMatch, step } from './engine.js?v=20261225000756';
-import { sideOf } from './season.js?v=20261225000756';
+import { CONFIG } from './config.js?v=20261225001303';
+import { rng } from './rng.js?v=20261225001303';
+import { createMatch, step } from './engine.js?v=20261225001303';
+import { sideOf } from './season.js?v=20261225001303';
 
 const KEY = 'rlm.scenarios', C = CONFIG.scenario, mins = m => m.clock / 60;
 const won = r => r.us > r.them;
@@ -53,7 +53,7 @@ export function begin(w, s, attempt, asks) {
   }
   const m = near.m, T = m.t[side], hurt = T.bench.splice(0, s.bare ? 99 : 0); if (hurt.length) T.out.push(...hurt);
   for (let k = 0; k < (s.down || 0); k++) { const at = [7, 9, 10].find(i => T.on[i]); m.ps[T.on[at]].sentOff = 1; T.out.push(T.on[at]); T.on[at] = null; }
-  m.r = rng(`scn|${s.id}|go|${attempt}`); m.br = rng(`scn|${s.id}|box|${attempt}`); m.asks = !!asks; m.big = asks === 'big';
+  m.r = rng(`scn|${s.id}|go|${attempt}`); m.br = rng(`scn|${s.id}|box|${attempt}`); m.kn = null; m.asks = !!asks; m.big = asks === 'big';
   return { m, home, away, side, sides, label, from: m.t[1 - side].score };
 }
 export const result = (m, side, from) => ({ us: m.t[side].score, them: m.t[1 - side].score, after: m.t[1 - side].score - from });

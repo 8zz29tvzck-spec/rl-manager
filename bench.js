@@ -1,7 +1,7 @@
 // The coach's box: shouts, called plays, and the decisions that stop the match for you.
 // Pure rules and wording, no DOM. The engine asks this file what a shout is worth. Numbers live in CONFIG.bench.
-import { CONFIG } from './config.js?v=20261225000756';
-import { PLAYS } from './playbook.js?v=20261225000756';
+import { CONFIG } from './config.js?v=20261225001303';
+import { PLAYS } from './playbook.js?v=20261225001303';
 
 const B = CONFIG.bench;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -115,11 +115,13 @@ export function rival(m, T, r) {
 // Words for the choice in front of you. Chances come from the engine and are the ones it will use.
 const pct = p => `${Math.round(p * 100)}%`;
 const togo = m => { const e = m.gp ? 0 : Math.max(0, (m.half === 1 ? 2400 : 4800) - m.clock); return Math.max(1, Math.ceil(e / 60)); };
+const KNOCKS = ['A twisted ankle. The trainer is making a face.', 'A tight hamstring. They say it is nothing. They always say that.', 'A corked thigh. They are running like a shopping trolley.', 'A sore shoulder. They are tackling with the other one.'];
 export function askCard(m) {
   const q = m.ask, T = m.t[q.side], d = lead(m, T), at = d > 0 ? `up by ${d}` : d < 0 ? `down by ${-d}` : 'level';
   const when = m.gp ? 'Golden point' : `${plural(togo(m), 'minute')} ${m.half === 1 ? 'to half-time' : 'left'}, ${at}`;
   if (q.k === 'pen') return { h: 'Penalty in range', t: `${q.dist} m out. ${when}.`, o: [['two', m.gp ? 'Kick to win it' : 'Take the two', `${sur(m.P[q.id])}, ${pct(q.p)}`], ['set', 'Kick for touch', 'Six fresh tackles close to the line'], ['tap', 'Quick tap', 'Catch them walking back. Riskier with the ball']] };
   if (q.k === 'chal') return { h: 'Use your challenge?', t: `${q.what} ${['Your captain is not sure.', 'Your captain thinks it is worth a look.', 'Your captain is certain.'][q.sure]} ${when}.`, o: [['yes', 'Challenge it', `Right about ${pct(q.p)} of the time. Lose it and it is gone`], ['no', 'Leave it', 'Keep your challenge for later']] };
+  if (q.k === 'knock') return { h: `${sur(m.P[q.id])} has a knock`, t: `${KNOCKS[q.what]} ${when}.`, o: [['on', 'Leave them on', `Plays a bit below their best. ${pct(q.p)} chance it gets worse, and they miss games`], ['off', 'Take them off', `Done for the day, but fit for next week. Uses an interchange (${T.bn.ic - T.used} left)`]] };
   if (q.k === 'drop') return { h: 'Goal-line drop-out', t: `You are under your own posts. ${when}.`, o: [['long', 'Go long', 'They start again from about halfway'], ['short', 'Go short', `${pct(B.drop.p)} to win it back. Miss and they are on your line`]] };
   if (q.k === 'ko') return { h: 'Restart', t: `You need the ball. ${when}.`, o: [['long', 'Kick deep', 'Make them bring it out'], ['short', 'Short kick-off', `${pct(B.ko.p)} to win it back. Miss and they have it at halfway`]] };
   if (q.k === 'fg') return { h: 'Field goal on', t: `${sur(m.P[q.id])} is in the pocket, ${q.dist} m out, tackle ${m.tackle + 1}. ${when}.`, o: [['fg', 'Take the shot', q.two ? `${pct(q.p)}, and worth two from here` : pct(q.p)], ['on', 'Play on', 'Look for the try this set']] };

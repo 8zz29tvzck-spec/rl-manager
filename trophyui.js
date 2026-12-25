@@ -1,7 +1,7 @@
 // The trophy room page and the challenge cards. Markup only.
-import { esc } from './lifeui.js?v=20261225000756';
-import * as TR from './trophies.js?v=20261225000756';
-import * as CH from './challenge.js?v=20261225000756';
+import { esc } from './lifeui.js?v=20261225001303';
+import * as TR from './trophies.js?v=20261225001303';
+import * as CH from './challenge.js?v=20261225001303';
 
 const GROUP = { coach: 'As a coach', chal: 'Challenge careers', pro: 'As a pro' };
 export function rooms(W) {

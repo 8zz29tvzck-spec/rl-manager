@@ -1,16 +1,16 @@
 // Match engine: a tackle-by-tackle simulation. No DOM here.
 // The same seed, line-ups and in-match changes always replay the same match.
-import * as RB from './rulebook.js?v=20261225000756';
-import { call, carry } from './data/calls.js?v=20261225000756';
-import * as WX from './weather.js?v=20261225000756';
-import { themeOf, wetChance } from './universe.js?v=20261225000756';
-import { CONFIG } from './config.js?v=20261225000756';
-import { rng } from './rng.js?v=20261225000756';
-import { compileAll, flip } from './design.js?v=20261225000756';
-import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261225000756';
-import { strange } from './club.js?v=20261225000756';
-import { sx, start, end, rival, LAST } from './bench.js?v=20261225000756';
-import { rateAt, knowHow } from './gen.js?v=20261225000756';
+import * as RB from './rulebook.js?v=20261225001303';
+import { call, carry } from './data/calls.js?v=20261225001303';
+import * as WX from './weather.js?v=20261225001303';
+import { themeOf, wetChance } from './universe.js?v=20261225001303';
+import { CONFIG } from './config.js?v=20261225001303';
+import { rng } from './rng.js?v=20261225001303';
+import { compileAll, flip } from './design.js?v=20261225001303';
+import { PLAYS, USED, edgeOf, LEAD, CHASE, KSTYLE, KICK_SKILL } from './playbook.js?v=20261225001303';
+import { strange } from './club.js?v=20261225001303';
+import { sx, start, end, rival, LAST } from './bench.js?v=20261225001303';
+import { rateAt, knowHow } from './gen.js?v=20261225001303';
 
 const M = CONFIG.match, BX = CONFIG.bench, W = CONFIG.weather;
 export const SLOT_POS = ['FB', 'WG', 'CE', 'CE', 'WG', 'FE', 'HB', 'PR', 'HK', 'PR', 'SR', 'SR', 'LK'];
@@ -45,6 +45,7 @@ function e(T, g, k, d) {
   return v;
 }
 
+const knockTime = r => (r.chance(BX.knock.on) ? { at: r.int(...BX.knock.when), what: r.int(0, 3), x: r.next(), more: r.int(...BX.knock.more) } : null);
 // ---------- set-up ----------
 // side = { clubId, sheet:[19 ids], tac }
 export function createMatch(w, { home, away, seed, kind = 'round', quiet = false, label = '', neutral = false, ctx = [], coach = null }) {
@@ -55,6 +56,7 @@ export function createMatch(w, { home, away, seed, kind = 'round', quiet = false
     th: themeOf(w)[2], c: rng(seed + '|words'), nextAir: 540, low: [0, 0], log: [], inputs: [], P: {}, ps: {}, nextSub: 60, lastBall: null, hist: [], cur: null, num: {},
     // The coach's box, only in a match you watch. coach = your side, asks = stop for decisions, br = its own dice, flow = who is on top.
     coach: coach ? coach.side : -1, asks: !!coach?.asks, big: coach?.asks === 'big', auto: false, ask: null, ans: null, nAsk: 0, lastAsk: -999, br: coach ? rng(seed + '|bench') : null, nextRival: 300, flow: [],
+    kn: coach && w.uni?.wx ? knockTime(rng(seed + '|knock')) : null, // when one of your best players picks up a knock, if they do
     t: [home, away].map((s, i) => {
       const T = {
         i, clubId: s.clubId, mod: s.mod || 0, foc: s.foc || '', cm: s.cm || 1, pb: s.pb || null, book: { ...PLAYS, ...compileAll(s.mine) }, tape: s.tape || {}, used2: {}, ed: { left: [0, 0, 0, 0], middle: [0, 0, 0, 0], right: [0, 0, 0, 0] }, mk: null, plan: '', sh: null, shl: [], nx: null, tap: 0, ea: [], sa: [], bx: { sh: BX.shouts, pl: BX.plays }, tac: { ...defaultTactics(), ...(s.tac || {}), instr: { ...(s.tac?.instr || {}) } },
@@ -255,6 +257,7 @@ function play(m) {
   if (m.clock >= M.full - 1200 && !m.gp) for (const T of m.t) lateGame(m, T);
   if (!m.quiet && m.clock >= m.nextAir) atmosphere(m);
   if (m.cur) m.cur.on = m.t.map(T => T.on.slice()); // after any interchange, before anyone is hurt or binned
+  if (m.kn && knock(m)) return;
   const A = m.t[m.poss], mine = m.poss === m.coach && m.asks;
   if (mine && prePlay(m, A)) return;
   if (A.nx?.k === 'fg' && m.x >= BX_FG && m.tackle >= 3) { took(m, A); fieldGoal(m); }
@@ -301,6 +304,19 @@ function prePlay(m, A) {
   }
   return false;
 }
+// One of your three best on the field has a knock. Leave them on and they play a little below their best, and it may give way later.
+function knock(m) {
+  const K = m.kn, B = BX.knock, T = m.t[m.coach];
+  if (K.id) { // you left them on
+    if (m.clock < K.go) return false;
+    const s = T.on.indexOf(K.id); m.kn = null; if (s < 0) return false;
+    m.ps[K.id].inj = 'inj'; say(m, 2, T.i, `${sur(m.P[K.id])} pulls up and has to go off. That knock was worse than it looked.`); replaceInjured(m, T, s, false); return false;
+  }
+  if (m.clock < K.at || !m.asks || m.poss !== m.coach) return false;
+  if (m.clock > K.at + 900 || T.used >= T.bn.ic || !T.bench.some(b => mayCome(m, T, b))) { m.kn = null; return false; } // too late to matter, or nobody to bring on
+  const id = T.on.filter(Boolean).sort((a, b) => rateAt(m.P[b], SLOT_POS[T.on.indexOf(b)]) - rateAt(m.P[a], SLOT_POS[T.on.indexOf(a)]))[Math.floor(K.x * 3)], p = m.P[id];
+  return stop(m, { k: 'knock', id, what: K.what, p: clamp(B.p + (100 - m.ps[id].cond) * B.tired + (p.age - 28) * B.age + (p.attr.injProne - 8) * B.prone, ...B.range) }, false);
+}
 // Carry on from a decision. No answer means your assistant decides.
 function answer(m) {
   const q = m.ask, v = m.ans, T = m.t[q.side]; m.ask = m.ans = null;
@@ -312,6 +328,13 @@ function answer(m) {
     if (q.w === 'err') return errorGo(m, T, m.t[1 - T.i], won);
     if (q.w === 'penA') return penaltyAgainstGo(m, T, m.t[1 - T.i], won);
     return penaltyGo(m, m.t[1 - T.i], T, won);
+  }
+  if (q.k === 'knock') {
+    const K = m.kn, s = T.on.indexOf(q.id), nm = sur(m.P[q.id]); m.kn = null; if (s < 0) return; // you changed them yourself while the match was stopped
+    if (v === 'off' || (!v && q.p > BX.knock.wary)) { say(m, 2, T.i, `${nm} comes off, and does not look happy about it.`); return replaceInjured(m, T, s, false); }
+    m.ps[q.id].boost -= BX.knock.less; say(m, 2, T.i, `${nm} waves the trainer away and stays on.`);
+    if (m.br.chance(q.p)) m.kn = { id: q.id, go: m.clock + K.more };
+    return;
   }
   if (q.k === 'drop') return dropOut(m, m.t[1 - T.i], T, v === 'short');
   if (q.k === 'ko') { m.koShort = v === 'short'; m.koAsked = true; return kickoff(m); }

@@ -1,6 +1,6 @@
 // The back page after your match: a headline, the score, who scored, and some news that nobody asked for. Drawn by card.js. No DOM here.
-import { rng } from './rng.js?v=20261225000756';
-import { NAMES, HEADS, FILLERS } from './data/papers.js?v=20261225000756';
+import { rng } from './rng.js?v=20261225001303';
+import { NAMES, HEADS, FILLERS } from './data/papers.js?v=20261225001303';
 
 const sur = p => p.name.slice(p.name.indexOf(' ') + 1), fit = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const list = L => (L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} and ${L.at(-1)}`);

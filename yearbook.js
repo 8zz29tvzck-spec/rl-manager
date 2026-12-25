@@ -1,10 +1,10 @@
 // The season in review: what actually happened, picked out of your own results. Rules only, no DOM.
-import { CONFIG } from './config.js?v=20261225000756';
-import { squadOf, rating } from './club.js?v=20261225000756';
-import { ladderOf, posIn } from './season.js?v=20261225000756';
-import { isDerby } from './hooks.js?v=20261225000756';
-import * as CR from './career.js?v=20261225000756';
-import * as TG from './targets.js?v=20261225000756';
+import { CONFIG } from './config.js?v=20261225001303';
+import { squadOf, rating } from './club.js?v=20261225001303';
+import { ladderOf, posIn } from './season.js?v=20261225001303';
+import { isDerby } from './hooks.js?v=20261225001303';
+import * as CR from './career.js?v=20261225001303';
+import * as TG from './targets.js?v=20261225001303';
 
 const M = CONFIG.targets.model;
 

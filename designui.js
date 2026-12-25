@@ -1,9 +1,9 @@
 // The play designer. The whole play is always on the field. Three questions under it change it, and each answer is acted out.
 // Rules live in design.js.
-import * as DZ from './design.js?v=20261225000756';
-import * as PLAN from './plan.js?v=20261225000756';
-import { kits } from './highlights.js?v=20261225000756';
-import { esc } from './lifeui.js?v=20261225000756';
+import * as DZ from './design.js?v=20261225001303';
+import * as PLAN from './plan.js?v=20261225001303';
+import { kits } from './highlights.js?v=20261225001303';
+import { esc } from './lifeui.js?v=20261225001303';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const mans = (W, s) => W.players[(W.clubs[W.userClub].sheet || [])[s]];
